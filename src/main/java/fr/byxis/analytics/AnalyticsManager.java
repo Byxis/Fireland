@@ -6,14 +6,28 @@ import fr.byxis.analytics.events.PlayerDeath;
 import fr.byxis.analytics.tool.AsyncMapScanner;
 import fr.byxis.analytics.tool.HeatMapRenderer;
 import fr.byxis.fireland.Fireland;
+import java.util.logging.Logger;
+import org.bukkit.Bukkit;
+import org.bukkit.plugin.PluginManager;
 
+/**
+ * Entry point of the analytics: owns the collector, the map scanner and the heatmap renderer,
+ * and registers the listeners that record the events.
+ */
 public class AnalyticsManager
 {
+    private static final Logger LOGGER = Logger.getLogger("Fireland");
+
     private final Fireland m_main;
     private final DataCollector m_dataCollector;
     private final AsyncMapScanner m_mapScanner;
     private final HeatMapRenderer m_heatMapRenderer;
 
+    /**
+     * Create the analytics components. The analytics_logs table is created here if needed.
+     *
+     * @param _main the plugin
+     */
     public AnalyticsManager(Fireland _main)
     {
         this.m_main = _main;
@@ -22,19 +36,23 @@ public class AnalyticsManager
         this.m_heatMapRenderer = new HeatMapRenderer();
     }
 
+    /**
+     * Register the analytics listeners.
+     * Chest openings are tracked only when the optional PhatLoots plugin is enabled.
+     */
     public void registerEvents()
     {
-        m_main.getServer().getPluginManager().registerEvents(new PlayerDeath(m_dataCollector), m_main);
-        m_main.getServer().getPluginManager().registerEvents(new DataSaveEvent(m_dataCollector), m_main);
+        PluginManager pluginManager = Bukkit.getPluginManager();
+        pluginManager.registerEvents(new PlayerDeath(m_dataCollector), m_main);
+        pluginManager.registerEvents(new DataSaveEvent(m_dataCollector), m_main);
 
-        // PhatLoots est optionnel : sans lui, on ne suit pas les ouvertures de coffres
-        if (m_main.getServer().getPluginManager().isPluginEnabled("PhatLoots"))
+        if (pluginManager.isPluginEnabled("PhatLoots"))
         {
-            m_main.getServer().getPluginManager().registerEvents(new ChestOpeningEvent(m_dataCollector), m_main);
+            pluginManager.registerEvents(new ChestOpeningEvent(m_dataCollector), m_main);
         }
         else
         {
-            m_main.getLogger().warning("PhatLoots not found, chest openings will not be tracked by the analytics.");
+            LOGGER.warning("PhatLoots not found, chest openings will not be tracked by the analytics.");
         }
     }
 
@@ -46,16 +64,31 @@ public class AnalyticsManager
         m_dataCollector.flushToDB();
     }
 
+    /**
+     * Get the collector that buffers and stores the events.
+     *
+     * @return the data collector
+     */
     public DataCollector getDataCollector()
     {
         return m_dataCollector;
     }
 
+    /**
+     * Get the scanner that renders the world into a map image.
+     *
+     * @return the map scanner
+     */
     public AsyncMapScanner getMapScanner()
     {
         return m_mapScanner;
     }
 
+    /**
+     * Get the renderer that draws the events over a map image.
+     *
+     * @return the heatmap renderer
+     */
     public HeatMapRenderer getHeatMapRenderer()
     {
         return m_heatMapRenderer;

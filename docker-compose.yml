@@ -5,7 +5,7 @@ services:
     container_name: MariaDB
     environment:
       MARIADB_ROOT_PASSWORD: pass # To replace with desired password
-      MARIADB_DATABASE: fireland # Created on the first start (empty volume)
+      MARIADB_DATABASE: fireland
     ports:
       - "3306:3306"
     volumes:
@@ -26,19 +26,18 @@ services:
       - mariadb
     restart: unless-stopped
 
-  # Paper 1.21.10 test server with Fireland built from the Dockerfile (see docker/README.md)
   server:
     build: .
     container_name: fireland-server
     depends_on:
       - mariadb
     environment:
-      EULA: ${EULA:-FALSE} # Put EULA=TRUE in a .env file to accept the Minecraft EULA
+      EULA: ${EULA:-FALSE}
     ports:
       - "25565:25565"
     volumes:
       - server_data:/data
-      - ./docker/plugins:/plugins-deps:ro # Vault, ProtocolLib, WorldGuard, WorldEdit, WGRegionEvents...
+      - ./docker/plugins:/plugins-deps:ro
     entrypoint: ["/bin/sh", "-c", "cp -n /plugins-deps/*.jar /plugins/ 2>/dev/null; exec /start"]
     stdin_open: true
     tty: true

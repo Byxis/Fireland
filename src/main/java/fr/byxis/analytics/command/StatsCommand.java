@@ -1,17 +1,20 @@
 package fr.byxis.analytics.command;
 
 import fr.byxis.analytics.AnalyticsManager;
+import fr.byxis.analytics.DataCollector;
 import fr.byxis.analytics.LogEntry;
 import fr.byxis.analytics.LogType;
+import fr.byxis.analytics.tool.AsyncMapScanner;
+import fr.byxis.analytics.tool.HeatMapRenderer;
 import fr.byxis.fireland.Fireland;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -22,23 +25,38 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Handle the /stats command, used by the admins to read the analytics.
  *
- * Commands:
- * - /stats flush : save the buffered events in the database now.
- * - /stats count [days] : number of events per type.
- * - /stats scan <layer> <yMin> <yMax> : render the world into map_<layer>.png.
- * - /stats heatmap <layer> <ALL|LOOT|KILL|DEATH|type> [days] : draw the events over map_<layer>.png.
+ * <ul>
+ *     <li>/stats flush: save the buffered events in the database now.</li>
+ *     <li>/stats count [days]: number of events per type.</li>
+ *     <li>/stats scan &lt;layer&gt; &lt;yMin&gt; &lt;yMax&gt;: render the world into map_&lt;layer&gt;.png.</li>
+ *     <li>/stats heatmap &lt;layer&gt; &lt;ALL|LOOT|KILL|DEATH|type&gt; [days]: draw the events over
+ *     map_&lt;layer&gt;.png.</li>
+ * </ul>
  */
 public class StatsCommand implements CommandExecutor, TabCompleter
 {
+    private static final Logger LOGGER = Logger.getLogger("Fireland");
     private static final String WORLD = "world";
+    private static final List<String> SUBCOMMANDS = List.of("flush", "count", "scan", "heatmap");
+    private static final List<String> FILTER_GROUPS = List.of("ALL", "LOOT", "KILL", "DEATH");
 
     private final Fireland m_main;
-    private final AnalyticsManager m_analytics;
+    private final DataCollector m_dataCollector;
+    private final AsyncMapScanner m_mapScanner;
+    private final HeatMapRenderer m_heatMapRenderer;
 
+    /**
+     * Create the command.
+     *
+     * @param _main      the plugin, used to schedule tasks and to locate its data folder
+     * @param _analytics the analytics components the command works with
+     */
     public StatsCommand(Fireland _main, AnalyticsManager _analytics)
     {
         this.m_main = _main;
-        this.m_analytics = _analytics;
+        this.m_dataCollector = _analytics.getDataCollector();
+        this.m_mapScanner = _analytics.getMapScanner();
+        this.m_heatMapRenderer = _analytics.getHeatMapRenderer();
     }
 
     @Override
@@ -71,12 +89,12 @@ public class StatsCommand implements CommandExecutor, TabCompleter
 
     private void handleFlush(CommandSender _sender)
     {
-        int size = m_analytics.getDataCollector().getBufferSize();
-        m_analytics.getDataCollector().flushAsync();
+        int size = m_dataCollector.getBufferSize();
+        m_dataCollector.flushAsync();
         _sender.sendMessage("§aSauvegarde de " + size + " évènement(s) lancée.");
     }
 
-    private void handleCount(CommandSender _sender, String[] _args)
+    private void handleCount(CommandSender _sender, String... _args)
     {
         Integer days = _args.length >= 2 ? parseInt(_sender, _args[1]) : Integer.valueOf(0);
         if (days == null)
@@ -86,28 +104,27 @@ public class StatsCommand implements CommandExecutor, TabCompleter
 
         Bukkit.getScheduler().runTaskAsynchronously(m_main, () ->
         {
-            Map<LogType, Integer> counts = m_analytics.getDataCollector().countByType(days);
-            Bukkit.getScheduler().runTask(m_main, () ->
-            {
-                _sender.sendMessage("§6Statistiques" + (days > 0 ? " des " + days + " derniers jours" : "") + " :");
-                if (counts.isEmpty())
-                {
-                    _sender.sendMessage("§7Aucune donnée.");
-                }
-                for (Map.Entry<LogType, Integer> entry : counts.entrySet())
-                {
-                    _sender.sendMessage("§7- §e" + entry.getKey().name() + "§7 : §f" + entry.getValue());
-                }
-                int pending = m_analytics.getDataCollector().getBufferSize();
-                if (pending > 0)
-                {
-                    _sender.sendMessage("§7(" + pending + " évènement(s) pas encore sauvegardé(s))");
-                }
-            });
+            Map<LogType, Integer> counts = m_dataCollector.countByType(days);
+            Bukkit.getScheduler().runTask(m_main, () -> sendCounts(_sender, counts, days));
         });
     }
 
-    private void handleScan(CommandSender _sender, String[] _args)
+    private void sendCounts(CommandSender _sender, Map<LogType, Integer> _counts, int _days)
+    {
+        _sender.sendMessage("§6Statistiques" + (_days > 0 ? " des " + _days + " derniers jours" : "") + " :");
+        if (_counts.isEmpty())
+        {
+            _sender.sendMessage("§7Aucune donnée.");
+        }
+        _counts.forEach((type, count) -> _sender.sendMessage("§7- §e" + type.name() + "§7 : §f" + count));
+        int pending = m_dataCollector.getBufferSize();
+        if (pending > 0)
+        {
+            _sender.sendMessage("§7(" + pending + " évènement(s) pas encore sauvegardé(s))");
+        }
+    }
+
+    private void handleScan(CommandSender _sender, String... _args)
     {
         if (_args.length < 4)
         {
@@ -126,9 +143,10 @@ public class StatsCommand implements CommandExecutor, TabCompleter
             return;
         }
 
-        if (m_analytics.getMapScanner().startScan(_args[1], yMin, yMax))
+        String layer = _args[1];
+        if (m_mapScanner.startScan(layer, yMin, yMax))
         {
-            _sender.sendMessage("§aScan de la carte lancé pour le calque §e" + _args[1] + "§a. Le résultat sera dans map_" + _args[1] + ".png.");
+            _sender.sendMessage("§aScan de la carte lancé pour le calque §e" + layer + "§a. Le résultat sera dans map_" + layer + ".png.");
         }
         else
         {
@@ -136,7 +154,7 @@ public class StatsCommand implements CommandExecutor, TabCompleter
         }
     }
 
-    private void handleHeatmap(CommandSender _sender, String[] _args)
+    private void handleHeatmap(CommandSender _sender, String... _args)
     {
         if (_args.length < 3)
         {
@@ -144,8 +162,7 @@ public class StatsCommand implements CommandExecutor, TabCompleter
             return;
         }
         String layer = _args[1];
-        String filter = _args[2].toUpperCase();
-        Set<LogType> types = LogType.fromFilter(filter);
+        Set<LogType> types = LogType.fromFilter(_args[2]);
         if (types.isEmpty())
         {
             _sender.sendMessage("§cType inconnu : " + _args[2]);
@@ -163,28 +180,30 @@ public class StatsCommand implements CommandExecutor, TabCompleter
             _sender.sendMessage("§cLa carte map_" + layer + ".png n'existe pas, lancez d'abord /stats scan.");
             return;
         }
-        File output = new File(m_main.getDataFolder(), "heatmap_" + layer + "_" + filter.toLowerCase() + ".png");
-        int minX = m_analytics.getMapScanner().getMinX();
-        int minZ = m_analytics.getMapScanner().getMinZ();
+        File output = new File(m_main.getDataFolder(), "heatmap_" + layer + "_" + _args[2].toLowerCase() + ".png");
 
         _sender.sendMessage("§7Génération de la heatmap...");
         Bukkit.getScheduler().runTaskAsynchronously(m_main, () ->
         {
-            List<LogEntry> entries = m_analytics.getDataCollector().loadEntries(WORLD, types, days);
-            String result;
-            try
-            {
-                m_analytics.getHeatMapRenderer().generateHeatmap(base, entries, output, minX, minZ);
-                result = "§aHeatmap générée avec " + entries.size() + " point(s) : " + output.getName();
-            }
-            catch (IOException e)
-            {
-                m_main.getLogger().log(Level.SEVERE, "Could not generate the heatmap", e);
-                result = "§cErreur pendant la génération de la heatmap, voir la console.";
-            }
-            String message = result;
+            String message = renderHeatmap(base, output, types, days);
             Bukkit.getScheduler().runTask(m_main, () -> _sender.sendMessage(message));
         });
+    }
+
+    private String renderHeatmap(File _base, File _output, Set<LogType> _types, int _days)
+    {
+        List<LogEntry> entries = m_dataCollector.loadEntries(WORLD, _types, _days);
+        int pointCount = entries.size();
+        try
+        {
+            m_heatMapRenderer.generateHeatmap(_base, entries, _output, m_mapScanner.getMinX(), m_mapScanner.getMinZ());
+            return "§aHeatmap générée avec " + pointCount + " point(s) : " + _output.getName();
+        }
+        catch (IOException e)
+        {
+            LOGGER.log(Level.SEVERE, "Could not generate the heatmap", e);
+            return "§cErreur pendant la génération de la heatmap, voir la console.";
+        }
     }
 
     private Integer parseInt(CommandSender _sender, String _value)
@@ -204,17 +223,18 @@ public class StatsCommand implements CommandExecutor, TabCompleter
     public List<String> onTabComplete(@NotNull CommandSender _sender, @NotNull Command _cmd, @NotNull String _label, String @NotNull [] _args)
     {
         List<String> options = new ArrayList<>();
+        String subcommand = _args[0];
         if (_args.length == 1)
         {
-            options.addAll(Arrays.asList("flush", "count", "scan", "heatmap"));
+            options.addAll(SUBCOMMANDS);
         }
-        else if (_args.length == 2 && (_args[0].equalsIgnoreCase("scan") || _args[0].equalsIgnoreCase("heatmap")))
+        else if (_args.length == 2 && ("scan".equalsIgnoreCase(subcommand) || "heatmap".equalsIgnoreCase(subcommand)))
         {
             options.add("surface");
         }
-        else if (_args.length == 3 && _args[0].equalsIgnoreCase("heatmap"))
+        else if (_args.length == 3 && "heatmap".equalsIgnoreCase(subcommand))
         {
-            options.addAll(Arrays.asList("ALL", "LOOT", "KILL", "DEATH"));
+            options.addAll(FILTER_GROUPS);
             for (LogType type : LogType.values())
             {
                 options.add(type.name());

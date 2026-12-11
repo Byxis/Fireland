@@ -2,7 +2,7 @@ package fr.byxis.analytics;
 
 import org.bukkit.Location;
 
-import java.sql.Date;
+import java.sql.Timestamp;
 import java.util.UUID;
 
 public class LogEntry
@@ -10,10 +10,10 @@ public class LogEntry
     private UUID m_uuid;
     private Location m_location;
     private LogType m_type;
-    private Date m_date;
+    private Timestamp m_date;
 
 
-    public LogEntry(UUID _uuid, Location _location, LogType _type, Date _date)
+    public LogEntry(UUID _uuid, Location _location, LogType _type, Timestamp _date)
     {
         this.m_uuid = _uuid;
         this.m_location = _location;
@@ -51,12 +51,12 @@ public class LogEntry
         m_type = _type;
     }
 
-    public Date getDate()
+    public Timestamp getDate()
     {
         return m_date;
     }
 
-    public void setDate(Date _date)
+    public void setDate(Timestamp _date)
     {
         m_date = _date;
     }

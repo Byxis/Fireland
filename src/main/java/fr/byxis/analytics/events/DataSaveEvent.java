@@ -17,7 +17,9 @@ public class DataSaveEvent implements Listener
     public void onWorldSaveEvent(WorldSaveEvent _event)
     {
         if (_event.getWorld().getName().equalsIgnoreCase("world"))
-            m_collector.flushToDB();
+        {
+            m_collector.flushAsync();
+        }
     }
 
 }

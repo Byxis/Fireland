@@ -15,6 +15,7 @@ public class AsyncMapScanner
 
     private final Fireland m_fireland;
     private final HeatMapRenderer renderer = new HeatMapRenderer();
+    private static volatile boolean s_scanning = false;
 
     // Config
     private final int m_minX = -5000, m_maxX = 5000;
@@ -25,27 +26,40 @@ public class AsyncMapScanner
         this.m_fireland = _fireland;
     }
 
-    public void startScan(String _layerName, int _yMin, int _yMax)
+    /**
+     * Scan the world column by column (on the main thread, a few milliseconds per tick)
+     * and save the result as map_<layer>.png in the plugin folder.
+     *
+     * @return false if the scan could not start
+     */
+    public boolean startScan(String _layerName, int _yMin, int _yMax)
     {
         int width = m_maxX - m_minX;
         int height = m_maxZ - m_minZ;
 
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         World world = Bukkit.getWorld("world");
+        if (world == null || s_scanning)
+        {
+            Logger.getLogger("Fireland").warning("Cannot start map scan: world missing or a scan is already running.");
+            return false;
+        }
+        s_scanning = true;
 
         Logger.getLogger("Fireland").info("Starting async map scan for layer: " + _layerName);
 
         new BukkitRunnable()
         {
             private int m_currentX = m_minX;
-            private int m_speed = 500;
+            // Temps maximum passé par tick, pour ne pas bloquer le serveur
+            private final long m_tickBudgetMillis = 30;
 
             @Override
             public void run()
             {
                 long start = System.currentTimeMillis();
 
-                for (int i = 0; i < 20; i++)
+                while (System.currentTimeMillis() - start < m_tickBudgetMillis)
                 {
                     if (m_currentX >= m_maxX)
                     {
@@ -55,24 +69,20 @@ public class AsyncMapScanner
 
                     for (int z = m_minZ; z < m_maxZ; z++)
                     {
-                        renderer.drawBlockPixel(image, m_currentX, z, world, m_minX, m_minZ, _yMax, _yMin);
+                        // On ne génère pas les chunks qui n'existent pas encore
+                        if (world.isChunkGenerated(m_currentX >> 4, z >> 4))
+                        {
+                            renderer.drawBlockPixel(image, m_currentX, z, world, m_minX, m_minZ, _yMax, _yMin);
+                        }
                     }
                     m_currentX++;
-                }
-
-                if (System.currentTimeMillis() - start > 40)
-                {
-                    m_speed = Math.max(50, m_speed - 50);
-                }
-                else if (System.currentTimeMillis() - start < 10)
-                {
-                    m_speed = Math.min(1000, m_speed + 50);
                 }
             }
 
             private void finish()
             {
                 this.cancel();
+                s_scanning = false;
                 new Thread(() ->
                 {
                     try
@@ -88,5 +98,21 @@ public class AsyncMapScanner
                 }).start();
             }
         }.runTaskTimer(m_fireland, 0L, 1L);
+        return true;
+    }
+
+    public static boolean isScanning()
+    {
+        return s_scanning;
+    }
+
+    public int getMinX()
+    {
+        return m_minX;
+    }
+
+    public int getMinZ()
+    {
+        return m_minZ;
     }
 }

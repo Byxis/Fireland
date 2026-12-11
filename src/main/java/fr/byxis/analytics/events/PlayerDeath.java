@@ -7,7 +7,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 
-import java.sql.Date;
+import java.sql.Timestamp;
 
 public class PlayerDeath implements Listener
 {
@@ -25,20 +25,18 @@ public class PlayerDeath implements Listener
                 _event.getEntity().getUniqueId(),
                 _event.getEntity().getLocation(),
                 fr.byxis.analytics.LogType.PLAYER_DEATH,
-                new Date(System.currentTimeMillis())
+                new Timestamp(System.currentTimeMillis())
         );
         m_dataCollector.logEvent(deathEntry);
 
-        if (_event.getEntity().getKiller() != null
-                && _event.getEntity().getLastDamageCause() != null
-                && _event.getEntity().getLastDamageCause().getEntity() instanceof Player _killer
-                && _killer.getUniqueId() != _event.getEntity().getUniqueId())
+        Player killer = _event.getEntity().getKiller();
+        if (killer != null && !killer.getUniqueId().equals(_event.getEntity().getUniqueId()))
         {
             LogEntry killEntry = new LogEntry(
-                    _event.getEntity().getKiller().getUniqueId(),
-                    _event.getEntity().getKiller().getLocation(),
+                    killer.getUniqueId(),
+                    killer.getLocation(),
                     fr.byxis.analytics.LogType.PLAYER_KILL,
-                    new Date(System.currentTimeMillis())
+                    new Timestamp(System.currentTimeMillis())
             );
             m_dataCollector.logEvent(killEntry);
         }

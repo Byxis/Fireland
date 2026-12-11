@@ -1,29 +1,42 @@
-# Container for MariaDB, which is the db used in Fireland
+# Serveur de test local : docker compose up --build
+# Voir docker/README.md avant le premier lancement.
 services:
-  mariadb:
-    image: mariadb:latest
-    container_name: MariaDB
+  db:
+    image: mariadb:11
     environment:
-      MARIADB_ROOT_PASSWORD: pass # To replace with desired password
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: fireland
+      MARIADB_USER: fireland
+      MARIADB_PASSWORD: fireland
+    volumes:
+      - db-data:/var/lib/mysql
     ports:
       - "3306:3306"
-    volumes:
-      - mariadb_data:/var/lib/mysql
-    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
-  phpmyadmin:
-    image: phpmyadmin/phpmyadmin
-    container_name: mon-phpmyadmin
-    links:
-      - mariadb:db
-    ports:
-      - "8080:80"
-    environment:
-      PMA_HOST: db
-      PMA_PORT: 3306
+  server:
+    build: .
     depends_on:
-      - mariadb
-    restart: unless-stopped
+      db:
+        condition: service_healthy
+    environment:
+      # Mettre EULA=TRUE dans un fichier .env pour accepter l'EULA de Minecraft
+      EULA: ${EULA:-FALSE}
+    ports:
+      - "25565:25565"
+    volumes:
+      - server-data:/data
+      # Plugins dont Fireland dépend (Vault, ProtocolLib, WorldGuard, WorldEdit, WGRegionEvents...)
+      - ./docker/plugins:/plugins-deps:ro
+    # Copie les plugins de docker/plugins en plus de Fireland
+    entrypoint: ["/bin/sh", "-c", "cp -n /plugins-deps/*.jar /plugins/ 2>/dev/null; exec /start"]
+    stdin_open: true
+    tty: true
 
 volumes:
-  mariadb_data:
+  db-data:
+  server-data:

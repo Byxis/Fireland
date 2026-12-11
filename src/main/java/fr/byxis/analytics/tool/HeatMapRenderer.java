@@ -52,10 +52,14 @@ public class HeatMapRenderer
 
     // --- PARTIE 2 : Génération de la Heatmap ---
 
-    public void generateHeatmap(File baseImageFile, List<LogEntry> data, File outputFile) throws IOException
+    public void generateHeatmap(File baseImageFile, List<LogEntry> data, File outputFile, int minX, int minZ) throws IOException
     {
         // 1. Charger l'image de fond
         BufferedImage base = ImageIO.read(baseImageFile);
+        if (base == null)
+        {
+            throw new IOException("Unreadable base image: " + baseImageFile.getAbsolutePath());
+        }
         int width = base.getWidth();
         int height = base.getHeight();
 
@@ -76,12 +80,9 @@ public class HeatMapRenderer
 
         for (LogEntry entry : data)
         {
-            /*
-            // Conversion Coord MC -> Pixel (A ajuster selon ton mapping)
-            // Supposons ici que l'image fait exactement la taille de la zone minX->maxX
-            // Tu devras passer minX/minZ en paramètre
-            int px = entry.getDate().g - (-2000); // Exemple hardcodé
-            int py = entry.z - (-2000);
+            // Conversion Coord MC -> Pixel : l'image fait exactement la taille de la zone minX->maxX
+            int px = entry.getLocation().getBlockX() - minX;
+            int py = entry.getLocation().getBlockZ() - minZ;
 
             if (px >= 0 && px < width && py >= 0 && py < height)
             {
@@ -95,7 +96,6 @@ public class HeatMapRenderer
                 g2d.setPaint(p);
                 g2d.fillOval((int) (px - radius), (int) (py - radius), (int) (radius * 2), (int) (radius * 2));
             }
-             */
         }
         g2d.dispose();
 

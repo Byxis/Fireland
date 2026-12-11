@@ -28,7 +28,7 @@ public class ChestOpeningEvent implements Listener
                 _event.getLooter().getUniqueId(),
                 _event.getLooter().getLocation(),
                 type,
-                new java.sql.Date(System.currentTimeMillis())
+                new java.sql.Timestamp(System.currentTimeMillis())
         );
 
         m_dataCollector.logEvent(entry);

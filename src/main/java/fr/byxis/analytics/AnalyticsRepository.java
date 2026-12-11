@@ -42,6 +42,11 @@ public class AnalyticsRepository
     private static final String INSERT_ENTRY =
             "INSERT INTO analytics_logs (uuid, world, x, y, z, type, date) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
+    private static final Map<String, LogType> RENAMED_TYPES = Map.of(
+            "OPEN_DOMESTIQUE", LogType.OPEN_DOMESTIC,
+            "OPEN_MILITAIRE", LogType.OPEN_MILITARY,
+            "OPEN_ARTIFICIER", LogType.OPEN_PYROTECHNICS);
+
     private final DbConnection m_connection;
 
     /**
@@ -55,8 +60,10 @@ public class AnalyticsRepository
     }
 
     /**
-     * Create the analytics_logs table if needed, and migrate its date column from DATE to DATETIME.
-     * The first versions of the table only stored the day of each event.
+     * Create the analytics_logs table if needed and bring existing data up to date.
+     * The date column moves from DATE to DATETIME, because the first versions of the table only stored the day
+     * of each event. Rows stored under the former French type names get the English names.
+     * Both migrations do nothing once applied, so this runs safely on every start.
      */
     public void initTable()
     {
@@ -69,10 +76,28 @@ public class AnalyticsRepository
                 stmt.executeUpdate("ALTER TABLE analytics_logs MODIFY date DATETIME NOT NULL");
                 LOGGER.info("Migrated analytics_logs.date from DATE to DATETIME.");
             }
+            renameStoredTypes(conn);
         }
         catch (SQLException e)
         {
             LOGGER.log(Level.SEVERE, "Could not create the analytics_logs table", e);
+        }
+    }
+
+    private static void renameStoredTypes(Connection _conn) throws SQLException
+    {
+        try (PreparedStatement ps = _conn.prepareStatement("UPDATE analytics_logs SET type = ? WHERE type = ?"))
+        {
+            for (Map.Entry<String, LogType> rename : RENAMED_TYPES.entrySet())
+            {
+                ps.setString(1, rename.getValue().name());
+                ps.setString(2, rename.getKey());
+                int updated = ps.executeUpdate();
+                if (updated > 0 && LOGGER.isLoggable(Level.INFO))
+                {
+                    LOGGER.info("Renamed " + updated + " analytics_logs rows from " + rename.getKey() + " to " + rename.getValue().name() + ".");
+                }
+            }
         }
     }
 

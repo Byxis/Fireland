@@ -9,16 +9,18 @@ import java.util.Set;
 
 /**
  * The kinds of events tracked by the analytics.
- * The enum names are stored in the database, so renaming a constant orphans its stored rows.
+ * The enum names are stored in the database: renaming a constant needs a migration of the stored rows,
+ * as done by {@link AnalyticsRepository#initTable()} for the renamed types.
+ * The constructor argument is the name of the matching PhatLoots loot table, defined outside the plugin.
  */
 public enum LogType
 {
-    OPEN_DOMESTIQUE("Domestique"),
+    OPEN_DOMESTIC("Domestique"),
     OPEN_POLICE("Police"),
-    OPEN_MILITAIRE("Militaire"),
+    OPEN_MILITARY("Militaire"),
     OPEN_MEDICAL("Medical"),
     OPEN_WEAPON("weaponcabinet"),
-    OPEN_ARTIFICIER("Coffre-Artificier"),
+    OPEN_PYROTECHNICS("Coffre-Artificier"),
     OPEN_GARBAGE("garbage"),
     OPEN_TOOLBOX("caisseoutils"),
     OPEN_AMMO("caissemunition"),

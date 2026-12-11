@@ -24,9 +24,9 @@ RUN mkdir -p /out/Fireland \
     && cp target/Fireland-*.jar /out/Fireland.jar \
     && sed -e '/^databases:/,/^[a-z]/{' \
            -e 's/^\(    type:\).*/\1 "MySQL"/' \
-           -e 's/^\(    host:\).*/\1 "db"/' \
-           -e 's/^\(    user:\).*/\1 "fireland"/' \
-           -e 's/^\(    pass:\).*/\1 "fireland"/' \
+           -e 's/^\(    host:\).*/\1 "mariadb"/' \
+           -e 's/^\(    user:\).*/\1 "root"/' \
+           -e 's/^\(    pass:\).*/\1 "pass"/' \
            -e 's/^\(    name:\).*/\1 "fireland"/' \
            -e 's/^\(    port:\).*/\1 3306/' \
            -e '}' src/main/resources/config.yml > /out/Fireland/config.yml

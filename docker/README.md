@@ -1,7 +1,7 @@
 # Tester Fireland avec Docker
 
 Le `Dockerfile` compile le plugin (Java 22) puis lance un serveur Paper 1.21.10 sur Java 25.
-`docker-compose.yml` ajoute une base MariaDB 11 déjà configurée pour le plugin.
+`docker-compose.yml` garde MariaDB et phpMyAdmin, et ajoute le service `server`. La base `fireland` est créée au premier démarrage d'un volume vide (sinon la créer dans phpMyAdmin).
 
 ## Avant le premier lancement
 
@@ -17,7 +17,7 @@ docker compose up --build
 ```
 
 - Serveur : `localhost:25565`
-- Base de données : `localhost:3306`, base/utilisateur/mot de passe `fireland`
+- Base de données : `localhost:3306` (root / pass), phpMyAdmin sur `localhost:8080`
 - Console du serveur : `docker compose attach server` (Ctrl+P puis Ctrl+Q pour sortir)
 
 Les heatmaps générées par `/stats` sont dans `/data/plugins/Fireland/` du conteneur :

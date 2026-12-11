@@ -19,19 +19,22 @@ public class AnalyticsManager
     private static final Logger LOGGER = Logger.getLogger("Fireland");
 
     private final Fireland m_main;
+    private final AnalyticsRepository m_repository;
     private final DataCollector m_dataCollector;
     private final AsyncMapScanner m_mapScanner;
     private final HeatMapRenderer m_heatMapRenderer;
 
     /**
-     * Create the analytics components. The analytics_logs table is created here if needed.
+     * Create the analytics components. The analytics_logs table is created and migrated here if needed.
      *
      * @param _main the plugin
      */
     public AnalyticsManager(Fireland _main)
     {
         this.m_main = _main;
-        this.m_dataCollector = new DataCollector(_main, _main.getDatabaseManager());
+        this.m_repository = new AnalyticsRepository(_main.getDatabaseManager().getFirelandConnection());
+        this.m_repository.initTable();
+        this.m_dataCollector = new DataCollector(_main, m_repository);
         this.m_mapScanner = new AsyncMapScanner(_main);
         this.m_heatMapRenderer = new HeatMapRenderer();
     }
@@ -62,6 +65,16 @@ public class AnalyticsManager
     public void close()
     {
         m_dataCollector.flushToDB();
+    }
+
+    /**
+     * Get the repository that reads and writes the stored events.
+     *
+     * @return the analytics repository
+     */
+    public AnalyticsRepository getRepository()
+    {
+        return m_repository;
     }
 
     /**

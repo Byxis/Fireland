@@ -1,6 +1,7 @@
 package fr.byxis.analytics.command;
 
 import fr.byxis.analytics.AnalyticsManager;
+import fr.byxis.analytics.AnalyticsRepository;
 import fr.byxis.analytics.DataCollector;
 import fr.byxis.analytics.LogEntry;
 import fr.byxis.analytics.LogType;
@@ -42,6 +43,7 @@ public class StatsCommand implements CommandExecutor, TabCompleter
 
     private final Fireland m_main;
     private final DataCollector m_dataCollector;
+    private final AnalyticsRepository m_repository;
     private final AsyncMapScanner m_mapScanner;
     private final HeatMapRenderer m_heatMapRenderer;
 
@@ -55,6 +57,7 @@ public class StatsCommand implements CommandExecutor, TabCompleter
     {
         this.m_main = _main;
         this.m_dataCollector = _analytics.getDataCollector();
+        this.m_repository = _analytics.getRepository();
         this.m_mapScanner = _analytics.getMapScanner();
         this.m_heatMapRenderer = _analytics.getHeatMapRenderer();
     }
@@ -104,7 +107,7 @@ public class StatsCommand implements CommandExecutor, TabCompleter
 
         Bukkit.getScheduler().runTaskAsynchronously(m_main, () ->
         {
-            Map<LogType, Integer> counts = m_dataCollector.countByType(days);
+            Map<LogType, Integer> counts = m_repository.countByType(days);
             Bukkit.getScheduler().runTask(m_main, () -> sendCounts(_sender, counts, days));
         });
     }
@@ -192,7 +195,7 @@ public class StatsCommand implements CommandExecutor, TabCompleter
 
     private String renderHeatmap(File _base, File _output, Set<LogType> _types, int _days)
     {
-        List<LogEntry> entries = m_dataCollector.loadEntries(WORLD, _types, _days);
+        List<LogEntry> entries = m_repository.loadEntries(WORLD, _types, _days);
         int pointCount = entries.size();
         try
         {

@@ -119,31 +119,26 @@ public class AnalyticsRepository
     {
         try (Connection conn = m_connection.getConnection())
         {
-            insertInTransaction(conn, _entries);
-        }
-    }
-
-    private static void insertInTransaction(Connection _conn, List<LogEntry> _entries) throws SQLException
-    {
-        _conn.setAutoCommit(false);
-        try (PreparedStatement ps = _conn.prepareStatement(INSERT_ENTRY))
-        {
-            for (LogEntry entry : _entries)
+            conn.setAutoCommit(false);
+            try (PreparedStatement ps = conn.prepareStatement(INSERT_ENTRY))
             {
-                bindEntry(ps, entry);
-                ps.addBatch();
+                for (LogEntry entry : _entries)
+                {
+                    bindEntry(ps, entry);
+                    ps.addBatch();
+                }
+                ps.executeBatch();
+                conn.commit();
             }
-            ps.executeBatch();
-            _conn.commit();
-        }
-        catch (SQLException e)
-        {
-            _conn.rollback();
-            throw e;
-        }
-        finally
-        {
-            _conn.setAutoCommit(true);
+            catch (SQLException e)
+            {
+                conn.rollback();
+                throw e;
+            }
+            finally
+            {
+                conn.setAutoCommit(true);
+            }
         }
     }
 
@@ -173,8 +168,12 @@ public class AnalyticsRepository
             return new ArrayList<>();
         }
 
+        String placeholders = String.join(", ", Collections.nCopies(_types.size(), "?"));
+        String sql = "SELECT uuid, x, y, z, type, date FROM analytics_logs WHERE world = ? AND type IN (" + placeholders + ")"
+                + (_days > 0 ? " AND date >= ?" : "");
+
         try (Connection conn = m_connection.getConnection();
-                PreparedStatement ps = conn.prepareStatement(buildLoadQuery(_types.size(), _days > 0)))
+                PreparedStatement ps = conn.prepareStatement(sql))
         {
             bindLoadParameters(ps, _world, _types, _days);
             try (ResultSet rs = ps.executeQuery())
@@ -189,13 +188,6 @@ public class AnalyticsRepository
         }
     }
 
-    private static String buildLoadQuery(int _typeCount, boolean _isLimitedInTime)
-    {
-        String placeholders = String.join(", ", Collections.nCopies(_typeCount, "?"));
-        String query = "SELECT uuid, x, y, z, type, date FROM analytics_logs WHERE world = ? AND type IN (" + placeholders + ")";
-        return _isLimitedInTime ? query + " AND date >= ?" : query;
-    }
-
     private static void bindLoadParameters(PreparedStatement _ps, String _world, Set<LogType> _types, int _days)
             throws SQLException
     {
@@ -207,7 +199,7 @@ public class AnalyticsRepository
         }
         if (_days > 0)
         {
-            _ps.setTimestamp(index, since(_days));
+            _ps.setTimestamp(index, new Timestamp(System.currentTimeMillis() - _days * DAY_MILLIS));
         }
     }
 
@@ -243,7 +235,7 @@ public class AnalyticsRepository
         {
             if (_days > 0)
             {
-                ps.setTimestamp(1, since(_days));
+                ps.setTimestamp(1, new Timestamp(System.currentTimeMillis() - _days * DAY_MILLIS));
             }
             try (ResultSet rs = ps.executeQuery())
             {
@@ -259,10 +251,5 @@ public class AnalyticsRepository
             LOGGER.log(Level.SEVERE, "Could not count analytics data", e);
         }
         return counts;
-    }
-
-    private static Timestamp since(int _days)
-    {
-        return new Timestamp(System.currentTimeMillis() - _days * DAY_MILLIS);
     }
 }

@@ -1,151 +1,182 @@
 package fr.byxis.analytics.tool;
 
 import fr.byxis.analytics.LogEntry;
-import org.bukkit.Material;
-import org.bukkit.World;
-import org.bukkit.block.Block;
-
-import javax.imageio.ImageIO;
-import java.awt.*;
+import java.awt.AlphaComposite;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.RadialGradientPaint;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import javax.imageio.ImageIO;
+import org.bukkit.Material;
+import org.bukkit.World;
 
+/**
+ * Draw the map pixels of the world scan, and the heatmaps of analytics events over a scanned map.
+ *
+ * <p>A heatmap is built in three steps. Each event adds a small, very transparent white blur to a layer,
+ * so the opacity of a pixel grows with the number of events around it. That opacity is then turned into
+ * a colour, from blue for few events to red for many. Finally the coloured layer is blended over the map.</p>
+ */
 public class HeatMapRenderer
 {
-    private Color getBlockColor(Material mat)
+    private static final Map<Material, Color> EXACT_COLORS = new EnumMap<>(Map.of(
+            Material.WATER, new Color(64, 64, 255),
+            Material.LAVA, new Color(255, 100, 0),
+            Material.SNOW, Color.WHITE,
+            Material.SNOW_BLOCK, Color.WHITE));
+    private static final List<Map.Entry<String, Color>> NAME_COLORS = List.of(
+            Map.entry("GRASS", new Color(100, 160, 60)),
+            Map.entry("SAND", new Color(240, 240, 180)),
+            Map.entry("STONE", new Color(120, 120, 120)),
+            Map.entry("DEEPSLATE", new Color(120, 120, 120)),
+            Map.entry("LEAVES", new Color(40, 100, 20)));
+    private static final Color DEFAULT_COLOR = new Color(50, 50, 50);
+
+    private static final float POINT_RADIUS = 15.0f;
+    private static final float POINT_OPACITY = 0.1f;
+    private static final float[] POINT_FRACTIONS = {0.0f, 1.0f};
+    private static final Color[] POINT_COLORS = {new Color(1.0f, 1.0f, 1.0f, POINT_OPACITY), new Color(1.0f, 1.0f, 1.0f, 0.0f)};
+    private static final float OVERLAY_OPACITY = 0.7f;
+    private static final int MAX_HEAT_ALPHA = 200;
+    private static final float COLDEST_HUE = 0.7f;
+
+    /**
+     * Colour one pixel of the map with the highest block found in a column of the world.
+     * A column with no block between the two heights is drawn black.
+     *
+     * @param _image the map image
+     * @param _x     the X coordinate of the column in the world
+     * @param _z     the Z coordinate of the column in the world
+     * @param _world the scanned world
+     * @param _minX  the X coordinate drawn at the left edge of the image
+     * @param _minZ  the Z coordinate drawn at the top edge of the image
+     * @param _yMax  the height where the search starts, going down
+     * @param _yMin  the lowest height searched
+     */
+    public void drawBlockPixel(BufferedImage _image, int _x, int _z, World _world, int _minX, int _minZ, int _yMax, int _yMin)
     {
-        if (mat == Material.WATER) return new Color(64, 64, 255);
-        if (mat == Material.LAVA) return new Color(255, 100, 0);
-        if (mat.name().contains("GRASS")) return new Color(100, 160, 60);
-        if (mat.name().contains("SAND")) return new Color(240, 240, 180);
-        if (mat.name().contains("STONE") || mat.name().contains("DEEPSLATE")) return new Color(120, 120, 120);
-        if (mat.name().contains("LEAVES")) return new Color(40, 100, 20);
-        if (mat == Material.SNOW || mat == Material.SNOW_BLOCK) return Color.WHITE;
-        return new Color(50, 50, 50); // Couleur par défaut (Gris foncé)
+        int px = _x - _minX;
+        int py = _z - _minZ;
+        if (px < 0 || py < 0 || px >= _image.getWidth() || py >= _image.getHeight())
+        {
+            return;
+        }
+
+        Material surface = findSurface(_world, _x, _z, _yMax, _yMin);
+        Color color = surface == null ? Color.BLACK : getBlockColor(surface);
+        _image.setRGB(px, py, color.getRGB());
     }
 
-    // Cette méthode doit être appelée bout par bout (voir section suivante)
-    public void drawBlockPixel(BufferedImage img, int x, int z, World world, int minX, int minZ, int yMax, int yMin)
+    private static Material findSurface(World _world, int _x, int _z, int _yMax, int _yMin)
     {
-        // Conversion coordonnées monde -> pixel image
-        int px = x - minX;
-        int py = z - minZ;
-
-        if (px < 0 || py < 0 || px >= img.getWidth() || py >= img.getHeight()) return;
-
-        // Trouver le bloc le plus haut visible à cette coordonnée
-        // On part du haut et on descend
-        for (int y = yMax; y >= yMin; y--)
+        for (int y = _yMax; y >= _yMin; y--)
         {
-            Block b = world.getBlockAt(x, y, z);
-            if (b.getType() != Material.AIR && b.getType() != Material.CAVE_AIR)
+            Material material = _world.getType(_x, y, _z);
+            if (material != Material.AIR && material != Material.CAVE_AIR)
             {
-                img.setRGB(px, py, getBlockColor(b.getType()).getRGB());
-                return; // On a trouvé le sol, on arrête
+                return material;
             }
         }
-        // Si vide (trou jusqu'au fond)
-        img.setRGB(px, py, Color.BLACK.getRGB());
+        return null;
     }
 
-    // --- PARTIE 2 : Génération de la Heatmap ---
-
-    public void generateHeatmap(File baseImageFile, List<LogEntry> data, File outputFile) throws IOException
+    private static Color getBlockColor(Material _material)
     {
-        // 1. Charger l'image de fond
-        BufferedImage base = ImageIO.read(baseImageFile);
-        int width = base.getWidth();
-        int height = base.getHeight();
-
-        // 2. Créer un calque transparent pour la chaleur
-        BufferedImage heatLayer = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g2d = heatLayer.createGraphics();
-
-        // Configurer le mélangeur pour que les couleurs s'additionnent
-        // "Composite" normal suffit si on joue sur l'alpha (transparence)
-
-        // 3. Dessiner les points "chauds"
-        // Astuce : On dessine des cercles flous très transparents
-        float radius = 15.0f; // Rayon du point de chaleur
-        float intensity = 0.1f; // Opacité par joueur (10% par passage)
-
-        // Couleur du "point" (Blanc avec transparence)
-        Color pointColor = new Color(1.0f, 1.0f, 1.0f, intensity);
-
-        for (LogEntry entry : data)
+        Color exact = EXACT_COLORS.get(_material);
+        if (exact != null)
         {
-            /*
-            // Conversion Coord MC -> Pixel (A ajuster selon ton mapping)
-            // Supposons ici que l'image fait exactement la taille de la zone minX->maxX
-            // Tu devras passer minX/minZ en paramètre
-            int px = entry.getDate().g - (-2000); // Exemple hardcodé
-            int py = entry.z - (-2000);
-
-            if (px >= 0 && px < width && py >= 0 && py < height)
-            {
-                // On utilise un dégradé radial pour simuler le "Flou"
-                RadialGradientPaint p = new RadialGradientPaint(
-                        new Point(px, py),
-                        radius,
-                        new float[]{0.0f, 1.0f},
-                        new Color[]{pointColor, new Color(1f, 1f, 1f, 0f)} // Blanc -> Transparent
-                );
-                g2d.setPaint(p);
-                g2d.fillOval((int) (px - radius), (int) (py - radius), (int) (radius * 2), (int) (radius * 2));
-            }
-             */
+            return exact;
         }
-        g2d.dispose();
-
-        // 4. Colorisation (Fausse couleur)
-        // Pour l'instant "heatLayer" est en niveaux de blanc transparent.
-        // On va convertir l'intensité (Alpha) en couleur (Bleu -> Rouge)
-        BufferedImage finalOverlay = colorizeHeatmap(heatLayer);
-
-        // 5. Fusionner avec le fond
-        Graphics2D gFinal = base.createGraphics();
-        gFinal.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.7f)); // Transparence globale
-        gFinal.drawImage(finalOverlay, 0, 0, null);
-        gFinal.dispose();
-
-        // 6. Sauvegarder
-        ImageIO.write(base, "png", outputFile);
+        String name = _material.name();
+        for (Map.Entry<String, Color> rule : NAME_COLORS)
+        {
+            if (name.contains(rule.getKey()))
+            {
+                return rule.getValue();
+            }
+        }
+        return DEFAULT_COLOR;
     }
 
-    // Convertit le calque Blanc/Transparent en Bleu/Rouge
-    private BufferedImage colorizeHeatmap(BufferedImage grayscale)
+    /**
+     * Draw the events over a scanned map and save the result.
+     *
+     * @param _baseImageFile the scanned map, as written by {@link AsyncMapScanner}
+     * @param _entries       the events to draw
+     * @param _outputFile    where the heatmap PNG is written
+     * @param _minX          the X coordinate drawn at the left edge of the map
+     * @param _minZ          the Z coordinate drawn at the top edge of the map
+     * @throws IOException if the map cannot be read or the heatmap cannot be written
+     */
+    public void generateHeatmap(File _baseImageFile, List<LogEntry> _entries, File _outputFile, int _minX, int _minZ)
+            throws IOException
     {
-        int w = grayscale.getWidth();
-        int h = grayscale.getHeight();
-        BufferedImage colorized = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
-
-        for (int x = 0; x < w; x++)
+        BufferedImage base = ImageIO.read(_baseImageFile);
+        if (base == null)
         {
-            for (int y = 0; y < h; y++)
+            throw new IOException("Unreadable base image: " + _baseImageFile.getAbsolutePath());
+        }
+
+        BufferedImage heatLayer = new BufferedImage(base.getWidth(), base.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        drawHeatPoints(heatLayer, _entries, _minX, _minZ);
+        blend(base, colorize(heatLayer));
+        ImageIO.write(base, "png", _outputFile);
+    }
+
+    private static void drawHeatPoints(BufferedImage _layer, List<LogEntry> _entries, int _minX, int _minZ)
+    {
+        Graphics2D graphics = _layer.createGraphics();
+        int size = (int) (POINT_RADIUS * 2);
+        for (LogEntry entry : _entries)
+        {
+            int px = entry.getBlockX() - _minX;
+            int py = entry.getBlockZ() - _minZ;
+            if (px >= 0 && px < _layer.getWidth() && py >= 0 && py < _layer.getHeight())
             {
-                int argb = grayscale.getRGB(x, y);
-                int alpha = (argb >> 24) & 0xFF; // On récupère l'opacité accumulée
+                graphics.setPaint(new RadialGradientPaint(px, py, POINT_RADIUS, POINT_FRACTIONS, POINT_COLORS));
+                graphics.fillOval((int) (px - POINT_RADIUS), (int) (py - POINT_RADIUS), size, size);
+            }
+        }
+        graphics.dispose();
+    }
 
-                if (alpha == 0) continue; // Pas de chaleur ici
-
-                // Créer la couleur selon l'intensité (Heatmap Gradient)
-                // Alpha 0 -> Bleu, Alpha 128 -> Vert, Alpha 255 -> Rouge
-                Color c = getHeatColor(alpha);
-
-                // On remet une opacité fixe pour l'affichage (ex: 80%)
-                // ou on garde l'alpha calculé pour que les zones froides soient transparentes
-                colorized.setRGB(x, y, new Color(c.getRed(), c.getGreen(), c.getBlue(), Math.min(200, alpha * 2)).getRGB());
+    private static BufferedImage colorize(BufferedImage _heatLayer)
+    {
+        int width = _heatLayer.getWidth();
+        int height = _heatLayer.getHeight();
+        BufferedImage colorized = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        for (int x = 0; x < width; x++)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                int heat = _heatLayer.getRGB(x, y) >>> 24;
+                if (heat > 0)
+                {
+                    colorized.setRGB(x, y, heatColor(heat));
+                }
             }
         }
         return colorized;
     }
 
-    private Color getHeatColor(int intensity)
+    private static int heatColor(int _heat)
     {
-        // Simple dégradé Bleu -> Vert -> Rouge -> Blanc
-        float val = intensity / 255.0f;
-        return Color.getHSBColor((1.0f - val) * 0.7f, 1.0f, 1.0f); // HSB trick
+        float hue = (1.0f - _heat / 255.0f) * COLDEST_HUE;
+        int rgb = Color.HSBtoRGB(hue, 1.0f, 1.0f) & 0x00FFFFFF;
+        int alpha = Math.min(MAX_HEAT_ALPHA, _heat * 2);
+        return alpha << 24 | rgb;
+    }
+
+    private static void blend(BufferedImage _base, BufferedImage _overlay)
+    {
+        Graphics2D graphics = _base.createGraphics();
+        graphics.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, OVERLAY_OPACITY));
+        graphics.drawImage(_overlay, 0, 0, null);
+        graphics.dispose();
     }
 }

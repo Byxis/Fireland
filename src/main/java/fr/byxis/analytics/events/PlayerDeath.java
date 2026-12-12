@@ -2,45 +2,45 @@ package fr.byxis.analytics.events;
 
 import fr.byxis.analytics.DataCollector;
 import fr.byxis.analytics.LogEntry;
+import fr.byxis.analytics.LogType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 
-import java.sql.Date;
-
+/**
+ * Record player deaths, and the kill of the player who caused them.
+ */
 public class PlayerDeath implements Listener
 {
-    private DataCollector m_dataCollector;
+    private final DataCollector m_dataCollector;
 
+    /**
+     * Create the listener.
+     *
+     * @param _dataCollector where the events are recorded
+     */
     public PlayerDeath(DataCollector _dataCollector)
     {
         this.m_dataCollector = _dataCollector;
     }
 
+    /**
+     * Record a death at the victim's location and, when another player killed them,
+     * a kill at the killer's location.
+     *
+     * @param _event the death event
+     */
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent _event)
     {
-        LogEntry deathEntry = new LogEntry(
-                _event.getEntity().getUniqueId(),
-                _event.getEntity().getLocation(),
-                fr.byxis.analytics.LogType.PLAYER_DEATH,
-                new Date(System.currentTimeMillis())
-        );
-        m_dataCollector.logEvent(deathEntry);
+        Player victim = _event.getEntity();
+        m_dataCollector.logEvent(LogEntry.forPlayer(victim, LogType.PLAYER_DEATH));
 
-        if (_event.getEntity().getKiller() != null
-                && _event.getEntity().getLastDamageCause() != null
-                && _event.getEntity().getLastDamageCause().getEntity() instanceof Player _killer
-                && _killer.getUniqueId() != _event.getEntity().getUniqueId())
+        Player killer = victim.getKiller();
+        if (killer != null && !killer.getUniqueId().equals(victim.getUniqueId()))
         {
-            LogEntry killEntry = new LogEntry(
-                    _event.getEntity().getKiller().getUniqueId(),
-                    _event.getEntity().getKiller().getLocation(),
-                    fr.byxis.analytics.LogType.PLAYER_KILL,
-                    new Date(System.currentTimeMillis())
-            );
-            m_dataCollector.logEvent(killEntry);
+            m_dataCollector.logEvent(LogEntry.forPlayer(killer, LogType.PLAYER_KILL));
         }
     }
 }

@@ -8,6 +8,8 @@ import static fr.byxis.player.packet.PacketFunctions.sendWorldBorderWarningDista
 
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
+import fr.byxis.analytics.AnalyticsManager;
+import fr.byxis.analytics.command.StatsCommand;
 import fr.byxis.command.*;
 import fr.byxis.db.DatabaseManager;
 import fr.byxis.event.*;
@@ -83,6 +85,7 @@ public class Fireland extends JavaPlugin
     private PlayerAddonsEnabler playerAddonsEnabler;
 
     private DiscretionManager discretionManager;
+    private AnalyticsManager analyticsManager;
 
     @SuppressWarnings("ConstantConditions")
     public void enableCommand()
@@ -117,6 +120,10 @@ public class Fireland extends JavaPlugin
 
         getCommand("essaim").setExecutor(new EssaimCommandManager(this, this.essaimManager));
         getCommand("essaim").setTabCompleter(new EssaimCommandCompleter(this));
+
+        StatsCommand statsCommand = new StatsCommand(this, analyticsManager);
+        getCommand("stats").setExecutor(statsCommand);
+        getCommand("stats").setTabCompleter(statsCommand);
     }
 
     private void enableEvent()
@@ -155,6 +162,7 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new InGameUtilities(this), this);
         getServer().getPluginManager().registerEvents(new StorageEvent(this), this);
         zoneManager.registerEvents();
+        analyticsManager.registerEvents();
     }
 
     public void onEnable()
@@ -183,6 +191,7 @@ public class Fireland extends JavaPlugin
         bunkerManager = new BunkerManager(this);
         permissionUtilities = new PermissionUtilities(this);
         playerAddonsEnabler = new PlayerAddonsEnabler(this);
+        analyticsManager = new AnalyticsManager(this);
         final AmbientSound ambientSoundClass;
 
         final Thirst thirst = null;
@@ -471,6 +480,10 @@ public class Fireland extends JavaPlugin
         }
         saveAll(this);
         hashMapManager.saveBooster();
+        if (analyticsManager != null)
+        {
+            analyticsManager.close();
+        }
         getLogger().info(Ansi.ansi().fg(Ansi.Color.RED).toString() + "================================");
         getLogger().info(" ");
         getLogger().info(" ");
@@ -666,6 +679,11 @@ public class Fireland extends JavaPlugin
     public DiscretionManager getDiscretionManager()
     {
         return discretionManager;
+    }
+
+    public AnalyticsManager getAnalyticsManager()
+    {
+        return analyticsManager;
     }
 
 }

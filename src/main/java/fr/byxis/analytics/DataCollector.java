@@ -1,89 +1,108 @@
 package fr.byxis.analytics;
 
-import fr.byxis.db.DatabaseManager;
-import fr.byxis.db.DbConnection;
-import fr.byxis.db.DbCredentials;
 import fr.byxis.fireland.Fireland;
-
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.bukkit.Bukkit;
 
+/**
+ * Buffer the analytics events in memory and save them in batches through the {@link AnalyticsRepository}.
+ * Events are added from the game thread and written by {@link #flushToDB()}.
+ */
 public class DataCollector
 {
-    private final ConcurrentLinkedQueue<LogEntry> m_buffer = new ConcurrentLinkedQueue<>();
-    private DbConnection m_connection;
+    private static final Logger LOGGER = Logger.getLogger("Fireland");
 
-    public DataCollector(Fireland _fireland, DatabaseManager _databaseManager)
+    private final Queue<LogEntry> m_buffer = new ConcurrentLinkedQueue<>();
+    private final Fireland m_fireland;
+    private final AnalyticsRepository m_repository;
+
+    /**
+     * Create the collector.
+     *
+     * @param _fireland   the plugin, used to schedule asynchronous flushes
+     * @param _repository where the buffered events are saved
+     */
+    public DataCollector(Fireland _fireland, AnalyticsRepository _repository)
     {
-        DbCredentials creds = new DbCredentials(
-                _fireland.getConfig().getString("databases.fireland.type"),
-                _fireland.getConfig().getString("databases.fireland.host"),
-                _fireland.getConfig().getString("databases.fireland.user"),
-                _fireland.getConfig().getString("databases.fireland.pass"),
-                _fireland.getConfig().getString("databases.fireland.name"),
-                _fireland.getConfig().getInt("databases.fireland.port")
-        );
-        m_connection = _databaseManager.getOrCreate(creds);
-        initTable();
+        this.m_fireland = _fireland;
+        this.m_repository = _repository;
     }
 
-    public void initTable()
+    /**
+     * Write every buffered entry to the database.
+     * Blocking call: from the game, use {@link #flushAsync()} instead.
+     * If the insert fails, the entries are put back in the buffer for the next flush.
+     */
+    public synchronized void flushToDB()
     {
-        try (Connection conn = m_connection.getConnection();
-                Statement stmt = conn.createStatement())
+        List<LogEntry> toSave = drainStorableEntries();
+        if (toSave.isEmpty())
         {
-            stmt.executeUpdate(
-                    "CREATE TABLE IF NOT EXISTS analytics_logs (" +
-                            "id INT AUTO_INCREMENT PRIMARY KEY," +
-                            "uuid VARCHAR(36) NOT NULL," +
-                            "world VARCHAR(32) NOT NULL," +
-                            "x DOUBLE NOT NULL," +
-                            "y DOUBLE NOT NULL," +
-                            "z DOUBLE NOT NULL," +
-                            "type VARCHAR(50) NOT NULL," +
-                            "date DATE NOT NULL" +
-                            ")"
-            );
+            return;
+        }
+
+        try
+        {
+            m_repository.insertEntries(toSave);
+            if (LOGGER.isLoggable(Level.INFO))
+            {
+                LOGGER.info("Flushed " + toSave.size() + " analytics entries to the database.");
+            }
         }
         catch (SQLException e)
         {
-            e.printStackTrace();
-        }
-    }
-
-    public void flushToDB() {
-        if (m_buffer.isEmpty()) return;
-
-        try (Connection conn = m_connection.getConnection()) {
-            conn.setAutoCommit(false);
-            PreparedStatement ps = conn.prepareStatement("INSERT INTO analytics_logs (uuid, world, x, y, z, type, date) VALUES (?, ?, ?, ?, ?, ?, ?)");
-
-            while (!m_buffer.isEmpty()) {
-                LogEntry log = m_buffer.poll();
-                ps.setString(1, log.getUuid().toString());
-                ps.setString(2, log.getLocation().getWorld().getName());
-                ps.setDouble(3, log.getLocation().getX());
-                ps.setDouble(4, log.getLocation().getY());
-                ps.setDouble(5, log.getLocation().getZ());
-                ps.setString(6, log.getType().name());
-                ps.setDate(7, log.getDate());
-                ps.addBatch();
+            m_buffer.addAll(toSave);
+            if (LOGGER.isLoggable(Level.SEVERE))
+            {
+                LOGGER.log(Level.SEVERE, "Could not flush analytics data, " + toSave.size() + " entries kept for the next flush", e);
             }
-
-            ps.executeBatch();
-            conn.commit();
-            Logger.getLogger("Fireland").info("Flushed analytics data to the database.");
-        } catch (Exception e) {
-            e.printStackTrace();
         }
     }
 
+    private List<LogEntry> drainStorableEntries()
+    {
+        List<LogEntry> entries = new ArrayList<>();
+        for (LogEntry entry = m_buffer.poll(); entry != null; entry = m_buffer.poll())
+        {
+            if (entry.isStorable())
+            {
+                entries.add(entry);
+            }
+        }
+        return entries;
+    }
+
+    /**
+     * Run {@link #flushToDB()} on an asynchronous task.
+     */
+    public void flushAsync()
+    {
+        Bukkit.getScheduler().runTaskAsynchronously(m_fireland, this::flushToDB);
+    }
+
+    /**
+     * Add an event to the buffer. It is stored at the next flush.
+     *
+     * @param _entry the event to store
+     */
     public void logEvent(LogEntry _entry)
     {
         m_buffer.add(_entry);
+    }
+
+    /**
+     * Get the number of events waiting for the next flush.
+     *
+     * @return the buffer size
+     */
+    public int getBufferSize()
+    {
+        return m_buffer.size();
     }
 }

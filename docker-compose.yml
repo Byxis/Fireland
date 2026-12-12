@@ -5,6 +5,7 @@ services:
     container_name: MariaDB
     environment:
       MARIADB_ROOT_PASSWORD: pass # To replace with desired password
+      MARIADB_DATABASE: fireland
     ports:
       - "3306:3306"
     volumes:
@@ -25,5 +26,22 @@ services:
       - mariadb
     restart: unless-stopped
 
+  server:
+    build: .
+    container_name: fireland-server
+    depends_on:
+      - mariadb
+    environment:
+      EULA: ${EULA:-FALSE}
+    ports:
+      - "25565:25565"
+    volumes:
+      - server_data:/data
+      - ./docker/plugins:/plugins-deps:ro
+    entrypoint: ["/bin/sh", "-c", "cp -n /plugins-deps/*.jar /plugins/ 2>/dev/null; exec /start"]
+    stdin_open: true
+    tty: true
+
 volumes:
   mariadb_data:
+  server_data:

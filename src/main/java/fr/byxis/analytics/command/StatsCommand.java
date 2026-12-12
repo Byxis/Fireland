@@ -26,15 +26,17 @@ import org.jetbrains.annotations.NotNull;
  *     <li>/stats count [days]: number of events per type.</li>
  *     <li>/stats scan &lt;world&gt; &lt;layer&gt; &lt;yMin&gt; &lt;yMax&gt; [x2|x4]: render the world into
  *     map_&lt;world&gt;_&lt;layer&gt;.png, with more detail when a zoom is given.</li>
+ *     <li>/stats upscale &lt;world&gt; &lt;layer&gt; &lt;x2|x4&gt;: enlarge the map into the layer
+ *     &lt;layer&gt;_x2 or &lt;layer&gt;_x4.</li>
  *     <li>/stats heatmap &lt;world&gt; &lt;layer&gt; &lt;ALL|LOOT|KILL|DEATH|type&gt; [days]: draw the events
  *     over map_&lt;world&gt;_&lt;layer&gt;.png.</li>
  * </ul>
  */
 public class StatsCommand implements CommandExecutor, TabCompleter
 {
-    private static final List<String> SUBCOMMANDS = List.of("flush", "count", "scan", "heatmap");
-    private static final Set<String> MAP_SUBCOMMANDS = Set.of("scan", "heatmap");
-    private static final List<String> LAYERS = List.of("surface");
+    private static final List<String> SUBCOMMANDS = List.of("flush", "count", "scan", "upscale", "heatmap");
+    private static final Set<String> MAP_SUBCOMMANDS = Set.of("scan", "upscale", "heatmap");
+    private static final List<String> LAYERS = List.of("surface", "surface_x2", "surface_x4");
     private static final List<String> ZOOMS = List.of("x2", "x4");
     private static final List<String> FILTER_GROUPS = List.of("ALL", "LOOT", "KILL", "DEATH");
 
@@ -73,6 +75,7 @@ public class StatsCommand implements CommandExecutor, TabCompleter
             case "flush" -> handleFlush(_sender);
             case "count" -> handleCount(_sender, _args);
             case "scan" -> m_mapCommand.handleScan(_sender, _args);
+            case "upscale" -> m_mapCommand.handleUpscale(_sender, _args);
             case "heatmap" -> m_heatmapCommand.handleHeatmap(_sender, _args);
             default -> sendUsage(_sender);
         }
@@ -84,6 +87,7 @@ public class StatsCommand implements CommandExecutor, TabCompleter
         _sender.sendMessage("§6/stats flush §7- Sauvegarde les données en attente");
         _sender.sendMessage("§6/stats count [jours] §7- Nombre d'évènements par type");
         _sender.sendMessage("§6/stats scan <monde> <calque> <yMin> <yMax> [x2|x4] §7- Génère la carte du monde");
+        _sender.sendMessage("§6/stats upscale <monde> <calque> <x2|x4> §7- Agrandit une carte");
         _sender.sendMessage("§6/stats heatmap <monde> <calque> <ALL|LOOT|KILL|DEATH|type> [jours] §7- Génère une heatmap");
     }
 
@@ -149,8 +153,18 @@ public class StatsCommand implements CommandExecutor, TabCompleter
         {
             case 2 -> Bukkit.getWorlds().stream().map(World::getName).toList();
             case 3 -> LAYERS;
-            case 4 -> "heatmap".equals(subcommand) ? listFilters() : List.of();
+            case 4 -> listFourthArgument(subcommand);
             case 6 -> "scan".equals(subcommand) ? ZOOMS : List.of();
+            default -> List.of();
+        };
+    }
+
+    private static List<String> listFourthArgument(String _subcommand)
+    {
+        return switch (_subcommand)
+        {
+            case "heatmap" -> listFilters();
+            case "upscale" -> ZOOMS;
             default -> List.of();
         };
     }

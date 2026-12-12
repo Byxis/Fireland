@@ -34,6 +34,17 @@ public final class MapLayer
     }
 
     /**
+     * Get the layer that holds an enlarged copy of this one.
+     *
+     * @param _factor how many times wider and higher the copy is
+     * @return the layer named &lt;layer&gt;_x&lt;factor&gt;
+     */
+    public MapLayer upscaled(int _factor)
+    {
+        return new MapLayer(m_world, m_name + "_x" + _factor);
+    }
+
+    /**
      * Get the name of the file that holds the scanned map.
      *
      * @return the file name, map_&lt;world&gt;_&lt;layer&gt;.png

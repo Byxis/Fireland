@@ -31,3 +31,11 @@ time:
 discretion:
   camo:
     model-data: 0
+
+analytics:
+  map:
+    min-x: -5000
+    max-x: 5000
+    min-z: -5000
+    max-z: 5000
+    blocks-per-pixel: 4

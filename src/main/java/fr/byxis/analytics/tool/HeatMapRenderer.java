@@ -8,15 +8,11 @@ import java.awt.RadialGradientPaint;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import javax.imageio.ImageIO;
-import org.bukkit.Material;
-import org.bukkit.World;
 
 /**
- * Draw the map pixels of the world scan, and the heatmaps of analytics events over a scanned map.
+ * Draw the heatmaps of analytics events over a scanned map.
  *
  * <p>A heatmap is built in three steps. Each event adds a small, very transparent white blur to a layer,
  * so the opacity of a pixel grows with the number of events around it. That opacity is then turned into
@@ -24,20 +20,8 @@ import org.bukkit.World;
  */
 public class HeatMapRenderer
 {
-    private static final Map<Material, Color> EXACT_COLORS = new EnumMap<>(Map.of(
-            Material.WATER, new Color(64, 64, 255),
-            Material.LAVA, new Color(255, 100, 0),
-            Material.SNOW, Color.WHITE,
-            Material.SNOW_BLOCK, Color.WHITE));
-    private static final List<Map.Entry<String, Color>> NAME_COLORS = List.of(
-            Map.entry("GRASS", new Color(100, 160, 60)),
-            Map.entry("SAND", new Color(240, 240, 180)),
-            Map.entry("STONE", new Color(120, 120, 120)),
-            Map.entry("DEEPSLATE", new Color(120, 120, 120)),
-            Map.entry("LEAVES", new Color(40, 100, 20)));
-    private static final Color DEFAULT_COLOR = new Color(50, 50, 50);
-
-    private static final float POINT_RADIUS = 15.0f;
+    private static final float POINT_RADIUS_BLOCKS = 15.0f;
+    private static final float MIN_POINT_RADIUS = 3.0f;
     private static final float POINT_OPACITY = 0.1f;
     private static final float[] POINT_FRACTIONS = {0.0f, 1.0f};
     private static final Color[] POINT_COLORS = {new Color(1.0f, 1.0f, 1.0f, POINT_OPACITY), new Color(1.0f, 1.0f, 1.0f, 0.0f)};
@@ -46,122 +30,64 @@ public class HeatMapRenderer
     private static final float COLDEST_HUE = 0.7f;
 
     /**
-     * Colour one pixel of the map with the highest block found in a column of the world.
-     * A column with no block between the two heights is drawn black.
-     *
-     * @param _image the map image
-     * @param _x     the X coordinate of the column in the world
-     * @param _z     the Z coordinate of the column in the world
-     * @param _world the scanned world
-     * @param _minX  the X coordinate drawn at the left edge of the image
-     * @param _minZ  the Z coordinate drawn at the top edge of the image
-     * @param _yMax  the height where the search starts, going down
-     * @param _yMin  the lowest height searched
-     */
-    public void drawBlockPixel(BufferedImage _image, int _x, int _z, World _world, int _minX, int _minZ, int _yMax, int _yMin)
-    {
-        int px = _x - _minX;
-        int py = _z - _minZ;
-        if (px < 0 || py < 0 || px >= _image.getWidth() || py >= _image.getHeight())
-        {
-            return;
-        }
-
-        Material surface = findSurface(_world, _x, _z, _yMax, _yMin);
-        Color color = surface == null ? Color.BLACK : getBlockColor(surface);
-        _image.setRGB(px, py, color.getRGB());
-    }
-
-    private static Material findSurface(World _world, int _x, int _z, int _yMax, int _yMin)
-    {
-        for (int y = _yMax; y >= _yMin; y--)
-        {
-            Material material = _world.getType(_x, y, _z);
-            if (material != Material.AIR && material != Material.CAVE_AIR)
-            {
-                return material;
-            }
-        }
-        return null;
-    }
-
-    private static Color getBlockColor(Material _material)
-    {
-        Color exact = EXACT_COLORS.get(_material);
-        if (exact != null)
-        {
-            return exact;
-        }
-        String name = _material.name();
-        for (Map.Entry<String, Color> rule : NAME_COLORS)
-        {
-            if (name.contains(rule.getKey()))
-            {
-                return rule.getValue();
-            }
-        }
-        return DEFAULT_COLOR;
-    }
-
-    /**
      * Draw the events over a scanned map and save the result.
      *
      * @param _baseImageFile the scanned map, as written by {@link AsyncMapScanner}
      * @param _entries       the events to draw
      * @param _outputFile    where the heatmap PNG is written
-     * @param _minX          the X coordinate drawn at the left edge of the map
-     * @param _minZ          the Z coordinate drawn at the top edge of the map
-     * @throws IOException if the map cannot be read or the heatmap cannot be written
+     * @param _area          the configured area, whose zoom is found from the size of the map
+     * @throws IOException if the map cannot be read, if it does not match the area, or if the heatmap
+     *                     cannot be written
      */
-    public void generateHeatmap(File _baseImageFile, List<LogEntry> _entries, File _outputFile, int _minX, int _minZ)
-            throws IOException
+    public void generateHeatmap(File _baseImageFile, List<LogEntry> _entries, File _outputFile, MapArea _area) throws IOException
     {
         BufferedImage base = ImageIO.read(_baseImageFile);
         if (base == null)
         {
             throw new IOException("Unreadable base image: " + _baseImageFile.getAbsolutePath());
         }
+        MapArea area = _area.matchImage(base.getWidth(), base.getHeight())
+                .orElseThrow(() -> new IOException("The map was scanned with other analytics.map settings, scan it again: "
+                        + _baseImageFile.getAbsolutePath()));
 
         BufferedImage heatLayer = new BufferedImage(base.getWidth(), base.getHeight(), BufferedImage.TYPE_INT_ARGB);
-        drawHeatPoints(heatLayer, _entries, _minX, _minZ);
-        blend(base, colorize(heatLayer));
+        drawHeatPoints(heatLayer, _entries, area);
+        colorize(heatLayer);
+        blend(base, heatLayer);
         ImageIO.write(base, "png", _outputFile);
     }
 
-    private static void drawHeatPoints(BufferedImage _layer, List<LogEntry> _entries, int _minX, int _minZ)
+    private static void drawHeatPoints(BufferedImage _layer, List<LogEntry> _entries, MapArea _area)
     {
         Graphics2D graphics = _layer.createGraphics();
-        int size = (int) (POINT_RADIUS * 2);
+        float radius = Math.max(MIN_POINT_RADIUS, _area.toPixels(POINT_RADIUS_BLOCKS));
+        int size = (int) Math.ceil(radius * 2);
         for (LogEntry entry : _entries)
         {
-            int px = entry.getBlockX() - _minX;
-            int py = entry.getBlockZ() - _minZ;
+            int px = _area.toPixelX(entry.getBlockX());
+            int py = _area.toPixelY(entry.getBlockZ());
             if (px >= 0 && px < _layer.getWidth() && py >= 0 && py < _layer.getHeight())
             {
-                graphics.setPaint(new RadialGradientPaint(px, py, POINT_RADIUS, POINT_FRACTIONS, POINT_COLORS));
-                graphics.fillOval((int) (px - POINT_RADIUS), (int) (py - POINT_RADIUS), size, size);
+                graphics.setPaint(new RadialGradientPaint(px, py, radius, POINT_FRACTIONS, POINT_COLORS));
+                graphics.fillOval((int) Math.floor(px - radius), (int) Math.floor(py - radius), size, size);
             }
         }
         graphics.dispose();
     }
 
-    private static BufferedImage colorize(BufferedImage _heatLayer)
+    private static void colorize(BufferedImage _heatLayer)
     {
-        int width = _heatLayer.getWidth();
-        int height = _heatLayer.getHeight();
-        BufferedImage colorized = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        for (int x = 0; x < width; x++)
+        for (int x = 0; x < _heatLayer.getWidth(); x++)
         {
-            for (int y = 0; y < height; y++)
+            for (int y = 0; y < _heatLayer.getHeight(); y++)
             {
                 int heat = _heatLayer.getRGB(x, y) >>> 24;
                 if (heat > 0)
                 {
-                    colorized.setRGB(x, y, heatColor(heat));
+                    _heatLayer.setRGB(x, y, heatColor(heat));
                 }
             }
         }
-        return colorized;
     }
 
     private static int heatColor(int _heat)

@@ -12,6 +12,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
@@ -159,13 +160,13 @@ public class AnalyticsRepository
      * @param _world the name of the world
      * @param _types the types to load
      * @param _days  how many days back to load, 0 or less to load everything
-     * @return the matching entries, empty if none match or the query fails
+     * @return the events, or empty if the database could not be read, in which case the reason is logged
      */
-    public List<LogEntry> loadEntries(String _world, Set<LogType> _types, int _days)
+    public Optional<List<LogEntry>> loadEntries(String _world, Set<LogType> _types, int _days)
     {
         if (_types.isEmpty())
         {
-            return new ArrayList<>();
+            return Optional.of(List.of());
         }
 
         String placeholders = String.join(", ", Collections.nCopies(_types.size(), "?"));
@@ -178,13 +179,13 @@ public class AnalyticsRepository
             bindLoadParameters(ps, _world, _types, _days);
             try (ResultSet rs = ps.executeQuery())
             {
-                return readEntries(rs, Bukkit.getWorld(_world));
+                return Optional.of(readEntries(rs, Bukkit.getWorld(_world)));
             }
         }
         catch (SQLException e)
         {
             LOGGER.log(Level.SEVERE, "Could not load analytics data", e);
-            return new ArrayList<>();
+            return Optional.empty();
         }
     }
 

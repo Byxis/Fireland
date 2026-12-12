@@ -2,6 +2,9 @@ package fr.byxis.player.pvpmanager;
 
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.utilities.InGameUtilities;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -9,6 +12,7 @@ import org.bukkit.Particle;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.boss.BossBar;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -18,11 +22,8 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-
-public class PvPManager implements Listener {
+public class PvPManager implements Listener
+{
 
     private static Map<UUID, Integer> pvpTimer;
     private final Fireland main;
@@ -77,35 +78,41 @@ public class PvPManager implements Listener {
     @EventHandler
     public void playerHit(EntityDamageByEntityEvent e)
     {
-        if (e.getEntity() instanceof Player p && e.getDamager() instanceof Player d && !e.isCancelled())
+        if (e.getEntity() instanceof Player p && !e.isCancelled())
         {
+            Entity d = e.getDamager();
             ItemStack itemCrackData = new ItemStack(Material.REDSTONE_BLOCK);
-            p.getWorld().spawnParticle(Particle.ITEM_CRACK, p.getLocation().add(0, 1, 0), 20, 0, 0, 0, 0.1,  itemCrackData);
+            p.getWorld().spawnParticle(Particle.ITEM, p.getLocation().add(0, 1, 0), 20, 0, 0, 0, 0.1, itemCrackData);
 
             if (p.getName().equalsIgnoreCase(d.getName()))
                 return;
 
-            if (main.getHashMapManager().getFactionMap().containsKey(p.getUniqueId()) && main.getHashMapManager().getFactionMap().containsKey(d.getUniqueId()))
+            if (main.getHashMapManager().getFactionMap().containsKey(p.getUniqueId())
+                    && main.getHashMapManager().getFactionMap().containsKey(d.getUniqueId()))
             {
-                if (main.getHashMapManager().getFactionMap().get(p.getUniqueId()).equals(main.getHashMapManager().getFactionMap().get(d.getUniqueId())))
+                if (main.getHashMapManager().getFactionMap().get(p.getUniqueId())
+                        .equals(main.getHashMapManager().getFactionMap().get(d.getUniqueId())))
                 {
                     return;
                 }
             }
 
-            if (d.getGameMode() != GameMode.CREATIVE && !d.isInvulnerable())
+            if (d instanceof Player dp && dp.getGameMode() != GameMode.CREATIVE && !d.isInvulnerable())
             {
                 if (!pvpTimer.containsKey(d.getUniqueId()))
                 {
-                    InGameUtilities.sendPlayerError(d, "Vous entrez en combat pendant 30s. Ne vous déconnectez pas où vous perdrez votre stuff.");
+                    InGameUtilities.sendPlayerError(dp,
+                            "Vous entrez en combat pendant 30s. Ne vous dÃ©connectez pas oÃ¹ vous perdrez votre stuff.");
                 }
-                putPvpTimer(d);
+                putPvpTimer(dp);
             }
+
             if (p.getGameMode() != GameMode.CREATIVE && !p.isInvulnerable())
             {
                 if (!pvpTimer.containsKey(p.getUniqueId()))
                 {
-                    InGameUtilities.sendPlayerError(p, "Vous entrez en combat pendant 30s. Ne vous déconnectez pas où vous perdrez votre stuff.");
+                    InGameUtilities.sendPlayerError(p,
+                            "Vous entrez en combat pendant 30s. Ne vous dÃ©connectez pas oÃ¹ vous perdrez votre stuff.");
                 }
                 putPvpTimer(p);
             }
@@ -119,7 +126,7 @@ public class PvPManager implements Listener {
         if (isOnTimer(e.getPlayer()))
         {
             e.getPlayer().setHealth(0);
-            InGameUtilities.sendEveryoneCustomText("§c " + e.getPlayer().getName() + " est mort par déco-combat.");
+            InGameUtilities.sendEveryoneCustomText("Â§c" + e.getPlayer().getName() + " est mort par dÃ©co-combat.");
             deleteTimer(e.getPlayer());
         }
     }
@@ -135,9 +142,11 @@ public class PvPManager implements Listener {
 
     private void loop()
     {
-        new BukkitRunnable() {
+        new BukkitRunnable()
+        {
             @Override
-            public void run() {
+            public void run()
+            {
                 if (pvpTimer.keySet().isEmpty())
                 {
                     return;
@@ -153,21 +162,25 @@ public class PvPManager implements Listener {
                     if (p != null && pvpTimer.get(p.getUniqueId()) < 0)
                     {
                         deleteTimer(p.getUniqueId());
-                        InGameUtilities.sendPlayerInformation(p, "Vous n'êtes plus en combat.");
+                        InGameUtilities.sendPlayerInformation(p, "Vous n'Ãªtes plus en combat.");
                     }
                 }
             }
         }.runTaskTimer(main, 0, 20);
     }
 
-    private void showTimerBar(Player p) {
-        BossBar bar = Bukkit.createBossBar("§c§lEn combat pendant " + (pvpTimer.get(p.getUniqueId()) + 1) + "s", BarColor.RED, BarStyle.SOLID);
+    private void showTimerBar(Player p)
+    {
+        BossBar bar = Bukkit.createBossBar("Â§cÂ§lEn combat pendant " + (pvpTimer.get(p.getUniqueId()) + 1) + "s", BarColor.RED,
+                BarStyle.SOLID);
         bar.setVisible(true);
         bar.setProgress((double) (pvpTimer.get(p.getUniqueId()) + 1) / 30);
         bar.addPlayer(p);
-        new BukkitRunnable() {
+        new BukkitRunnable()
+        {
             @Override
-            public void run() {
+            public void run()
+            {
                 bar.removeAll();
             }
         }.runTaskLater(main, 20);

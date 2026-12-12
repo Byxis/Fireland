@@ -1,11 +1,15 @@
 package fr.byxis.fireland.utilities;
 
 import fr.byxis.fireland.Fireland;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.ComponentBuilder;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.*;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -13,18 +17,16 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.fusesource.jansi.Ansi;
 
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-
-public class InGameUtilities implements Listener {
-
+public class InGameUtilities implements Listener
+{
 
     private static Fireland main;
 
     private static final Map<UUID, Boolean> PLAYER_MOVING = new ConcurrentHashMap<>();
     private static final Map<UUID, Date> PLAYER_COOLDOWN = new ConcurrentHashMap<>();
 
-    public InGameUtilities(Fireland fireland) {
+    public InGameUtilities(Fireland fireland)
+    {
         if (InGameUtilities.main == null)
             InGameUtilities.main = fireland;
     }
@@ -61,18 +63,43 @@ public class InGameUtilities implements Listener {
 
     public static void teleportPlayer(Player player, Location loc, int duration, String sound)
     {
+        teleportPlayer(player, loc, duration, sound, null);
+    }
+
+    public static void teleportPlayer(Player player, Location loc, int baseDuration, String sound, Supplier<Boolean> onComplete)
+    {
+        int duration = player.getGameMode() == GameMode.CREATIVE ? 0 : baseDuration;
+
+        if (duration == 0)
+        {
+            boolean success = true;
+            if (onComplete != null)
+            {
+                success = onComplete.get();
+            }
+
+            if (success)
+            {
+                player.teleport(loc);
+            }
+            return;
+        }
+
         main.getHashMapManager().addTeleporting(player.getUniqueId());
+        InGameUtilities.setPlayerMoving(player.getUniqueId(), false);
         player.playSound(player.getLocation(), "minecraft:" + sound, (float) 0.1, (float) 1);
 
-        new BukkitRunnable() {
+        new BukkitRunnable()
+        {
             private int i = -1;
 
             @Override
-            public void run() {
+            public void run()
+            {
                 i++;
                 if (isPlayerMoving(player.getUniqueId()))
                 {
-                    sendPlayerError(player, "Téléportation annulée !");
+                    sendPlayerError(player, "TÃ©lÃ©portation annulÃ©e !");
                     Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "stopsound " + player.getName() + " * minecraft:" + sound);
                     main.getHashMapManager().removeTeleporting(player.getUniqueId());
                     cancel();
@@ -81,40 +108,57 @@ public class InGameUtilities implements Listener {
                 {
                     if ((i % 5 == 0 && i != duration) || i == duration - 3 || i == duration - 2 || i == duration - 1)
                     {
-                        sendPlayerInformation(player, "Téléportation dans " + (duration - i) + " secondes");
+                        sendPlayerInformation(player, "TÃ©lÃ©portation dans " + (duration - i) + " secondes");
                     }
                     if (i == duration)
                     {
-                        sendPlayerInformation(player, "Téléportation...");
-                        player.teleport(loc);
-                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "title @a times 20 100 20");
+                        boolean success = true;
+                        if (onComplete != null)
+                        {
+                            success = onComplete.get();
+                        }
+
+                        if (success)
+                        {
+                            sendPlayerInformation(player, "TÃ©lÃ©portation...");
+                            player.teleport(loc);
+                            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "title @a times 20 100 20");
+                        }
+                        else
+                        {
+                            sendPlayerError(player, "TÃ©lÃ©portation Ã©chouÃ©e !");
+                        }
+
                         main.getHashMapManager().removeTeleporting(player.getUniqueId());
                         cancel();
                     }
                 }
-
             }
         }.runTaskTimer(main, 0L, 20L);
     }
+
     public static void teleportPlayer(Player player, Location loc, int duration, String sound, int cooldown)
     {
         if (hasPlayerCooldown(player.getUniqueId()))
         {
-            InGameUtilities.sendPlayerError(player, "Vous êtes en cooldown. Vous pourrez vous téléporter dans " + BasicUtilities.getStringTime(new Date().getTime() - getPlayerCooldown(player.getUniqueId())));
+            InGameUtilities.sendPlayerError(player, "Vous Ãªtes en cooldown. Vous pourrez vous tÃ©lÃ©porter dans "
+                    + BasicUtilities.getStringTime(new Date().getTime() - getPlayerCooldown(player.getUniqueId())));
             return;
         }
         InGameUtilities.removePlayerCooldown(player.getUniqueId());
         player.playSound(player.getLocation(), "minecraft:" + sound, (float) 0.1, (float) 1);
 
-        new BukkitRunnable() {
+        new BukkitRunnable()
+        {
             private int i = -1;
 
             @Override
-            public void run() {
+            public void run()
+            {
                 i++;
                 if (isPlayerMoving(player.getUniqueId()))
                 {
-                    sendPlayerError(player, "Téléportation annulée !");
+                    sendPlayerError(player, "TÃ©lÃ©portation annulÃ©e !");
                     Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "stopsound " + player.getName() + " * minecraft:" + sound);
                     main.getHashMapManager().removeTeleporting(player.getUniqueId());
                     cancel();
@@ -123,11 +167,11 @@ public class InGameUtilities implements Listener {
                 {
                     if ((i % 5 == 0 && i != duration) || i == duration - 3 || i == duration - 2 || i == duration - 1)
                     {
-                        sendPlayerInformation(player, "Téléportation dans " + (duration - i) + " secondes");
+                        sendPlayerInformation(player, "TÃ©lÃ©portation dans " + (duration - i) + " secondes");
                     }
                     if (i == duration)
                     {
-                        sendPlayerInformation(player, "Téléportation...");
+                        sendPlayerInformation(player, "TÃ©lÃ©portation...");
                         player.teleport(loc);
                         PLAYER_COOLDOWN.put(player.getUniqueId(), new Date(System.currentTimeMillis() + cooldown * 1000L));
                         main.getHashMapManager().addTeleporting(player.getUniqueId());
@@ -155,13 +199,15 @@ public class InGameUtilities implements Listener {
 
     public static void playPlayerSound(Player p, String sound, SoundCategory category, float vol, float pitch)
     {
-        if (p != null) {
+        if (p != null)
+        {
             p.playSound(p.getLocation(), "minecraft:" + sound, category, vol, pitch);
         }
     }
     public static void playPlayerSound(Player p, Sound sound, SoundCategory category, float vol, float pitch)
     {
-        if (p != null) {
+        if (p != null)
+        {
             p.playSound(p.getLocation(), sound, category, vol, pitch);
         }
     }
@@ -233,8 +279,10 @@ public class InGameUtilities implements Listener {
         }
     }
 
-    public static void sendMessageToAdmin(String msg) {
-        for (Player p : Bukkit.getOnlinePlayers()) {
+    public static void sendMessageToAdmin(String msg)
+    {
+        for (Player p : Bukkit.getOnlinePlayers())
+        {
             if (p.hasPermission("group.admin"))
             {
                 p.sendMessage(msg);
@@ -248,7 +296,7 @@ public class InGameUtilities implements Listener {
         {
             return;
         }
-        p.sendMessage("§6§lFireland§8§l >> §7 " + msg);
+        p.sendMessage("Â§6Â§lFirelandÂ§8Â§l >> Â§7" + msg);
     }
 
     public static void sendPlayerSucces(Player p, String msg)
@@ -257,7 +305,16 @@ public class InGameUtilities implements Listener {
         {
             return;
         }
-        p.sendMessage("§6§lFireland§8§l >> §a " + msg);
+        p.sendMessage("Â§6Â§lFirelandÂ§8Â§l >> Â§a" + msg);
+    }
+
+    public static void sendPlayerBonus(Player p, String msg)
+    {
+        if (p == null)
+        {
+            return;
+        }
+        p.sendMessage("Â§6Â§lFirelandÂ§8Â§l >> Â§d" + msg);
     }
 
     public static void sendPlayerError(Player p, String msg)
@@ -266,7 +323,46 @@ public class InGameUtilities implements Listener {
         {
             return;
         }
-        p.sendMessage("§6§lFireland§8§l >> §c " + msg);
+        p.sendMessage("Â§6Â§lFirelandÂ§8Â§l >> Â§c" + msg);
+    }
+
+    public static void sendError(CommandSender _sender, String _msg)
+    {
+        if (_sender instanceof Player p)
+        {
+            sendPlayerError(p, _msg);
+        }
+        else
+        {
+            _sender.sendMessage(
+                    Ansi.ansi().fg(Ansi.Color.RED).toString() + "[Fireland] " + Ansi.ansi().fg(Ansi.Color.WHITE).toString() + _msg);
+        }
+    }
+
+    public static void sendInformation(CommandSender _sender, String _msg)
+    {
+        if (_sender instanceof Player p)
+        {
+            sendPlayerInformation(p, _msg);
+        }
+        else
+        {
+            _sender.sendMessage(
+                    Ansi.ansi().fg(Ansi.Color.YELLOW).toString() + "[Fireland] " + Ansi.ansi().fg(Ansi.Color.WHITE).toString() + _msg);
+        }
+    }
+
+    public static void sendSucces(CommandSender _sender, String _msg)
+    {
+        if (_sender instanceof Player p)
+        {
+            sendPlayerSucces(p, _msg);
+        }
+        else
+        {
+            _sender.sendMessage(
+                    Ansi.ansi().fg(Ansi.Color.GREEN).toString() + "[Fireland] " + Ansi.ansi().fg(Ansi.Color.WHITE).toString() + _msg);
+        }
     }
 
     public static void debugp(Object txt)
@@ -274,7 +370,7 @@ public class InGameUtilities implements Listener {
         Player p = Bukkit.getPlayer("Byxis_");
         if (p != null && p.isOnline())
         {
-            p.sendMessage("§c§lFireland§8§l >> §a " + txt);
+            p.sendMessage("Â§cÂ§lFirelandÂ§8Â§l >> Â§a" + txt);
         }
     }
 
@@ -283,23 +379,25 @@ public class InGameUtilities implements Listener {
         Player p = Bukkit.getPlayer("Byxis_");
         if (p != null && p.isOnline())
         {
-            p.sendMessage("§c[FBUG-§l " + code + "§r§c] >> §a " + txt);
+            p.sendMessage("Â§c[FBUG-Â§l " + code + "Â§rÂ§c] >> Â§a" + txt);
         }
     }
 
     public static void debug(int _code, String _txt)
     {
-        main.getLogger().info(Ansi.ansi().fg(Ansi.Color.GREEN).toString() + "Debug " + _code + " " + Ansi.ansi().fg(Ansi.Color.WHITE).toString() + ">> " + _txt);
+        main.getLogger().info(Ansi.ansi().fg(Ansi.Color.GREEN).toString() + "Debug " + _code + " "
+                + Ansi.ansi().fg(Ansi.Color.WHITE).toString() + ">> " + _txt);
     }
 
     public static void debug(String txt)
     {
-        main.getLogger().info(Ansi.ansi().fg(Ansi.Color.GREEN).toString() + "Debug " + Ansi.ansi().fg(Ansi.Color.WHITE).toString() + ">> " + txt);
+        main.getLogger()
+                .info(Ansi.ansi().fg(Ansi.Color.GREEN).toString() + "Debug " + Ansi.ansi().fg(Ansi.Color.WHITE).toString() + ">> " + txt);
     }
 
     public static void sendInteractivePlayerMessage(Player p, String msg, String cmd, String hover, ClickEvent.Action action)
     {
-        TextComponent message = new TextComponent("§6§lFireland§8§l >> §7 " + msg);
+        TextComponent message = new TextComponent("Â§6Â§lFirelandÂ§8Â§l >> Â§7" + msg);
         message.setClickEvent(new ClickEvent(action, cmd));
         message.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder(hover).create()));
         p.spigot().sendMessage(message);
@@ -341,21 +439,22 @@ public class InGameUtilities implements Listener {
 
     public static ChatColor getStringColor(String color)
     {
-        return switch (color) {
-            case "§0" -> ChatColor.BLACK;
-            case "§1" -> ChatColor.DARK_BLUE;
-            case "§2" -> ChatColor.DARK_GREEN;
-            case "§3" -> ChatColor.BLUE;
-            case "§4" -> ChatColor.RED;
-            case "§5" -> ChatColor.DARK_PURPLE;
-            case "§6" -> ChatColor.GOLD;
-            case "§8" -> ChatColor.DARK_GRAY;
-            case "§a" -> ChatColor.GREEN;
-            case "§b" -> ChatColor.AQUA;
-            case "§d" -> ChatColor.LIGHT_PURPLE;
-            case "§e" -> ChatColor.YELLOW;
-            case "§r" -> ChatColor.WHITE;
-            default   -> ChatColor.GRAY;
+        return switch (color)
+        {
+            case "Â§0" -> ChatColor.BLACK;
+            case "Â§1" -> ChatColor.DARK_BLUE;
+            case "Â§2" -> ChatColor.DARK_GREEN;
+            case "Â§3" -> ChatColor.BLUE;
+            case "Â§4" -> ChatColor.RED;
+            case "Â§5" -> ChatColor.DARK_PURPLE;
+            case "Â§6" -> ChatColor.GOLD;
+            case "Â§8" -> ChatColor.DARK_GRAY;
+            case "Â§a" -> ChatColor.GREEN;
+            case "Â§b" -> ChatColor.AQUA;
+            case "Â§d" -> ChatColor.LIGHT_PURPLE;
+            case "Â§e" -> ChatColor.YELLOW;
+            case "Â§r" -> ChatColor.WHITE;
+            default -> ChatColor.GRAY;
         };
     }
 }

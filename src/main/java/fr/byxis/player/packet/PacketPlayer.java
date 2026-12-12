@@ -11,10 +11,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
 
-public class PacketPlayer implements CommandExecutor {
+public class PacketPlayer implements CommandExecutor
+{
     private final Fireland main;
     private final PacketFunctions pf;
-    public PacketPlayer(Fireland _main) {
+    public PacketPlayer(Fireland _main)
+    {
         this.main = _main;
         this.pf = new PacketFunctions(_main);
     }
@@ -28,7 +30,7 @@ public class PacketPlayer implements CommandExecutor {
             {
                 if (strings.length < 2)
                 {
-                    InGameUtilities.sendPlayerInformation(p, "Packet envoyé.");
+                    InGameUtilities.sendPlayerInformation(p, "Packet envoyÃ©.");
                     playTestBorderPacket(p);
                     return true;
                 }
@@ -38,19 +40,29 @@ public class PacketPlayer implements CommandExecutor {
                     {
                         if (players.getName().equalsIgnoreCase(strings[1]))
                         {
-                            InGameUtilities.sendPlayerInformation(p, "Packet envoyé à " + players.getName() + ".");
+                            InGameUtilities.sendPlayerInformation(p, "Packet envoyÃ© Ã  " + players.getName() + ".");
                             playTestBorderPacket(players);
                             return true;
                         }
                     }
-                    InGameUtilities.sendPlayerError(p, "Personne non trouvée.");
+                    try
+                    {
+                        float intensity = Float.parseFloat(strings[1]);
+                        InGameUtilities.sendPlayerInformation(p, "Packet envoyÃ© avec une intensitÃ© de " + intensity + ".");
+                        playTestBorderPacket(p, intensity);
+                        return true;
+                    }
+                    catch (NumberFormatException e)
+                    {
+                        // Not a number
+                    }
+                    InGameUtilities.sendPlayerError(p, "Personne non trouvÃ©e.");
                     return false;
                 }
             }
             else if (strings[0].equalsIgnoreCase("opendoor"))
             {
-                InGameUtilities.sendPlayerInformation(p, "Packet envoyé. Porte ouverte");
-                //noinspection removal
+                InGameUtilities.sendPlayerInformation(p, "Packet envoyÃ©. Porte ouverte");
                 playTestOpenDoorPacket(p, p.getTargetBlock(50).getLocation());
             }
             else if (strings[0].equalsIgnoreCase("spyglass"))
@@ -67,12 +79,26 @@ public class PacketPlayer implements CommandExecutor {
 
     private void playTestBorderPacket(Player p)
     {
-        pf.sendWorldBorderWarningDistancePacket(p, 1);
+        PacketFunctions.sendWorldBorderWarningDistancePacket(p, 1);
         new BukkitRunnable()
         {
             @Override
-            public void run() {
-                pf.sendWorldBorderWarningDistancePacket(p, 0);
+            public void run()
+            {
+                PacketFunctions.sendWorldBorderWarningDistancePacket(p, 0);
+            }
+        }.runTaskLater(main, 20);
+    }
+
+    private void playTestBorderPacket(Player p, float intensity)
+    {
+        PacketFunctions.sendWorldBorderWarningDistancePacket(p, intensity);
+        new BukkitRunnable()
+        {
+            @Override
+            public void run()
+            {
+                PacketFunctions.sendWorldBorderWarningDistancePacket(p, 0);
             }
         }.runTaskLater(main, 20);
     }
@@ -83,7 +109,8 @@ public class PacketPlayer implements CommandExecutor {
         new BukkitRunnable()
         {
             @Override
-            public void run() {
+            public void run()
+            {
                 pf.openDoor(p, loc, false);
             }
         }.runTaskLater(main, 20);

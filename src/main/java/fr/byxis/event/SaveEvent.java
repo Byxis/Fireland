@@ -1,8 +1,12 @@
 package fr.byxis.event;
 
+import static fr.byxis.fireland.utilities.InGameUtilities.debugp;
+
 import fr.byxis.faction.bunker.BunkerClass;
 import fr.byxis.fireland.Fireland;
 import fr.byxis.player.level.LevelStorage;
+import java.util.Iterator;
+import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.event.EventHandler;
@@ -10,29 +14,26 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.world.WorldSaveEvent;
 import org.bukkit.inventory.Inventory;
 
-import java.util.Iterator;
-import java.util.UUID;
+public class SaveEvent implements Listener
+{
 
-import static fr.byxis.fireland.utilities.InGameUtilities.debugp;
+    private static Fireland m_fireland;
 
-public class SaveEvent implements Listener {
-
-    private static Fireland main;
-
-    public SaveEvent(Fireland _main) {
-        if (main == null)
+    public SaveEvent(Fireland _main)
+    {
+        if (m_fireland == null)
         {
-            SaveEvent.main = _main;
+            SaveEvent.m_fireland = _main;
         }
     }
 
     private static void saveEnderchest(Inventory inv, UUID uuid)
     {
-        if (inv != null && main.getHashMapManager().getStorageMap().containsKey(uuid))
+        if (inv != null && m_fireland.getHashMapManager().getStorageMap().containsKey(uuid))
         {
             for (int i = 0; i < inv.getSize(); i++)
             {
-                main.getCfgm().getEnderchest().set("stockage." + uuid + "." + i, inv.getItem(i));
+                m_fireland.getCfgm().getEnderchest().set("stockage." + uuid + "." + i, inv.getItem(i));
             }
         }
     }
@@ -53,16 +54,20 @@ public class SaveEvent implements Listener {
 
     private static void saveAllEnderchest()
     {
-        if (main.getHashMapManager().getStorageMap().isEmpty())
+        if (m_fireland == null)
+            return;
+
+        if (m_fireland.getHashMapManager().getStorageMap().isEmpty())
         {
             return;
         }
-        Iterator<UUID> iterator = main.getHashMapManager().getStorageMap().keySet().iterator();
-        while (iterator.hasNext()) {
+        Iterator<UUID> iterator = m_fireland.getHashMapManager().getStorageMap().keySet().iterator();
+        while (iterator.hasNext())
+        {
             UUID uuid = iterator.next();
-            if (main.getHashMapManager().getStorageMap().containsKey(uuid))
+            if (m_fireland.getHashMapManager().getStorageMap().containsKey(uuid))
             {
-                saveEnderchest(main.getHashMapManager().getStorageMap().get(uuid), uuid);
+                saveEnderchest(m_fireland.getHashMapManager().getStorageMap().get(uuid), uuid);
                 if (!Bukkit.getOfflinePlayer(uuid).isOnline())
                 {
                     iterator.remove();
@@ -70,52 +75,52 @@ public class SaveEvent implements Listener {
             }
         }
 
-        main.getCfgm().saveEnderchest();
+        m_fireland.getCfgm().saveEnderchest();
     }
 
     private static void saveKarma(UUID uuid)
     {
-        if (main.getHashMapManager().getRangMap().containsKey(uuid))
+        if (m_fireland.getHashMapManager().getRangMap().containsKey(uuid))
         {
-            FileConfiguration config = main.getCfgm().getKarmaDB();
-            config.set(uuid.toString(), main.getHashMapManager().getRangMap().get(uuid).getRang());
-            config.set("max." + uuid, main.getHashMapManager().getRangMap().get(uuid).getMax());
+            FileConfiguration config = m_fireland.getCfgm().getKarmaDB();
+            config.set(uuid.toString(), m_fireland.getHashMapManager().getRangMap().get(uuid).getRang());
+            config.set("max." + uuid, m_fireland.getHashMapManager().getRangMap().get(uuid).getMax());
         }
     }
 
     private static void saveAllKarma()
     {
-        if (main.getHashMapManager().getRangMap().isEmpty())
+        if (m_fireland.getHashMapManager().getRangMap().isEmpty())
         {
             return;
         }
-        for (UUID uuid : main.getHashMapManager().getRangMap().keySet())
+        for (UUID uuid : m_fireland.getHashMapManager().getRangMap().keySet())
         {
             saveKarma(uuid);
         }
-        main.getCfgm().saveKarmaDB();
+        m_fireland.getCfgm().saveKarmaDB();
     }
 
     private static void saveAllFactionStorages()
     {
         StringBuilder sb = new StringBuilder();
-        for (String str : main.getBunkerManager().getLoadedBunker().keySet())
+        for (String str : m_fireland.getBunkerManager().getLoadedBunker().keySet())
         {
             sb.append('"').append(str).append('"').append("  ");
         }
-        debugp(2, "Values : " + sb);
-        for (BunkerClass bk : main.getBunkerManager().getLoadedBunker().values())
+        debugp(2, "Values :" + sb);
+        for (BunkerClass bk : m_fireland.getBunkerManager().getLoadedBunker().values())
         {
             debugp(2, "Saving storage of bunker " + bk.getName());
             bk.getStorage().saveAllItems();
         }
 
-        for (BunkerClass bk : main.getBunkerManager().getLoadedBunker().values())
+        for (BunkerClass bk : m_fireland.getBunkerManager().getLoadedBunker().values())
         {
             if (bk.getPlayerInsideSize() <= 0)
             {
                 debugp(2, "Suppression of bunker " + bk.getName());
-                main.getBunkerManager().getLoadedBunker().remove(bk.getName());
+                m_fireland.getBunkerManager().getLoadedBunker().remove(bk.getName());
             }
         }
     }

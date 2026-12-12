@@ -1,33 +1,41 @@
 package fr.byxis.player.scoreboard;
 
+import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
+
 import fr.byxis.fireland.Fireland;
-import fr.byxis.fireland.HashMapManager;
 import fr.byxis.jeton.JetonManager;
+import fr.byxis.player.discretion.DiscretionManager;
+import fr.byxis.player.items.infection.virus.InfectionManager;
 import fr.byxis.player.primes.PrimeEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.*;
 
-import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
-
-public class SideBoardManager {
+public class SideBoardManager
+{
 
     private final Fireland m_main;
+    private final InfectionManager m_manager;
+    private final DiscretionManager m_discretionManager;
 
-    public SideBoardManager(Fireland _main)
+    public SideBoardManager(Fireland _main, InfectionManager _manager, DiscretionManager _discretionManager)
     {
         m_main = _main;
+        m_manager = _manager;
+        this.m_discretionManager = _discretionManager;
     }
 
     public void updateSideBoard(Player _p, Scoreboard _mainBoard, Scoreboard _playerBoard)
     {
-        for (Team team : _mainBoard.getTeams()) {
+        for (Team team : _mainBoard.getTeams())
+        {
             Team playerTeam = _playerBoard.registerNewTeam(team.getName());
             playerTeam.setDisplayName(team.getDisplayName());
             playerTeam.setPrefix(team.getPrefix());
             playerTeam.setSuffix(team.getSuffix());
             playerTeam.setColor(team.getColor());
             playerTeam.setOption(Team.Option.NAME_TAG_VISIBILITY, team.getOption(Team.Option.NAME_TAG_VISIBILITY));
-            for (String entry : team.getEntries()) {
+            for (String entry : team.getEntries())
+            {
                 playerTeam.addEntry(entry);
             }
         }
@@ -40,11 +48,12 @@ public class SideBoardManager {
             obj = _playerBoard.getObjective("fireland");
 
         obj.setDisplaySlot(DisplaySlot.SIDEBAR);
-        obj.setDisplayName("ßfßlStatistiques");
+        obj.setDisplayName("¬ßf¬ßlStatistiques");
 
-        // Remplacer 'getMoney(player)' et 'getTokens(player)' par les mÈthodes pour obtenir l'argent et les jetons du joueur
-        Score line1 = obj.getScore("ß7-");
-        Score line2 = obj.getScore("ß7- ");
+        // Remplacer 'getMoney(player)' et 'getTokens(player)' par les m√©thodes pour
+        // obtenir l'argent et les jetons du joueur
+        Score line1 = obj.getScore("¬ß7-");
+        Score line2 = obj.getScore("¬ß7- ");
         Score none1 = obj.getScore("");
         Score none2 = obj.getScore(" ");
         Score money = obj.getScore(getMoneyText(_p));
@@ -65,106 +74,81 @@ public class SideBoardManager {
 
         _p.setScoreboard(_playerBoard);
 
-       /*
-
-        Score line1 = objective.getScore("ß7-");
-        Score line2 = objective.getScore("ß7- ");
-        Score none1 = objective.getScore("");
-        Score none2 = objective.getScore(" ");
-        Score money = objective.getScore(getMoneyText(p));
-        Score bank = objective.getScore(getBankText(p));
-        Score infect = objective.getScore(getStateText(p));
-        Score discretion = objective.getScore(getDiscretionText(p));
-        Score rang = objective.getScore(getRankText(p));
-
-        line2.setScore(8);
-        none2.setScore(7);
-        money.setScore(6);
-        bank.setScore(5);
-        infect.setScore(4);
-        discretion.setScore(3);
-        rang.setScore(2);
-        none1.setScore(1);
-        line1.setScore(0);
-        setPlayerScoreboard(p, board);
-        p.setScoreboard(board);*/
+        /*
+         * 
+         * Score line1 = objective.getScore("¬ß7-"); Score line2 =
+         * objective.getScore("¬ß7- "); Score none1 = objective.getScore(""); Score none2
+         * = objective.getScore(" "); Score money = objective.getScore(getMoneyText(p));
+         * Score bank = objective.getScore(getBankText(p)); Score infect =
+         * objective.getScore(getStateText(p)); Score discretion =
+         * objective.getScore(getDiscretionText(p)); Score rang =
+         * objective.getScore(getRankText(p));
+         * 
+         * line2.setScore(8); none2.setScore(7); money.setScore(6); bank.setScore(5);
+         * infect.setScore(4); discretion.setScore(3); rang.setScore(2);
+         * none1.setScore(1); line1.setScore(0); setPlayerScoreboard(p, board);
+         * p.setScoreboard(board);
+         */
     }
 
     private String getMoneyText(Player p)
     {
-        return "ß8Monnaie : ß6 " + Math.round(Fireland.getEco().getBalance(p)) + "ßr$" +
-                "  ß8| ßb " + JetonManager.getJetonsPlayer(p.getUniqueId()) + "ßr\u26c1";
+        return "¬ß8Monnaie : ¬ß6" + Math.round(Fireland.getEco().getBalance(p)) + "$¬ßr" + "  ¬ß8| ¬ßb"
+                + JetonManager.getJetonsPlayer(p.getUniqueId()) + "¬ßr‚õÅ";
     }
 
     private String getBankText(Player p)
     {
-        return "ß8Banque : ß6 " + Math.round(m_main.getCfgm().getEnderchest().getDouble("bank." + p.getUniqueId() + ".money")) + "ßr$";
+        return "¬ß8Banque : ¬ß6" + Math.round(m_main.getCfgm().getEnderchest().getDouble("bank." + p.getUniqueId() + ".money")) + "$¬ßr";
     }
 
     private String getStateText(Player p)
     {
         String state = "";
-        if (m_main.getCfgm().getPlayerDB().getBoolean("infected." + p.getUniqueId() + ".state"))
+        if (m_manager.isInfected(p))
         {
-            state += "ß2infectÈ";
+            state += "¬ß2Infection " + m_manager.getInfectionName(p);
         }
         if (m_main.getCfgm().getPlayerDB().getDouble("thirst." + p.getUniqueId()) <= 10)
         {
             if (!state.isEmpty())
             {
-                state += "ß7, ";
+                state += "¬ß7, ";
             }
-            state += "ß3assoiffÈ";
+            state += "¬ß3assoiff√©";
         }
         if (p.getFoodLevel() <= 6)
         {
             if (!state.isEmpty())
             {
-                state += "ß7, ";
+                state += "¬ß7, ";
             }
-            state += "ßcaffamÈ";
+            state += "¬ßcaffam√©";
         }
         if (state.isEmpty())
         {
-            state = "ß7sain";
+            state = "¬ß7sain";
         }
-        return "ß8…tat : " + state;
+        return "¬ß8√âtat : " + state;
     }
 
     private String getDiscretionText(Player p)
     {
-        if (!HashMapManager.getDiscretionMap().containsKey(p.getUniqueId()))
-        {
-            m_main.getHashMapManager().addDiscretionMap(p.getUniqueId());
-        }
-
-        double numDiscretion = HashMapManager.getDiscretionMap().get(p.getUniqueId()).getScore();
-        String shotColor = "ß7";
+        double numDiscretion = m_discretionManager.getDiscretion(p.getUniqueId()).getScore();
+        String color = m_discretionManager.getDiscretionColor(p.getUniqueId());
 
         String prime = "";
         if (PrimeEvent.getConfig().getConfig().contains(p.getUniqueId().toString()))
         {
-            prime = " ßc(RecherchÈ)";
+            prime = " ¬ßc(Recherch√©)";
         }
 
-        if (HashMapManager.getDiscretionMap().get(p.getUniqueId()).isShooting())
-        {
-            shotColor = "ß4";
-        }
-        else if (HashMapManager.getDiscretionMap().get(p.getUniqueId()).isUsingCamo())
-        {
-            shotColor = "ß2";
-        }
-        else if (HashMapManager.getDiscretionMap().get(p.getUniqueId()).isUsingLights())
-        {
-            shotColor = "ße";
-        }
-
-        return "ß8Discretion : " + shotColor + numDiscretion + "% " + prime;
+        return "¬ß8Discretion : " + color + numDiscretion + "%" + prime;
     }
 
     private String getRankText(Player p)
     {
-        return "ß8Niveau : ß7 " + getPlayerLevel(p.getUniqueId()).getStringRank() + " ß8(Niv. " + getPlayerLevel(p.getUniqueId()).getLevel() + ")";
+        return "¬ß8Niveau : ¬ß7" + getPlayerLevel(p.getUniqueId()).getStringRank() + " ¬ß8(Niv. " + getPlayerLevel(p.getUniqueId()).getLevel()
+                + ")";
     }
 }

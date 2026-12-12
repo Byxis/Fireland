@@ -1,29 +1,30 @@
 package fr.byxis.player.intendant.menu;
 
+import static fr.byxis.fireland.utilities.BasicUtilities.getStringTime;
+import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
+import static fr.byxis.player.level.LevelStorage.getPlayerLevelSavings;
+
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.InventoryUtilities;
 import fr.byxis.player.level.LevelSavings;
 import fr.byxis.player.level.PlayerLevel;
+import java.util.ArrayList;
+import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 
-import java.util.ArrayList;
-
-import static fr.byxis.player.level.LevelStorage.getPlayerLevelSavings;
-import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
-import static fr.byxis.player.scoreboard.ScoreboardPlayer.getTimeString;
-
-public class MenuLevel {
+public class MenuLevel
+{
 
     public static void openLevelMenu(Fireland main, Player p, int page)
     {
         PlayerLevel pl = getPlayerLevel(p.getUniqueId());
         InGameUtilities.playPlayerSound(p, "ui.button.click", SoundCategory.BLOCKS, 1, 2);
-        Inventory inv = Bukkit.createInventory(null, 54, "§8Votre niveau : " + pl.getLevel());
+        Inventory inv = Bukkit.createInventory(null, 54, "Â§8Votre niveau : " + pl.getLevel());
         setLevelItems(main, inv, pl, page);
         p.openInventory(inv);
     }
@@ -42,19 +43,21 @@ public class MenuLevel {
                     if (pl.hasClaimedReward(main, pos))
                     {
                         lore.clear();
-                        lore.add("§9Récompense déjà récupérée");
-                        inv.setItem(pos - 1 - page * 45, InventoryUtilities.setItemMetaLore(Material.DIAMOND_BLOCK, "§dNiveau " + pos, lore));
+                        lore.add("Â§9RÃ©compense dÃ©jÃ  rÃ©cupÃ©rÃ©e");
+                        inv.setItem(pos - 1 - page * 45,
+                                InventoryUtilities.setItemMetaLore(Material.DIAMOND_BLOCK, "Â§dNiveau " + pos, lore));
                     }
                     else
                     {
-                        getLore(pl, lore, pos, "§a", main);
-                        inv.setItem(pos - 1 - page * 45, InventoryUtilities.setItemMetaLore(Material.DIAMOND_BLOCK, "§dNiveau " + pos, lore));
+                        getLore(pl, lore, pos, "Â§a", main);
+                        inv.setItem(pos - 1 - page * 45,
+                                InventoryUtilities.setItemMetaLore(Material.DIAMOND_BLOCK, "Â§dNiveau " + pos, lore));
                     }
                 }
                 else
                 {
-                    getLore(pl, lore, pos, "§8", main);
-                    inv.setItem(pos - 1 - page * 45, InventoryUtilities.setItemMetaLore(Material.COAL_BLOCK, "§7Niveau " + pos, lore));
+                    getLore(pl, lore, pos, "Â§8", main);
+                    inv.setItem(pos - 1 - page * 45, InventoryUtilities.setItemMetaLore(Material.COAL_BLOCK, "Â§7Niveau " + pos, lore));
                 }
             }
             else
@@ -64,28 +67,28 @@ public class MenuLevel {
                     if (pl.hasClaimedReward(main, pos))
                     {
                         lore.clear();
-                        lore.add("§9Récompense déjà récupérée");
-                        inv.setItem(pos - 1 - page * 45, InventoryUtilities.setItemMetaLore(Material.DIAMOND, "§bNiveau " + pos, lore));
+                        lore.add("Â§9RÃ©compense dÃ©jÃ  rÃ©cupÃ©rÃ©e");
+                        inv.setItem(pos - 1 - page * 45, InventoryUtilities.setItemMetaLore(Material.DIAMOND, "Â§bNiveau " + pos, lore));
                     }
                     else
                     {
-                        getLore(pl, lore, pos, "§a", main);
-                        inv.setItem(pos - 1 - page * 45, InventoryUtilities.setItemMetaLore(Material.DIAMOND, "§bNiveau " + pos, lore));
+                        getLore(pl, lore, pos, "Â§a", main);
+                        inv.setItem(pos - 1 - page * 45, InventoryUtilities.setItemMetaLore(Material.DIAMOND, "Â§bNiveau " + pos, lore));
                     }
                 }
                 else
                 {
-                    getLore(pl, lore, pos, "§8", main);
-                    inv.setItem(pos - 1 - page * 45, InventoryUtilities.setItemMetaLore(Material.COAL, "§8Niveau " + pos, lore));
+                    getLore(pl, lore, pos, "Â§8", main);
+                    inv.setItem(pos - 1 - page * 45, InventoryUtilities.setItemMetaLore(Material.COAL, "Â§8Niveau " + pos, lore));
                 }
             }
         }
         for (int i = 45; i < 54; i++)
             inv.setItem(i, InventoryUtilities.getWhiteGlassPane());
         lore.clear();
-        lore.add("§8Ici pour pouvez voir l'avancée de vos niveaux.");
-        lore.add("§8Cliquez sur les niveaux complétés pour recevoir votre récompense.");
-        inv.setItem(45, InventoryUtilities.setItemMetaLore(Material.BOOK, "§aInformations -", lore));
+        lore.add("Â§8Ici pour pouvez voir l'avancÃ©e de vos niveaux.");
+        lore.add("Â§8Cliquez sur les niveaux complÃ©tÃ©s pour recevoir votre rÃ©compense.");
+        inv.setItem(45, InventoryUtilities.setItemMetaLore(Material.BOOK, "Â§aInformations -", lore));
 
         lore.clear();
         switch (pl.getNation())
@@ -94,131 +97,220 @@ public class MenuLevel {
             case Etat -> {
                 if (pl.getRang() < 4)
                 {
-                    lore.add("§8Votre rang : §7" + (pl.getRang() + 1));
+                    lore.add("Â§8Votre rang : Â§7" + (pl.getRang() + 1));
                     lore.add("");
-                    lore.add("§8Mission : Tuer des zombies");
-                    lore.add("§8Progression : §7 " + ls.getZombieKills() + "/" + ls.getCurrentMaxZombieKills());
+                    lore.add("Â§8Mission : Tuer des zombies");
+                    lore.add("Â§8Progression : Â§7" + ls.getZombieKills() + "/" + ls.getCurrentMaxZombieKills());
                 }
                 else
                 {
-                    lore.add("§8Votre rang : §7" + (pl.getRang() + 1));
+                    lore.add("Â§8Votre rang : Â§7" + (pl.getRang() + 1));
                     lore.add("");
-                    lore.add("§8Aucune tâche à accomplir.");
+                    lore.add("Â§8Aucune tÃ¢che Ã  accomplir.");
                 }
                 lore.add("");
-                lore.add("§c§lCliquez ici pour changer de nation");
-                lore.add("§8Prix de changement : §d " + pl.getJetonPriceNationChange() + "§f\u26c1 §8et §7 " + pl.getMoneyPriceNationChange() + "§f$");
-                inv.setItem(46, InventoryUtilities.getEtatBanner("§7Nation: Etat", lore));
+                lore.add("Â§cÂ§lCliquez ici pour changer de nation");
+                lore.add("Â§8Prix de changement : Â§d" + pl.getJetonPriceNationChange() + "Â§fâ› Â§8et Â§7" + pl.getMoneyPriceNationChange()
+                        + "Â§f$");
+                inv.setItem(46, InventoryUtilities.getEtatBanner("Â§7Nation: Etat", lore));
             }
             case Bannis -> {
                 if (pl.getRang() < 4)
                 {
-                    lore.add("§8Votre rang : §7" + (pl.getRang() + 1));
+                    lore.add("Â§8Votre rang : Â§7" + (pl.getRang() + 1));
                     lore.add("");
-                    lore.add("§8Mission : Tuer des joueurs");
-                    lore.add("§8Progression : §7 " + ls.getKills() + "/" + ls.getCurrentMaxKills());
+                    lore.add("Â§8Mission : Tuer des joueurs");
+                    lore.add("Â§8Progression : Â§7" + ls.getKills() + "/" + ls.getCurrentMaxKills());
                 }
                 else
                 {
-                    lore.add("§8Votre rang : §7" + (pl.getRang() + 1));
+                    lore.add("Â§8Votre rang : Â§7" + (pl.getRang() + 1));
                     lore.add("");
-                    lore.add("§8Aucune tâche à accomplir.");
+                    lore.add("Â§8Aucune tÃ¢che Ã  accomplir.");
                 }
 
                 lore.add("");
-                lore.add("§c§lCliquez ici pour changer de nation");
-                lore.add("§8Prix de changement : §d " + pl.getJetonPriceNationChange() + "§f\u26c1 §8et §7 " + pl.getMoneyPriceNationChange() + "§f$");
-                inv.setItem(46, InventoryUtilities.getBannisBanner("§cNation: Bannis", lore));
+                lore.add("Â§cÂ§lCliquez ici pour changer de nation");
+                lore.add("Â§8Prix de changement : Â§d" + pl.getJetonPriceNationChange() + "Â§fâ› Â§8et Â§7" + pl.getMoneyPriceNationChange()
+                        + "Â§f$");
+                inv.setItem(46, InventoryUtilities.getBannisBanner("Â§cNation: Bannis", lore));
             }
             case Neutre -> {
-                lore.add("§8Aucune tâche à accomplir.");
+                lore.add("Â§8Aucune tÃ¢che Ã  accomplir.");
                 lore.add("");
-                lore.add("§c§lCliquez ici pour changer de nation");
-                lore.add("§8Prix de changement : §d " + pl.getJetonPriceNationChange() + "§f\u26c1 §8et §7 " + pl.getMoneyPriceNationChange() + "§f$");
-                inv.setItem(46, InventoryUtilities.getNeutreBanner("§fNation: Neutre", lore));
+                lore.add("Â§cÂ§lCliquez ici pour changer de nation");
+                lore.add("Â§8Prix de changement : Â§d" + pl.getJetonPriceNationChange() + "Â§fâ› Â§8et Â§7" + pl.getMoneyPriceNationChange()
+                        + "Â§f$");
+                inv.setItem(46, InventoryUtilities.getNeutreBanner("Â§fNation: Neutre", lore));
             }
             default -> {
                 inv.setItem(46, InventoryUtilities.getWhiteGlassPane());
             }
         }
         lore.clear();
-        lore.add("§8Expérience : §7 " + pl.getXp() + "/" + pl.getRemainingXp());
-        lore.add("§8Temps survécu : §7 " + getTimeString(main, pl.getUuid()));
-        inv.setItem(49, InventoryUtilities.getHead(pl.getUuid(), "§aNiveau : " + pl.getLevel(), lore));
+        lore.add("Â§8ExpÃ©rience : Â§7" + pl.getXp() + "/" + pl.getRemainingXp());
+        double time = main.getCfgm().getPlayerDB().getDouble("playtime." + pl.getUuid());
+        lore.add("Â§8Temps survÃ©cu : Â§7" + getStringTime((long) time));
+        inv.setItem(49, InventoryUtilities.getHead(pl.getUuid(), "Â§aNiveau : " + pl.getLevel(), lore));
         if (page <= 0)
         {
-            inv.setItem(52, InventoryUtilities.setItemMeta(Material.GRAY_STAINED_GLASS_PANE, "§7[1/3]"));
+            inv.setItem(52, InventoryUtilities.setItemMeta(Material.GRAY_STAINED_GLASS_PANE, "Â§7[1/3]"));
         }
         else
         {
-            inv.setItem(52, InventoryUtilities.setItemMeta(Material.LIME_STAINED_GLASS_PANE, "§7[" + (page) + "/3]"));
+            inv.setItem(52, InventoryUtilities.setItemMeta(Material.LIME_STAINED_GLASS_PANE, "Â§7[" + (page) + "/3]"));
 
         }
 
         if (page >= 2)
         {
-            inv.setItem(53, InventoryUtilities.setItemMeta(Material.GRAY_STAINED_GLASS_PANE, "§7[3/3]"));
+            inv.setItem(53, InventoryUtilities.setItemMeta(Material.GRAY_STAINED_GLASS_PANE, "Â§7[3/3]"));
         }
         else
         {
-            inv.setItem(53, InventoryUtilities.setItemMeta(Material.RED_STAINED_GLASS_PANE, "§7[" + (page + 2) + "/3]"));
+            inv.setItem(53, InventoryUtilities.setItemMeta(Material.RED_STAINED_GLASS_PANE, "Â§7[" + (page + 2) + "/3]"));
 
         }
     }
 
-    private static void getLore(PlayerLevel pl, ArrayList<String> lore, int pos, String color, Fireland main) {
-        lore.clear();
-        if (color.equals("§a"))
+    /**
+     * Generates the lore for a level item in the menu.
+     *
+     * @param _playerLevel
+     *            The player's level data
+     * @param _lore
+     *            The list to populate with lore lines
+     * @param _level
+     *            The level number
+     * @param _color
+     *            The color code to use for the text
+     * @param _main
+     *            The main plugin instance
+     */
+    private static void getLore(PlayerLevel _playerLevel, ArrayList<String> _lore, int _level, String _color, Fireland _main)
+    {
+        _lore.clear();
+
+        addClaimStatusLore(_playerLevel, _lore, _level, _color, _main);
+        addRewardsLore(_playerLevel, _lore, _level, _color);
+        addPassAccessLore(_lore, _level);
+    }
+
+    /**
+     * Adds the claim status message to the lore.
+     *
+     * @param _playerLevel
+     *            The player's level data
+     * @param _lore
+     *            The list to populate with lore lines
+     * @param _level
+     *            The level number
+     * @param _color
+     *            The color code to use for the text
+     * @param _main
+     *            The main plugin instance
+     */
+    private static void addClaimStatusLore(PlayerLevel _playerLevel, ArrayList<String> _lore, int _level, String _color, Fireland _main)
+    {
+        if (_color.equals("Â§a"))
         {
-            if (pl.hasClaimedReward(main, pos))
+            if (_playerLevel.hasClaimedReward(_main, _level))
             {
-                lore.add("§9Vous avez déjà récupéré cette récompense");
+                _lore.add("Â§9Vous avez dÃ©jÃ  rÃ©cupÃ©rÃ© cette rÃ©compense");
             }
             else
             {
-                lore.add("§a§lCliquez pour récupérer votre récompense !");
+                _lore.add("Â§aÂ§lCliquez pour rÃ©cupÃ©rer votre rÃ©compense !");
             }
         }
-        if (pl.getRewardsJetons(pos) > 0)
+    }
+
+    /**
+     * Adds the rewards information to the lore.
+     *
+     * @param _playerLevel
+     *            The player's level data
+     * @param _lore
+     *            The list to populate with lore lines
+     * @param _level
+     *            The level number
+     * @param _color
+     *            The color code to use for the text
+     */
+    private static void addRewardsLore(PlayerLevel _playerLevel, ArrayList<String> _lore, int _level, String _color)
+    {
+        int jetons = _playerLevel.getRewardsJetons(_level);
+        int money = _playerLevel.getRewardsMoney(_level);
+        boolean hasItems = !_playerLevel.getRewardsItems(_level).isEmpty();
+        String hasPet = _playerLevel.getRewardsPetsFormatted(_level);
+
+        List<String> rewardParts = new ArrayList<>();
+
+        if (jetons > 0)
         {
-            if (!pl.getRewardsItems(pos).isEmpty())
-            {
-                lore.add(color + "Récompense : §b " + pl.getRewardsJetons(pos) + "§f\u26c1 " + color + ", §7un item " + color + " et §7 " + pl.getRewardsMoney(pos) + "§f$");
-            }
-            else
-            {
-                lore.add(color + "Récompense : §b " + pl.getRewardsJetons(pos) + "§f\u26c1 " + color + " et §7 " + pl.getRewardsMoney(pos) + "§f$");
-            }
-        }
-        else
-        {
-            if (!pl.getRewardsItems(pos).isEmpty())
-            {
-                lore.add(color + "Récompense : §7Un item " + color + " et §7 " + pl.getRewardsMoney(pos) + "§f$");
-            }
-            else
-            {
-                lore.add(color + "Récompense : §7 " + pl.getRewardsMoney(pos) + "§f$");
-            }
-        }
-        switch (pos)
-        {
-            case 0:
-                lore.add("§aAccès au pass vert");
-                break;
-            case 25:
-                lore.add("§9Accès au pass bleu");
-                break;
-            case 50:
-                lore.add("§eAccès au pass jaune");
-                break;
-            case 75:
-                lore.add("§4Accès au pass rouge");
-                break;
-            default:
-                break;
+            rewardParts.add("Â§b" + jetons + "Â§fâ›");
         }
 
+        if (hasItems)
+        {
+            rewardParts.add("Â§7un item");
+        }
+
+        if (money > 0)
+        {
+            rewardParts.add("Â§7" + money + "Â§f$");
+        }
+
+        if (!hasPet.isEmpty())
+        {
+            rewardParts.add(hasPet);
+        }
+
+        if (!rewardParts.isEmpty())
+        {
+            StringBuilder rewards = new StringBuilder();
+            for (int i = 0; i < rewardParts.size(); i++)
+            {
+                if (i > 0)
+                {
+                    if (i == rewardParts.size() - 1)
+                    {
+                        rewards.append(_color).append(" et ");
+                    }
+                    else
+                    {
+                        rewards.append(_color).append(", ");
+                    }
+                }
+                rewards.append(rewardParts.get(i));
+            }
+            _lore.add(_color + "RÃ©compense : " + rewards);
+        }
+    }
+
+    /**
+     * Adds the pass access information to the lore for milestone levels.
+     *
+     * @param _lore
+     *            The list to populate with lore lines
+     * @param _level
+     *            The level number
+     */
+    private static void addPassAccessLore(ArrayList<String> _lore, int _level)
+    {
+        String passAccess = switch (_level)
+        {
+            case 0 -> "Â§aAccÃ¨s au pass vert";
+            case 25 -> "Â§9AccÃ¨s au pass bleu";
+            case 50 -> "Â§eAccÃ¨s au pass jaune";
+            case 75 -> "Â§4AccÃ¨s au pass rouge";
+            default -> null;
+        };
+
+        if (passAccess != null)
+        {
+            _lore.add(passAccess);
+        }
     }
 
 }

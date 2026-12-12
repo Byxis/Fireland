@@ -1,17 +1,25 @@
 package fr.byxis.player.intendant.menu;
 
+import fr.byxis.faction.essaim.EssaimManager;
+import fr.byxis.faction.essaim.enums.CooldownType;
+import fr.byxis.faction.essaim.essaimClass.EssaimClass;
+import fr.byxis.faction.essaim.repository.EssaimRepository;
+import fr.byxis.faction.essaim.services.EssaimConfigService;
+import fr.byxis.faction.essaim.services.EssaimCooldownService;
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.utilities.BasicUtilities;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.InventoryUtilities;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 
-import java.util.ArrayList;
-
-public class MenuEssaim {
+public class MenuEssaim
+{
 
     public static void openEssaimMenu(Fireland main, Player p)
     {
@@ -34,127 +42,225 @@ public class MenuEssaim {
             inv.setItem(i + 8, InventoryUtilities.setItemMeta(Material.WHITE_STAINED_GLASS_PANE, " ", (short) 1));
         }
 
+        // Immeuble InfestÃ©
+        setEssaimItem(main, inv, p, "immeuble-infeste", Material.CYAN_TERRACOTTA, "Â§7Immeuble InfestÃ©", 10, 1);
+
+        // Usine Portuaire
+        setEssaimItem(main, inv, p, "usine-portuaire", Material.BRICKS, "Â§7Usine", 11, 3);
+
+        // Station de traitement des eaux
+        setEssaimItem(main, inv, p, "station-de-traitement-des-eaux", Material.MOSSY_STONE_BRICKS, "Â§7Station de traitement des eaux", 12,
+                4);
+
+        // EntrepÃ´t Militaire
+        setEssaimItem(main, inv, p, "entrepot-militaire", Material.END_STONE_BRICKS, "Â§7EntrepÃ´t Militaire", 13, 5);
+
+        // Ã‰pave du porte-avion
+        setEssaimItem(main, inv, p, "soute-du-porte-avion", Material.PRISMARINE_BRICKS, "Â§7Soute du porte-avion", 14, 9);
+
+        // Hangar Silencieux
+        setEssaimItem(main, inv, p, "hangar-silencieux", Material.COAL_BLOCK, "Â§7Hangar Silencieux", 15, 6);
+
+        // Crypte
+        setEssaimItem(main, inv, p, "crypte", Material.SKELETON_SKULL, "Â§7Crypte", 16, 6);
+
+        // Centrale NuclÃ©aire
+        setEssaimItem(main, inv, p, "centrale-nucleaire", Material.WAXED_WEATHERED_COPPER, "Â§7Centrale NuclÃ©aire", 19, 7);
+
+        // Station PÃ©troliÃ¨re
+        setEssaimItem(main, inv, p, "station-petroliere", Material.BLACKSTONE, "Â§7Station PÃ©troliÃ¨re", 20, 7);
+
+        // Laboratoire
+        setEssaimItem(main, inv, p, "laboratoire", Material.SMOOTH_QUARTZ, "Â§7Laboratoire", 21, 9);
+
+        // Bunker de Latus
+        setEssaimItem(main, inv, p, "bunker-de-latus", Material.DEEPSLATE_BRICKS, "Â§7Bunker de Latus", 22, 9);
+
+        // Antre de la Pondeuse
+        setEssaimItem(main, inv, p, "antre-de-la-pondeuse", Material.SCULK, "Â§7Antre de la Pondeuse", 23, 12);
+
+        // Les Abysses
         ArrayList<String> lore = new ArrayList<>();
-        if (main.getEssaimManager().isEssaimActive("immeuble-infeste"))
-            lore.add("§8Disponibilité :§a Ouvert");
-        else
-            lore.add("§8Disponibilité :§7 Vendredi 18h");
-        lore.add("§8Difficulté : " + getDifficulty(1));
-        inv.setItem(10, InventoryUtilities.setItemMetaLore(Material.CYAN_TERRACOTTA, "§7Immeuble Infesté", (short) 1, lore));
+        lore.add("Â§4Â§lAbsence de donnÃ©es");
+        inv.setItem(24, InventoryUtilities.setItemMetaLore(Material.SEA_LANTERN, "Â§7Les Abysses", (short) 1, lore));
 
-        lore = new ArrayList<>();
-        if (main.getEssaimManager().isEssaimActive("usine-portuaire"))
-            lore.add("§8Disponibilité :§a Ouvert");
-        else
-            lore.add("§8Disponibilité :§7 Mercredi 16h");
-        lore.add("§8Difficulté : " + getDifficulty(3));
-        inv.setItem(11, InventoryUtilities.setItemMetaLore(Material.BRICKS, "§7Usine", (short) 1, lore));
+        // Retour Ã  l'intendant
+        inv.setItem(53, InventoryUtilities.setItemMeta(Material.RED_STAINED_GLASS_PANE, "Â§cRetour Ã  l'intendant", (short) 0));
+    }
 
-        lore = new ArrayList<>();
-        if (main.getEssaimManager().isEssaimActive("station-de-traitement-des-eaux"))
-            lore.add("§8Disponibilité :§a Ouvert");
-        else
-            lore.add("§8Disponibilité :§7 Mercredi 18h");
-        lore.add("§8Difficulté : " + getDifficulty(4));
-        inv.setItem(12, InventoryUtilities.setItemMetaLore(Material.MOSSY_STONE_BRICKS, "§7Station de traitement des eaux", (short) 1, lore));
+    private static void setEssaimItem(Fireland main, Inventory inv, Player p, String essaimName, Material material, String displayName,
+            int slot, int difficulty)
+    {
+        ArrayList<String> lore = new ArrayList<>();
+        EssaimManager essaimManager = main.getEssaimManager();
+        boolean isActive = essaimManager.isEssaimActive(essaimName);
 
-        lore = new ArrayList<>();
-        if (main.getEssaimManager().isEssaimActive("entrepot-militaire"))
-            lore.add("§8Disponibilité :§a Ouvert");
-        else
-            lore.add("§8Disponibilité :§7 Mercredi 15h");
-        lore.add("§8Difficulté : " + getDifficulty(5));
-        inv.setItem(13, InventoryUtilities.setItemMetaLore(Material.END_STONE_BRICKS, "§7Entrepôt Militaire", (short) 1, lore));
+        if (isActive)
+        {
+            EssaimClass essaimClass = essaimManager.getEssaimService().getActiveEssaim(essaimName);
 
-        lore = new ArrayList<>();
-        if (main.getEssaimManager().isEssaimActive("none"))
-            lore.add("§8Disponibilité :§a Ouvert");
-        else
-            lore.add("§8Disponibilité :§c Bientôt");
-        lore.add("§8Difficulté : " + getDifficulty(6));
-        inv.setItem(14, InventoryUtilities.setItemMetaLore(Material.PRISMARINE_BRICKS, "§7Epave du porte-avion", (short) 1, lore));
+            if (essaimClass != null)
+            {
+                boolean isEventBased = essaimClass.isEventBased();
 
-        lore = new ArrayList<>();
-        if (main.getEssaimManager().isEssaimActive("hangar-silencieux"))
-            lore.add("§8Disponibilité :§a Ouvert");
-        else
-            lore.add("§8Disponibilité :§7 Samedi 15h");
-        lore.add("§8Difficulté : " + getDifficulty(6));
-        inv.setItem(15, InventoryUtilities.setItemMetaLore(Material.COAL_BLOCK, "§7Hangar Silencieux", (short) 1, lore));
+                if (isEventBased)
+                {
+                    if (hasPlayerFinishedEvent(p, essaimClass, essaimManager))
+                    {
+                        lore.add("Â§8DisponibilitÃ© : Â§aÃ‰vÃ¨nement dÃ©jÃ  rÃ©alisÃ©");
+                    }
+                    else
+                    {
+                        lore.add("Â§8DisponibilitÃ© : Â§aOuvert Â§d(Ã‰vÃ©nementiel)");
+                    }
+                }
+                else
+                {
+                    lore.add("Â§8DisponibilitÃ© : Â§aOuvert");
+                }
+            }
+            else
+            {
+                lore.add("Â§8DisponibilitÃ© : Â§7Erreur de chargement");
+            }
+        }
 
-        lore = new ArrayList<>();
-        if (main.getEssaimManager().isEssaimActive("crypte"))
-            lore.add("§8Disponibilité :§a Ouvert");
-        else
-            lore.add("§8Disponibilité :§7 Lundi 17h");
-        lore.add("§8Difficulté : " + getDifficulty(6));
-        inv.setItem(16, InventoryUtilities.setItemMetaLore(Material.SKELETON_SKULL, "§7Crypte", (short) 1, lore));
+        lore.add("Â§8DifficultÃ© : " + getDifficulty(difficulty));
 
-        lore = new ArrayList<>();
-        if (main.getEssaimManager().isEssaimActive("centrale-nucleaire"))
-            lore.add("§8Disponibilité :§a Ouvert");
-        else
-            lore.add("§8Disponibilité :§7 Vendredi 15h");
-        lore.add("§8Difficulté : " + getDifficulty(7));
-        inv.setItem(19, InventoryUtilities.setItemMetaLore(Material.WAXED_WEATHERED_COPPER, "§7Centrale Nucléaire", (short) 1, lore));
+        if (!essaimName.equals("none"))
+        {
+            addRewardInformation(main, lore, p, essaimName);
+        }
 
-        lore = new ArrayList<>();
-        if (main.getEssaimManager().isEssaimActive("station-petroliere"))
-            lore.add("§8Disponibilité :§a Ouvert");
-        else
-            lore.add("§8Disponibilité :§7 Samedi 19h");
-        lore.add("§8Difficulté : " + getDifficulty(7));
-        inv.setItem(20, InventoryUtilities.setItemMetaLore(Material.BLACKSTONE, "§7Station Pétrolière", (short) 1, lore));
+        inv.setItem(slot, InventoryUtilities.setItemMetaLore(material, displayName, (short) 1, lore));
+    }
 
-        lore = new ArrayList<>();
-        if (main.getEssaimManager().isEssaimActive("laboratoire"))
-            lore.add("§8Disponibilité :§a Ouvert");
-        else
-            lore.add("§8Disponibilité :§7 Dimanche 18h");
-        lore.add("§8Difficulté : " + getDifficulty(9));
-        inv.setItem(21, InventoryUtilities.setItemMetaLore(Material.SMOOTH_QUARTZ, "§7Laboratoire", (short) 1, lore));
+    private static void addRewardInformation(Fireland main, ArrayList<String> lore, Player p, String essaimName)
+    {
+        EssaimConfigService configService = new EssaimConfigService(main);
 
-        lore = new ArrayList<>();
-        if (main.getEssaimManager().isEssaimActive("bunker-de-latus"))
-            lore.add("§8Disponibilité :§a Ouvert");
-        else
-            lore.add("§8Disponibilité :§7 Samedi 10h");
-        lore.add("§8Difficulté : " + getDifficulty(9));
-        inv.setItem(22, InventoryUtilities.setItemMetaLore(Material.DEEPSLATE_BRICKS, "§7Bunker de Latus", (short) 1, lore));
+        // RÃ©cupÃ©rer les informations de rÃ©compenses depuis EssaimConfigService
+        EssaimConfigService.EssaimInfo essaimInfo = configService.getEssaimInfo(essaimName);
+        if (essaimInfo == null || essaimInfo.rewards() == null)
+            return;
 
-        lore = new ArrayList<>();
-        if (main.getEssaimManager().isEssaimActive("antre-de-la-pondeuse"))
-            lore.add("§8Disponibilité :§a Ouvert");
-        else
-            lore.add("§8Disponibilité :§7 Dimanche 10h");
-        lore.add("§8Difficulté : " + getDifficulty(12));
+        EssaimConfigService.RewardConfiguration rewards = essaimInfo.rewards();
 
-        inv.setItem(23, InventoryUtilities.setItemMetaLore(Material.SCULK, "§7Antre de la Pondeuse", (short) 1, lore));
-        lore = new ArrayList<>();
-        lore.add("§4§lAbsence de données");
-        inv.setItem(24, InventoryUtilities.setItemMetaLore(Material.SEA_LANTERN, "§7Les Abysses", (short) 1, lore));
+        lore.add(""); // Ligne vide
 
-        inv.setItem(53, InventoryUtilities.setItemMeta(Material.RED_STAINED_GLASS_PANE, "§cRetour à l'intendant", (short) 0));
+        // Afficher les jetons
+        if (rewards.hasJetons())
+        {
+            String jetonsStatus = getRewardStatus(main, p, essaimName, "jetons", "default", rewards.getJetonsCooldown());
+            String jetonsLabel = getRewardLabel(rewards.getJetonsCooldown());
+            lore.add("Â§8" + jetonsLabel + " (" + rewards.getJetonsAmount() + " jetons) : " + jetonsStatus);
+        }
+
+        // Afficher les commandes
+        for (int i = 0; i < rewards.getCommandRewards().size(); i++)
+        {
+            EssaimConfigService.CommandReward commandReward = rewards.getCommandRewards().get(i);
+            String commandStatus = getRewardStatus(main, p, essaimName, "command", "command_" + i, commandReward.getCooldown());
+            String commandLabel = getRewardLabel(commandReward.getCooldown());
+            lore.add("Â§8" + commandLabel + " : " + commandStatus);
+        }
+    }
+
+    private static String getRewardLabel(String cooldownValue)
+    {
+        return switch (cooldownValue.toLowerCase())
+        {
+            case "first_time" -> "PremiÃ¨re rÃ©compense";
+            case "1d", "24h", "dynamic_day" -> "RÃ©compenses journaliÃ¨res";
+            case "1w", "7d", "dynamic_week" -> "RÃ©compenses hebdomadaires";
+            case "1m", "30d", "dynamic_month" -> "RÃ©compenses mensuelles";
+            case "none" -> "RÃ©compenses permanentes";
+            default -> {
+                if (cooldownValue.contains("d"))
+                {
+                    yield "RÃ©compenses (" + cooldownValue + ")";
+                }
+                else if (cooldownValue.contains("h"))
+                {
+                    yield "RÃ©compenses (" + cooldownValue + ")";
+                }
+                yield "RÃ©compenses spÃ©ciales";
+            }
+        };
+    }
+
+    private static String getRewardStatus(Fireland main, Player p, String essaimName, String rewardType, String rewardId,
+            String cooldownValue)
+    {
+        EssaimManager essaimManager = main.getEssaimManager();
+        EssaimCooldownService cooldownService = essaimManager.getEssaimService().getCooldownService();
+        EssaimRepository repository = essaimManager.getEssaimService().getRepository();
+
+        if (cooldownService.canReceiveReward(p.getUniqueId(), essaimName, rewardType, rewardId, cooldownValue))
+        {
+            return "Â§adisponible";
+        }
+
+        CooldownType cooldownType = CooldownType.fromString(cooldownValue);
+
+        switch (cooldownType)
+        {
+            case FIRST_TIME :
+                return "Â§cobtenue";
+
+            case NONE :
+                return "Â§atoujours disponible";
+
+            default :
+                // Calculer le temps restant pour tous les autres types
+                LocalDateTime lastReward = repository.getLastRewardDate(p.getUniqueId(), essaimName, rewardType, rewardId);
+                if (lastReward != null)
+                {
+                    try
+                    {
+                        var duration = CooldownType.getDuration(cooldownValue);
+                        var nextAvailable = lastReward.plus(duration);
+                        var now = LocalDateTime.now();
+
+                        if (now.isBefore(nextAvailable))
+                        {
+                            long secondsRemaining = java.time.Duration.between(now, nextAvailable).getSeconds();
+                            String timeString = BasicUtilities.getStringTime(secondsRemaining);
+                            return "Â§cdans " + timeString;
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        return "Â§7erreur cooldown";
+                    }
+                }
+                return "Â§adisponible";
+        }
+    }
+
+    private static boolean hasPlayerFinishedEvent(Player player, EssaimClass essaimClass, EssaimManager essaimManager)
+    {
+        return essaimManager.getConfigService().getRawConfig()
+                .getBoolean("player_completion." + player.getUniqueId() + "." + essaimClass.getName(), false);
     }
 
     private static String getDifficulty(int i)
     {
         return switch (i)
         {
-            case 1 -> "§a\u2620";
-            case 2 -> "§a\u2620\u2620";
-            case 3 -> "§a\u2620\u2620\u2620";
-            case 4 -> "§e\u2620";
-            case 5 -> "§e\u2620\u2620";
-            case 6 -> "§e\u2620\u2620\u2620";
-            case 7 -> "§c\u2620";
-            case 8 -> "§c\u2620\u2620";
-            case 9 -> "§c\u2620\u2620\u2620";
-            case 10 -> "§4\u2620";
-            case 11 -> "§4\u2620\u2620";
-            case 12 -> "§4\u2620\u2620\u2620";
+            case 1 -> "Â§aâ˜ ";
+            case 2 -> "Â§aâ˜ â˜ ";
+            case 3 -> "Â§aâ˜ â˜ â˜ ";
+            case 4 -> "Â§eâ˜ ";
+            case 5 -> "Â§eâ˜ â˜ ";
+            case 6 -> "Â§eâ˜ â˜ â˜ ";
+            case 7 -> "Â§câ˜ ";
+            case 8 -> "Â§câ˜ â˜ ";
+            case 9 -> "Â§câ˜ â˜ â˜ ";
+            case 10 -> "Â§4â˜ ";
+            case 11 -> "Â§4â˜ â˜ ";
+            case 12 -> "Â§4â˜ â˜ â˜ ";
             default -> "";
         };
     }
-
 }

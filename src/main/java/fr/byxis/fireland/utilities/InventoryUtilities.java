@@ -1,5 +1,8 @@
 package fr.byxis.fireland.utilities;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
@@ -16,13 +19,11 @@ import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.potion.PotionData;
 import org.bukkit.potion.PotionType;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+public class InventoryUtilities
+{
 
-public class InventoryUtilities {
-
-    public static ItemStack setItemMeta(Material mat, String name, short dura) {
+    public static ItemStack setItemMeta(Material mat, String name, short dura)
+    {
         ItemStack item = new ItemStack(mat);
         ItemMeta itemMeta = item.getItemMeta();
         assert itemMeta != null;
@@ -32,7 +33,8 @@ public class InventoryUtilities {
         return item;
     }
 
-    public static ItemStack setItemMeta(Material mat, String name) {
+    public static ItemStack setItemMeta(Material mat, String name)
+    {
         ItemStack item = new ItemStack(mat);
         ItemMeta itemMeta = item.getItemMeta();
         assert itemMeta != null;
@@ -41,7 +43,8 @@ public class InventoryUtilities {
         return item;
     }
 
-    public static ItemStack setItemMeta(Material mat, String name, short dura, int modelData) {
+    public static ItemStack setItemMeta(Material mat, String name, short dura, int modelData)
+    {
         ItemStack item = new ItemStack(mat);
         ItemMeta itemMeta = item.getItemMeta();
         assert itemMeta != null;
@@ -54,23 +57,19 @@ public class InventoryUtilities {
 
     public static void clickManager(InventoryClickEvent e)
     {
-        if ((e.getClickedInventory() != null && e.getClickedInventory().getType() != InventoryType.PLAYER) || e.getView().getTopInventory().getType() != InventoryType.PLAYER)
+        if ((e.getClickedInventory() != null && e.getClickedInventory().getType() != InventoryType.PLAYER)
+                || e.getView().getTopInventory().getType() != InventoryType.PLAYER)
             e.setCancelled(true);
         if (e.getClick().isKeyboardClick() && e.getView().getPlayer().getInventory().getItem(e.getHotbarButton()) != null)
             e.setCancelled(true);
         /*
-        if (e.getClickedInventory() != e.getView().getTopInventory() || e.getClick().isKeyboardClick()) {
-            e.setCancelled(true);
-        }
-        else
-        {
-            if (e.isShiftClick())
-            {
-                e.setCancelled(true);
-            }
-        }*/
+         * if (e.getClickedInventory() != e.getView().getTopInventory() ||
+         * e.getClick().isKeyboardClick()) { e.setCancelled(true); } else { if
+         * (e.isShiftClick()) { e.setCancelled(true); } }
+         */
     }
-    public static ItemStack setItemMetaLore(Material mat, String name, short dura, List<String> lore) {
+    public static ItemStack setItemMetaLore(Material mat, String name, short dura, List<String> lore)
+    {
         ItemStack item = new ItemStack(mat);
 
         if (mat.equals(Material.POTION))
@@ -98,7 +97,8 @@ public class InventoryUtilities {
         return item;
     }
 
-    public static ItemStack setItemMetaLore(Material mat, String name,  List<String> lore) {
+    public static ItemStack setItemMetaLore(Material mat, String name, List<String> lore)
+    {
         ItemStack item = new ItemStack(mat);
 
         if (mat.equals(Material.POTION))
@@ -163,7 +163,7 @@ public class InventoryUtilities {
 
         List<Pattern> patterns = new ArrayList<Pattern>();
 
-        patterns.add(new Pattern(DyeColor.LIGHT_GRAY, PatternType.STRIPE_SMALL));
+        patterns.add(new Pattern(DyeColor.LIGHT_GRAY, PatternType.SMALL_STRIPES));
         patterns.add(new Pattern(DyeColor.GRAY, PatternType.FLOWER));
         patterns.add(new Pattern(DyeColor.BLACK, PatternType.CURLY_BORDER));
         patterns.add(new Pattern(DyeColor.BLACK, PatternType.TRIANGLE_TOP));
@@ -172,7 +172,7 @@ public class InventoryUtilities {
 
         m.setPatterns(patterns);
         m.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
-        m.addItemFlags(ItemFlag.HIDE_POTION_EFFECTS);
+        m.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
         i.setItemMeta(m);
         return i;
     }
@@ -185,7 +185,7 @@ public class InventoryUtilities {
 
         List<Pattern> patterns = new ArrayList<Pattern>();
 
-        patterns.add(new Pattern(DyeColor.LIGHT_GRAY, PatternType.STRIPE_SMALL));
+        patterns.add(new Pattern(DyeColor.LIGHT_GRAY, PatternType.SMALL_STRIPES));
         patterns.add(new Pattern(DyeColor.GRAY, PatternType.FLOWER));
         patterns.add(new Pattern(DyeColor.BLACK, PatternType.CURLY_BORDER));
         patterns.add(new Pattern(DyeColor.BLACK, PatternType.TRIANGLE_TOP));
@@ -194,7 +194,7 @@ public class InventoryUtilities {
 
         m.setPatterns(patterns);
         m.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
-        m.addItemFlags(ItemFlag.HIDE_POTION_EFFECTS);
+        m.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
         i.setItemMeta(m);
         return i;
     }
@@ -211,13 +211,13 @@ public class InventoryUtilities {
         patterns.add(new Pattern(DyeColor.LIGHT_BLUE, PatternType.GRADIENT));
         patterns.add(new Pattern(DyeColor.WHITE, PatternType.CURLY_BORDER));
         patterns.add(new Pattern(DyeColor.WHITE, PatternType.CROSS));
-        patterns.add(new Pattern(DyeColor.LIGHT_BLUE, PatternType.CIRCLE_MIDDLE));
+        patterns.add(new Pattern(DyeColor.LIGHT_BLUE, PatternType.CIRCLE));
         patterns.add(new Pattern(DyeColor.LIGHT_BLUE, PatternType.FLOWER));
         patterns.add(new Pattern(DyeColor.WHITE, PatternType.TRIANGLE_TOP));
 
         m.setPatterns(patterns);
         m.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
-        m.addItemFlags(ItemFlag.HIDE_POTION_EFFECTS);
+        m.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
         i.setItemMeta(m);
         return i;
     }
@@ -233,13 +233,13 @@ public class InventoryUtilities {
         patterns.add(new Pattern(DyeColor.LIGHT_BLUE, PatternType.GRADIENT));
         patterns.add(new Pattern(DyeColor.WHITE, PatternType.CURLY_BORDER));
         patterns.add(new Pattern(DyeColor.WHITE, PatternType.CROSS));
-        patterns.add(new Pattern(DyeColor.LIGHT_BLUE, PatternType.CIRCLE_MIDDLE));
+        patterns.add(new Pattern(DyeColor.LIGHT_BLUE, PatternType.CIRCLE));
         patterns.add(new Pattern(DyeColor.LIGHT_BLUE, PatternType.FLOWER));
         patterns.add(new Pattern(DyeColor.WHITE, PatternType.TRIANGLE_TOP));
 
         m.setPatterns(patterns);
         m.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
-        m.addItemFlags(ItemFlag.HIDE_POTION_EFFECTS);
+        m.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
         i.setItemMeta(m);
         return i;
     }

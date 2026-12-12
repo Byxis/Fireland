@@ -1,68 +1,145 @@
 package fr.byxis.player.items;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.bukkit.ChatColor;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.ArrayList;
-
+/**
+ * Utility to manage a "DurabilitÃ©" line in item lore. Expected lore second line
+ * example (with colors stripped): "DurabilitÃ© : 70%"
+ */
 public class ItemDurability
 {
+    private static final Pattern PERCENT_PATTERN = Pattern.compile("([0-9]+(?:[.,][0-9]+)?)\\s*%");
 
-    public static boolean remLoreDurability(ItemStack item, float amount)
+    /**
+     * Decrease durability by amount (percent). Updates lore.
+     *
+     * @param _item
+     *            ItemStack to modify.
+     * @param _amount
+     *            Amount to remove (percent).
+     * 
+     * @return true if the item is "broken" (durability <= 0), false otherwise.
+     */
+    public static boolean remLoreDurability(ItemStack _item, float _amount)
     {
-        if (getDurability(item) <= 0)
+        if (_item == null || _amount <= 0f)
         {
-            ItemMeta meta = item.getItemMeta();
-            ArrayList lore = new ArrayList<>();
-            lore.add(item.getLore().get(0));
-            lore.add("§8Durabilité : §70%");
-            item.setItemMeta(meta);
-            return true;
-        }
-        else
-        {
-            ArrayList lore = new ArrayList<>();
-            lore.add(item.getLore().get(0));
-            lore.add("§8Durabilité : §7 " + removeDurability(item, amount) + "%");
-            ItemMeta meta = item.getItemMeta();
-            meta.setLore(lore);
-            item.setItemMeta(meta);
             return false;
         }
+
+        float current = getDurability(_item);
+        float next = Math.max(0f, current - _amount);
+        setLoreDurability(_item, next);
+
+        return next <= 0f;
     }
 
-    public static void setLoreDurability(ItemStack item, float amount)
+    /**
+     * Sets the lore durability line to the provided amount (0..100).
+     *
+     * @param _item
+     *            ItemStack to modify.
+     * @param _amount
+     *            Amount to set (percent).
+     */
+    public static void setLoreDurability(ItemStack _item, float _amount)
     {
-        ItemMeta meta = item.getItemMeta();
-        ArrayList lore = new ArrayList<>();
-        lore.add(item.getLore().get(0));
-        lore.add("§8Durabilité : §7 " + amount + "%");
-        meta.setLore(lore);
-        item.setItemMeta(meta);
-    }
+        if (_item == null)
+            return;
 
-    public static float getDurability(ItemStack item)
-    {
-        if (item.lore().size() <= 1)
+        ItemMeta meta = _item.getItemMeta();
+        if (meta == null)
+            return;
+
+        List<String> lore = meta.getLore();
+        List<String> newLore = new ArrayList<>();
+
+        String firstLine = "";
+        if (lore != null && !lore.isEmpty())
         {
-            return 100f;
+            firstLine = lore.get(0);
         }
-        String lore = ChatColor.stripColor(item.getLore().get(1));
-        String[] parts = lore.split(" ");
-        String dura = parts[2].split("%")[0];
-        return (float) Math.round(Double.parseDouble(dura) * 10) / 10;
+
+        newLore.add(firstLine);
+
+        float clamped = Math.max(0f, Math.min(100f, _amount));
+        String formatted = String.format(Locale.ROOT, "%.1f", clamped).replaceAll("\\.?0+$", ""); // drop .0
+        newLore.add("Â§8DurabilitÃ© : Â§7" + formatted + "%");
+
+        meta.setLore(newLore);
+        _item.setItemMeta(meta);
     }
 
-    private static float removeDurability(ItemStack item, float amount)
+    /**
+     * Parse the durability from the item lore. If no valid lore found returns 100f.
+     *
+     * @param _item
+     *            ItemStack to read.
+     *
+     * @return Durability value (0..100).
+     */
+    public static float getDurability(ItemStack _item)
     {
-        if (item.lore().size() <= 1)
-        {
+        if (_item == null)
             return 100f;
+
+        ItemMeta meta = _item.getItemMeta();
+        if (meta == null)
+            return 100f;
+
+        List<String> lore = meta.getLore();
+        if (lore == null || lore.size() <= 1)
+            return 100f;
+
+        String line = ChatColor.stripColor(lore.get(1));
+        Float parsed = parsePercent(line);
+        if (parsed == null)
+            return 100f;
+
+        // round to 1 decimal
+        float rounded = Math.round(parsed * 10f) / 10f;
+        return rounded;
+    }
+
+    /**
+     * Compute new durability value without modifying the item.
+     *
+     * @param _item
+     *            ItemStack to read.
+     * @param _amount
+     *            Amount to remove (percent).
+     *
+     * @return New durability value (0..100).
+     */
+    private static float removeDurability(ItemStack _item, float _amount)
+    {
+        float current = getDurability(_item);
+        float next = Math.max(0f, current - _amount);
+        return Math.round(next * 10f) / 10f;
+    }
+
+    private static Float parsePercent(String _text)
+    {
+        if (_text == null)
+            return null;
+        Matcher m = PERCENT_PATTERN.matcher(_text);
+        if (!m.find())
+            return null;
+        String num = m.group(1).replace(',', '.');
+        try
+        {
+            return Float.parseFloat(num);
         }
-        String lore = ChatColor.stripColor(item.getLore().get(1));
-        String[] parts = lore.split(" ");
-        String dura = parts[2].split("%")[0];
-        return (float) Math.round((Double.parseDouble(dura) - amount) * 10) / 10;
+        catch (NumberFormatException e)
+        {
+            return null;
+        }
     }
 }

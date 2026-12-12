@@ -1,24 +1,27 @@
 package fr.byxis.player.level;
 
+import static fr.byxis.jeton.JetonManager.addJetonsPlayer;
+
 import fr.byxis.db.DbConnection;
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.utilities.InGameUtilities;
+import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.skytasul.quests.api.QuestsAPI;
-import org.bukkit.Bukkit;
-import org.bukkit.SoundCategory;
-import org.bukkit.entity.Player;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import org.bukkit.Bukkit;
+import org.bukkit.SoundCategory;
+import org.bukkit.entity.Player;
 
-import static fr.byxis.jeton.JetonManager.addJetonsPlayer;
-
-public class PlayerLevel {
+public class PlayerLevel
+{
 
     private final UUID m_uuid;
     private int m_level;
@@ -33,10 +36,10 @@ public class PlayerLevel {
     {
         m_uuid = uuid;
         m_rewardsClaimed = new HashMap<Integer, Boolean>();
-        DbConnection connectionDb = main.getDatabaseManager().getFirelandConnection();
-        try {
-            final Connection connection = connectionDb.getConnection();
-            //Préparation de la commande
+        final DbConnection firelandConnection = main.getDatabaseManager().getFirelandConnection();
+        try (Connection connection = firelandConnection.getConnection())
+        {
+            // PrÃ©paration de la commande
             PreparedStatement getInfos = connection.prepareStatement("SELECT level, xp, nation, rang FROM player_level WHERE uuid = ?");
             getInfos.setString(1, uuid.toString());
             ResultSet rs = getInfos.executeQuery();
@@ -51,12 +54,15 @@ public class PlayerLevel {
             {
                 createPlayerLevel(connection, m_uuid);
             }
-        } catch (SQLException e) {
+        }
+        catch (SQLException e)
+        {
             e.printStackTrace();
         }
     }
 
-    private void createPlayerLevel(Connection connection, UUID uuid) throws SQLException {
+    private void createPlayerLevel(Connection connection, UUID uuid) throws SQLException
+    {
         m_level = 0;
         m_xp = 0;
         m_nation = LevelStorage.Nation.Neutre;
@@ -157,7 +163,8 @@ public class PlayerLevel {
         return m_rang;
     }
 
-    public LevelStorage.Nation getNation() {
+    public LevelStorage.Nation getNation()
+    {
         return m_nation;
     }
     public void setNation(LevelStorage.Nation _nation)
@@ -185,18 +192,19 @@ public class PlayerLevel {
                 case 1 -> "Survivant";
                 case 2 -> "Soldat";
                 case 3 -> "Colonel";
-                case 4 -> "Héros";
+                case 4 -> "HÃ©ros";
             };
         };
     }
 
     public void save(Fireland main)
     {
-        DbConnection connectionDb = main.getDatabaseManager().getFirelandConnection();
-        try {
-            final Connection connection = connectionDb.getConnection();
-            //Préparation de la commande
-            PreparedStatement updateInfos = connection.prepareStatement("UPDATE player_level SET level = ?, xp = ?, nation = ?, rang = ?, can_change = ? WHERE uuid = ?");
+        final DbConnection firelandConnection = main.getDatabaseManager().getFirelandConnection();
+        try (Connection connection = firelandConnection.getConnection())
+        {
+            // PrÃ©paration de la commande
+            PreparedStatement updateInfos = connection
+                    .prepareStatement("UPDATE player_level SET level = ?, xp = ?, nation = ?, rang = ?, can_change = ? WHERE uuid = ?");
             updateInfos.setInt(1, m_level);
             updateInfos.setInt(2, m_xp);
             updateInfos.setString(3, m_nation.name());
@@ -204,7 +212,9 @@ public class PlayerLevel {
             updateInfos.setBoolean(5, m_canChange);
             updateInfos.setString(6, m_uuid.toString());
             updateInfos.executeUpdate();
-        } catch (SQLException e) {
+        }
+        catch (SQLException e)
+        {
             e.printStackTrace();
         }
     }
@@ -302,18 +312,19 @@ public class PlayerLevel {
     {
         Player p = Bukkit.getPlayer(m_uuid);
         InGameUtilities.playPlayerSound(p, "gun.hud.rangchange", SoundCategory.AMBIENT, 1, 1);
-        p.sendTitle("", "§7Passage au " + type + " " + amount);
+        p.sendTitle("", "Â§7Passage au " + type + " " + amount);
     }
 
     public boolean hasClaimedReward(Fireland _main, int _lvl)
     {
         if (!m_rewardsClaimed.containsKey(_lvl))
         {
-            DbConnection connectionDb = _main.getDatabaseManager().getFirelandConnection();
-            try {
-                final Connection connection = connectionDb.getConnection();
-                //Préparation de la commande
-                PreparedStatement hasClaimedReward = connection.prepareStatement("SELECT * FROM player_level_rewards WHERE uuid = ? AND level = ?");
+            final DbConnection firelandConnection = _main.getDatabaseManager().getFirelandConnection();
+            try (Connection connection = firelandConnection.getConnection())
+            {
+                // PrÃ©paration de la commande
+                PreparedStatement hasClaimedReward = connection
+                        .prepareStatement("SELECT * FROM player_level_rewards WHERE uuid = ? AND level = ?");
                 hasClaimedReward.setString(1, m_uuid.toString());
                 hasClaimedReward.setInt(2, _lvl);
                 ResultSet rs = hasClaimedReward.executeQuery();
@@ -325,7 +336,9 @@ public class PlayerLevel {
                 {
                     m_rewardsClaimed.put(_lvl, false);
                 }
-            } catch (SQLException e) {
+            }
+            catch (SQLException e)
+            {
                 e.printStackTrace();
             }
         }
@@ -336,14 +349,15 @@ public class PlayerLevel {
     {
         m_rewardsClaimed.put(_lvl, true);
         DbConnection connectionDb = _main.getDatabaseManager().getFirelandConnection();
-        try {
-            final Connection connection = connectionDb.getConnection();
-            //Préparation de la commande
+        try (Connection connection = connectionDb.getConnection())
+        {
             PreparedStatement setClaimedReward = connection.prepareStatement("INSERT INTO player_level_rewards(uuid, level) VALUES (?,?)");
             setClaimedReward.setString(1, m_uuid.toString());
             setClaimedReward.setInt(2, _lvl);
             setClaimedReward.executeUpdate();
-        } catch (SQLException e) {
+        }
+        catch (SQLException e)
+        {
             e.printStackTrace();
         }
     }
@@ -356,22 +370,29 @@ public class PlayerLevel {
             int jetons = getRewardsJetons(_lvl);
             int money = getRewardsMoney(_lvl);
             String item = getRewardsItems(_lvl);
+            String pet = getRewardsPets(_lvl);
             if (jetons > 0)
-                InGameUtilities.sendPlayerSucces(p, "Vous avez récupéré " + jetons + "§f\u26c1§a et " + money + "§f$§a.");
+                InGameUtilities.sendPlayerSucces(p, "Vous avez rÃ©cupÃ©rÃ© " + jetons + "Â§fâ›Â§a et " + money + "Â§f$Â§a.");
             else
-                InGameUtilities.sendPlayerSucces(p, "Vous avez récupéré " + money + "§f$§a.");
+                InGameUtilities.sendPlayerSucces(p, "Vous avez rÃ©cupÃ©rÃ© " + money + "Â§f$Â§a.");
             if (!item.isEmpty())
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), item.replace("Player", p.getName()));
+
+            if (!pet.isEmpty())
+            {
+                PermissionUtilities.addPermission(p, pet);
+                InGameUtilities.sendPlayerSucces(p, "Vous avez dÃ©bloquÃ© le familier Â§6" + getRewardsPetsFormatted(_lvl) + "Â§a.");
+            }
+
             addJetonsPlayer(m_uuid, jetons);
             Fireland.getEco().depositPlayer(p, money);
             setClaimedRewards(_main, _lvl);
         }
         else
         {
-            InGameUtilities.sendPlayerError(p, "Vous avez déjà récupéré cette récompense.");
+            InGameUtilities.sendPlayerError(p, "Vous avez dÃ©jÃ  rÃ©cupÃ©rÃ© cette rÃ©compense.");
         }
     }
-
 
     public int getRewardsJetons(int lvl)
     {
@@ -409,23 +430,41 @@ public class PlayerLevel {
         };
     }
 
+    public String getRewardsPets(int lvl)
+    {
+        return switch (lvl)
+        {
+            case 20 -> "fireland.pet.chien-tactique";
+            case 40 -> "fireland.pet.dogbot";
+            case 60 -> "fireland.pet.drone";
+            default -> "";
+        };
+    }
+
+    public String getRewardsPetsFormatted(int lvl)
+    {
+        String hasPet = getRewardsPets(lvl);
+        return Arrays.stream(hasPet.split("\\.")[2].replace("-", " ").split(" "))
+                .map(word -> word.substring(0, 1).toUpperCase() + word.substring(1).toLowerCase()).collect(Collectors.joining(" "));
+    }
+
     public void givePlayerMission(int _level)
     {
         ArrayList<Integer> questIds = new ArrayList<Integer>();
         switch (_level)
         {
-            //case 1 -> questIds.add(1);
+            // case 1 -> questIds.add(1);
         };
         if (!questIds.isEmpty())
         {
             Player p = Bukkit.getPlayer(m_uuid);
             if (questIds.size() > 1)
             {
-                InGameUtilities.sendPlayerSucces(p, "Vous avez débloqué une nouvelle quête !");
+                InGameUtilities.sendPlayerSucces(p, "Vous avez dÃ©bloquÃ© une nouvelle quÃªte !");
             }
             else
             {
-                InGameUtilities.sendPlayerSucces(p, "Vous avez débloqué de nouvelles quêtes !");
+                InGameUtilities.sendPlayerSucces(p, "Vous avez dÃ©bloquÃ© de nouvelles quÃªtes !");
             }
             for (Integer id : questIds)
             {
@@ -458,11 +497,13 @@ public class PlayerLevel {
         };
     }
 
-    public void setCanChange(boolean _canChange) {
+    public void setCanChange(boolean _canChange)
+    {
         this.m_canChange = _canChange;
     }
 
-    public Boolean canChange() {
+    public Boolean canChange()
+    {
         return m_canChange;
     }
 }

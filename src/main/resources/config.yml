@@ -1,9 +1,11 @@
-database:
-  host: ""
-  user: ""
-  pass: ""
-  name: ""
-  port: 0
+databases:
+  fireland:
+    type: "PostgreSQL"
+    host: ""
+    user: ""
+    pass: ""
+    name: ""
+    port: 0
 heliport:
   centreville:
     x: -444.5
@@ -25,3 +27,15 @@ time:
   playerhaskilled: 150
   doorpass: 10
   handpass: 2
+
+discretion:
+  camo:
+    model-data: 0
+
+analytics:
+  map:
+    min-x: -3000
+    max-x: 3000
+    min-z: -3000
+    max-z: 3000
+    blocks-per-pixel: 4

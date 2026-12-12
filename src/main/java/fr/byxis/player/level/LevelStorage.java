@@ -1,35 +1,40 @@
 package fr.byxis.player.level;
 
 import fr.byxis.fireland.Fireland;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.util.*;
-
-public class LevelStorage {
+public class LevelStorage
+{
 
     private static Fireland m_main;
 
     public enum Nation
     {
-        Etat,
-        Bannis,
-        Neutre,
-        Null
+        Etat, Bannis, Neutre, Null
     }
 
-    private static HashMap<UUID, PlayerLevel> m_levelMap;
+    private static Map<UUID, PlayerLevel> m_levelMap;
 
-    private static HashMap<UUID, LevelSavings> m_levelSavingsMap;
+    private static Map<UUID, LevelSavings> m_levelSavingsMap;
 
     public LevelStorage(Fireland main)
     {
         if (m_main == null)
+        {
             m_main = main;
+            initializeDatabase();
+        }
         if (m_levelMap == null)
-            m_levelMap = new HashMap<>();
+            m_levelMap = new ConcurrentHashMap<>();
         if (m_levelSavingsMap == null)
-            m_levelSavingsMap = new HashMap<>();
+            m_levelSavingsMap = new ConcurrentHashMap<>();
         loadPlayerKillMap();
         main.getServer().getPluginManager().registerEvents(new LevelEvent(main), main);
         main.getCommand("level").setExecutor(new LevelCommand(main));
@@ -58,9 +63,18 @@ public class LevelStorage {
         }
     }
 
+    public static void addPlayerXp(UUID _uuid, int _xp)
+    {
+        if (!m_levelMap.containsKey(_uuid))
+            m_levelMap.put(_uuid, new PlayerLevel(m_main, _uuid));
+        PlayerLevel pl = m_levelMap.get(_uuid);
+        pl.addXp(m_main, _xp);
+    }
+
     public static void saveLevels()
     {
-        if (m_levelMap.isEmpty()) return;
+        if (m_levelMap.isEmpty())
+            return;
         List<UUID> uuidList = new ArrayList<UUID>();
         for (PlayerLevel pl : m_levelMap.values())
         {
@@ -126,8 +140,7 @@ public class LevelStorage {
 
             if (m_main.getCfgm().getPlayerDB().contains("levelmap.uuid"))
             {
-                for (String uuid : m_main.getCfgm().getPlayerDB()
-                        .getConfigurationSection("levelmap.uuid").getKeys(false))
+                for (String uuid : m_main.getCfgm().getPlayerDB().getConfigurationSection("levelmap.uuid").getKeys(false))
                 {
                     if (uuid != null && !uuid.equalsIgnoreCase(""))
                     {
@@ -144,5 +157,39 @@ public class LevelStorage {
             }
         }
         m_main.getCfgm().getPlayerDB().set("levelmap.date", new Date());
+    }
+
+    private void initializeDatabase()
+    {
+        try (Connection con = m_main.getDatabaseManager().getFirelandConnection().getConnection();
+                Statement stmt = con.createStatement())
+        {
+            stmt.executeUpdate(
+                    "CREATE TABLE IF NOT EXISTS player_level (" +
+                    "uuid VARCHAR(36) NOT NULL PRIMARY KEY," +
+                    "level INT(4) NOT NULL," +
+                    "xp INT(10) NOT NULL," +
+                    "rang INT(1) NOT NULL DEFAULT 0," +
+                    "nation VARCHAR(16) NOT NULL," +
+                    "can_change TINYINT(1) NOT NULL DEFAULT 1," +
+                    "FOREIGN KEY (uuid) REFERENCES players(uuid) ON DELETE CASCADE" +
+                    ")"
+            );
+
+
+            stmt.executeUpdate(
+                    "CREATE TABLE IF NOT EXISTS player_level_rewards (" +
+                    "uuid VARCHAR(36) NOT NULL," +
+                    "level INT(3) NOT NULL," +
+                    "PRIMARY KEY (uuid, level)," +
+                    "FOREIGN KEY (uuid) REFERENCES player_level(uuid) ON DELETE CASCADE" +
+                    ")"
+            );
+
+        }
+        catch (SQLException e)
+        {
+            e.printStackTrace();
+        }
     }
 }

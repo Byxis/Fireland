@@ -3,7 +3,8 @@ package fr.byxis.faction.faction.events;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 
-public class FactionBuyPerkEvent  extends Event {
+public class FactionBuyPerkEvent extends Event
+{
 
     private final String faction;
     private final String perk;
@@ -15,12 +16,15 @@ public class FactionBuyPerkEvent  extends Event {
         faction = _faction;
         perk = _perk;
     }
+
     @Override
-    public HandlerList getHandlers() {
+    public HandlerList getHandlers()
+    {
         return HANDLERS;
     }
 
-    public static HandlerList getHandlerList() {
+    public static HandlerList getHandlerList()
+    {
         return HANDLERS;
     }
 
@@ -33,6 +37,5 @@ public class FactionBuyPerkEvent  extends Event {
     {
         return perk;
     }
-
 
 }

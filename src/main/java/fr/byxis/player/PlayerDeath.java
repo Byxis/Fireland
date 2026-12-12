@@ -1,8 +1,13 @@
 package fr.byxis.player;
 
+import static fr.byxis.fireland.Fireland.getEco;
+import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
+
 import fr.byxis.fireland.Fireland;
 import fr.byxis.player.level.LevelStorage;
 import fr.byxis.player.level.PlayerLevel;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -10,12 +15,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-
-import static fr.byxis.fireland.Fireland.getEco;
-import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
 
 public class PlayerDeath implements Listener
 {
@@ -26,9 +25,11 @@ public class PlayerDeath implements Listener
     {
         this.main = _main;
     }
-    
-    public static double round(double value, int places) {
-        if (places < 0) throw new IllegalArgumentException();
+
+    public static double round(double value, int places)
+    {
+        if (places < 0)
+            throw new IllegalArgumentException();
 
         BigDecimal bd = BigDecimal.valueOf(value);
         bd = bd.setScale(places, RoundingMode.HALF_UP);
@@ -45,7 +46,7 @@ public class PlayerDeath implements Listener
             e.setRespawnLocation(loc);
         }
     }
-    
+
     @EventHandler
     public void playerDeath(PlayerDeathEvent e)
     {
@@ -53,7 +54,7 @@ public class PlayerDeath implements Listener
 
         if (e.getEntity().getLastDamageCause() == null || !(e.getEntity().getLastDamageCause().getEntity() instanceof Player killer))
             return;
-        
+
         double money = getEco().getBalance(killed);
         double pay = money / 2;
         if (main.getHashMapManager().getBooster() != null)
@@ -61,13 +62,13 @@ public class PlayerDeath implements Listener
             pay = money / (2 * (1 - main.getHashMapManager().getBooster().getBoosterLootPercent() / 100));
         }
         pay = round(pay, 1);
-        killed.sendMessage("§cVous avez perdu " + pay + "$ !");
+        killed.sendMessage("Â§cVous avez perdu " + pay + "$ !");
         getEco().withdrawPlayer(killed, pay);
         if (e.getEntity().getKiller() != null && !killed.getName().equalsIgnoreCase(killer.getName()))
         {
-            killer.sendMessage("§7Vous avez gagné §c " + pay + "$§7 en tuant §c " + killed.getName() + "§7 !");
+            killer.sendMessage("Â§7Vous avez gagnÃ© Â§c" + pay + "$Â§7 en tuant Â§c" + killed.getName() + "Â§7 !");
             getEco().depositPlayer(killer, pay);
         }
     }
-    
+
 }

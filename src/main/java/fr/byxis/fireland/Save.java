@@ -1,18 +1,26 @@
 package fr.byxis.fireland;
 
 import fr.byxis.event.SaveEvent;
-import fr.byxis.faction.essaim.EssaimFunctions;
+import fr.byxis.player.bank.Bank;
 import fr.byxis.player.primes.PrimeEvent;
 import fr.byxis.player.quest.QuestManager;
 
-public class Save {
+public class Save
+{
 
     public static void saveAll(Fireland main)
     {
-        QuestManager.saveProgress();
+        if (main.getPlayerAddonsEnabler() != null)
+        {
+            main.getPlayerAddonsEnabler().saveAll();
+        }
+        if (main.getEssaimManager() != null)
+        {
+            main.getEssaimManager().getConfigService().saveConfiguration();
+        }
+
         SaveEvent.saveAllPlayerDatas();
-        EssaimFunctions.saveEssaim();
-        PrimeEvent.savePrime();
+        Bank.saveAllBankStorage();
 
     }
 
@@ -22,9 +30,9 @@ public class Save {
         {
             QuestManager.getConfig().reload();
         }
-        if (EssaimFunctions.getConfigManager() != null)
+        if (main.getEssaimManager() != null)
         {
-            EssaimFunctions.getConfigManager().reload();
+            main.getEssaimManager().getConfigService().reloadConfiguration();
         }
         if (PrimeEvent.getConfig() != null)
         {

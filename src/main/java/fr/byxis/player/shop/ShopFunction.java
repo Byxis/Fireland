@@ -1,5 +1,10 @@
 package fr.byxis.player.shop;
 
+import static fr.byxis.fireland.Fireland.getEco;
+import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
+import static fr.byxis.player.quest.QuestManager.actualiseBuyProgress;
+import static fr.byxis.player.quest.QuestManager.actualiseSellProgress;
+
 import fr.byxis.db.DbConnection;
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.utilities.InGameUtilities;
@@ -7,13 +12,6 @@ import fr.byxis.fireland.utilities.InventoryUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.jeton.JetonManager;
 import fr.byxis.player.level.PlayerLevel;
-import org.bukkit.*;
-import org.bukkit.entity.Player;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryView;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -21,13 +19,15 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.bukkit.*;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryView;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 
-import static fr.byxis.fireland.Fireland.getEco;
-import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
-import static fr.byxis.player.quest.QuestManager.actualiseBuyProgress;
-import static fr.byxis.player.quest.QuestManager.actualiseSellProgress;
-
-public class ShopFunction {
+public class ShopFunction
+{
 
     private final Fireland main;
     private final Player sender;
@@ -38,65 +38,72 @@ public class ShopFunction {
         this.sender = _sender;
     }
 
-    public ArrayList<ShopItemClass> getAllItemsOnShop(String _shop) {
+    public ArrayList<ShopItemClass> getAllItemsOnShop(String _shop)
+    {
         ArrayList<ShopItemClass> items = new ArrayList<>();
         final DbConnection firelandConnection = main.getDatabaseManager().getFirelandConnection();
-        try {
+        try (Connection connection = firelandConnection.getConnection())
+        {
 
-            final Connection connection = firelandConnection.getConnection();
-
-            final PreparedStatement preparedStatement1 = connection.prepareStatement("SELECT items.item_name, items.item, items.durability, items.command, item_shop.price, item_shop.sell, items.custom_model_data, item_shop.do_show" +
-                    " FROM item_shop INNER JOIN items" +
-                    " ON item_shop.item_name = items.item_name" +
-                    " WHERE item_shop.shop = ?;");
+            final PreparedStatement preparedStatement1 = connection.prepareStatement(
+                    "SELECT items.item_name, items.item, items.durability, items.command, item_shop.price, item_shop.sell, items.custom_model_data, item_shop.do_show, item_shop.currency"
+                            + " FROM item_shop INNER JOIN items" + " ON item_shop.item_name = items.item_name"
+                            + " WHERE item_shop.shop = ?;");
             preparedStatement1.setString(1, _shop.replaceAll(" ", "_"));
             final ResultSet rs = preparedStatement1.executeQuery();
-            //On vérifie s'il y a un résultat à la requête
-            while (rs.next()) {
-                ShopItemClass item = new ShopItemClass(rs.getString(1), Material.getMaterial(rs.getString(2)), rs.getShort(3), rs.getString(4), rs.getInt(5), rs.getInt(6), rs.getInt(7), rs.getBoolean(8));
+            // On vÃ©rifie s'il y a un rÃ©sultat Ã  la requÃªte
+            while (rs.next())
+            {
+                ShopItemClass item = new ShopItemClass(rs.getString(1), Material.getMaterial(rs.getString(2)), rs.getShort(3),
+                        rs.getString(4), rs.getInt(5), rs.getInt(6), rs.getInt(7), rs.getBoolean(8), rs.getString(9));
                 if (item.isShow())
                 {
                     items.add(item);
                 }
             }
             return items;
-        } catch (SQLException e) {
-            //Une erreur est survenue (Problème de connexion à la BD)
-            sender.sendMessage("§cUne erreur est survenue. Merci de contacter le staff pour résoudre ce problème.  Erreur : #S001");
+        }
+        catch (SQLException e)
+        {
+            // Une erreur est survenue (ProblÃ¨me de connexion Ã  la BD)
+            sender.sendMessage("Â§cUne erreur est survenue. Merci de contacter le staff pour rÃ©soudre ce problÃ¨me.  Erreur : #S001");
             e.printStackTrace();
         }
         return items;
     }
 
-    public ShopItemClass getAnItemOnShop(String _shop, String _itemName) {
+    public ShopItemClass getAnItemOnShop(String _shop, String _itemName)
+    {
         ShopItemClass item = null;
         final DbConnection firelandConnection = main.getDatabaseManager().getFirelandConnection();
-        try {
+        try (Connection connection = firelandConnection.getConnection())
+        {
 
-            final Connection connection = firelandConnection.getConnection();
-
-            final PreparedStatement preparedStatement1 = connection.prepareStatement("SELECT items.item_name, items.item, items.durability, items.command, item_shop.price, item_shop.sell, items.custom_model_data, item_shop.do_show" +
-                    " FROM item_shop INNER JOIN items" +
-                    " ON item_shop.item_name = items.item_name" +
-                    " WHERE item_shop.shop = ?" +
-                    " AND items.item_name = ?");
+            final PreparedStatement preparedStatement1 = connection.prepareStatement(
+                    "SELECT items.item_name, items.item, items.durability, items.command, item_shop.price, item_shop.sell, items.custom_model_data, item_shop.do_show, item_shop.currency"
+                            + " FROM item_shop INNER JOIN items" + " ON item_shop.item_name = items.item_name" + " WHERE item_shop.shop = ?"
+                            + " AND items.item_name = ?");
             preparedStatement1.setString(1, _shop);
             preparedStatement1.setString(2, _itemName);
             final ResultSet rs = preparedStatement1.executeQuery();
-            //On vérifie s'il y a un résultat à la requête
-            if (rs.next()) {
-                item = new ShopItemClass(rs.getString(1), Material.getMaterial(rs.getString(2)), rs.getShort(3), rs.getString(4), rs.getInt(5), rs.getInt(6), rs.getInt(7), rs.getBoolean(8));
+            // On vÃ©rifie s'il y a un rÃ©sultat Ã  la requÃªte
+            if (rs.next())
+            {
+                item = new ShopItemClass(rs.getString(1), Material.getMaterial(rs.getString(2)), rs.getShort(3), rs.getString(4),
+                        rs.getInt(5), rs.getInt(6), rs.getInt(7), rs.getBoolean(8), rs.getString(9));
             }
             return item;
-        } catch (SQLException e) {
-            //Une erreur est survenue (Problème de connexion à la BD)
-            sender.sendMessage("§cUne erreur est survenue. Merci de contacter le staff pour résoudre ce problème.  Erreur : #S002");
+        }
+        catch (SQLException e)
+        {
+            // Une erreur est survenue (ProblÃ¨me de connexion Ã  la BD)
+            sender.sendMessage("Â§cUne erreur est survenue. Merci de contacter le staff pour rÃ©soudre ce problÃ¨me.  Erreur : #S002");
             e.printStackTrace();
         }
         return null;
     }
 
-    public void setItemsOnShopInv(Inventory _inv, ArrayList<ShopItemClass> _items, int _currentPage, int _pageMax, Player p, boolean isSkinShop, String _shop)
+    public void setItemsOnShopInv(Inventory _inv, ArrayList<ShopItemClass> _items, int _currentPage, int _pageMax, Player p, String _shop)
     {
         for (int i = 0; i < 9; i++)
         {
@@ -105,22 +112,26 @@ public class ShopFunction {
             {
                 if (_currentPage == 1)
                 {
-                    _inv.setItem(i + 45, InventoryUtilities.setItemMeta(Material.LIME_STAINED_GLASS_PANE, "§a[" + _currentPage + "/" + _pageMax + "]", (short) 1));
+                    _inv.setItem(i + 45, InventoryUtilities.setItemMeta(Material.LIME_STAINED_GLASS_PANE,
+                            "Â§a[" + _currentPage + "/" + _pageMax + "]", (short) 1));
                 }
                 else
                 {
-                    _inv.setItem(i + 45, InventoryUtilities.setItemMeta(Material.LIME_STAINED_GLASS_PANE, "§a[" + (_currentPage - 1) + "/" + _pageMax + "]", (short) 1));
+                    _inv.setItem(i + 45, InventoryUtilities.setItemMeta(Material.LIME_STAINED_GLASS_PANE,
+                            "Â§a[" + (_currentPage - 1) + "/" + _pageMax + "]", (short) 1));
                 }
             }
             else if (i + 45 == 53)
             {
                 if (_currentPage == _pageMax)
                 {
-                    _inv.setItem(i + 45, InventoryUtilities.setItemMeta(Material.RED_STAINED_GLASS_PANE, "§c[" + _currentPage + "/" + _pageMax + "]", (short) 1));
+                    _inv.setItem(i + 45, InventoryUtilities.setItemMeta(Material.RED_STAINED_GLASS_PANE,
+                            "Â§c[" + _currentPage + "/" + _pageMax + "]", (short) 1));
                 }
                 else
                 {
-                    _inv.setItem(i + 45, InventoryUtilities.setItemMeta(Material.RED_STAINED_GLASS_PANE, "§c[" + (_currentPage + 1) + "/" + _pageMax + "]", (short) 1));
+                    _inv.setItem(i + 45, InventoryUtilities.setItemMeta(Material.RED_STAINED_GLASS_PANE,
+                            "Â§c[" + (_currentPage + 1) + "/" + _pageMax + "]", (short) 1));
                 }
             }
             else
@@ -130,14 +141,14 @@ public class ShopFunction {
 
         }
         ArrayList<String> l = new ArrayList<>();
-        l.add("§8Pour acheter un item, faites un");
-        l.add("§6clic gauche§8 dessus, pour le");
-        l.add("§8vendre, faites un §6clic droit§8.");
-        if (isSkinShop)
+        l.add("Â§8Pour acheter un item, faites un");
+        l.add("Â§6clic gaucheÂ§8 dessus, pour le");
+        l.add("Â§8vendre, faites un Â§6clic droitÂ§8.");
+        if (_shop.contains("skin") || _shop.contains("Pets"))
         {
-            l.add("§c§lPlus d'infos sur discord §6(/discord)");
+            l.add("Â§cÂ§lPlus d'infos sur discord Â§6(/discord)");
         }
-        _inv.setItem(45, InventoryUtilities.setItemMetaLore(Material.BOOK, "§r- Informations -", (short) 1, l));
+        _inv.setItem(45, InventoryUtilities.setItemMetaLore(Material.BOOK, "Â§r- Informations -", (short) 1, l));
         int spot = 19 - (_currentPage * 14) + 14;
         for (int i = (_currentPage * 14) - 14; i < _items.size() && i < _currentPage * 14; i++)
         {
@@ -147,33 +158,34 @@ public class ShopFunction {
             }
             ShopItemClass item = _items.get(i);
             List<String> lore = new ArrayList<>();
-            if (!isSkinShop)
-            {
-                lore.add("§8Achat: §6 " + getPriceText(item, p, false, _shop));
-                lore.add("§8Vente: §6 " + getSellText(item, p, false));
-            }
-            else
+            if (item.getCurrency().equals("J"))
             {
                 if (PermissionUtilities.hasPermission(p, item.getCommand()))
                 {
-                    lore.add("§aPossédé");
+                    lore.add("Â§aPossÃ©dÃ©");
                 }
                 else
                 {
-                    lore.add("§8Achat: §6 " + getPriceText(item, p, true, _shop));
+                    lore.add("Â§8Achat: Â§6" + getPriceText(item, p, _shop));
                 }
             }
-            _inv.setItem(spot + i, InventoryUtilities.setItemCustomModelData(
-                    InventoryUtilities.setItemMetaLore(item.getMat(), "§r§7 " + item.getItemName(),
-                            item.getDura(), lore), item.getCustomModelData()));
+            else if (item.getCurrency().equals("$"))
+            {
+                lore.add("Â§8Achat: Â§6" + getPriceText(item, p, _shop));
+                lore.add("Â§8Vente: Â§6" + getSellText(item));
+            }
+            _inv.setItem(spot + i,
+                    InventoryUtilities.setItemCustomModelData(
+                            InventoryUtilities.setItemMetaLore(item.getMat(), "Â§rÂ§7" + item.getItemName(), item.getDura(), lore),
+                            item.getCustomModelData()));
         }
     }
 
-    public String getPriceText(ShopItemClass item, Player p, boolean isSkinShop, String _shop)
+    public String getPriceText(ShopItemClass item, Player p, String _shop)
     {
-        if (isSkinShop)
+        if (item.getCurrency().equals("J"))
         {
-            return "§b " + item.getPrice() + " \u26c1";
+            return "Â§b" + item.getPrice() + "â›";
         }
         else
         {
@@ -181,21 +193,21 @@ public class ShopFunction {
             if (pl.getReduction() > 0 && pl.hasAccessToReductions(_shop))
             {
                 double price = priceReduction(p.getUniqueId(), item.getPrice(), _shop);
-                return "§6§m " + item.getPrice() + "$§r §d " + price + "$ §8(-" + Math.round(pl.getReduction() * 100) + "%)";
+                return "Â§6Â§m" + item.getPrice() + "$Â§r Â§d" + price + "$ Â§8(-" + Math.round(pl.getReduction() * 100) + "%)";
             }
             else if (pl.getReduction() > 0 && pl.hasAccessToAugmentation(_shop))
             {
                 double price = priceReduction(p.getUniqueId(), item.getPrice(), _shop);
-                return "§6§m " + item.getPrice() + "$§r §c " + price + "$ §8(+" + Math.round(pl.getReduction() * 100) + "%)";
+                return "Â§6Â§m" + item.getPrice() + "$Â§r Â§c" + price + "$ Â§8(+" + Math.round(pl.getReduction() * 100) + "%)";
             }
             return item.getPrice() + "$";
         }
 
     }
 
-    public String getSellText(ShopItemClass item, Player p, boolean isSkinShop)
+    public String getSellText(ShopItemClass item)
     {
-        if (isSkinShop)
+        if (item.getCurrency().equals("J"))
         {
             return "";
         }
@@ -290,39 +302,38 @@ public class ShopFunction {
             nbrItems -= 14;
             maxPage++;
         }
-        boolean isASkinShop = _shop.equalsIgnoreCase("skin");
-        Inventory craftMenu = Bukkit.createInventory(null, 54, "Marchand de " + _shop.replaceAll("_", " ") + " (" + page + "/" + maxPage + ")");
-        setItemsOnShopInv(craftMenu, items, page, maxPage, _p, isASkinShop, _shop);
+        Inventory craftMenu = Bukkit.createInventory(null, 54,
+                "Marchand de " + _shop.replaceAll("_", " ") + " (" + page + "/" + maxPage + ")");
+        setItemsOnShopInv(craftMenu, items, page, maxPage, _p, _shop);
         _p.openInventory(craftMenu);
     }
 
-    public void buyItem(ItemStack _itemClicked, Player _p, String _shop, boolean isSkinShop)
+    public void buyItem(ItemStack _itemClicked, Player _p, String _shop, String _title)
     {
         String name = _itemClicked.getItemMeta().getDisplayName();
-        //name = name.replaceAll("[§.{1}]", "");
-        name = name.replaceAll("§7", "");
+        name = name.replaceAll("Â§7", "");
         ShopItemClass item = getAnItemOnShop(_shop.replaceAll(" ", "_"), name);
         if (item != null)
         {
-            if (isSkinShop)
+            if (item.getCurrency().equals("J"))
             {
-                if (_p.hasPermission(item.getCommand()))
+                if (PermissionUtilities.hasPermission(_p, item.getCommand()))
                 {
-                    InGameUtilities.sendPlayerError(_p, "Vous avez déjà ce skin !");
+                    InGameUtilities.sendPlayerError(_p, "Vous avez dÃ©jÃ  ce skin !");
                 }
-                else if (JetonManager.payJetons(_p, item.getPrice(),
-                        "Achat du skin " + item.getItemName(), false, true))
+                else if (JetonManager.payJetons(_p, item.getPrice(), "Achat du skin " + item.getItemName(), false, true))
                 {
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "lp user " + _p.getName() + " permission set " + item.getCommand() + " true");
-                    InGameUtilities.sendPlayerInformation(_p, "Vous avez acheté le skin " + item.getItemName() + " ! Merci pour votre achat !");
+                    PermissionUtilities.addPermission(_p, item.getCommand());
+                    InGameUtilities.sendPlayerInformation(_p, "Vous avez achetÃ© le skin " + item.getItemName() + " pour " + item.getPrice()
+                            + "Â§fâ› ! Merci pour votre achat !");
                     InGameUtilities.playPlayerSound(_p, "gun.hud.money_drop", SoundCategory.AMBIENT, 1, 1);
                 }
             }
-            else
+            else if (item.getCurrency().equals("$"))
             {
                 double balance = getEco().getBalance(_p);
                 double prix;
-                if (!item.getItemName().contains("Pass"))
+                if (!item.getItemName().contains("Pass") && !_shop.contains("pets"))
                 {
                     prix = priceReduction(_p.getUniqueId(), item.getPrice(), _shop);
                 }
@@ -331,21 +342,39 @@ public class ShopFunction {
                     prix = item.getPrice();
                 }
 
-                if (balance >= prix)
+                if (_p.getGameMode() == GameMode.CREATIVE)
+                {
+                    String command = item.getCommand().replaceAll("Player", _p.getName());
+                    if (command.contains("mcgive"))
+                    {
+                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                                "minecraft:give " + _p.getName() + " minecraft:" + item.getMat().name().toLowerCase()
+                                        + "{display:{Name:'[{\"text\":\"Â§r" + "Â§r " + item.getItemName() + "\"}]'}} 1");
+                    }
+                    else
+                    {
+                        PermissionUtilities.commandExecutor(_p, command, "crackshot.give.all");
+                    }
+                    _p.sendMessage("Â§aVous avez achetÃ© : " + item.getItemName() + "Â§rÂ§a pour Â§c" + prix + "$ Â§a!");
+                    InGameUtilities.playPlayerSound(_p, "gun.hud.money_drop", SoundCategory.AMBIENT, 1, 1);
+                }
+                else if (balance >= prix)
                 {
                     actualiseBuyProgress(_p, (int) prix);
                     String command = item.getCommand().replaceAll("Player", _p.getName());
                     if (command.contains("mcgive"))
                     {
-                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "minecraft:give " + _p.getName() + " minecraft:" + item.getMat().name().toLowerCase() + "{display:{Name:'[{\"text\":\"§r" + "§r " + item.getItemName() + "\"}]'}} 1");
+                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                                "minecraft:give " + _p.getName() + " minecraft:" + item.getMat().name().toLowerCase()
+                                        + "{display:{Name:'[{\"text\":\"Â§r" + "Â§r " + item.getItemName() + "\"}]'}} 1");
                         getEco().withdrawPlayer(_p, prix);
-                        _p.sendMessage("§aVous avez acheté : " + item.getItemName() + "§r§a pour §c " + prix + "$ §a!");
+                        _p.sendMessage("Â§aVous avez achetÃ© : " + item.getItemName() + "Â§rÂ§a pour Â§c" + prix + "$ Â§a!");
                     }
                     else if (command.contains("minecraft:give"))
                     {
                         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), item.getCommand().replaceAll("Player", _p.getName()));
                         getEco().withdrawPlayer(_p, prix);
-                        _p.sendMessage("§aVous avez acheté : " + item.getItemName() + "§r§a pour §c " + prix + "$ §a!");
+                        _p.sendMessage("Â§aVous avez achetÃ© : " + item.getItemName() + "Â§rÂ§a pour Â§c" + prix + "$ Â§a!");
                     }
                     else
                     {
@@ -358,27 +387,13 @@ public class ShopFunction {
                             PermissionUtilities.commandExecutor(_p, command, "frere_c_quoi_la_perm");
                         }
                         getEco().withdrawPlayer(_p, prix);
-                        _p.sendMessage("§aVous avez acheté : " + item.getItemName() + "§r§a pour §6 " + prix + "$ §a!");
+                        _p.sendMessage("Â§aVous avez achetÃ© : " + item.getItemName() + "Â§rÂ§a pour Â§6" + prix + "$ Â§a!");
                         InGameUtilities.playPlayerSound(_p, "gun.hud.money_drop", SoundCategory.AMBIENT, 1, 1);
                     }
                 }
-                else if (_p.getGameMode() == GameMode.CREATIVE)
-                {
-                    String command = item.getCommand().replaceAll("Player", _p.getName());
-                    if (command.contains("mcgive"))
-                    {
-                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "minecraft:give " + _p.getName() + " minecraft:" + item.getMat().name().toLowerCase() + "{display:{Name:'[{\"text\":\"§r" + "§r " + item.getItemName() + "\"}]'}} 1");
-                    }
-                    else
-                    {
-                        PermissionUtilities.commandExecutor(_p, command, "crackshot.give.all");
-                    }
-                    _p.sendMessage("§aVous avez acheté : " + item.getItemName() + "§r§a pour §c " + prix + "$ §a!");
-                    InGameUtilities.playPlayerSound(_p, "gun.hud.money_drop", SoundCategory.AMBIENT, 1, 1);
-                }
                 else
                 {
-                    _p.sendMessage("§cVous n'avez pas assez d'argent.");
+                    _p.sendMessage("Â§cVous n'avez pas assez d'argent.");
                 }
             }
         }
@@ -387,23 +402,27 @@ public class ShopFunction {
     public void sellItem(ItemStack _itemClicked, Player _p, String _shop, boolean _isShiftClicked)
     {
         String name = _itemClicked.getItemMeta().getDisplayName();
-        name = name.replaceAll("§7", "").replaceAll("\\u25ab", "").replaceAll("\\u25aa", "").replaceAll("\\u02D7", "");
+        name = name.replaceAll("Â§7", "").replaceAll("\\u25ab", "").replaceAll("\\u25aa", "").replaceAll("\\u02D7", "");
 
         String[] words = name.split(" ");
         StringBuilder sbb = new StringBuilder();
-        for (int i = 0; i < words.length; i++) {
+        for (int i = 0; i < words.length; i++)
+        {
             if (i + 1 != words.length)
             {
 
-                if (words[i + 1].contains("«") || words[i + 1].contains("»")) {
+                if (words[i + 1].contains("Â«") || words[i + 1].contains("Â»"))
+                {
                     sbb.append(words[i]);
                     break;
                 }
-                else {
+                else
+                {
                     sbb.append(words[i]).append(" ");
                 }
             }
-            else {
+            else
+            {
                 sbb.append(words[i]);
             }
         }
@@ -421,25 +440,31 @@ public class ShopFunction {
                 {
                     if (itemInv != null)
                     {
-                        words = itemInv.getItemMeta().getDisplayName().replaceAll("§7", "").replaceAll("\\u25ab", "").replaceAll("\\u25aa", "").replaceAll("\\u02D7", "").split(" ");
+                        words = itemInv.getItemMeta().getDisplayName().replaceAll("Â§7", "").replaceAll("\\u25ab", "")
+                                .replaceAll("\\u25aa", "").replaceAll("\\u02D7", "").split(" ");
                         sbb = new StringBuilder();
-                        for (int i = 0; i < words.length; i++) {
+                        for (int i = 0; i < words.length; i++)
+                        {
                             if (i + 1 != words.length)
                             {
-                                if (words[i + 1].contains("«") || words[i + 1].contains("»")) {
+                                if (words[i + 1].contains("Â«") || words[i + 1].contains("Â»"))
+                                {
                                     sbb.append(words[i]);
                                     break;
                                 }
-                                else {
+                                else
+                                {
                                     sbb.append(words[i]).append(" ");
                                 }
                             }
-                            else {
+                            else
+                            {
                                 sbb.append(words[i]);
                             }
                         }
                         String itemName = sbb.toString().trim();
-                        if (ChatColor.stripColor(itemName).equalsIgnoreCase(ChatColor.stripColor(item.getItemName())) || ChatColor.stripColor(itemName).equalsIgnoreCase(ChatColor.stripColor(item.getItemName()) + " B"))
+                        if (ChatColor.stripColor(itemName).equalsIgnoreCase(ChatColor.stripColor(item.getItemName()))
+                                || ChatColor.stripColor(itemName).equalsIgnoreCase(ChatColor.stripColor(item.getItemName()) + " B"))
                         {
                             if (nbr + itemInv.getAmount() >= 64)
                             {
@@ -458,7 +483,7 @@ public class ShopFunction {
                 }
                 actualiseSellProgress(_p, (int) (nbr * sell));
                 getEco().depositPlayer(_p, nbr * sell);
-                _p.sendMessage("§aVous avez vendu " + nbr + " §7 " + item.getItemName() + " pour un total de §6 " + nbr * sell + "$§a !");
+                _p.sendMessage("Â§aVous avez vendu " + nbr + " Â§7" + item.getItemName() + " pour un total de Â§6" + nbr * sell + "$Â§a !");
             }
             else
             {
@@ -470,26 +495,32 @@ public class ShopFunction {
                         String itemName;
                         if (itemInv.hasItemMeta())
                         {
-                            words = itemInv.getItemMeta().getDisplayName().replaceAll("§7", "").replaceAll("\\u25ab", "").replaceAll("\\u25aa", "").replaceAll("\\u02D7", "").split(" ");
+                            words = itemInv.getItemMeta().getDisplayName().replaceAll("Â§7", "").replaceAll("\\u25ab", "")
+                                    .replaceAll("\\u25aa", "").replaceAll("\\u02D7", "").split(" ");
                             sbb = new StringBuilder();
-                            for (int i = 0; i < words.length; i++) {
+                            for (int i = 0; i < words.length; i++)
+                            {
                                 if (i + 1 != words.length)
                                 {
 
-                                    if (words[i + 1].contains("«") || words[i + 1].contains("»")) {
+                                    if (words[i + 1].contains("Â«") || words[i + 1].contains("Â»"))
+                                    {
                                         sbb.append(words[i]);
                                         break;
                                     }
-                                    else {
+                                    else
+                                    {
                                         sbb.append(words[i]).append(" ");
                                     }
                                 }
-                                else {
+                                else
+                                {
                                     sbb.append(words[i]);
                                 }
                             }
                             itemName = sbb.toString().trim();
-                            if (ChatColor.stripColor(itemName).equalsIgnoreCase(ChatColor.stripColor(item.getItemName())) || ChatColor.stripColor(itemName).equalsIgnoreCase(ChatColor.stripColor(item.getItemName()) + " B"))
+                            if (ChatColor.stripColor(itemName).equalsIgnoreCase(ChatColor.stripColor(item.getItemName()))
+                                    || ChatColor.stripColor(itemName).equalsIgnoreCase(ChatColor.stripColor(item.getItemName()) + " B"))
                             {
                                 itemInv.setAmount(itemInv.getAmount() - 1);
                                 founded = true;
@@ -503,12 +534,12 @@ public class ShopFunction {
                 {
                     getEco().depositPlayer(_p, sell);
                     actualiseSellProgress(_p, (int) (sell));
-                    _p.sendMessage("§aVous avez vendu un §7 " + item.getItemName() + "§a pour " + sell + "$ !");
+                    _p.sendMessage("Â§aVous avez vendu un Â§7" + item.getItemName() + "Â§a pour " + sell + "$ !");
                     InGameUtilities.playPlayerSound(_p, "gun.hud.money_pickup", SoundCategory.AMBIENT, 1, 1);
                 }
                 else
                 {
-                    _p.sendMessage("§cVous devez avoir l'item sur vous.");
+                    _p.sendMessage("Â§cVous devez avoir l'item sur vous.");
                 }
             }
 
@@ -529,24 +560,23 @@ public class ShopFunction {
         return amount;
     }
 
-    public void addItemOnShop(String _name, Material _item, short _dura, int _price, int _sell, String _shop, String _command, int _custommodeldata)
+    public void addItemOnShop(String _name, Material _item, short _dura, int _price, int _sell, String _shop, String _command,
+            int _custommodeldata)
     {
         final DbConnection firelandConnection = main.getDatabaseManager().getFirelandConnection();
-        try {
+        try (Connection connection = firelandConnection.getConnection())
+        {
 
-            final Connection connection = firelandConnection.getConnection();
-
-            final PreparedStatement preparedStatement1 = connection.prepareStatement("SELECT item_name" +
-                    " FROM items" +
-                    " WHERE items.item_name = ?");
+            final PreparedStatement preparedStatement1 = connection
+                    .prepareStatement("SELECT item_name" + " FROM items" + " WHERE items.item_name = ?");
             preparedStatement1.setString(1, _name);
             final ResultSet rs = preparedStatement1.executeQuery();
-            //On vérifie s'il y a un résultat à la requête
+            // On vÃ©rifie s'il y a un rÃ©sultat Ã  la requÃªte
             if (!rs.next())
             {
-                sender.sendMessage("§aNouvel item créé :" + _item.name());
-                final PreparedStatement preparedStatement2 = connection.prepareStatement("INSERT INTO items(item_name, item, durability, command, custom_model_data)" +
-                        " VALUES(?,?,?,?,?)");
+                sender.sendMessage("Â§aNouvel item crÃ©Ã© :" + _item.name());
+                final PreparedStatement preparedStatement2 = connection.prepareStatement(
+                        "INSERT INTO items(item_name, item, durability, command, custom_model_data)" + " VALUES(?,?,?,?,?)");
                 preparedStatement2.setString(1, _name);
                 preparedStatement2.setString(2, _item.toString());
                 preparedStatement2.setShort(3, _dura);
@@ -554,18 +584,21 @@ public class ShopFunction {
                 preparedStatement2.setInt(5, _custommodeldata);
                 preparedStatement2.executeUpdate();
             }
-            sender.sendMessage("§aItem " + _item.name() + " ajouté au shop " + _shop);
-            final PreparedStatement preparedStatement3 = connection.prepareStatement("INSERT INTO item_shop(item_name, shop, price, sell)" +
-                    " VALUES(?,?,?,?)");
+            sender.sendMessage("Â§aItem " + _item.name() + " ajoutÃ© au shop " + _shop);
+            final PreparedStatement preparedStatement3 = connection
+                    .prepareStatement("INSERT INTO item_shop(item_name, shop, price, sell, currency)" + " VALUES(?,?,?,?,?)");
             preparedStatement3.setString(1, _name);
             preparedStatement3.setString(2, _shop);
             preparedStatement3.setInt(3, _price);
             preparedStatement3.setInt(4, _sell);
+            preparedStatement3.setString(5, "$");
             preparedStatement3.executeUpdate();
 
-        } catch (SQLException e) {
-            //Une erreur est survenue (Problème de connexion à la BD)
-            sender.sendMessage("§cUne erreur est survenue. Merci de contacter le staff pour résoudre ce problème.  Erreur : #S003");
+        }
+        catch (SQLException e)
+        {
+            // Une erreur est survenue (ProblÃ¨me de connexion Ã  la BD)
+            sender.sendMessage("Â§cUne erreur est survenue. Merci de contacter le staff pour rÃ©soudre ce problÃ¨me.  Erreur : #S003");
             e.printStackTrace();
         }
     }
@@ -575,19 +608,20 @@ public class ShopFunction {
         ArrayList<String> l = new ArrayList<>();
         l.add("--Shop");
         final DbConnection firelandConnection = main.getDatabaseManager().getFirelandConnection();
-        try {
-            final Connection connection = firelandConnection.getConnection();
-            final PreparedStatement preparedStatement3 = connection.prepareStatement("SELECT DISTINCT item_shop.shop" +
-                    " FROM item_shop");
+        try (Connection connection = firelandConnection.getConnection())
+        {
+            final PreparedStatement preparedStatement3 = connection.prepareStatement("SELECT DISTINCT item_shop.shop" + " FROM item_shop");
             ResultSet rs = preparedStatement3.executeQuery();
             while (rs.next())
             {
                 l.add(rs.getString(1));
             }
 
-        } catch (SQLException e) {
-            //Une erreur est survenue (Problème de connexion à la BD)
-            sender.sendMessage("§cUne erreur est survenue. Merci de contacter le staff pour résoudre ce problème.  Erreur : #S003");
+        }
+        catch (SQLException e)
+        {
+            // Une erreur est survenue (ProblÃ¨me de connexion Ã  la BD)
+            sender.sendMessage("Â§cUne erreur est survenue. Merci de contacter le staff pour rÃ©soudre ce problÃ¨me.  Erreur : #S003");
             e.printStackTrace();
         }
         return l;
@@ -599,19 +633,21 @@ public class ShopFunction {
 
         List<ItemStack> items = new ArrayList<>();
 
-        for (int i = 0; i < 36; i++) {
+        for (int i = 0; i < 36; i++)
+        {
             ItemStack item = inventory.getItem(i);
-            if (item != null) {
+            if (item != null)
+            {
                 items.add(item);
             }
         }
 
         ItemStack offHandItem = inventory.getItemInOffHand();
-        if (offHandItem != null) {
+        if (offHandItem != null)
+        {
             items.add(offHandItem);
         }
         return items;
     }
-
 
 }

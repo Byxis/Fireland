@@ -4,3 +4,4 @@
 target
 *.iml
 docker/plugins
+server-backup/

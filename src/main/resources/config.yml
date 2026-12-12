@@ -34,8 +34,8 @@ discretion:
 
 analytics:
   map:
-    min-x: -5000
-    max-x: 5000
-    min-z: -5000
-    max-z: 5000
+    min-x: -3000
+    max-x: 3000
+    min-z: -3000
+    max-z: 3000
     blocks-per-pixel: 4

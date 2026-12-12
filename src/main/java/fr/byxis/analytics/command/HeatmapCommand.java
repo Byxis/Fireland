@@ -3,6 +3,7 @@ package fr.byxis.analytics.command;
 import fr.byxis.analytics.AnalyticsRepository;
 import fr.byxis.analytics.LogEntry;
 import fr.byxis.analytics.LogType;
+import fr.byxis.analytics.tool.ChestSampler;
 import fr.byxis.analytics.tool.HeatMapRenderer;
 import fr.byxis.analytics.tool.MapArea;
 import fr.byxis.analytics.tool.MapLayer;
@@ -17,19 +18,27 @@ import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 
 /**
- * Handle /stats heatmap, which draws the recorded events over a scanned map.
+ * Handle the /stats subcommands that draw a heatmap over a scanned map:
+ * heatmap for the recorded events, and test for invented chest openings that are never saved.
  */
 class HeatmapCommand
 {
     private static final Logger LOGGER = Logger.getLogger("Fireland");
+    private static final int DEFAULT_TEST_RADIUS = 200;
+    private static final int MAX_TEST_RADIUS = 1000;
+    private static final int DEFAULT_TEST_COUNT = 100;
+    private static final int MAX_TEST_COUNT = 10_000;
 
     private final Fireland m_main;
     private final AnalyticsRepository m_repository;
     private final HeatMapRenderer m_renderer;
+    private final ChestSampler m_chestSampler = new ChestSampler();
 
     /**
      * Create the handler.
@@ -77,6 +86,59 @@ class HeatmapCommand
 
         draw(_sender, new MapLayer(world.get(), _args[2]), _args[3].toLowerCase(),
                 () -> m_repository.loadEntries(world.get().getName(), types, days.getAsInt()));
+    }
+
+    /**
+     * Handle /stats test: draw invented openings of the chests around the player.
+     *
+     * @param _sender the sender of the command, who must be a player in the named world
+     * @param _args   all the arguments of /stats
+     */
+    void handleTest(CommandSender _sender, String... _args)
+    {
+        if (_args.length < 3)
+        {
+            _sender.sendMessage("§c/stats test <monde> <calque> [rayon] [nombre]");
+            return;
+        }
+        Optional<World> world = CommandArguments.readWorld(_sender, _args[1]);
+        if (world.isEmpty())
+        {
+            return;
+        }
+        if (!(_sender instanceof Player player) || !world.get().equals(player.getWorld()))
+        {
+            _sender.sendMessage("§cCette commande s'utilise en jeu, dans le monde " + _args[1] + ".");
+            return;
+        }
+        OptionalInt radius = CommandArguments.readInt(_sender, 3, DEFAULT_TEST_RADIUS, _args);
+        OptionalInt count = CommandArguments.readInt(_sender, 4, DEFAULT_TEST_COUNT, _args);
+        if (radius.isEmpty() || count.isEmpty())
+        {
+            return;
+        }
+        if (radius.getAsInt() < 1 || count.getAsInt() < 1)
+        {
+            _sender.sendMessage("§cLe rayon et le nombre doivent être supérieurs à 0.");
+            return;
+        }
+
+        drawTest(player, new MapLayer(world.get(), _args[2]),
+                Math.min(radius.getAsInt(), MAX_TEST_RADIUS), Math.min(count.getAsInt(), MAX_TEST_COUNT));
+    }
+
+    private void drawTest(Player _player, MapLayer _layer, int _radius, int _count)
+    {
+        List<Location> chests = m_chestSampler.findChests(_player.getLocation(), _radius);
+        if (chests.isEmpty())
+        {
+            _player.sendMessage("§cAucun coffre trouvé à moins de " + _radius + " blocs dans les chunks chargés.");
+            return;
+        }
+        _player.sendMessage("§7" + chests.size() + " coffre(s) trouvé(s) à moins de " + _radius
+                + " blocs, " + _count + " ouverture(s) fictive(s).");
+        List<LogEntry> openings = m_chestSampler.inventOpenings(chests, _count, _player.getUniqueId());
+        draw(_player, _layer, "test", () -> Optional.of(openings));
     }
 
     private void draw(CommandSender _sender, MapLayer _layer, String _suffix, Supplier<Optional<List<LogEntry>>> _entries)

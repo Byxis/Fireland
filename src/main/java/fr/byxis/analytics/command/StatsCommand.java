@@ -30,12 +30,14 @@ import org.jetbrains.annotations.NotNull;
  *     &lt;layer&gt;_x2 or &lt;layer&gt;_x4.</li>
  *     <li>/stats heatmap &lt;world&gt; &lt;layer&gt; &lt;ALL|LOOT|KILL|DEATH|type&gt; [days]: draw the events
  *     over map_&lt;world&gt;_&lt;layer&gt;.png.</li>
+ *     <li>/stats test &lt;world&gt; &lt;layer&gt; [radius] [count]: draw invented openings of the chests around the player,
+ *     without saving them.</li>
  * </ul>
  */
 public class StatsCommand implements CommandExecutor, TabCompleter
 {
-    private static final List<String> SUBCOMMANDS = List.of("flush", "count", "scan", "upscale", "heatmap");
-    private static final Set<String> MAP_SUBCOMMANDS = Set.of("scan", "upscale", "heatmap");
+    private static final List<String> SUBCOMMANDS = List.of("flush", "count", "scan", "upscale", "heatmap", "test");
+    private static final Set<String> MAP_SUBCOMMANDS = Set.of("scan", "upscale", "heatmap", "test");
     private static final List<String> LAYERS = List.of("surface", "surface_x2", "surface_x4");
     private static final List<String> ZOOMS = List.of("x2", "x4");
     private static final List<String> FILTER_GROUPS = List.of("ALL", "LOOT", "KILL", "DEATH");
@@ -77,6 +79,7 @@ public class StatsCommand implements CommandExecutor, TabCompleter
             case "scan" -> m_mapCommand.handleScan(_sender, _args);
             case "upscale" -> m_mapCommand.handleUpscale(_sender, _args);
             case "heatmap" -> m_heatmapCommand.handleHeatmap(_sender, _args);
+            case "test" -> m_heatmapCommand.handleTest(_sender, _args);
             default -> sendUsage(_sender);
         }
         return true;
@@ -89,6 +92,7 @@ public class StatsCommand implements CommandExecutor, TabCompleter
         _sender.sendMessage("§6/stats scan <monde> <calque> <yMin> <yMax> [x2|x4] §7- Génère la carte du monde");
         _sender.sendMessage("§6/stats upscale <monde> <calque> <x2|x4> §7- Agrandit une carte");
         _sender.sendMessage("§6/stats heatmap <monde> <calque> <ALL|LOOT|KILL|DEATH|type> [jours] §7- Génère une heatmap");
+        _sender.sendMessage("§6/stats test <monde> <calque> [rayon] [nombre] §7- Génère une heatmap fictive avec les coffres autour de vous");
     }
 
     private void handleFlush(CommandSender _sender)

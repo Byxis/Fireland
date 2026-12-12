@@ -3,7 +3,6 @@ WORKDIR /build
 
 COPY pom.xml .
 COPY config ./config
-COPY libs ./libs
 RUN mvn -B ca.bkaw:paper-nms-maven-plugin:1.4.10:init
 
 COPY src ./src

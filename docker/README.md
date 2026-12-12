@@ -5,7 +5,7 @@ The `Dockerfile` builds the plugin with Java 22, then runs a Paper 1.21.10 serve
 
 ## How the image is built
 
-1. The build stage copies `pom.xml`, `config/` and `libs/` first, so the Docker cache keeps the dependencies between builds.
+1. The build stage copies `pom.xml` and `config/` first, so the Docker cache keeps the dependencies between builds.
 2. It runs `paper-nms:init`, which has to generate the mapped Paper jar before the first compilation.
 3. It runs `mvn package`, never `mvn install`: the install phase uploads the jar to the production server over SFTP.
 4. It writes a default plugin `config.yml` whose `databases` section points at the `mariadb` service
@@ -22,10 +22,9 @@ The `Dockerfile` builds the plugin with Java 22, then runs a Paper 1.21.10 serve
 
 ## Before the first run
 
-1. Copy `PhatLoots.jar` into `libs/`. The build needs it.
-2. Copy the plugins Fireland depends on into `docker/plugins/`:
+1. Copy the plugins Fireland depends on into `docker/plugins/`:
    Vault, ProtocolLib, WorldEdit, WorldGuard and WGRegionEvents, plus PhatLoots to track chest openings.
-3. Create a `.env` file at the repository root containing `EULA=TRUE` to accept the Minecraft EULA.
+2. Create a `.env` file at the repository root containing `EULA=TRUE` to accept the Minecraft EULA.
 
 ## Run
 

@@ -63,18 +63,12 @@ commands:
   facture:
     description: commandes pour les factures
     permission: fireland.command.facture
-  rang:
-    description: commandes pour les rangs
-    aliases: [rangs]
   workshop:
     description: commandes pour le workshop
     aliases: [ ws ]
   intendant:
     description: commande pour l intendant
     permission: fireland.command.intendant
-  playpacket:
-    description: commandes de test pour les packets
-    permission: fireland.command.playpacket
   booster:
     description: commandes pour creer ou visualiser les boosters actifs
     permission: fireland.command.booster

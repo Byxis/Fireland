@@ -38,11 +38,9 @@ import fr.byxis.player.booster.BoosterManager;
 import fr.byxis.player.discretion.*;
 import fr.byxis.player.intendant.IntendantCommand;
 import fr.byxis.player.intendant.Manager;
-import fr.byxis.player.items.CustomStackSizeManager;
 import fr.byxis.player.items.infection.Mask;
 import fr.byxis.player.items.morphine.FallDamage;
 import fr.byxis.player.items.water.Thirst;
-import fr.byxis.player.packet.PacketPlayer;
 import fr.byxis.player.shop.ShopCommandManager;
 import fr.byxis.player.shop.ShopEventManager;
 import fr.byxis.player.workshop.WorkshopManager;
@@ -109,12 +107,9 @@ public class Fireland extends JavaPlugin
         getCommand("jeton").setTabCompleter(new JetonsCommandManager(this));
         getCommand("facture").setExecutor(new FactureCommand(this));
         getCommand("facture").setTabCompleter(new FactureCommand(this));
-        // getCommand("rang").setExecutor(new KarmaManager(this));
-        // getCommand("rang").setTabCompleter(new KarmaManager(this));
         getCommand("workshop").setExecutor(new WorkshopManager(this));
         getCommand("workshop").setTabCompleter(new WorkshopManagerTabCompleter(this));
         getCommand("intendant").setExecutor(new IntendantCommand(this));
-        getCommand("playpacket").setExecutor(new PacketPlayer(this));
         getCommand("booster").setExecutor(new BoosterManager(this));
         getCommand("booster").setTabCompleter(new BoosterCommandCompleter(this));
 
@@ -151,7 +146,6 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new FactionPvp(this), this);
         getServer().getPluginManager().registerEvents(new PlayerManager(this), this);
         getServer().getPluginManager().registerEvents(new JetonsCommandManager(this), this);
-        // getServer().getPluginManager().registerEvents(new KarmaManager(this), this);
         getServer().getPluginManager().registerEvents(new WorkshopManagerEvent(this), this);
         getServer().getPluginManager().registerEvents(new EntitySpawn(), this);
         getServer().getPluginManager().registerEvents(new ShopEventManager(this), this);
@@ -196,8 +190,6 @@ public class Fireland extends JavaPlugin
 
         final Thirst thirst = null;
         ambientSoundClass = new AmbientSound(this);
-
-        changeItemsStackSize();
 
         enableCommand();
         enableEvent();
@@ -502,18 +494,6 @@ public class Fireland extends JavaPlugin
      * ent.setVelocity(loc.subtract(ent.getLocation()).toVector()); }
      */
 
-    private void changeItemsStackSize()
-    {
-        CustomStackSizeManager customStackSizeManager = new CustomStackSizeManager();
-        customStackSizeManager.changeMaterialStack(Material.WHEAT_SEEDS, 4);
-        customStackSizeManager.changeMaterialStack(Material.ECHO_SHARD, 1);
-        customStackSizeManager.changeMaterialStack(Material.IRON_NUGGET, 32);
-        customStackSizeManager.changeMaterialStack(Material.LEATHER, 1);
-        customStackSizeManager.changeMaterialStack(Material.POTION, 2);
-        customStackSizeManager.changeMaterialStack(Material.END_ROD, 1);
-        customStackSizeManager.changeMaterialStack(Material.RABBIT_HIDE, 1);
-    }
-
     public void dateListener()
     {
         Date now = new Date();
@@ -547,17 +527,6 @@ public class Fireland extends JavaPlugin
                 }
                 cfgm.saveEnderchest();
             }
-            if (cfgm.getKarmaDB().get("") != null)
-            {
-                for (String s : cfgm.getKarmaDB().getConfigurationSection("").getKeys(false))
-                {
-                    if (!s.equals("max"))
-                    {
-                        cfgm.getKarmaDB().set("max." + s, 0);
-                    }
-                }
-                cfgm.saveKarmaDB();
-            }
         }
     }
 
@@ -583,12 +552,6 @@ public class Fireland extends JavaPlugin
         cfgm = new ConfigManager();
         cfgm.setup();
     }
-
-    /*
-     * public void modifyStackSize(Material mat, int size) { try { Field f =
-     * Itr.class.getDeclaredField("OverStackSize"); f.setAccessible(true);
-     * f.setInt(mat, size); } catch (Exception e) { e.printStackTrace(); } }
-     */
 
     /*
      * public WorldGuardPlugin getWorldGuard() { Plugin plugin =

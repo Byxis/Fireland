@@ -2,7 +2,6 @@ package fr.byxis.fireland;
 
 import fr.byxis.player.booster.BoosterClass;
 import fr.byxis.player.discretion.DiscretionClass;
-import fr.byxis.player.karma.PlayerKarmaClass;
 import java.sql.Date;
 import java.util.HashMap;
 import java.util.UUID;
@@ -14,7 +13,6 @@ public class HashMapManager
     private HashMap<UUID, String> factionMap;
     private HashMap<UUID, Inventory> storageMap;
     private static HashMap<UUID, DiscretionClass> discretionMap;
-    private HashMap<UUID, PlayerKarmaClass> rangMap;
     private HashMap<String, Inventory> storageFactionMap;
     private HashMap<UUID, String> factionPrefixMap;
     private HashMap<UUID, Boolean> isTeleporting;
@@ -33,7 +31,6 @@ public class HashMapManager
     {
         this.factionMap = new HashMap<>();
         this.storageMap = new HashMap<>();
-        this.rangMap = new HashMap<>();
         this.storageFactionMap = new HashMap<>();
         this.factionPrefixMap = new HashMap<>();
         this.isTeleporting = new HashMap<>();
@@ -103,16 +100,6 @@ public class HashMapManager
     public void replaceDiscretionMap(UUID uuid, DiscretionClass discretion)
     {
         this.discretionMap.replace(uuid, discretion);
-    }
-
-    public HashMap<UUID, PlayerKarmaClass> getRangMap()
-    {
-        return rangMap;
-    }
-
-    public void setRangMap(HashMap<UUID, PlayerKarmaClass> _rangMap)
-    {
-        this.rangMap = _rangMap;
     }
 
     public HashMap<String, Inventory> getStorageFactionMap()

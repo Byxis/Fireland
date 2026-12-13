@@ -22,9 +22,6 @@ public class ConfigManager
     private FileConfiguration jetonsDBcfg;
     private File jetonsDBFile;
 
-    private FileConfiguration karmaDBcfg;
-    private File karmaDBFile;
-
     public void setup()
     {
         if (!plugin.getDataFolder().exists())
@@ -109,25 +106,6 @@ public class ConfigManager
         jetonsDBcfg = YamlConfiguration.loadConfiguration(jetonsDBFile);
         plugin.getLogger().info("jetonsdb.yml has been loaded !");
         // ----------------------------- jetons DB ----------------------------------
-
-        // ----------------------------- karma DB ----------------------------------
-        karmaDBFile = new File(plugin.getDataFolder(), "karmadb.yml");
-        if (!karmaDBFile.exists())
-        {
-            try
-            {
-                karmaDBFile.createNewFile();
-                plugin.getLogger().info("karmadb.yml has been created !");
-            }
-            catch (IOException e)
-            {
-                System.err.println("/!\\ Could not create karmadb.yml");
-            }
-        }
-
-        karmaDBcfg = YamlConfiguration.loadConfiguration(karmaDBFile);
-        plugin.getLogger().info("karmadb.yml has been loaded !");
-        // ----------------------------- karma DB ----------------------------------
     }
 
     public FileConfiguration getEnderchest()
@@ -220,29 +198,6 @@ public class ConfigManager
     {
         jetonsDBcfg = YamlConfiguration.loadConfiguration(jetonsDBFile);
         plugin.getLogger().info("jetonsdb.yml has been reloaded !");
-    }
-
-    public FileConfiguration getKarmaDB()
-    {
-        return karmaDBcfg;
-    }
-
-    public void saveKarmaDB()
-    {
-        try
-        {
-            karmaDBcfg.save(karmaDBFile);
-        }
-        catch (IOException e)
-        {
-            System.err.println("/!\\ Could not save karmadb.yml");
-        }
-    }
-
-    public void reloadKarmaDB()
-    {
-        karmaDBcfg = YamlConfiguration.loadConfiguration(karmaDBFile);
-        plugin.getLogger().info("karmadb.yml has been reloaded !");
     }
 
     public FileConfiguration getJetonsDBcfg()

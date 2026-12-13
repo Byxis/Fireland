@@ -8,7 +8,6 @@ import fr.byxis.player.level.LevelStorage;
 import java.util.Iterator;
 import java.util.UUID;
 import org.bukkit.Bukkit;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.WorldSaveEvent;
@@ -46,7 +45,6 @@ public class SaveEvent implements Listener
     public static void saveAllPlayerDatas()
     {
         saveAllEnderchest();
-        saveAllKarma();
         saveAllFactionStorages();
         LevelStorage.saveLevels();
         LevelStorage.savePlayerKillMap();
@@ -76,29 +74,6 @@ public class SaveEvent implements Listener
         }
 
         m_fireland.getCfgm().saveEnderchest();
-    }
-
-    private static void saveKarma(UUID uuid)
-    {
-        if (m_fireland.getHashMapManager().getRangMap().containsKey(uuid))
-        {
-            FileConfiguration config = m_fireland.getCfgm().getKarmaDB();
-            config.set(uuid.toString(), m_fireland.getHashMapManager().getRangMap().get(uuid).getRang());
-            config.set("max." + uuid, m_fireland.getHashMapManager().getRangMap().get(uuid).getMax());
-        }
-    }
-
-    private static void saveAllKarma()
-    {
-        if (m_fireland.getHashMapManager().getRangMap().isEmpty())
-        {
-            return;
-        }
-        for (UUID uuid : m_fireland.getHashMapManager().getRangMap().keySet())
-        {
-            saveKarma(uuid);
-        }
-        m_fireland.getCfgm().saveKarmaDB();
     }
 
     private static void saveAllFactionStorages()

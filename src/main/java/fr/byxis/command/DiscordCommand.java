@@ -1,27 +1,44 @@
 package fr.byxis.command;
 
-import org.bukkit.Bukkit;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import fr.byxis.fireland.core.command.CommandProvider;
+import fr.byxis.fireland.core.message.Messages;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
 
-public class DiscordCommand implements CommandExecutor
+/**
+ * The /discord command, which shows the link of the Discord server.
+ */
+public class DiscordCommand implements CommandProvider
 {
-    @Override
-    public boolean onCommand(CommandSender commandSender, Command command, String s, String[] strings)
-    {
+    private final Messages m_messages;
 
-        if (commandSender instanceof Player p)
-        {
-            Bukkit.getServer().dispatchCommand(Bukkit.getConsoleSender(),
-                    "tellraw " + p.getName() + " [\"\",{\"text\":\"[Fireland]\",\"color\":\"gold\",\"clickEvent\":{\"action\":\"open_url\","
-                            + "\"value\":\"https://discord.gg/GagAyGEbNF\"}},{\"text\":\" \",\"clickEvent\":"
-                            + "{\"action\":\"open_url\",\"value\":\"https://discord.gg/GagAyGEbNF\"}},{\"text\":"
-                            + "\"Envie de partager votre expérience et vos impressions ? Besoin d'un membre du staff ? "
-                            + "Rejoignez notre serveur Discord dès maintenant en cliquant sur ce message.\",\"color\":"
-                            + "\"green\",\"clickEvent\":{\"action\":\"open_url\",\"value\":\"https://discord.gg/GagAyGEbNF\"}}]");
-        }
-        return false;
+    /**
+     * Create the command.
+     *
+     * @param _messages the texts shown to players
+     */
+    public DiscordCommand(Messages _messages)
+    {
+        this.m_messages = _messages;
+    }
+
+    @Override
+    public LiteralCommandNode<CommandSourceStack> build()
+    {
+        return Commands.literal("discord")
+                .executes(context ->
+                {
+                    m_messages.success(context.getSource().getSender(), PluginMessage.DISCORD_INVITATION);
+                    return Command.SINGLE_SUCCESS;
+                })
+                .build();
+    }
+
+    @Override
+    public String description()
+    {
+        return "Show the link of the Discord server";
     }
 }

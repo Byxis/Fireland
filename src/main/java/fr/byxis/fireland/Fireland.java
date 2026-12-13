@@ -22,6 +22,15 @@ import fr.byxis.faction.faction.FactionManager;
 import fr.byxis.faction.faction.FactionManagerTabCompleter;
 import fr.byxis.faction.faction.FactionPvp;
 import fr.byxis.faction.zone.ZoneManager;
+import fr.byxis.fireland.core.command.CommandRegistrar;
+import fr.byxis.fireland.core.message.Messages;
+import fr.byxis.fireland.core.message.Translations;
+import fr.byxis.fireland.core.persistence.Database;
+import fr.byxis.fireland.core.persistence.DatabaseConfig;
+import fr.byxis.fireland.core.persistence.MigrationRunner;
+import fr.byxis.fireland.core.player.PlayerDirectory;
+import fr.byxis.fireland.core.player.PlayerDirectoryListener;
+import fr.byxis.fireland.core.player.PlayerRepository;
 import fr.byxis.fireland.restart.RestartManager;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
@@ -48,6 +57,7 @@ import fr.byxis.player.workshop.WorkshopManagerEvent;
 import fr.byxis.player.workshop.WorkshopManagerTabCompleter;
 import fr.byxis.storage.StorageEvent;
 import java.util.Date;
+import java.util.List;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.*;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -72,6 +82,7 @@ public class Fireland extends JavaPlugin
 
     private ConfigManager cfgm;
 
+    private Database database;
     private DatabaseManager databaseManager;
 
     private ProtocolManager protocolManager;
@@ -102,7 +113,6 @@ public class Fireland extends JavaPlugin
         getCommand("n").setExecutor(new NightVision());
         getCommand("faction").setExecutor(new FactionManager(this));
         getCommand("faction").setTabCompleter(new FactionManagerTabCompleter());
-        getCommand("discord").setExecutor(new DiscordCommand());
         getCommand("jeton").setExecutor(new JetonsCommandManager(this));
         getCommand("jeton").setTabCompleter(new JetonsCommandManager(this));
         getCommand("facture").setExecutor(new FactureCommand(this));
@@ -159,6 +169,19 @@ public class Fireland extends JavaPlugin
         analyticsManager.registerEvents();
     }
 
+    private void enableCore()
+    {
+        database = Database.connect(DatabaseConfig.from(getConfig().getConfigurationSection("databases.fireland")));
+        new MigrationRunner(database, getLogger()).migrate("core", List.of("001_create_players_and_items.sql"));
+        databaseManager = new DatabaseManager(database);
+
+        PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
+        getServer().getPluginManager().registerEvents(new PlayerDirectoryListener(players, getLogger()), this);
+
+        Messages messages = new Messages(Translations.load(this));
+        new CommandRegistrar(this).register(new DiscordCommand(messages));
+    }
+
     public void onEnable()
     {
         getLogger().info(Ansi.ansi().fg(Ansi.Color.GREEN).toString() + "================================");
@@ -171,11 +194,11 @@ public class Fireland extends JavaPlugin
         getLogger().info(" ");
 
         loadConfigManager();
-        databaseManager = new DatabaseManager(this);
+        saveDefaultConfig();
+        enableCore();
         hashMapManager = new HashMapManager(this);
 
         protocolManager = ProtocolLibrary.getProtocolManager();
-        saveDefaultConfig();
 
         discretionManager = new DiscretionManager(this);
 
@@ -486,7 +509,7 @@ public class Fireland extends JavaPlugin
         getLogger().info(" ");
         getLogger().info(Ansi.ansi().fg(Ansi.Color.RED).toString() + "================================");
 
-        this.databaseManager.close();
+        database.close();
     }
 
     /*

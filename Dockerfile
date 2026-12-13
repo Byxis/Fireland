@@ -4,13 +4,13 @@ WORKDIR /build
 COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
 COPY gradle ./gradle
 COPY buildSrc ./buildSrc
+COPY core ./core
 COPY src ./src
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon assemble
 
 RUN mkdir -p /out/Fireland \
     && cp build/libs/Fireland-*.jar /out/Fireland.jar \
     && sed -e '/^databases:/,/^[a-z]/{' \
-           -e 's/^\(    type:\).*/\1 "MySQL"/' \
            -e 's/^\(    host:\).*/\1 "mariadb"/' \
            -e 's/^\(    user:\).*/\1 "root"/' \
            -e 's/^\(    pass:\).*/\1 "pass"/' \

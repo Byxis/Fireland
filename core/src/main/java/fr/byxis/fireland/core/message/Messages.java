@@ -1,0 +1,87 @@
+package fr.byxis.fireland.core.message;
+
+import java.util.Locale;
+import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.identity.Identity;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+
+/**
+ * Send texts to players in their own language, with the same prefix and colors everywhere.
+ * The texts use the MiniMessage format, and their variables are given as placeholders.
+ */
+public class Messages
+{
+    private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
+
+    private final Translations m_translations;
+
+    /**
+     * Create the sender.
+     *
+     * @param _translations the texts of every language
+     */
+    public Messages(Translations _translations)
+    {
+        this.m_translations = _translations;
+    }
+
+    /**
+     * Send a neutral message.
+     *
+     * @param _audience     who receives it, each in their own language
+     * @param _key          the text
+     * @param _placeholders the variables of the text
+     */
+    public void info(Audience _audience, MessageKey _key, TagResolver... _placeholders)
+    {
+        send(_audience, NamedTextColor.GRAY, _key, _placeholders);
+    }
+
+    /**
+     * Send a message that confirms an action.
+     *
+     * @param _audience     who receives it, each in their own language
+     * @param _key          the text
+     * @param _placeholders the variables of the text
+     */
+    public void success(Audience _audience, MessageKey _key, TagResolver... _placeholders)
+    {
+        send(_audience, NamedTextColor.GREEN, _key, _placeholders);
+    }
+
+    /**
+     * Send a message that refuses an action.
+     *
+     * @param _audience     who receives it, each in their own language
+     * @param _key          the text
+     * @param _placeholders the variables of the text
+     */
+    public void error(Audience _audience, MessageKey _key, TagResolver... _placeholders)
+    {
+        send(_audience, NamedTextColor.RED, _key, _placeholders);
+    }
+
+    /**
+     * Get a text without the prefix, for example for a menu.
+     *
+     * @param _audience     who reads it, which gives the language
+     * @param _key          the text
+     * @param _placeholders the variables of the text
+     * @return the text in the language of the reader, or in French if the reader has none, like the console
+     */
+    public Component text(Audience _audience, MessageKey _key, TagResolver... _placeholders)
+    {
+        Locale locale = _audience.getOrDefault(Identity.LOCALE, Locale.FRENCH);
+        return MINI_MESSAGE.deserialize(m_translations.find(_key, Language.of(locale)), _placeholders);
+    }
+
+    private void send(Audience _audience, NamedTextColor _color, MessageKey _key, TagResolver... _placeholders)
+    {
+        _audience.forEachAudience(reader -> reader.sendMessage(Component.text()
+                .append(text(reader, CoreMessage.PREFIX))
+                .append(text(reader, _key, _placeholders).colorIfAbsent(_color))));
+    }
+}

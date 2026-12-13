@@ -28,6 +28,11 @@ Commands and their permissions are declared in [plugin.yml](src/main/resources/p
 - MariaDB or MySQL
 - Vault, ProtocolLib, WorldGuard and WGRegionEvents
 
+## Modules
+
+- [core](core): database, messages, commands and known players. It has no game rule and knows no other module.
+- [src](src): the code that is not split into modules yet.
+
 ## Build
 
 ```sh
@@ -52,7 +57,7 @@ Docker builds the plugin and starts a Paper server with its database. See [docke
 ## Code quality
 
 Checkstyle, PMD and SpotBugs run on every pull request. Checkstyle errors fail the build, the other two only write
-reports in `build/reports/`. Their rules are in [config](config).
+reports in the `build/reports/` folder of each module. Their rules are in [config](config).
 
 ```sh
 ./gradlew build

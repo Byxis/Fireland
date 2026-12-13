@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+        "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+        "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+
+<suppressions>
+    <!-- Add a module to this list when it is created -->
+    <suppress id="strict" files="fr[\\/]byxis[\\/](?!fireland[\\/]core[\\/])"/>
+</suppressions>

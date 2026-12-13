@@ -28,7 +28,8 @@ List the types of your module in an enum that implements `FactType`. The names a
 analytics.facts().record(ShopFactType.ITEM_BOUGHT, player, "ak47", new BigDecimal("1500"));
 ```
 
-Nothing is written at once, so this never slows the game.
+Nothing is written at once, so this never slows the game. Give the types to `analytics.command(...)` too, so that `/stats top`
+and `/stats heatmap` know them.
 
 ## Commands
 

@@ -75,7 +75,8 @@ class StatsCommandTest
         m_recorder = new FactRecorder(repository::insertAll, 100, logger);
         m_images = new MapImages(m_folder);
 
-        CommandSupport support = new CommandSupport(TestMessages.create(), Runnable::run, Runnable::run, logger);
+        CommandSupport support = new CommandSupport(TestMessages.create(), Runnable::run, Runnable::run, logger,
+                List.of("DEATH", "KILL", "SHOP_SALE"));
         Clock clock = Clock.fixed(Facts.NOW, ZoneOffset.UTC);
         MapArguments arguments = new MapArguments(support, this::area);
         m_dispatcher.getRoot().addChild(new StatsCommand(
@@ -158,7 +159,7 @@ class StatsCommandTest
         allow(AnalyticsPermission.MAP);
         assertEquals(List.of("heatmap", "scan", "test", "upscale"), allowedSubcommands());
         assertEquals(List.of("world"), suggest("stats heatmap "));
-        assertEquals(List.of("ALL", "CREATURE_KILLED", "DEATH", "KILL", "LOOT_TAKEN", "SESSION"), suggest("stats heatmap world surface "));
+        assertEquals(List.of("ALL", "DEATH", "KILL", "SHOP_SALE"), suggest("stats heatmap world surface "));
         assertEquals(List.of("DEATH"), suggest("stats heatmap world surface d"));
     }
 
@@ -185,6 +186,7 @@ class StatsCommandTest
 
         assertEquals(List.of("stats.top.title", "stats.top.line", "stats.top.line"), run("stats top death"));
         assertEquals(List.of("stats.top.title", "stats.no-data"), run("stats top DEATH 7 5.0"));
+        assertEquals(List.of("stats.top.title", "stats.no-data"), run("stats top shop_sale"));
         assertEquals(List.of("stats.unknown.type"), run("stats top SALE"));
     }
 

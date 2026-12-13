@@ -48,6 +48,7 @@ import fr.byxis.fireland.economy.EconomyPermission;
 import fr.byxis.fireland.economy.EconomySchema;
 import fr.byxis.fireland.restart.RestartManager;
 import fr.byxis.fireland.statistics.EconomyFactListener;
+import fr.byxis.fireland.statistics.EconomyFactType;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.fireland.utilities.WorldUtilities;
@@ -196,7 +197,7 @@ public class Fireland extends JavaPlugin
                 .flatMap(Stream::of).toList());
         CommandRegistrar commands = new CommandRegistrar(this);
         commands.register(new DiscordCommand(messages));
-        commands.register(analytics.command());
+        commands.register(analytics.command(EconomyFactType.values()));
         economy.commands().forEach(commands::register);
         loadItems();
     }

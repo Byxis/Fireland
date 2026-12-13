@@ -1,6 +1,6 @@
 # ADR 0007: events between modules
 
-- Status: proposed, accepted with [RFC 0002](../rfc/0002-sessions-menus-permissions-events.md)
+- Status: accepted with [RFC 0002](../rfc/0002-sessions-menus-permissions-events.md)
 - Date: 2026-12-13
 
 ## Context

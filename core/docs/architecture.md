@@ -8,6 +8,9 @@ flowchart TD
     subgraph core ["core [Container]"]
         command["<b>command</b><br/>[Component: Brigadier]<br/>Registers the commands"]:::inside
         message["<b>message</b><br/>[Component: MiniMessage]<br/>Texts in French and English"]:::inside
+        menu["<b>menu</b><br/>[Component: Paper inventories]<br/>Buttons and clicks"]:::inside
+        session["<b>session</b><br/>[Component: Java]<br/>Data of the connected players"]:::inside
+        rights["<b>permission</b> and <b>event</b><br/>[Component: Paper API]<br/>Declared permissions, announced facts"]:::inside
         player["<b>player</b><br/>[Component: Java]<br/>Every player who joined once"]:::inside
         persistence["<b>persistence</b><br/>[Component: HikariCP]<br/>Connection pool and SQL scripts"]:::inside
     end
@@ -17,9 +20,15 @@ flowchart TD
     modules -- Declare commands --> command
     modules -- Send texts --> message
     modules -- Find a player --> player
+    modules -- Build menus --> menu
+    modules -- Keep player data --> session
+    modules -- Declare and announce --> rights
     modules -- Read and write --> persistence
     command -- Registers --> paper
     player -- Uses --> persistence
+    menu -- Uses --> message
+    session -- Uses --> message
+    rights -- Registers --> paper
     persistence -- JDBC --> database
 
     classDef inside fill:#1168bd,stroke:#0b4884,color:#fff

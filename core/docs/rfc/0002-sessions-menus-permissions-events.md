@@ -1,6 +1,6 @@
 # RFC 0002: sessions, menus, permissions and events
 
-- Status: draft, accepted when its pull request is merged
+- Status: accepted
 - Date: 2026-12-13
 
 ## Goal
@@ -22,7 +22,8 @@ Left out: menus with several pages, dialogs and custom items. They arrive with t
 |---|---|
 | `PlayerDataRepository<T>` | What a module provides: `load(uuid)` and `save(uuid, data)` |
 | `SessionStore<T>` | The data of the players who are connected |
-| `SessionListener` | Calls the stores when a player joins or leaves |
+| `Sessions` | Creates the stores, and saves them all on one thread |
+| `SessionListener` | Calls the sessions when a player joins or leaves |
 
 `T` is an immutable record. A module changes it with `store.update(uuid, tokens -> tokens.add(50))`. A save therefore always
 writes a complete state, even if the player does something at the same moment.
@@ -39,10 +40,14 @@ sequenceDiagram
     Store->>Repository: load(uuid)
     Repository-->>Store: data
     Note over Paper, Store: the player plays, everything is read from memory
-    Paper->>Listener: PlayerConnectionCloseEvent
-    Listener->>Store: close(uuid)
+    Paper->>Listener: PlayerQuitEvent
+    Listener->>Store: leave(uuid)
     Store->>Repository: save(uuid, data), off the main thread
 ```
+
+The design first used `PlayerConnectionCloseEvent`. Paper does not send it when a connection drops during the loading, and the
+same player can have two connections for a moment. So a session now remembers that a player is expected, and an abandoned
+connection is forgotten after ten minutes.
 
 The changed sessions are also saved every five minutes, and all of them when the server stops.
 
@@ -98,12 +103,13 @@ it a list, then checks what was published.
 | Case | What happens |
 |---|---|
 | The data of a player cannot be loaded | The player is refused with a clear message. Otherwise they would play with empty data that could replace the real one |
-| The player gives up, or is refused, after the loading | The data leaves the memory when the connection closes |
+| The player gives up, or is refused, after the loading | The data leaves the memory at the first save after ten minutes |
 | A save fails | The data stays in memory, the error is logged, and the next save tries again |
-| A player comes back before the end of their save | The loading waits for the save |
+| A player comes back before the end of their save | They get the data still in memory, which is the newest |
 | The server stops | Every session is saved before the database closes |
 | The server crashes | At most five minutes are lost, and never tokens |
 | A player moves an item into a menu, with a click, a drag, a number key or a double click | Nothing moves |
+| A player connects twice | The new connection keeps the session when the old one closes |
 | A player clicks very fast | The service checks again before it pays. The menu is never the protection |
 | The plugin stops with menus open | They are closed |
 | A listener of an event fails | Paper logs the error, and the other listeners still run |
@@ -117,11 +123,11 @@ Written before the code:
 - **Events:** the publisher receives one event after a change, and none after a refusal.
 - **Menus:** a click runs the right button, and every way of moving an item is refused.
 
-Menus need a server to create an inventory. If a small fake is not enough, MockBukkit is added for them only. Opening a menu
-with a real player stays a manual check.
+Menus, permissions and the session listener need a server, so their tests use MockBukkit. It skips a test that needs something
+it does not have, so the build fails when a test is skipped. Opening a menu with a real player stays a manual check.
 
-## Open questions
+## Decided
 
-1. **A player whose data cannot be loaded is refused.** Proposed: yes. The other choice is to let them in with a risk of loss.
-2. **Saves every five minutes.** Proposed: yes. More often means more work for the database, less often means more loss after a
+1. **A player whose data cannot be loaded is refused.** The other choice is to let them in with a risk of loss.
+2. **Saves every five minutes.** More often means more work for the database, less often means more loss after a
    crash.

@@ -84,8 +84,18 @@ public enum EconomyMessage implements MessageKey
     BANK_CHEST("bank.chest.name"),
     /** The items that a chest can hold. */
     BANK_CHEST_SLOTS("bank.chest.slots"),
-    /** How to unlock a chest. */
-    BANK_CHEST_BONUS("bank.chest.bonus"),
+    /** The rank that unlocks a chest. */
+    BANK_CHEST_RANK("bank.chest.rank"),
+    /** The level that unlocks a chest. */
+    BANK_CHEST_LEVEL("bank.chest.level"),
+    /** The players without a rank. */
+    BANK_RANK_NONE("bank.rank.none"),
+    /** The first rank. */
+    BANK_RANK_MERCENARY("bank.rank.mercenary"),
+    /** The second rank. */
+    BANK_RANK_STRATEGIST("bank.rank.strategist"),
+    /** The best rank. */
+    BANK_RANK_VETERAN("bank.rank.veteran"),
     /** The title of an open chest. */
     BANK_CHEST_TITLE("bank.chest.title"),
     /** The chest is locked and empty. */

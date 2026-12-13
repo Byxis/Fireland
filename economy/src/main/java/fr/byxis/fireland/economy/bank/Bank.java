@@ -1,12 +1,10 @@
 package fr.byxis.fireland.economy.bank;
 
 import fr.byxis.fireland.core.session.SessionStore;
-import fr.byxis.fireland.economy.EconomyPermission;
 import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.economy.wallet.Wallet;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.stream.Stream;
 import org.bukkit.entity.Player;
 
 /**
@@ -15,9 +13,6 @@ import org.bukkit.entity.Player;
  */
 public class Bank
 {
-    /** The level that opens the chests offered by a rank. */
-    public static final int BONUS_LEVEL = 5;
-
     private final SessionStore<BankAccount> m_accounts;
     private final Wallet m_wallet;
 
@@ -52,14 +47,7 @@ public class Bank
      */
     public int slots(Player _player)
     {
-        BankLevel level = BankLevel.of(account(_player).level());
-        if (level.number() < BONUS_LEVEL)
-        {
-            return level.slots();
-        }
-        long bonuses = Stream.of(EconomyPermission.BANK_BONUS_1, EconomyPermission.BANK_BONUS_2,
-                EconomyPermission.BANK_BONUS_3).filter(bonus -> bonus.isGivenTo(_player)).count();
-        return level.slots() + (int) bonuses * BankChest.SIZE;
+        return BankRank.of(_player).slots(BankLevel.of(account(_player).level()));
     }
 
     /**

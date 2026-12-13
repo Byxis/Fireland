@@ -24,11 +24,11 @@ public enum EconomyPermission implements PermissionNode
     /** Change the money and the level of a bank. */
     BANK_SET("fireland.bank.set", PermissionDefault.OP, "Change the money and the level of a bank"),
     /** A second chest. */
-    BANK_BONUS_1("fireland.bank.bonus.1", PermissionDefault.FALSE, "One more chest in the bank, from level 5"),
+    BANK_BONUS_1("fireland.bank.bonus.1", PermissionDefault.FALSE, "Have two times more slots in the bank"),
     /** A third chest. */
-    BANK_BONUS_2("fireland.bank.bonus.2", PermissionDefault.FALSE, "One more chest in the bank, from level 5"),
+    BANK_BONUS_2("fireland.bank.bonus.2", PermissionDefault.FALSE, "Have three times more slots in the bank"),
     /** A fourth chest. */
-    BANK_BONUS_3("fireland.bank.bonus.3", PermissionDefault.FALSE, "One more chest in the bank, from level 5"),
+    BANK_BONUS_3("fireland.bank.bonus.3", PermissionDefault.FALSE, "Have four times more slots in the bank"),
     /** See the active booster and the line. */
     BOOSTER_VIEW("fireland.booster.view", PermissionDefault.TRUE, "See the boosters with /booster"),
     /** Create a free booster and stop the active one. */

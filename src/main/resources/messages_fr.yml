@@ -130,14 +130,33 @@ bank:
   chest:
     name: "<yellow>Casier <number>"
     slots: "<gray><slots> emplacements"
-    bonus: "<gray>Se débloque avec un grade et une banque de niveau <level>"
+    rank: "<gray>Grade requis : <green><rank>"
+    level: "<gray>Niveau de banque requis : <green><level>"
     title: "<dark_gray>Banque : casier <number>"
     locked: "Ce casier est verrouillé."
     slot-locked: "<red>Emplacement verrouillé"
+  rank:
+    none: "Survivant"
+    mercenary: "Mercenaire"
+    strategist: "Stratège"
+    veteran: "Vétéran"
   inspection:
     title: "<dark_gray>Banque de <player>"
     account: "<gold><money> $<gray>, niveau <level>"
   changed: "Banque de <player> : <gold><money> $</gold>, niveau <level>."
+
+shop:
+  bought: "Vous avez acheté <white><item></white> pour <gold><price> $</gold>."
+  bought-skin: "Le skin <white><item></white> est à vous, merci pour votre achat !"
+  owned: "Vous avez déjà ce skin."
+  sold: "Vous avez vendu <white><count> × <item></white> pour <gold><price> $</gold>."
+  not-enough: "Vous n'avez pas assez d'argent."
+  nothing-to-sell: "Vous n'avez pas cet objet sur vous."
+
+workshop:
+  speed-up: "<gray>Clic : <green>-<minutes> min</green> pour <aqua><price></aqua> <white>⛁"
+  sped-up: "<white><item></white> : <green>-<minutes> min</green> pour <aqua><price></aqua> <white>⛁</white>, encore <white><remaining> min</white>."
+  ready: "<white><item></white> est prêt, pour <aqua><price></aqua> <white>⛁</white>."
 
 booster:
   title: "<dark_gray>Boosters"

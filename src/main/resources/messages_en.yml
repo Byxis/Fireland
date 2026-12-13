@@ -130,14 +130,33 @@ bank:
   chest:
     name: "<yellow>Locker <number>"
     slots: "<gray><slots> slots"
-    bonus: "<gray>Unlocked by a rank and a bank of level <level>"
+    rank: "<gray>Rank needed: <green><rank>"
+    level: "<gray>Bank level needed: <green><level>"
     title: "<dark_gray>Bank: locker <number>"
     locked: "This locker is locked."
     slot-locked: "<red>Locked slot"
+  rank:
+    none: "Survivor"
+    mercenary: "Mercenary"
+    strategist: "Strategist"
+    veteran: "Veteran"
   inspection:
     title: "<dark_gray>Bank of <player>"
     account: "<gold><money> $<gray>, level <level>"
   changed: "Bank of <player>: <gold><money> $</gold>, level <level>."
+
+shop:
+  bought: "You bought <white><item></white> for <gold><price> $</gold>."
+  bought-skin: "The skin <white><item></white> is yours, thank you!"
+  owned: "You already have this skin."
+  sold: "You sold <white><count> × <item></white> for <gold><price> $</gold>."
+  not-enough: "You do not have enough money."
+  nothing-to-sell: "You do not carry this item."
+
+workshop:
+  speed-up: "<gray>Click: <green>-<minutes> min</green> for <aqua><price></aqua> <white>⛁"
+  sped-up: "<white><item></white>: <green>-<minutes> min</green> for <aqua><price></aqua> <white>⛁</white>, <white><remaining> min</white> left."
+  ready: "<white><item></white> is ready, for <aqua><price></aqua> <white>⛁</white>."
 
 booster:
   title: "<dark_gray>Boosters"

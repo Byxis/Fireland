@@ -12,10 +12,12 @@ import fr.byxis.fireland.economy.booster.Booster;
 import fr.byxis.fireland.economy.booster.BoosterAnnouncer;
 import fr.byxis.fireland.economy.booster.BoosterEndedEvent;
 import fr.byxis.fireland.economy.booster.BoosterMenu;
+import fr.byxis.fireland.economy.booster.BoosterMenuListener;
 import fr.byxis.fireland.economy.booster.BoosterRepository;
 import fr.byxis.fireland.economy.booster.BoosterStartedEvent;
 import fr.byxis.fireland.economy.booster.Boosters;
 import fr.byxis.fireland.economy.token.TokenCashier;
+import fr.byxis.fireland.economy.token.TokensChangedEvent;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.util.List;
@@ -30,6 +32,7 @@ class BoosterCommandTest
 {
     private static final int ACTIVE = 0;
     private static final int FIRST_WAITING = 1;
+    private static final int TOKENS = 8;
     private static final int LEVEL_ONE_ONE_HOUR = 20;
     private static final int LEVEL_THREE_FIVE_HOURS = 42;
 
@@ -121,6 +124,21 @@ class BoosterCommandTest
         assertEquals(List.of("booster.cancelled"), EconomyServer.read(m_player));
         assertEquals(Optional.of(100), m_server.tokens().balance(m_player.getUniqueId()));
         assertEquals(List.of(), EconomyServer.icon(m_player, FIRST_WAITING));
+    }
+
+    @Test
+    void showsTheNewBalanceInTheOpenMenu() throws SQLException
+    {
+        m_server.database().hide("economy_tokens");
+        m_server.tokens().connect(m_player.getUniqueId());
+        openShop();
+        assertEquals(List.of("tokens.unavailable"), EconomyServer.icon(m_player, TOKENS));
+
+        m_server.database().show("economy_tokens");
+        m_server.tokens().retryReads();
+        new BoosterMenuListener(m_menu).onTokensChanged(
+                new TokensChangedEvent(m_player.getUniqueId(), 200, 200, Reason.QUEST));
+        assertEquals(List.of("tokens.balance"), EconomyServer.icon(m_player, TOKENS));
     }
 
     @Test

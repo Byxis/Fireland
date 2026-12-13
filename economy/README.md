@@ -55,7 +55,8 @@ Payments that belong together go on one invoice with `groupedAs(...)`. The works
 | `/booster` | | `fireland.booster.view`, given to everyone |
 | `/booster create <level> <hours>` and `/booster stop` | | `fireland.booster.manage` |
 
-`fireland.bank.bonus.1`, `.2` and `.3` each add a chest to a bank of level 5 or more.
+`fireland.bank.bonus.1`, `.2` and `.3` are the ranks Mercenary, Strategist and Veteran. They multiply the slots of the bank by 2, 3
+and 4 at every level, up to 216 for a Veteran. Only the best rank of a player counts.
 
 ## Configuration
 

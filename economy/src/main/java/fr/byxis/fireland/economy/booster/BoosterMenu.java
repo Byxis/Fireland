@@ -77,7 +77,7 @@ public class BoosterMenu
      */
     public void open(Player _player)
     {
-        Menu menu = new Menu(text(_player, EconomyMessage.BOOSTER_TITLE), LINE_ROWS);
+        Menu menu = new TokenMenu(text(_player, EconomyMessage.BOOSTER_TITLE), LINE_ROWS);
         m_layout.apply(menu, _player);
         fillLine(menu, _player, () -> open(_player));
         menu.open(_player);
@@ -91,7 +91,7 @@ public class BoosterMenu
      */
     public void openShop(Player _player, Consumer<MenuClick> _back)
     {
-        Menu menu = new Menu(text(_player, EconomyMessage.BOOSTER_TITLE), SHOP_ROWS);
+        Menu menu = new TokenMenu(text(_player, EconomyMessage.BOOSTER_TITLE), SHOP_ROWS);
         m_layout.apply(menu, _player, _back);
         fillLine(menu, _player, () -> openShop(_player, _back));
         for (BoosterLevel level : BoosterLevel.ALL)
@@ -116,6 +116,19 @@ public class BoosterMenu
         menu.open(_player);
     }
 
+    /**
+     * Show the new balance to a player who looks at this menu.
+     *
+     * @param _player the player
+     */
+    void refreshTokens(Player _player)
+    {
+        if (_player.getOpenInventory().getTopInventory().getHolder() instanceof TokenMenu menu)
+        {
+            showTokens(menu, _player);
+        }
+    }
+
     private void fillLine(Menu _menu, Player _player, Runnable _refresh)
     {
         _menu.set(ACTIVE_SLOT, MenuButton.decoration(m_boosters.active()
@@ -129,6 +142,11 @@ public class BoosterMenu
         {
             _menu.set(ACTIVE_SLOT + 1 + i, waitingButton(_player, waiting.get(i), _refresh));
         }
+        showTokens(_menu, _player);
+    }
+
+    private void showTokens(Menu _menu, Player _player)
+    {
         _menu.set(TOKENS_SLOT, MenuButton.decoration(MenuIcon.of(Material.SUNFLOWER,
                 m_tokens.balance(_player.getUniqueId())
                         .map(balance -> text(_player, EconomyMessage.TOKENS_BALANCE, number("amount", balance)))
@@ -204,5 +222,16 @@ public class BoosterMenu
     private Component text(Player _player, MessageKey _key, TagResolver... _values)
     {
         return m_messages.text(_player, _key, _values);
+    }
+
+    /**
+     * A menu that shows the tokens of the player, which may change while it is open.
+     */
+    private static final class TokenMenu extends Menu
+    {
+        private TokenMenu(Component _title, int _rows)
+        {
+            super(_title, _rows);
+        }
     }
 }

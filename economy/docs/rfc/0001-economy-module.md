@@ -136,6 +136,7 @@ Written before the code:
 7. **The boosters** add 1, 2 or 3 points to the chance of each PhatLoots item, instead of 5, 10 or 15. The values are in
    `config.yml`.
 8. **The test tokens** of three members of the staff are not copied.
+9. **The ranks** multiply the slots of the bank by 2, 3 or 4 at every level, instead of adding chests from level 5.
 
 ## After this module
 

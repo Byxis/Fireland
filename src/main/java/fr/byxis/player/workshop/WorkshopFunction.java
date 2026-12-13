@@ -1,5 +1,6 @@
 package fr.byxis.player.workshop;
 
+import static fr.byxis.fireland.common.message.Placeholders.number;
 import static fr.byxis.player.quest.QuestManager.actualiseCraftProgress;
 
 import com.google.errorprone.annotations.DoNotCall;
@@ -13,6 +14,9 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.SoundCategory;
@@ -25,6 +29,8 @@ import org.bukkit.inventory.meta.ItemMeta;
 public class WorkshopFunction
 {
 
+    public static final int SPEED_UP_PRICE = 1;
+    public static final int SPEED_UP_MINUTES = 30;
     public static final int TIME_CRAFT_A = 2 * 60 * 60 * 1000;
     public static final int TIME_CRAFT_B = 60 * 60 * 1000;
     public static final int TIME_CRAFT_C = 20 * 60 * 1000;
@@ -887,11 +893,27 @@ public class WorkshopFunction
 
             lore.add("§8Date de fin de création : " + item.getFinishDate());
             lore.add("§8Date de création : " + item.getCreationDate());
-            _inv.setItem(spot + i,
-                    InventoryUtilities.setItemCustomModelData(
-                            InventoryUtilities.setItemMetaLore(item.getMat(), "§r§7" + item.getItemName(), item.getDura(), lore),
-                            item.getCustomModelData()));
+            ItemStack icon = InventoryUtilities.setItemCustomModelData(
+                    InventoryUtilities.setItemMetaLore(item.getMat(), "§r§7" + item.getItemName(), item.getDura(), lore),
+                    item.getCustomModelData());
+            if (item.getFinishDate().after(new Timestamp(System.currentTimeMillis())))
+            {
+                addSpeedUpLine(icon);
+            }
+            _inv.setItem(spot + i, icon);
         }
+    }
+
+    private void addSpeedUpLine(ItemStack _icon)
+    {
+        Component line = Fireland.getMessages().text(sender, WorkshopMessage.SPEED_UP,
+                number("minutes", SPEED_UP_MINUTES), number("price", SPEED_UP_PRICE));
+        _icon.editMeta(meta ->
+        {
+            List<Component> lines = new ArrayList<>(meta.lore());
+            lines.add(line.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
+            meta.lore(lines);
+        });
     }
 
     public void openCraftingMenu(Player p, int page)
@@ -1028,7 +1050,7 @@ public class WorkshopFunction
 
                 final PreparedStatement preparedStatement1 = connection.prepareStatement(
                         "" + "UPDATE player_crafting" + " SET finish_date = ?" + " WHERE player_uuid = ?" + " AND creation_date = ?;");
-                Timestamp t1 = new Timestamp(rs.getTimestamp(1).getTime() - 1000 * 60 * 30);
+                Timestamp t1 = new Timestamp(rs.getTimestamp(1).getTime() - TimeUnit.MINUTES.toMillis(SPEED_UP_MINUTES));
                 preparedStatement1.setTimestamp(1, t1);
                 preparedStatement1.setString(2, _uuid);
                 preparedStatement1.setTimestamp(3, _itm.getCreationDate());

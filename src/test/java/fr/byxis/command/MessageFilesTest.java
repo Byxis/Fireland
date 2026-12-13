@@ -10,6 +10,8 @@ import fr.byxis.fireland.core.message.Language;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.economy.EconomyMessage;
 import fr.byxis.fireland.economy.Reason;
+import fr.byxis.player.shop.ShopMessage;
+import fr.byxis.player.workshop.WorkshopMessage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -40,7 +42,8 @@ class MessageFilesTest
         YamlConfiguration texts = read(Language.FRENCH);
 
         Stream.<MessageKey[]>of(CoreMessage.values(), PluginMessage.values(), AnalyticsMessage.values(),
-                        CommonMessage.values(), EconomyMessage.values(), Reason.values())
+                        CommonMessage.values(), EconomyMessage.values(), Reason.values(), ShopMessage.values(),
+                        WorkshopMessage.values())
                 .flatMap(Stream::of)
                 .forEach(key -> assertTrue(texts.isString(key.path()), key.path()));
     }

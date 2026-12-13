@@ -132,7 +132,7 @@ public class InvoiceMenu
                     m_players.find(_invoice.author()).map(KnownPlayer::name).orElse(_invoice.author().toString())));
         }
         lines.add(text(_viewer, EconomyMessage.INVOICES_DATE, DATE.format(_invoice.createdAt().atZone(m_zone))));
-        return MenuIcon.of(isGift ? Material.LIME_DYE : Material.PAPER,
+        return MenuIcon.of(isGift ? Material.LIME_DYE : Material.RED_DYE,
                 text(_viewer, EconomyMessage.INVOICES_NUMBER, String.valueOf(_invoice.number())),
                 lines.toArray(Component[]::new));
     }

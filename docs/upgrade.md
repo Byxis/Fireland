@@ -16,7 +16,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin.booster` | `fireland.booster.manage` |
 | `fireland.command.facture`, `fireland.command.booster` | Remove them |
 
-`fireland.bank.bonus.1`, `.2` and `.3` keep their names.
+`fireland.bank.bonus.1`, `.2` and `.3` keep their names. The moderators also have `fireland.command.jeton.admin`.
 
 ## Files of the other plugins
 

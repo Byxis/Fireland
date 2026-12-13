@@ -23,6 +23,8 @@ import fr.byxis.faction.zone.ZoneManager;
 import fr.byxis.fireland.analytics.AnalyticsModule;
 import fr.byxis.fireland.analytics.AnalyticsPermission;
 import fr.byxis.fireland.analytics.AnalyticsSchema;
+import fr.byxis.fireland.core.command.CommandCase;
+import fr.byxis.fireland.core.command.CommandCaseListener;
 import fr.byxis.fireland.core.command.CommandRegistrar;
 import fr.byxis.fireland.core.item.CustomItemProvider;
 import fr.byxis.fireland.core.item.ItemCatalog;
@@ -90,6 +92,7 @@ public class Fireland extends JavaPlugin
     private boolean moonPhase = true;
 
     private static EconomyModule economy;
+    private static Messages messages;
 
     private ConfigManager cfgm;
 
@@ -178,7 +181,7 @@ public class Fireland extends JavaPlugin
         databaseManager = new DatabaseManager(database);
 
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
-        Messages messages = new Messages(Translations.load(getDataPath(), getClassLoader()));
+        messages = new Messages(Translations.load(getDataPath(), getClassLoader()));
         sessions = new Sessions(getLogger());
         getServer().getScheduler().runTaskTimer(this, sessions::saveAll, SESSION_SAVE_TICKS, SESSION_SAVE_TICKS);
 
@@ -195,7 +198,9 @@ public class Fireland extends JavaPlugin
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         permissions.register(Stream.<PermissionNode[]>of(AnalyticsPermission.values(), EconomyPermission.values())
                 .flatMap(Stream::of).toList());
-        CommandRegistrar commands = new CommandRegistrar(this);
+        CommandCase commandCase = new CommandCase();
+        registerCoreListeners(new CommandCaseListener(commandCase));
+        CommandRegistrar commands = new CommandRegistrar(this, commandCase);
         commands.register(new DiscordCommand(messages));
         commands.register(analytics.command(EconomyFactType.values()));
         economy.commands().forEach(commands::register);
@@ -642,6 +647,11 @@ public class Fireland extends JavaPlugin
     public ConfigManager getCfgm()
     {
         return cfgm;
+    }
+
+    public static Messages getMessages()
+    {
+        return messages;
     }
 
     public static EconomyModule getEconomy()

@@ -19,6 +19,7 @@ import fr.byxis.fireland.economy.bank.BankItems;
 import fr.byxis.fireland.economy.bank.BankMenu;
 import fr.byxis.fireland.economy.booster.BoosterAnnouncer;
 import fr.byxis.fireland.economy.booster.BoosterMenu;
+import fr.byxis.fireland.economy.booster.BoosterMenuListener;
 import fr.byxis.fireland.economy.booster.BoosterRepository;
 import fr.byxis.fireland.economy.booster.Boosters;
 import fr.byxis.fireland.economy.booster.CreatureMoneyListener;
@@ -140,6 +141,7 @@ public class EconomyModule
         new LegacyTokens(m_database, reset, m_logger).copy(_legacyTokens);
         m_boosters.load();
         register(new TokensListener(m_tokens), new BoosterAnnouncer(m_players, m_messages),
+                new BoosterMenuListener(m_boosterMenu),
                 new CreatureMoneyListener(m_boosters, m_wallet, m_messages, RandomGenerator.getDefault()),
                 new DeathMoneyListener(m_wallet, this::killPercent, m_messages));
         BukkitScheduler scheduler = m_plugin.getServer().getScheduler();

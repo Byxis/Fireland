@@ -109,13 +109,15 @@ class BankTest
     }
 
     @Test
-    void addsTheSlotsOfTheRankFromTheFifthLevel()
+    void multipliesTheSlotsWithTheBestRank()
     {
-        m_server.allow(m_player, EconomyPermission.BANK_BONUS_1, EconomyPermission.BANK_BONUS_3);
-        m_bank.replaceLevel(m_player, 4);
-        assertEquals(45, m_bank.slots(m_player));
-        m_bank.replaceLevel(m_player, 5);
-        assertEquals(162, m_bank.slots(m_player));
+        assertEquals(9, m_bank.slots(m_player));
+        m_server.allow(m_player, EconomyPermission.BANK_BONUS_1);
+        assertEquals(18, m_bank.slots(m_player));
+        m_server.allow(m_player, EconomyPermission.BANK_BONUS_3);
+        assertEquals(36, m_bank.slots(m_player));
+        m_bank.replaceLevel(m_player, 6);
+        assertEquals(216, m_bank.slots(m_player));
     }
 
     @Test

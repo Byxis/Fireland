@@ -35,6 +35,7 @@ class BankChestsTest
     private EconomyServer m_server;
     private PlayerMock m_player;
     private Bank m_bank;
+    private BankMenu m_menu;
     private BankItems m_items;
     private BankChests m_chests;
     private BankChestListener m_listener;
@@ -48,7 +49,8 @@ class BankChestsTest
         m_items = new BankItems(new BankItemRepository(m_server.database().get()),
                 new Background(m_background::add, Runnable::run, EconomyServer.logger()), EconomyServer.logger());
         m_chests = new BankChests(m_bank, m_items, m_server.messages());
-        m_listener = new BankChestListener(m_chests, new BankMenu(m_bank, m_chests, m_server.messages()),
+        m_menu = new BankMenu(m_bank, m_chests, m_server.messages());
+        m_listener = new BankChestListener(m_chests, m_menu,
                 m_server.messages(), m_nextTick::add);
         m_server.get().getPluginManager().registerEvents(m_listener, m_server.plugin());
     }
@@ -203,6 +205,19 @@ class BankChestsTest
     }
 
     @Test
+    void onlyAsksForTheLevelWhenTheRankIsEnough()
+    {
+        m_server.allow(m_player, EconomyPermission.BANK_BONUS_1);
+        m_menu.open(m_player);
+        assertEquals(List.of("bank.chest.name", "bank.chest.level"), EconomyServer.icon(m_player, FIRST_CHEST + 1));
+        assertEquals(List.of("bank.chest.name", "bank.chest.rank", "bank.chest.level"),
+                EconomyServer.icon(m_player, FIRST_CHEST + 2));
+        m_bank.replaceLevel(m_player, 3);
+        m_menu.open(m_player);
+        assertEquals(List.of("bank.chest.name", "bank.chest.slots"), EconomyServer.icon(m_player, FIRST_CHEST + 1));
+    }
+
+    @Test
     void goesBackToTheMenuWhenThePlayerClosesAChest()
     {
         open(0);
@@ -210,7 +225,7 @@ class BankChestsTest
         m_nextTick.remove().run();
         assertTrue(EconomyServer.hasMenu(m_player));
         assertEquals(List.of("bank.chest.name", "bank.chest.slots"), EconomyServer.icon(m_player, FIRST_CHEST));
-        assertEquals(List.of("bank.chest.name", "bank.chest.bonus"), EconomyServer.icon(m_player, FIRST_CHEST + 1));
+        assertEquals(List.of("bank.chest.name", "bank.chest.rank", "bank.chest.level"), EconomyServer.icon(m_player, FIRST_CHEST + 1));
     }
 
     @Test

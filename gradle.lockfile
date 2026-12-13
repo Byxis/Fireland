@@ -1,0 +1,10 @@
+# This is a Gradle generated file for dependency locking.
+# Manual edits can break the build and are not advised.
+# This file is expected to be part of source control.
+# To regenerate this file, run: ./gradlew :dependencies --write-locks
+com.zaxxer:HikariCP:7.1.0=runtimeClasspath
+commons-io:commons-io:2.22.0=runtimeClasspath
+org.fusesource.jansi:jansi:2.4.3=runtimeClasspath
+org.mariadb.jdbc:mariadb-java-client:3.5.11=runtimeClasspath
+org.slf4j:slf4j-api:2.0.17=runtimeClasspath
+empty=

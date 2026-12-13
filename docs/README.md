@@ -9,7 +9,8 @@ Each module documents itself in the same way:
 | `<module>/docs/rfc/` | What are we about to build, and how? Written and accepted before the code. |
 | `<module>/docs/adr/` | Why was one choice made over another? One decision per file. |
 
-The [architecture](architecture.md) page shows the plugin as a whole.
+The [architecture](architecture.md) page shows the plugin as a whole, and [dependencies](dependencies.md) explains how the
+libraries are checked.
 
 ## Writing a document
 

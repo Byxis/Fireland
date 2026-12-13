@@ -1,10 +1,17 @@
+import com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
+
 plugins {
     id("fireland.java-conventions")
     alias(libs.plugins.shadow)
+    alias(libs.plugins.versions)
 }
 
 group = "fr.byxis"
 version = "5.0"
+
+configurations.runtimeClasspath {
+    resolutionStrategy.activateDependencyLocking()
+}
 
 dependencies {
     implementation(project(":core"))
@@ -46,6 +53,11 @@ tasks {
 
     assemble {
         dependsOn(shadowJar)
+    }
+
+    withType<DependencyUpdatesTask>().configureEach {
+        val unstable = Regex("(?i).*[.-](alpha|beta|rc|m|milestone|snapshot)[.-]?\\d*.*")
+        rejectVersionIf { unstable.matches(candidate.version) }
     }
 
     register<SftpUpload>("deploy") {

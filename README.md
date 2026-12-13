@@ -31,10 +31,19 @@ Commands and their permissions are declared in [plugin.yml](src/main/resources/p
 ## Build
 
 ```sh
-mvn package
+./gradlew assemble
 ```
 
-The jar is written to `target/`. Do not run `mvn install`: it uploads the jar to the production server.
+The jar is written to `build/libs/`. Any JDK from version 22 works.
+
+## Deploy
+
+```sh
+./gradlew deploy
+```
+
+This is the only command that uploads the jar to the production server. It reads `firelandSftpUsername` and
+`firelandSftpPassword` from `gradle.properties` in your Gradle user home, never from this repository.
 
 ## Test server
 
@@ -42,10 +51,11 @@ Docker builds the plugin and starts a Paper server with its database. See [docke
 
 ## Code quality
 
-Checkstyle, PMD and SpotBugs run on every pull request to `master`. Their rules are in [config](config).
+Checkstyle, PMD and SpotBugs run on every pull request. Checkstyle errors fail the build, the other two only write
+reports in `build/reports/`. Their rules are in [config](config).
 
 ```sh
-mvn package checkstyle:check
+./gradlew build
 ```
 
 ## Credits

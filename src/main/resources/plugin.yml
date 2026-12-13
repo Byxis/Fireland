@@ -9,6 +9,7 @@ depend:
   - WGRegionEvents
   - WorldGuard
 softdepend:
+  - MythicMobs
   - PhatLoots
 commands:
   fireland:

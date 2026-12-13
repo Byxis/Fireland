@@ -158,7 +158,7 @@ class StatsCommandTest
         allow(AnalyticsPermission.MAP);
         assertEquals(List.of("heatmap", "scan", "test", "upscale"), allowedSubcommands());
         assertEquals(List.of("world"), suggest("stats heatmap "));
-        assertEquals(List.of("ALL", "DEATH", "KILL", "LOOT_TAKEN"), suggest("stats heatmap world surface "));
+        assertEquals(List.of("ALL", "CREATURE_KILLED", "DEATH", "KILL", "LOOT_TAKEN", "SESSION"), suggest("stats heatmap world surface "));
         assertEquals(List.of("DEATH"), suggest("stats heatmap world surface d"));
     }
 

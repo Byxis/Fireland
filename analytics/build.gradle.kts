@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     implementation(project(":core"))
+    compileOnly(libs.mythicmobs)
     compileOnly(libs.phatloots)
 
     testImplementation(testFixtures(project(":core")))

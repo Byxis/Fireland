@@ -2,11 +2,12 @@ package fr.byxis.fireland.analytics.fact;
 
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.util.UUID;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Record what happens to the connected players. This is what the other modules use.
+ * Record what happens to the players. This is what the other modules use.
  */
 public class PlayerFacts
 {
@@ -50,7 +51,21 @@ public class PlayerFacts
      */
     public void record(FactType _type, Player _player, @Nullable String _subject, @Nullable BigDecimal _amount)
     {
-        m_recorder.record(new Fact(_type.name(), _subject, _amount, _player.getUniqueId(),
-                FactPosition.of(_player.getLocation()), m_clock.instant(), m_serverVersion));
+        record(_type, _player.getUniqueId(), FactPosition.of(_player.getLocation()), _subject, _amount);
+    }
+
+    /**
+     * Record a fact at a given place. The player can be disconnected.
+     *
+     * @param _type     the kind of fact
+     * @param _player   who it happened to
+     * @param _position where it happened
+     * @param _subject  what it is about, or null
+     * @param _amount   a quantity, for example a price, or null
+     */
+    public void record(FactType _type, UUID _player, FactPosition _position, @Nullable String _subject,
+                       @Nullable BigDecimal _amount)
+    {
+        m_recorder.record(new Fact(_type.name(), _subject, _amount, _player, _position, m_clock.instant(), m_serverVersion));
     }
 }

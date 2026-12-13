@@ -1,6 +1,6 @@
 # RFC 0001: the analytics module
 
-- Status: draft, accepted when its pull request is merged
+- Status: accepted
 - Date: 2026-12-13
 
 ## Goal
@@ -10,7 +10,7 @@ this price right?".
 
 | | Today | v6 |
 |---|---|---|
-| Recorded | Deaths, kills, opened chests | The same, with the cause of a death. Other modules can add their own facts |
+| Recorded | Deaths, kills, PhatLoots taken | The same, with the cause of a death. Other modules can add their own facts |
 | Kept | Forever | Two years |
 | Server version | Unknown | Written on each row, to compare two versions |
 | Tools | Count, map, heatmap | The same, and a ranking: `/stats top` |
@@ -18,7 +18,8 @@ this price right?".
 
 Left out:
 
-- The facts about money, shops and essaims. Each one is added with its own module, and its RFC says what to measure.
+- The facts of the other modules, such as money or essaims. The section "What the other modules will record" lists them, and the
+  RFC of each module confirms them.
 - The drawing of the maps and the heatmaps does not change. It is moved, and it gets tests.
 
 ## Design
@@ -47,7 +48,7 @@ essaims. [ADR 0001](../adr/0001-one-table-for-every-fact.md) explains this choic
 | `Fact` | One immutable record |
 | `FactRecorder` | Keeps the new facts in memory, then writes them together |
 | `FactRepository` | The only class with SQL |
-| `DeathListener`, `ChestListener` | Record what the game announces |
+| `DeathListener`, `LootListener` | Record what the game announces |
 | `StatsCommand` | `/stats`, with Brigadier |
 | `map` package | The scan, the images and the heatmaps that exist today |
 
@@ -58,7 +59,7 @@ it holds the small listeners that turn an event into a fact.
 
 ```mermaid
 flowchart LR
-    game["Paper and PhatLoots"] -- deaths, chests --> analytics["<b>analytics</b><br/>FactRecorder"]
+    game["Paper and PhatLoots"] -- deaths, loots --> analytics["<b>analytics</b><br/>FactRecorder"]
     economy["<b>economy</b>"] -- publishes --> event(["an event"])
     event -- reaches --> plugin["<b>plugin</b><br/>a small listener"]
     plugin -- records a fact --> analytics
@@ -101,8 +102,23 @@ The old table `analytics_logs` is not read any more. Its rows are not copied, be
 
 Both permissions are for operators by default. They replace `fireland.command.stats`, which must be changed in LuckPerms.
 
-The ten names of chests that the code lists today disappear: the subject is the name given by PhatLoots. A new kind of chest
-therefore works without any change. The filters `LOOT`, `KILL` and `DEATH` become the types `CHEST_OPENED`, `KILL` and `DEATH`.
+A PhatLoot is not always a chest: it can also be a corpse, a garbage can, a toolbox, a zombie, a quad or a fishing catch. The type
+is therefore `LOOT_TAKEN`, and the subject is the name of the loot in PhatLoots, for example `Militaire` or `corpse`. The list of
+ten names in the code disappears, so a new loot works without any change. The filters `LOOT`, `KILL` and `DEATH` become the types
+`LOOT_TAKEN`, `KILL` and `DEATH`.
+
+### What the other modules will record
+
+A fact that was not recorded cannot be found again later, so this list is made now. The RFC of each module confirms its part.
+
+| Module | Facts | Question they answer |
+|---|---|---|
+| `economy` | Money and tokens earned, by source. Money and tokens spent, by use | Where does the money come from, and where does it go? |
+| `progression` | Level reached, quest finished | How long does a level take? Which quests are ignored? |
+| `trade` | Item bought, item sold, with the price | Is this price right? |
+| `survival` | Infection caught and healed, by kind | Is the infection too hard? |
+| `faction` | Zone captured, bunker bought, bounty paid | Are the zones worth a fight? |
+| `essaim` | Essaim started, won or lost, with its duration and its reward | Is this essaim worth playing? |
 
 ## Edge cases
 
@@ -133,8 +149,8 @@ Written before the code:
 
 The scan of a real world stays a manual check on the Docker server.
 
-## Open questions
+## Decided
 
-1. **The cause of a death.** Proposed: record it, for example `zombie`, `player` or `fall`. It shows what kills
+1. **The cause of a death** is recorded, for example `zombie`, `player` or `fall`. It shows what kills
    players too often.
-2. **`/stats top`.** Proposed: add it now, with deaths and chests, so it is ready when money and essaims arrive.
+2. **`/stats top`** is added now, with deaths and loots, so it is ready when money and essaims arrive.

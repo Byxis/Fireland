@@ -1,11 +1,11 @@
 # ADR 0001: one table for every fact
 
-- Status: proposed, accepted with [RFC 0001](../rfc/0001-analytics-module.md)
+- Status: accepted with [RFC 0001](../rfc/0001-analytics-module.md)
 - Date: 2026-12-13
 
 ## Context
 
-Today the statistics hold deaths, kills and opened chests. Balancing the game needs more: prices, rewards of the essaims, money
+Today the statistics hold deaths, kills and PhatLoots. Balancing the game needs more: prices, rewards of the essaims, money
 earned and spent. Each of these arrives with its own module, over several months.
 
 ## Decision

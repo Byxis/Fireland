@@ -21,3 +21,4 @@ libraries are checked.
 ## Modules
 
 - [core](../core/README.md)
+- [analytics](../analytics/README.md), in design

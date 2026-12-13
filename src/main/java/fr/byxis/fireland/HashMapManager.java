@@ -1,8 +1,6 @@
 package fr.byxis.fireland;
 
-import fr.byxis.player.booster.BoosterClass;
 import fr.byxis.player.discretion.DiscretionClass;
-import java.sql.Date;
 import java.util.HashMap;
 import java.util.UUID;
 import org.bukkit.entity.Player;
@@ -11,13 +9,11 @@ import org.bukkit.inventory.Inventory;
 public class HashMapManager
 {
     private HashMap<UUID, String> factionMap;
-    private HashMap<UUID, Inventory> storageMap;
     private static HashMap<UUID, DiscretionClass> discretionMap;
     private HashMap<String, Inventory> storageFactionMap;
     private HashMap<UUID, String> factionPrefixMap;
     private HashMap<UUID, Boolean> isTeleporting;
     private static HashMap<UUID, Boolean> purify;
-    private BoosterClass booster;
     private static Fireland main;
 
     public HashMapManager(Fireland _main)
@@ -30,7 +26,6 @@ public class HashMapManager
     public void init()
     {
         this.factionMap = new HashMap<>();
-        this.storageMap = new HashMap<>();
         this.storageFactionMap = new HashMap<>();
         this.factionPrefixMap = new HashMap<>();
         this.isTeleporting = new HashMap<>();
@@ -39,9 +34,6 @@ public class HashMapManager
             HashMapManager.discretionMap = new HashMap<>();
         if (HashMapManager.purify == null)
             HashMapManager.purify = new HashMap<>();
-
-        this.booster = null;
-        loadBooster();
     }
 
     public HashMap<UUID, String> getFactionMap()
@@ -60,26 +52,6 @@ public class HashMapManager
     public void removeFactionMap(UUID uuid)
     {
         this.factionMap.remove(uuid);
-    }
-
-    public HashMap<UUID, Inventory> getStorageMap()
-    {
-        return storageMap;
-    }
-
-    public void setStorageMap(HashMap<UUID, Inventory> h)
-    {
-        this.storageMap = h;
-    }
-
-    public void addStorageMap(UUID uuid, Inventory i)
-    {
-        this.storageMap.put(uuid, i);
-    }
-
-    public void replaceStorageMap(UUID uuid, Inventory i)
-    {
-        this.storageMap.replace(uuid, i);
     }
 
     public static HashMap<UUID, DiscretionClass> getDiscretionMap()
@@ -135,16 +107,6 @@ public class HashMapManager
     public void removeFactionPrefixMap(UUID uuid)
     {
         this.factionPrefixMap.remove(uuid);
-    }
-
-    public BoosterClass getBooster()
-    {
-        return booster;
-    }
-
-    public void setBooster(BoosterClass _booster)
-    {
-        this.booster = _booster;
     }
 
     public static boolean canPurify(Player p)
@@ -205,34 +167,6 @@ public class HashMapManager
         else
         {
             isTeleporting.put(uuid, false);
-        }
-    }
-
-    private void loadBooster()
-    {
-        if (main.getCfgm().getPlayerDB().contains("booster.player"))
-        {
-            booster = new BoosterClass(new Date(main.getCfgm().getPlayerDB().getLong("booster.started")),
-                    new Date(main.getCfgm().getPlayerDB().getLong("booster.finished")),
-                    UUID.fromString(main.getCfgm().getPlayerDB().getString("booster.player")),
-                    main.getCfgm().getPlayerDB().getInt("booster.level"));
-        }
-    }
-
-    public void saveBooster()
-    {
-        if (booster != null && booster.getFinished().after(new java.util.Date()))
-        {
-            main.getCfgm().getPlayerDB().set("booster.started", booster.getStarted().getTime());
-            main.getCfgm().getPlayerDB().set("booster.finished", booster.getFinished().getTime());
-            main.getCfgm().getPlayerDB().set("booster.player", booster.getUuid().toString());
-            main.getCfgm().getPlayerDB().set("booster.level", booster.getLevel());
-            main.getCfgm().savePlayerDB();
-        }
-        else
-        {
-            main.getCfgm().getPlayerDB().set("booster", null);
-            main.getCfgm().savePlayerDB();
         }
     }
 }

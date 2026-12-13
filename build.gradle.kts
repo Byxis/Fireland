@@ -15,6 +15,7 @@ configurations.runtimeClasspath {
 
 dependencies {
     implementation(project(":analytics"))
+    implementation(project(":common"))
     implementation(project(":core"))
     implementation(project(":economy"))
     implementation(libs.commons.io)

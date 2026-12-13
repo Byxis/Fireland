@@ -1,5 +1,6 @@
 package fr.byxis.fireland.economy;
 
+import fr.byxis.fireland.common.command.CommandSupport;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.event.EventPublisher;
 import fr.byxis.fireland.core.message.Messages;
@@ -24,7 +25,6 @@ import fr.byxis.fireland.economy.booster.CreatureMoneyListener;
 import fr.byxis.fireland.economy.booster.LootBonusListener;
 import fr.byxis.fireland.economy.command.BankCommand;
 import fr.byxis.fireland.economy.command.BoosterCommand;
-import fr.byxis.fireland.economy.command.CommandSupport;
 import fr.byxis.fireland.economy.command.InvoicesCommand;
 import fr.byxis.fireland.economy.command.TokensCommand;
 import fr.byxis.fireland.economy.task.DatabaseWorker;
@@ -41,9 +41,12 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.random.RandomGenerator;
+import java.util.stream.Collectors;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
@@ -58,6 +61,7 @@ public class EconomyModule
     private static final long TICKS_PER_SECOND = 20;
     private static final long RETRY_TICKS = 60 * TICKS_PER_SECOND;
     private static final String PHATLOOTS = "PhatLoots";
+    private static final String RESET_TOKENS = "economy.tokens.reset-at-copy";
     private static final String LOOT_BONUS = "economy.booster.loot-bonus";
 
     private final Plugin m_plugin;
@@ -69,6 +73,7 @@ public class EconomyModule
     private final Wallet m_wallet;
     private final Tokens m_tokens;
     private final TokenCashier m_cashier;
+    private final Bank m_bank;
     private final BankItems m_bankItems;
     private final BankChests m_bankChests;
     private final BankMenu m_bankMenu;
@@ -104,10 +109,10 @@ public class EconomyModule
 
         BankAccountRepository accountRepository = new BankAccountRepository(_database);
         SessionStore<BankAccount> accounts = _sessions.add(accountRepository);
-        Bank bank = new Bank(accounts, m_wallet);
+        this.m_bank = new Bank(accounts, m_wallet);
         this.m_bankItems = new BankItems(new BankItemRepository(_database), m_worker.background(), m_logger);
-        this.m_bankChests = new BankChests(bank, m_bankItems, _messages);
-        this.m_bankMenu = new BankMenu(bank, m_bankChests, _messages);
+        this.m_bankChests = new BankChests(m_bank, m_bankItems, _messages);
+        this.m_bankMenu = new BankMenu(m_bank, m_bankChests, _messages);
 
         this.m_boosters = new Boosters(new BoosterRepository(_database), m_worker.background(), m_tokens, events,
                 clock, m_logger);
@@ -116,7 +121,7 @@ public class EconomyModule
         CommandSupport support = new CommandSupport(_messages, _players);
         this.m_commands = List.of(new TokensCommand(support, m_tokens),
                 new InvoicesCommand(support, new InvoiceMenu(m_tokens, _players, _messages, ZoneId.systemDefault())),
-                new BankCommand(support, bank, m_bankMenu,
+                new BankCommand(support, m_bank, m_bankMenu,
                         new BankInspection(accounts, accountRepository, m_bankItems, m_worker.background(), _messages),
                         m_logger),
                 new BoosterCommand(support, m_boosters, m_boosterMenu));
@@ -129,7 +134,10 @@ public class EconomyModule
      */
     public void start(Path _legacyTokens)
     {
-        new LegacyTokens(m_database, m_logger).copy(_legacyTokens);
+        Set<UUID> reset = m_plugin.getConfig().getStringList(RESET_TOKENS).stream()
+                .map(UUID::fromString)
+                .collect(Collectors.toUnmodifiableSet());
+        new LegacyTokens(m_database, reset, m_logger).copy(_legacyTokens);
         m_boosters.load();
         register(new TokensListener(m_tokens), new BoosterAnnouncer(m_players, m_messages),
                 new CreatureMoneyListener(m_boosters, m_wallet, m_messages, RandomGenerator.getDefault()),
@@ -195,6 +203,16 @@ public class EconomyModule
     public TokenCashier cashier()
     {
         return m_cashier;
+    }
+
+    /**
+     * Get the money and the level of the banks.
+     *
+     * @return the bank
+     */
+    public Bank bank()
+    {
+        return m_bank;
     }
 
     /**

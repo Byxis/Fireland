@@ -4,14 +4,16 @@ import static fr.byxis.fireland.utilities.BasicUtilities.generateInt;
 import static fr.byxis.player.level.LevelStorage.addPlayerXp;
 
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.economy.Reason;
+import fr.byxis.fireland.economy.token.Purchase;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
-import fr.byxis.jeton.JetonManager;
 import fr.byxis.player.level.LevelStorage;
 import fr.byxis.player.workshop.recycler.RecyclerFunction;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
@@ -253,20 +255,7 @@ public class WorkshopManagerEvent implements Listener
                         }
                         else
                         {
-                            String desc = "Accélération de craft, nom d'arme : " + item.getItemName() + ", date création :"
-                                    + item.getCreationDate().toString();
-                            if (JetonManager.payJetons(p, 1, desc, true, false))
-                            {
-                                InGameUtilities.sendPlayerSucces(p, "Vous avez accéléré le temps de craft de 30min !");
-                                wf.setUnbreakable(item, p.getUniqueId().toString());
-                                wf.removeTime(item, p.getUniqueId().toString());
-                                wf.openCraftingMenu(p, wf.getInvPageCurrent(e.getView()));
-                            }
-                            else
-                            {
-                                p.sendMessage(
-                                        "§cVous ne pouvez pas encore récupérer cet item et vous n'avez pas de jetons pour accélérer le craft !");
-                            }
+                            speedUp(p, item);
                         }
                         break;
                     }
@@ -319,5 +308,22 @@ public class WorkshopManagerEvent implements Listener
             RecyclerFunction rf = new RecyclerFunction(main);
             rf.giveBackItem(e.getView(), p);
         }
+    }
+
+    private void speedUp(Player _player, WorkshopCraftingItemClass _item)
+    {
+        String operation = _player.getUniqueId() + " " + _item.getCreationDate().getTime();
+        Purchase purchase = Purchase.of(1, Reason.WORKSHOP, ChatColor.stripColor(_item.getItemName())).groupedAs(operation);
+        Fireland.getEconomy().cashier().charge(_player, purchase, invoice ->
+        {
+            WorkshopFunction workshop = new WorkshopFunction(main, _player);
+            InGameUtilities.sendPlayerSucces(_player, "Vous avez accéléré le temps de craft de 30min !");
+            workshop.setUnbreakable(_item, _player.getUniqueId().toString());
+            workshop.removeTime(_item, _player.getUniqueId().toString());
+            if (_player.getOpenInventory().getTitle().contains("Attente"))
+            {
+                workshop.openCraftingMenu(_player, workshop.getInvPageCurrent(_player.getOpenInventory()));
+            }
+        });
     }
 }

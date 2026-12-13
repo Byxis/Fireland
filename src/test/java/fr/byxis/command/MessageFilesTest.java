@@ -4,9 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.analytics.AnalyticsMessage;
+import fr.byxis.fireland.common.CommonMessage;
 import fr.byxis.fireland.core.message.CoreMessage;
 import fr.byxis.fireland.core.message.Language;
 import fr.byxis.fireland.core.message.MessageKey;
+import fr.byxis.fireland.economy.EconomyMessage;
+import fr.byxis.fireland.economy.Reason;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -36,7 +39,8 @@ class MessageFilesTest
     {
         YamlConfiguration texts = read(Language.FRENCH);
 
-        Stream.<MessageKey[]>of(CoreMessage.values(), PluginMessage.values(), AnalyticsMessage.values())
+        Stream.<MessageKey[]>of(CoreMessage.values(), PluginMessage.values(), AnalyticsMessage.values(),
+                        CommonMessage.values(), EconomyMessage.values(), Reason.values())
                 .flatMap(Stream::of)
                 .forEach(key -> assertTrue(texts.isString(key.path()), key.path()));
     }

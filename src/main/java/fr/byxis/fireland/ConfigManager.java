@@ -10,17 +10,11 @@ public class ConfigManager
 
     private final Fireland plugin = Fireland.getPlugin(Fireland.class);
 
-    private FileConfiguration enderchestcfg;
-    private File playerEnderchestFile;
-
     private FileConfiguration playerDBcfg;
     private File playerDBFile;
 
     private FileConfiguration factionDBcfg;
     private File factionDBFile;
-
-    private FileConfiguration jetonsDBcfg;
-    private File jetonsDBFile;
 
     public void setup()
     {
@@ -28,27 +22,6 @@ public class ConfigManager
         {
             plugin.getDataFolder().mkdir();
         }
-
-        // ----------------------------- player enderchest
-        // ----------------------------------
-        playerEnderchestFile = new File(plugin.getDataFolder(), "playerEnderchest.yml");
-        if (!playerEnderchestFile.exists())
-        {
-            try
-            {
-                playerEnderchestFile.createNewFile();
-                plugin.getLogger().info("playerEnderchest.yml has been created !");
-            }
-            catch (IOException e)
-            {
-                System.err.println("/!\\ Could not create playerEnderchest.yml");
-            }
-        }
-
-        enderchestcfg = YamlConfiguration.loadConfiguration(playerEnderchestFile);
-        plugin.getLogger().info("playerEnderchest.yml has been loaded !");
-        // ----------------------------- player enderchest
-        // ----------------------------------
 
         // ----------------------------- player DB ----------------------------------
         playerDBFile = new File(plugin.getDataFolder(), "playerdb.yml");
@@ -87,48 +60,6 @@ public class ConfigManager
         factionDBcfg = YamlConfiguration.loadConfiguration(factionDBFile);
         plugin.getLogger().info("factiondb.yml has been loaded !");
         // ----------------------------- faction DB ----------------------------------
-
-        // ----------------------------- jetons DB ----------------------------------
-        jetonsDBFile = new File(plugin.getDataFolder(), "jetonsdb.yml");
-        if (!jetonsDBFile.exists())
-        {
-            try
-            {
-                jetonsDBFile.createNewFile();
-                plugin.getLogger().info("jetonsdb.yml has been created !");
-            }
-            catch (IOException e)
-            {
-                System.err.println("/!\\ Could not create jetonsdb.yml");
-            }
-        }
-
-        jetonsDBcfg = YamlConfiguration.loadConfiguration(jetonsDBFile);
-        plugin.getLogger().info("jetonsdb.yml has been loaded !");
-        // ----------------------------- jetons DB ----------------------------------
-    }
-
-    public FileConfiguration getEnderchest()
-    {
-        return enderchestcfg;
-    }
-
-    public void saveEnderchest()
-    {
-        try
-        {
-            enderchestcfg.save(playerEnderchestFile);
-        }
-        catch (IOException e)
-        {
-            System.err.println("/!\\ Could not save playerEnderchest.yml");
-        }
-    }
-
-    public void reloadEnderchest()
-    {
-        enderchestcfg = YamlConfiguration.loadConfiguration(playerEnderchestFile);
-        plugin.getLogger().info("playerEnderchest.yml has been reloaded !");
     }
 
     public FileConfiguration getPlayerDB()
@@ -175,33 +106,5 @@ public class ConfigManager
     {
         factionDBcfg = YamlConfiguration.loadConfiguration(factionDBFile);
         plugin.getLogger().info("factiondb.yml has been reloaded !");
-    }
-
-    public FileConfiguration getJetonsDB()
-    {
-        return jetonsDBcfg;
-    }
-
-    public void saveJetonsDB()
-    {
-        try
-        {
-            jetonsDBcfg.save(jetonsDBFile);
-        }
-        catch (IOException e)
-        {
-            System.err.println("/!\\ Could not save jetonsdb.yml");
-        }
-    }
-
-    public void reloadJetonsDB()
-    {
-        jetonsDBcfg = YamlConfiguration.loadConfiguration(jetonsDBFile);
-        plugin.getLogger().info("jetonsdb.yml has been reloaded !");
-    }
-
-    public FileConfiguration getJetonsDBcfg()
-    {
-        return jetonsDBcfg;
     }
 }

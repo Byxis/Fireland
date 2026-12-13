@@ -32,6 +32,7 @@ import fr.byxis.fireland.core.item.WeaponMechanicsFactory;
 import fr.byxis.fireland.core.menu.MenuListener;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.message.Translations;
+import fr.byxis.fireland.core.permission.PermissionNode;
 import fr.byxis.fireland.core.permission.PermissionRegistrar;
 import fr.byxis.fireland.core.persistence.CoreSchema;
 import fr.byxis.fireland.core.persistence.Database;
@@ -42,19 +43,16 @@ import fr.byxis.fireland.core.player.PlayerDirectoryListener;
 import fr.byxis.fireland.core.player.PlayerRepository;
 import fr.byxis.fireland.core.session.SessionListener;
 import fr.byxis.fireland.core.session.Sessions;
+import fr.byxis.fireland.economy.EconomyModule;
+import fr.byxis.fireland.economy.EconomyPermission;
+import fr.byxis.fireland.economy.EconomySchema;
 import fr.byxis.fireland.restart.RestartManager;
+import fr.byxis.fireland.statistics.EconomyFactListener;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.fireland.utilities.WorldUtilities;
-import fr.byxis.jeton.FactureCommand;
-import fr.byxis.jeton.JetonManager;
-import fr.byxis.jeton.JetonsCommandManager;
 import fr.byxis.player.PlayerAddonsEnabler;
-import fr.byxis.player.PlayerDeath;
-import fr.byxis.player.bank.Bank;
-import fr.byxis.player.bank.BankCommandTabCompleter;
-import fr.byxis.player.booster.BoosterCommandCompleter;
-import fr.byxis.player.booster.BoosterManager;
+import fr.byxis.player.PlayerRespawn;
 import fr.byxis.player.discretion.*;
 import fr.byxis.player.intendant.IntendantCommand;
 import fr.byxis.player.intendant.Manager;
@@ -66,9 +64,9 @@ import fr.byxis.player.shop.ShopEventManager;
 import fr.byxis.player.workshop.WorkshopManager;
 import fr.byxis.player.workshop.WorkshopManagerEvent;
 import fr.byxis.player.workshop.WorkshopManagerTabCompleter;
-import fr.byxis.storage.StorageEvent;
-import java.util.Date;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.*;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -90,7 +88,7 @@ public class Fireland extends JavaPlugin
     private boolean day = true;
     private boolean moonPhase = true;
 
-    private static Economy eco;
+    private static EconomyModule economy;
 
     private ConfigManager cfgm;
 
@@ -124,21 +122,13 @@ public class Fireland extends JavaPlugin
         getCommand("rename").setExecutor(new Rename());
         getCommand("rally").setExecutor(new RallyCommand(this, discretionManager));
         getCommand("stack").setExecutor(new Stack());
-        getCommand("bank").setExecutor(new Bank(this));
-        getCommand("bank").setTabCompleter(new BankCommandTabCompleter(this));
         getCommand("ambientsound").setExecutor(new AmbientSound(this));
         getCommand("n").setExecutor(new NightVision());
         getCommand("faction").setExecutor(new FactionManager(this));
         getCommand("faction").setTabCompleter(new FactionManagerTabCompleter());
-        getCommand("jeton").setExecutor(new JetonsCommandManager(this));
-        getCommand("jeton").setTabCompleter(new JetonsCommandManager(this));
-        getCommand("facture").setExecutor(new FactureCommand(this));
-        getCommand("facture").setTabCompleter(new FactureCommand(this));
         getCommand("workshop").setExecutor(new WorkshopManager(this));
         getCommand("workshop").setTabCompleter(new WorkshopManagerTabCompleter(this));
         getCommand("intendant").setExecutor(new IntendantCommand(this));
-        getCommand("booster").setExecutor(new BoosterManager(this));
-        getCommand("booster").setTabCompleter(new BoosterCommandCompleter(this));
 
         getCommand("essaim").setExecutor(new EssaimCommandManager(this, this.essaimManager));
         getCommand("essaim").setTabCompleter(new EssaimCommandCompleter(this));
@@ -150,10 +140,9 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new Menu(this), this);
         getServer().getPluginManager().registerEvents(new DoorPass(this), this);
         getServer().getPluginManager().registerEvents(new UtilitaryMerchantHandler(this), this);
-        getServer().getPluginManager().registerEvents(new Bank(this), this);
         getServer().getPluginManager().registerEvents(new PreventCrafting(), this);
         getServer().getPluginManager().registerEvents(new VillagerInteraction(), this);
-        getServer().getPluginManager().registerEvents(new PlayerDeath(this), this);
+        getServer().getPluginManager().registerEvents(new PlayerRespawn(), this);
         getServer().getPluginManager().registerEvents(new FallDamage(this), this);
         getServer().getPluginManager().registerEvents(new ZombieDetectionListener(discretionManager), this);
         getServer().getPluginManager().registerEvents(new DiscretionEventListener(this, discretionManager), this);
@@ -168,25 +157,23 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new Join(this), this);
         getServer().getPluginManager().registerEvents(new FactionPvp(this), this);
         getServer().getPluginManager().registerEvents(new PlayerManager(this), this);
-        getServer().getPluginManager().registerEvents(new JetonsCommandManager(this), this);
         getServer().getPluginManager().registerEvents(new WorkshopManagerEvent(this), this);
         getServer().getPluginManager().registerEvents(new EntitySpawn(), this);
         getServer().getPluginManager().registerEvents(new ShopEventManager(this), this);
         getServer().getPluginManager().registerEvents(new FactionEvent(this), this);
         getServer().getPluginManager().registerEvents(new SaveEvent(this), this);
         getServer().getPluginManager().registerEvents(new Manager(this), this);
-        getServer().getPluginManager().registerEvents(new BoosterManager(this), this);
         getServer().getPluginManager().registerEvents(new InGameUtilities(this), this);
-        getServer().getPluginManager().registerEvents(new StorageEvent(this), this);
         zoneManager.registerEvents();
     }
 
-    private void enableCore()
+    private void enableCore(Economy _vaultEconomy)
     {
         database = Database.connect(DatabaseConfig.from(getConfig().getConfigurationSection("databases.fireland")));
         MigrationRunner migrations = new MigrationRunner(database, getLogger());
         CoreSchema.migrate(migrations);
         AnalyticsSchema.migrate(migrations);
+        EconomySchema.migrate(migrations);
         databaseManager = new DatabaseManager(database);
 
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
@@ -200,12 +187,17 @@ public class Fireland extends JavaPlugin
                 new MenuListener(task -> getServer().getScheduler().runTask(this, task)));
         analytics = new AnalyticsModule(this, database, messages);
         analytics.start();
+        economy = new EconomyModule(this, database, messages, players, sessions, _vaultEconomy);
+        economy.start(getDataPath().resolve("jetonsdb.yml"));
+        registerCoreListeners(new EconomyFactListener(analytics.facts()));
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
-        permissions.register(List.of(AnalyticsPermission.values()));
+        permissions.register(Stream.<PermissionNode[]>of(AnalyticsPermission.values(), EconomyPermission.values())
+                .flatMap(Stream::of).toList());
         CommandRegistrar commands = new CommandRegistrar(this);
         commands.register(new DiscordCommand(messages));
         commands.register(analytics.command());
+        economy.commands().forEach(commands::register);
         loadItems();
     }
 
@@ -252,14 +244,20 @@ public class Fireland extends JavaPlugin
 
         loadConfigManager();
         saveDefaultConfig();
-        enableCore();
+        Optional<Economy> vaultEconomy = findVaultEconomy();
+        if (vaultEconomy.isEmpty())
+        {
+            getLogger().severe("Fireland needs Vault and a plugin that gives it an economy");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        enableCore(vaultEconomy.get());
         hashMapManager = new HashMapManager(this);
 
         protocolManager = ProtocolLibrary.getProtocolManager();
 
         discretionManager = new DiscretionManager(this);
 
-        new JetonManager(this);
         zoneManager = new ZoneManager(this);
         this.essaimManager = new EssaimManager(this);
         bunkerManager = new BunkerManager(this);
@@ -276,23 +274,6 @@ public class Fireland extends JavaPlugin
         restartManager = new RestartManager(this);
 
         // changeItemsStackSize();
-        new BukkitRunnable()
-        {
-
-            @Override
-            public void run()
-            {
-                dateListener();
-            }
-        }.runTaskTimer(this, 0, 20 * 60 * 60);
-
-        if (!setupEconomy())
-        {
-            getLogger().info(ChatColor.RED + "You must have vault !");
-            getServer().getPluginManager().disablePlugin(this);
-            return;
-        }
-
         final FileConfiguration playerDBConfig = cfgm.getPlayerDB();
 
         new BukkitRunnable()
@@ -309,11 +290,6 @@ public class Fireland extends JavaPlugin
             @Override
             public void run()
             {
-                if (hashMapManager.getBooster() != null
-                        && hashMapManager.getBooster().getFinished().before(new Date(System.currentTimeMillis())))
-                {
-                    hashMapManager.setBooster(null);
-                }
                 for (Player p : getServer().getOnlinePlayers())
                 {
                     if (p.getGameMode().equals(GameMode.SURVIVAL) || p.getGameMode().equals(GameMode.ADVENTURE))
@@ -545,12 +521,16 @@ public class Fireland extends JavaPlugin
 
     public void onDisable()
     {
+        if (economy == null)
+        {
+            return;
+        }
+        economy.stop();
         for (Player p : Bukkit.getOnlinePlayers())
         {
             p.closeInventory();
         }
         saveAll(this);
-        hashMapManager.saveBooster();
         getLogger().info(Ansi.ansi().fg(Ansi.Color.RED).toString() + "================================");
         getLogger().info(" ");
         getLogger().info(" ");
@@ -572,57 +552,15 @@ public class Fireland extends JavaPlugin
      * ent.setVelocity(loc.subtract(ent.getLocation()).toVector()); }
      */
 
-    public void dateListener()
-    {
-        Date now = new Date();
-        @SuppressWarnings("deprecation")
-        int today = now.getDate();
-        int old = cfgm.getEnderchest().getInt("date");
-
-        if (today != old)
-        {
-            cfgm.getEnderchest().set("date", today);
-            cfgm.saveEnderchest();
-            if (cfgm.getEnderchest().get("stockage") != null)
-            {
-                for (String s : cfgm.getEnderchest().getConfigurationSection("stockage").getKeys(true))
-                {
-                    if (cfgm.getEnderchest().getInt("stockage." + s + ".money") > 0)
-                    {
-                        if (cfgm.getEnderchest().getInt("stockage." + s + ".money") <= 50)
-                        {
-                            cfgm.getEnderchest().set("stockage." + s + ".money", 0);
-                        }
-                        else
-                        {
-                            cfgm.getEnderchest().set("stockage." + s + ".money", cfgm.getEnderchest().getInt("bank." + s + ".money") - 50);
-                        }
-                    }
-                    else
-                    {
-                        cfgm.getEnderchest().set(s, null);
-                    }
-                }
-                cfgm.saveEnderchest();
-            }
-        }
-    }
-
     public DatabaseManager getDatabaseManager()
     {
         return databaseManager;
     }
 
-    private boolean setupEconomy()
+    private Optional<Economy> findVaultEconomy()
     {
-        RegisteredServiceProvider<Economy> economy = getServer().getServicesManager()
-                .getRegistration(net.milkbowl.vault.economy.Economy.class);
-        if (economy != null)
-        {
-            eco = economy.getProvider();
-        }
-        return (eco != null);
-
+        return Optional.ofNullable(getServer().getServicesManager().getRegistration(Economy.class))
+                .map(RegisteredServiceProvider::getProvider);
     }
 
     public void loadConfigManager()
@@ -705,9 +643,9 @@ public class Fireland extends JavaPlugin
         return cfgm;
     }
 
-    public static Economy getEco()
+    public static EconomyModule getEconomy()
     {
-        return eco;
+        return economy;
     }
 
     public PlayerAddonsEnabler getPlayerAddonsEnabler()

@@ -7,8 +7,8 @@ import fr.byxis.faction.faction.FactionPlayerInformation;
 import fr.byxis.faction.zone.zoneclass.FactionCapturingClass;
 import fr.byxis.faction.zone.zoneclass.ZoneClass;
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.utilities.InGameUtilities;
-import fr.byxis.jeton.JetonManager;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -342,7 +342,7 @@ public class DataZone
             {
                 for (FactionPlayerInformation player : ff.getPlayersFromFaction(factionName))
                 {
-                    JetonManager.addJetonsPlayer(player.getUuid(), zone.getFinalJetonsGain());
+                    Fireland.getEconomy().tokens().give(player.getUuid(), zone.getFinalJetonsGain(), Reason.ZONE, zone.getName());
                 }
             }
         }

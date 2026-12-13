@@ -1,9 +1,9 @@
 package fr.byxis.event;
 
-import static fr.byxis.fireland.Fireland.getEco;
-
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.utilities.InGameUtilities;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -145,9 +145,9 @@ public class Menu implements Listener, CommandExecutor
         {
             InGameUtilities.teleportPlayer(player, loc, 0, "");
         }
-        else if (getEco().hasAccount(player) && !main.getHashMapManager().isTeleporting(player.getUniqueId()))
+        else if (!main.getHashMapManager().isTeleporting(player.getUniqueId()))
         {
-            if (getEco().getBalance(player) >= price)
+            if (Fireland.getEconomy().wallet().balance(player).compareTo(BigDecimal.valueOf(price)) >= 0)
             {
                 player.closeInventory();
                 player.sendMessage("§8La téléportation commence, veuillez ne pas bougez.");
@@ -190,11 +190,17 @@ public class Menu implements Listener, CommandExecutor
                     }
                     if (i == duration)
                     {
-                        InGameUtilities.sendPlayerInformation(player, "Téléportation...");
-                        player.teleport(loc);
-                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "title @a times 20 100 20");
-                        player.sendMessage("§7Vous avez payé " + price + "$");
-                        getEco().withdrawPlayer(player, price);
+                        if (Fireland.getEconomy().wallet().pay(player, BigDecimal.valueOf(price), Reason.TRAVEL))
+                        {
+                            InGameUtilities.sendPlayerInformation(player, "Téléportation...");
+                            player.teleport(loc);
+                            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "title @a times 20 100 20");
+                            player.sendMessage("§7Vous avez payé " + price + "$");
+                        }
+                        else
+                        {
+                            InGameUtilities.sendPlayerError(player, "Vous n'avez plus assez d'argent, téléportation annulée !");
+                        }
                         _main.getHashMapManager().removeTeleporting(player.getUniqueId());
                         cancel();
                     }

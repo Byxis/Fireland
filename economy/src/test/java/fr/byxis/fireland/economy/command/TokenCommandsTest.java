@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import fr.byxis.fireland.common.command.CommandSupport;
 import fr.byxis.fireland.economy.EconomyPermission;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.economy.Reason;
@@ -60,7 +61,7 @@ class TokenCommandsTest
         assertEquals(List.of("tokens.balance"), m_server.run(m_player, "tokens"));
         assertThrows(CommandSyntaxException.class, () -> m_server.run(m_player, "tokens give Anna 5"));
         assertThrows(CommandSyntaxException.class, () -> m_server.run(m_player, "invoices Ben"));
-        assertEquals(List.of("economy.players-only"), m_server.run(m_server.get().getConsoleSender(), "invoices"));
+        assertEquals(List.of("command.players-only"), m_server.run(m_server.get().getConsoleSender(), "invoices"));
     }
 
     @Test
@@ -72,7 +73,7 @@ class TokenCommandsTest
         assertEquals(List.of("tokens.changed"), m_server.run(m_admin, "tokens set Anna 40"));
         assertEquals(List.of("tokens.unchanged"), m_server.run(m_admin, "tokens set Anna 40"));
         assertEquals(40, balance());
-        assertEquals(List.of("economy.unknown-player"), m_server.run(m_admin, "tokens give Nobody 5"));
+        assertEquals(List.of("command.unknown-player"), m_server.run(m_admin, "tokens give Nobody 5"));
         assertThrows(CommandSyntaxException.class, () -> m_server.run(m_admin, "tokens give Anna 0"));
     }
 

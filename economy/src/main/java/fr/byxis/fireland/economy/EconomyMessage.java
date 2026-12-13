@@ -9,12 +9,6 @@ public enum EconomyMessage implements MessageKey
 {
     /** The database did not answer. */
     UNAVAILABLE("economy.unavailable"),
-    /** Nobody with this name ever joined. */
-    UNKNOWN_PLAYER("economy.unknown-player"),
-    /** The player must be connected. */
-    NOT_CONNECTED("economy.not-connected"),
-    /** The console cannot use this command. */
-    PLAYERS_ONLY("economy.players-only"),
     /** The button of the next page. */
     NEXT_PAGE("economy.next-page"),
     /** The button of the previous page. */

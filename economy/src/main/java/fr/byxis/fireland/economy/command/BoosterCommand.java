@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
+import fr.byxis.fireland.common.command.CommandSupport;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.economy.EconomyMessage;
 import fr.byxis.fireland.economy.EconomyPermission;

@@ -5,13 +5,9 @@ import static fr.byxis.fireland.utilities.InGameUtilities.debugp;
 import fr.byxis.faction.bunker.BunkerClass;
 import fr.byxis.fireland.Fireland;
 import fr.byxis.player.level.LevelStorage;
-import java.util.Iterator;
-import java.util.UUID;
-import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.WorldSaveEvent;
-import org.bukkit.inventory.Inventory;
 
 public class SaveEvent implements Listener
 {
@@ -26,17 +22,6 @@ public class SaveEvent implements Listener
         }
     }
 
-    private static void saveEnderchest(Inventory inv, UUID uuid)
-    {
-        if (inv != null && m_fireland.getHashMapManager().getStorageMap().containsKey(uuid))
-        {
-            for (int i = 0; i < inv.getSize(); i++)
-            {
-                m_fireland.getCfgm().getEnderchest().set("stockage." + uuid + "." + i, inv.getItem(i));
-            }
-        }
-    }
-
     public void onDisable()
     {
         saveAllPlayerDatas();
@@ -44,36 +29,9 @@ public class SaveEvent implements Listener
 
     public static void saveAllPlayerDatas()
     {
-        saveAllEnderchest();
         saveAllFactionStorages();
         LevelStorage.saveLevels();
         LevelStorage.savePlayerKillMap();
-    }
-
-    private static void saveAllEnderchest()
-    {
-        if (m_fireland == null)
-            return;
-
-        if (m_fireland.getHashMapManager().getStorageMap().isEmpty())
-        {
-            return;
-        }
-        Iterator<UUID> iterator = m_fireland.getHashMapManager().getStorageMap().keySet().iterator();
-        while (iterator.hasNext())
-        {
-            UUID uuid = iterator.next();
-            if (m_fireland.getHashMapManager().getStorageMap().containsKey(uuid))
-            {
-                saveEnderchest(m_fireland.getHashMapManager().getStorageMap().get(uuid), uuid);
-                if (!Bukkit.getOfflinePlayer(uuid).isOnline())
-                {
-                    iterator.remove();
-                }
-            }
-        }
-
-        m_fireland.getCfgm().saveEnderchest();
     }
 
     private static void saveAllFactionStorages()

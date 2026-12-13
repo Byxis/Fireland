@@ -1,13 +1,13 @@
-package fr.byxis.fireland.economy.command;
+package fr.byxis.fireland.common.command;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import fr.byxis.fireland.common.CommonMessage;
 import fr.byxis.fireland.core.message.Messages;
+import fr.byxis.fireland.core.permission.PermissionNode;
 import fr.byxis.fireland.core.player.KnownPlayer;
 import fr.byxis.fireland.core.player.PlayerDirectory;
-import fr.byxis.fireland.economy.EconomyMessage;
-import fr.byxis.fireland.economy.EconomyPermission;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import java.util.Locale;
@@ -22,7 +22,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What every command of this module needs: the texts, the permissions and the names of the players.
+ * What the commands of every module need: the texts, the permissions and the names of the players.
  */
 public class CommandSupport
 {
@@ -59,13 +59,13 @@ public class CommandSupport
      * @param _permissions the permissions
      * @return the condition
      */
-    public static Predicate<CommandSourceStack> requires(EconomyPermission... _permissions)
+    public static Predicate<CommandSourceStack> requires(PermissionNode... _permissions)
     {
         return source ->
         {
-            for (EconomyPermission permission : _permissions)
+            for (PermissionNode permission : _permissions)
             {
-                if (permission.isGivenTo(source.getSender()))
+                if (source.getSender().hasPermission(permission.path()))
                 {
                     return true;
                 }
@@ -102,7 +102,7 @@ public class CommandSupport
         Optional<KnownPlayer> player = m_players.findByName(name);
         if (player.isEmpty())
         {
-            m_messages.error(_context.getSource().getSender(), EconomyMessage.UNKNOWN_PLAYER,
+            m_messages.error(_context.getSource().getSender(), CommonMessage.UNKNOWN_PLAYER,
                     Placeholder.unparsed(PLAYER, name));
         }
         return player;
@@ -120,7 +120,7 @@ public class CommandSupport
         Optional<Player> player = Optional.ofNullable(Bukkit.getPlayerExact(name));
         if (player.isEmpty())
         {
-            m_messages.error(_context.getSource().getSender(), EconomyMessage.NOT_CONNECTED,
+            m_messages.error(_context.getSource().getSender(), CommonMessage.NOT_CONNECTED,
                     Placeholder.unparsed(PLAYER, name));
         }
         return player;
@@ -140,7 +140,7 @@ public class CommandSupport
         }
         else
         {
-            m_messages.error(_context.getSource().getSender(), EconomyMessage.PLAYERS_ONLY);
+            m_messages.error(_context.getSource().getSender(), CommonMessage.PLAYERS_ONLY);
         }
     }
 

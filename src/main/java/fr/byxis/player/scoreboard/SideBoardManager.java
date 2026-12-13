@@ -3,7 +3,6 @@ package fr.byxis.player.scoreboard;
 import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
 
 import fr.byxis.fireland.Fireland;
-import fr.byxis.jeton.JetonManager;
 import fr.byxis.player.discretion.DiscretionManager;
 import fr.byxis.player.items.infection.virus.InfectionManager;
 import fr.byxis.player.primes.PrimeEvent;
@@ -93,13 +92,13 @@ public class SideBoardManager
 
     private String getMoneyText(Player p)
     {
-        return "§8Monnaie : §6" + Math.round(Fireland.getEco().getBalance(p)) + "$§r" + "  §8| §b"
-                + JetonManager.getJetonsPlayer(p.getUniqueId()) + "§r⛁";
+        return "§8Monnaie : §6" + Math.round(Fireland.getEconomy().wallet().balance(p).doubleValue()) + "$§r" + "  §8| §b"
+                + Fireland.getEconomy().tokens().balance(p.getUniqueId()) + "§r⛁";
     }
 
     private String getBankText(Player p)
     {
-        return "§8Banque : §6" + Math.round(m_main.getCfgm().getEnderchest().getDouble("bank." + p.getUniqueId() + ".money")) + "$§r";
+        return "§8Banque : §6" + Fireland.getEconomy().bank().account(p).money() + "$§r";
     }
 
     private String getStateText(Player p)

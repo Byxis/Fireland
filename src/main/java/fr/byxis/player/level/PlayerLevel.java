@@ -1,12 +1,12 @@
 package fr.byxis.player.level;
 
-import static fr.byxis.jeton.JetonManager.addJetonsPlayer;
-
 import fr.byxis.db.DbConnection;
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.skytasul.quests.api.QuestsAPI;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -99,9 +99,7 @@ public class PlayerLevel
 
     public void addXp(Fireland _main, int _xp)
     {
-        double booster = 1;
-        if (_main.getHashMapManager().getBooster() != null)
-            booster = 1 + 0.25 * _main.getHashMapManager().getBooster().getLevel();
+        double booster = 1 + Fireland.getEconomy().boosters().experiencePercent() / 100.0;
         addXp((int) Math.ceil((_xp * booster)));
     }
 
@@ -384,8 +382,8 @@ public class PlayerLevel
                 InGameUtilities.sendPlayerSucces(p, "Vous avez débloqué le familier §6" + getRewardsPetsFormatted(_lvl) + "§a.");
             }
 
-            addJetonsPlayer(m_uuid, jetons);
-            Fireland.getEco().depositPlayer(p, money);
+            Fireland.getEconomy().tokens().give(m_uuid, jetons, Reason.LEVEL, String.valueOf(_lvl));
+            Fireland.getEconomy().wallet().give(p, BigDecimal.valueOf(money), Reason.LEVEL);
             setClaimedRewards(_main, _lvl);
         }
         else

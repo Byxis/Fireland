@@ -10,6 +10,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -32,17 +33,20 @@ public class LegacyTokens
             + " FROM jeton_history WHERE number > 0 AND CHAR_LENGTH(player_uuid) = 36";
 
     private final Database m_database;
+    private final Set<UUID> m_reset;
     private final Logger m_logger;
 
     /**
      * Create the copy.
      *
      * @param _database the database, with the tables of this module
+     * @param _reset    the players who start again with zero tokens, because theirs came from tests
      * @param _logger   where the result is written
      */
-    public LegacyTokens(Database _database, Logger _logger)
+    public LegacyTokens(Database _database, Set<UUID> _reset, Logger _logger)
     {
         this.m_database = _database;
+        this.m_reset = Set.copyOf(_reset);
         this.m_logger = _logger;
     }
 
@@ -100,7 +104,8 @@ public class LegacyTokens
         {
             try
             {
-                balances.put(UUID.fromString(key), file.getInt(key));
+                UUID player = UUID.fromString(key);
+                balances.put(player, m_reset.contains(player) ? 0 : file.getInt(key));
             }
             catch (IllegalArgumentException e)
             {

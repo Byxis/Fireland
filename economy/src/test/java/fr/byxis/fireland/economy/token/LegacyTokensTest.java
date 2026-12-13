@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.time.Clock;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.AfterEach;
@@ -25,6 +26,7 @@ class LegacyTokensTest
 {
     private static final UUID ANNA = UUID.fromString("aa6d3762-13a1-442b-9ba0-bf81ef4abeef");
     private static final UUID BEN = UUID.fromString("f5b0d344-c11b-41d9-8244-f1c575609b31");
+    private static final UUID TESTER = UUID.fromString("4ae46d4c-c70f-463f-be67-bcf38101a306");
 
     @TempDir
     private Path m_folder;
@@ -39,9 +41,9 @@ class LegacyTokensTest
     {
         m_database = new EconomyDatabase();
         m_repository = new TokenRepository(m_database.get(), Clock.systemUTC());
-        m_legacy = new LegacyTokens(m_database.get(), Logger.getLogger("test"));
+        m_legacy = new LegacyTokens(m_database.get(), Set.of(TESTER), Logger.getLogger("test"));
         m_file = m_folder.resolve("jetonsdb.yml");
-        Files.writeString(m_file, ANNA + ": 54\n" + BEN + ": 0\nnobody: 3\n");
+        Files.writeString(m_file, ANNA + ": 54\n" + BEN + ": 0\nnobody: 3\n" + TESTER + ": 66000\n");
     }
 
     @AfterEach
@@ -86,6 +88,14 @@ class LegacyTokensTest
         assertFalse(m_legacy.copy(m_file));
         assertEquals(4, m_repository.findBalance(ANNA));
         assertEquals(3, m_repository.findInvoices(ANNA, 0, 10).size());
+    }
+
+    @Test
+    void startsAgainWithZeroForTheTokensThatCameFromTests()
+    {
+        m_legacy.copy(m_file);
+        assertEquals(0, m_repository.findBalance(TESTER));
+        assertEquals(54, m_repository.findBalance(ANNA));
     }
 
     @Test

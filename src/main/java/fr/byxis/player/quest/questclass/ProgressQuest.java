@@ -1,12 +1,13 @@
 package fr.byxis.player.quest.questclass;
 
-import static fr.byxis.fireland.Fireland.getEco;
 import static fr.byxis.fireland.utilities.InGameUtilities.sendPlayerSucces;
 import static fr.byxis.player.level.LevelStorage.addPlayerXp;
 
-import fr.byxis.jeton.JetonManager;
+import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.economy.Reason;
 import fr.byxis.player.level.LevelStorage;
 import fr.byxis.player.quest.QuestManager;
+import java.math.BigDecimal;
 import org.bukkit.entity.Player;
 
 public class ProgressQuest
@@ -42,8 +43,8 @@ public class ProgressQuest
         QuestClass quest = QuestManager.getAvailableQuests().get(this.id);
         sendPlayerSucces(p, "Vous avez fini une quête quotidienne. Vous avez reçu §6" + (int) quest.getReward() + "$§a et §b"
                 + (int) quest.getJetons() + "§a jetons.");
-        JetonManager.addJetonsPlayer(p.getUniqueId(), (int) quest.getJetons());
-        getEco().depositPlayer(p, quest.getReward());
+        Fireland.getEconomy().tokens().give(p.getUniqueId(), (int) quest.getJetons(), Reason.QUEST, "");
+        Fireland.getEconomy().wallet().give(p, BigDecimal.valueOf(quest.getReward()), Reason.QUEST);
 
     }
 

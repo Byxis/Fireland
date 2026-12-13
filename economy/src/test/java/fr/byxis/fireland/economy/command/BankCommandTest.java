@@ -69,7 +69,7 @@ class BankCommandTest
     void opensTheBankOfThePlayerWhoTalksToABanker() throws CommandSyntaxException
     {
         assertThrows(CommandSyntaxException.class, () -> m_server.run(m_player, "bank"));
-        assertEquals(List.of("economy.not-connected"), m_server.run(m_console, "bank open Nobody"));
+        assertEquals(List.of("command.not-connected"), m_server.run(m_console, "bank open Nobody"));
 
         m_server.run(m_console, "bank open Anna");
         assertTrue(EconomyServer.hasMenu(m_player));
@@ -85,7 +85,7 @@ class BankCommandTest
         m_server.allow(m_admin, EconomyPermission.BANK_OPEN);
         m_server.run(m_admin, "bank");
         assertTrue(EconomyServer.hasMenu(m_admin));
-        assertEquals(List.of("economy.players-only"), m_server.run(m_console, "bank"));
+        assertEquals(List.of("command.players-only"), m_server.run(m_console, "bank"));
     }
 
     @Test
@@ -136,7 +136,7 @@ class BankCommandTest
 
         EconomyServer.click(m_admin, NEXT, ClickType.LEFT);
         assertEquals(Material.DIRT, m_admin.getOpenInventory().getTopInventory().getItem(15).getType());
-        assertEquals(List.of("economy.unknown-player"), m_server.run(m_admin, "bank see Nobody"));
+        assertEquals(List.of("command.unknown-player"), m_server.run(m_admin, "bank see Nobody"));
     }
 
     @Test

@@ -3,9 +3,12 @@ package fr.byxis.player.level;
 import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
 
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.economy.Reason;
+import fr.byxis.fireland.economy.token.Invoice;
+import fr.byxis.fireland.economy.token.Purchase;
 import fr.byxis.fireland.utilities.BasicUtilities;
 import fr.byxis.fireland.utilities.InGameUtilities;
-import fr.byxis.jeton.JetonManager;
+import java.math.BigDecimal;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -40,14 +43,11 @@ public class LevelCommand implements CommandExecutor
                 if (args[0].equalsIgnoreCase("changeNation8484"))
                 {
                     pl = getPlayerLevel(p.getUniqueId());
-                    if (JetonManager.getJetonsPlayer(p.getUniqueId()) > pl.getJetonPriceNationChange()
-                            && Fireland.getEco().has(p, pl.getMoneyPriceNationChange()))
+                    BigDecimal price = BigDecimal.valueOf(pl.getMoneyPriceNationChange());
+                    if (Fireland.getEconomy().wallet().balance(p).compareTo(price) >= 0)
                     {
-                        InGameUtilities.sendPlayerSucces(p,
-                                "Vous avez acheté un changement de nation. Pour changer, votre nation, allez voir l'intendant");
-                        JetonManager.payJetons(p, pl.getJetonPriceNationChange(), "Changement de Nation", false, true);
-                        Fireland.getEco().withdrawPlayer(p, pl.getMoneyPriceNationChange());
-                        pl.setCanChange(true);
+                        Purchase purchase = Purchase.of(pl.getJetonPriceNationChange(), Reason.NATION, "");
+                        Fireland.getEconomy().cashier().charge(p, purchase, invoice -> allowNationChange(p, price, invoice));
                         return true;
                     }
                     InGameUtilities.sendPlayerError(p, "Vous n'avez pas les fonds nécessaire.");
@@ -367,5 +367,18 @@ public class LevelCommand implements CommandExecutor
             return false;
         }
         return false;
+    }
+
+    private static void allowNationChange(Player _player, BigDecimal _price, Invoice _invoice)
+    {
+        if (!Fireland.getEconomy().wallet().pay(_player, _price, Reason.NATION))
+        {
+            Fireland.getEconomy().tokens().refund(_player.getUniqueId(), -_invoice.amount(), _invoice.number());
+            InGameUtilities.sendPlayerError(_player, "Vous n'avez pas les fonds nécessaire.");
+            return;
+        }
+        getPlayerLevel(_player.getUniqueId()).setCanChange(true);
+        InGameUtilities.sendPlayerSucces(_player,
+                "Vous avez acheté un changement de nation. Pour changer, votre nation, allez voir l'intendant");
     }
 }

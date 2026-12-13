@@ -1,17 +1,18 @@
 package fr.byxis.player.shop;
 
-import static fr.byxis.fireland.Fireland.getEco;
 import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
 import static fr.byxis.player.quest.QuestManager.actualiseBuyProgress;
 import static fr.byxis.player.quest.QuestManager.actualiseSellProgress;
 
 import fr.byxis.db.DbConnection;
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.economy.Reason;
+import fr.byxis.fireland.economy.token.Purchase;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.InventoryUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
-import fr.byxis.jeton.JetonManager;
 import fr.byxis.player.level.PlayerLevel;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -321,17 +322,20 @@ public class ShopFunction
                 {
                     InGameUtilities.sendPlayerError(_p, "Vous avez déjà ce skin !");
                 }
-                else if (JetonManager.payJetons(_p, item.getPrice(), "Achat du skin " + item.getItemName(), false, true))
+                else
                 {
-                    PermissionUtilities.addPermission(_p, item.getCommand());
-                    InGameUtilities.sendPlayerInformation(_p, "Vous avez acheté le skin " + item.getItemName() + " pour " + item.getPrice()
-                            + "§f⛁ ! Merci pour votre achat !");
-                    InGameUtilities.playPlayerSound(_p, "gun.hud.money_drop", SoundCategory.AMBIENT, 1, 1);
+                    Purchase purchase = Purchase.of(item.getPrice(), Reason.SKIN, ChatColor.stripColor(item.getItemName()));
+                    Fireland.getEconomy().cashier().charge(_p, purchase, invoice ->
+                    {
+                        PermissionUtilities.addPermission(_p, item.getCommand());
+                        InGameUtilities.sendPlayerInformation(_p, "Vous avez acheté le skin " + item.getItemName() + " pour "
+                                + item.getPrice() + "§f⛁ ! Merci pour votre achat !");
+                        InGameUtilities.playPlayerSound(_p, "gun.hud.money_drop", SoundCategory.AMBIENT, 1, 1);
+                    });
                 }
             }
             else if (item.getCurrency().equals("$"))
             {
-                double balance = getEco().getBalance(_p);
                 double prix;
                 if (!item.getItemName().contains("Pass") && !_shop.contains("pets"))
                 {
@@ -358,7 +362,7 @@ public class ShopFunction
                     _p.sendMessage("§aVous avez acheté : " + item.getItemName() + "§r§a pour §c" + prix + "$ §a!");
                     InGameUtilities.playPlayerSound(_p, "gun.hud.money_drop", SoundCategory.AMBIENT, 1, 1);
                 }
-                else if (balance >= prix)
+                else if (Fireland.getEconomy().wallet().pay(_p, BigDecimal.valueOf(prix), Reason.SHOP))
                 {
                     actualiseBuyProgress(_p, (int) prix);
                     String command = item.getCommand().replaceAll("Player", _p.getName());
@@ -367,13 +371,11 @@ public class ShopFunction
                         Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
                                 "minecraft:give " + _p.getName() + " minecraft:" + item.getMat().name().toLowerCase()
                                         + "{display:{Name:'[{\"text\":\"§r" + "§r " + item.getItemName() + "\"}]'}} 1");
-                        getEco().withdrawPlayer(_p, prix);
                         _p.sendMessage("§aVous avez acheté : " + item.getItemName() + "§r§a pour §c" + prix + "$ §a!");
                     }
                     else if (command.contains("minecraft:give"))
                     {
                         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), item.getCommand().replaceAll("Player", _p.getName()));
-                        getEco().withdrawPlayer(_p, prix);
                         _p.sendMessage("§aVous avez acheté : " + item.getItemName() + "§r§a pour §c" + prix + "$ §a!");
                     }
                     else
@@ -386,7 +388,6 @@ public class ShopFunction
                         {
                             PermissionUtilities.commandExecutor(_p, command, "frere_c_quoi_la_perm");
                         }
-                        getEco().withdrawPlayer(_p, prix);
                         _p.sendMessage("§aVous avez acheté : " + item.getItemName() + "§r§a pour §6" + prix + "$ §a!");
                         InGameUtilities.playPlayerSound(_p, "gun.hud.money_drop", SoundCategory.AMBIENT, 1, 1);
                     }
@@ -482,7 +483,7 @@ public class ShopFunction
 
                 }
                 actualiseSellProgress(_p, (int) (nbr * sell));
-                getEco().depositPlayer(_p, nbr * sell);
+                Fireland.getEconomy().wallet().give(_p, BigDecimal.valueOf(nbr * sell), Reason.SALE);
                 _p.sendMessage("§aVous avez vendu " + nbr + " §7" + item.getItemName() + " pour un total de §6" + nbr * sell + "$§a !");
             }
             else
@@ -532,7 +533,7 @@ public class ShopFunction
 
                 if (founded)
                 {
-                    getEco().depositPlayer(_p, sell);
+                    Fireland.getEconomy().wallet().give(_p, BigDecimal.valueOf(sell), Reason.SALE);
                     actualiseSellProgress(_p, (int) (sell));
                     _p.sendMessage("§aVous avez vendu un §7" + item.getItemName() + "§a pour " + sell + "$ !");
                     InGameUtilities.playPlayerSound(_p, "gun.hud.money_pickup", SoundCategory.AMBIENT, 1, 1);

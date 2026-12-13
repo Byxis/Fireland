@@ -2,6 +2,7 @@ package fr.byxis.fireland.economy;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import fr.byxis.fireland.common.command.CommandSupport;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.event.RecordingEventPublisher;
 import fr.byxis.fireland.core.menu.Menu;
@@ -17,7 +18,6 @@ import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.economy.bank.BankAccount;
 import fr.byxis.fireland.economy.bank.BankAccountRepository;
-import fr.byxis.fireland.economy.command.CommandSupport;
 import fr.byxis.fireland.economy.task.Background;
 import fr.byxis.fireland.economy.token.TokenRepository;
 import fr.byxis.fireland.economy.token.Tokens;

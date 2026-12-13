@@ -5,6 +5,7 @@ COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties gradle.lockf
 COPY gradle ./gradle
 COPY buildSrc ./buildSrc
 COPY analytics ./analytics
+COPY common ./common
 COPY core ./core
 COPY economy ./economy
 COPY src ./src

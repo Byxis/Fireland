@@ -1,6 +1,6 @@
 # ADR 0001: game values in configuration files
 
-- Status: proposed, accepted with [RFC 0001](../rfc/0001-progression-module.md)
+- Status: accepted with [RFC 0001](../rfc/0001-progression-module.md)
 - Date: 2026-12-13
 
 ## Context

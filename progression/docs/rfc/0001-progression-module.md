@@ -1,6 +1,6 @@
 # RFC 0001: the progression module
 
-- Status: draft, accepted when its pull request is merged
+- Status: accepted
 - Date: 2026-12-13
 
 ## Goal
@@ -108,6 +108,8 @@ disappears.
 | The player chooses the nation they already have | The button is disabled |
 | The player changes nation | The rank and its kills go back to zero |
 | The server is off at midnight | The quests change at the next connection |
+| The daily bonus is ready at midnight but was not taken | It is given, at the next connection if the player is away |
+| A quest in several parts is not finished at midnight | It is one of the quests of the next day, with its progress |
 | Midnight passes while the player is playing | New quests at once, with a message |
 | A quest in several parts is finished | The next part is one of the quests of the next day |
 | A quest was removed from the file | It is replaced for the players who had it |
@@ -124,9 +126,7 @@ Written before the code:
 - **Files:** each kind of mistake gives a clear message, and the shipped files are valid.
 - **Rewards:** on a real MariaDB, two claims at the same time pay once.
 
-## Open questions
+## Decided
 
-1. **The daily bonus** (200 $ and 1 token) that is ready but not taken before midnight. Proposed: give it automatically, because
-   the player earned it.
-2. **A quest in several parts that is not finished** at midnight. Proposed: it comes back the next day with its progress. The other
-   choice is to start it again.
+1. **The daily bonus** that is ready but not taken before midnight is given automatically, because the player earned it.
+2. **A quest in several parts that is not finished** at midnight comes back the next day with its progress.

@@ -1,0 +1,53 @@
+name: Dependencies
+
+on:
+  push:
+    branches: [master, v6]
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vulnerabilities:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Look for known vulnerabilities in the jar
+        uses: google/osv-scanner-action/osv-scanner-action@v2.7.1
+        with:
+          scan-args: |-
+            --lockfile=gradle.lockfile
+
+  updates:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 22
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '22'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Look for newer versions
+        run: ./gradlew dependencyUpdates --no-parallel
+
+      - name: Write the report in the summary
+        run: |
+          {
+            echo '```'
+            cat build/dependencyUpdates/report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

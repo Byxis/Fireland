@@ -33,9 +33,12 @@ public class MainThreadQueue implements Executor
 
     /**
      * Run every task that waits. Call it on the main thread, at each tick. A task that fails does not stop the others.
+     *
+     * @return how many tasks ran
      */
-    public void runAll()
+    public int runAll()
     {
+        int count = 0;
         for (Runnable task = m_tasks.poll(); task != null; task = m_tasks.poll())
         {
             try
@@ -46,6 +49,8 @@ public class MainThreadQueue implements Executor
             {
                 m_logger.log(Level.SEVERE, "An answer of the database could not be handled", e);
             }
+            count++;
         }
+        return count;
     }
 }

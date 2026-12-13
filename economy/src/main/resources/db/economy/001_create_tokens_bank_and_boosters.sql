@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS economy_boosters (
     hours      INT         NOT NULL,
     invoice    BIGINT      NULL,
     price      INT         NOT NULL,
+    follows    BIGINT      NULL,
     state      VARCHAR(20) NOT NULL,
     bought_at  DATETIME    NOT NULL,
     started_at DATETIME    NULL,

@@ -1,0 +1,260 @@
+package fr.byxis.fireland.economy;
+
+import fr.byxis.fireland.core.command.CommandProvider;
+import fr.byxis.fireland.core.event.EventPublisher;
+import fr.byxis.fireland.core.message.Messages;
+import fr.byxis.fireland.core.persistence.Database;
+import fr.byxis.fireland.core.player.PlayerDirectory;
+import fr.byxis.fireland.core.session.SessionStore;
+import fr.byxis.fireland.core.session.Sessions;
+import fr.byxis.fireland.economy.bank.Bank;
+import fr.byxis.fireland.economy.bank.BankAccount;
+import fr.byxis.fireland.economy.bank.BankAccountRepository;
+import fr.byxis.fireland.economy.bank.BankChestListener;
+import fr.byxis.fireland.economy.bank.BankChests;
+import fr.byxis.fireland.economy.bank.BankInspection;
+import fr.byxis.fireland.economy.bank.BankItemRepository;
+import fr.byxis.fireland.economy.bank.BankItems;
+import fr.byxis.fireland.economy.bank.BankMenu;
+import fr.byxis.fireland.economy.booster.BoosterAnnouncer;
+import fr.byxis.fireland.economy.booster.BoosterMenu;
+import fr.byxis.fireland.economy.booster.BoosterRepository;
+import fr.byxis.fireland.economy.booster.Boosters;
+import fr.byxis.fireland.economy.booster.CreatureMoneyListener;
+import fr.byxis.fireland.economy.booster.LootBonusListener;
+import fr.byxis.fireland.economy.command.BankCommand;
+import fr.byxis.fireland.economy.command.BoosterCommand;
+import fr.byxis.fireland.economy.command.CommandSupport;
+import fr.byxis.fireland.economy.command.InvoicesCommand;
+import fr.byxis.fireland.economy.command.TokensCommand;
+import fr.byxis.fireland.economy.task.DatabaseWorker;
+import fr.byxis.fireland.economy.token.InvoiceMenu;
+import fr.byxis.fireland.economy.token.LegacyTokens;
+import fr.byxis.fireland.economy.token.TokenCashier;
+import fr.byxis.fireland.economy.token.TokenRepository;
+import fr.byxis.fireland.economy.token.Tokens;
+import fr.byxis.fireland.economy.token.TokensListener;
+import fr.byxis.fireland.economy.wallet.DeathMoneyListener;
+import fr.byxis.fireland.economy.wallet.VaultWallet;
+import fr.byxis.fireland.economy.wallet.Wallet;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.random.RandomGenerator;
+import net.milkbowl.vault.economy.Economy;
+import org.bukkit.event.Listener;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.PluginManager;
+import org.bukkit.scheduler.BukkitScheduler;
+
+/**
+ * The money, the tokens, the bank and the boosters. This is the only class that the plugin has to know to start them.
+ */
+public class EconomyModule
+{
+    private static final long TICKS_PER_SECOND = 20;
+    private static final long RETRY_TICKS = 60 * TICKS_PER_SECOND;
+    private static final String PHATLOOTS = "PhatLoots";
+    private static final String LOOT_BONUS = "economy.booster.loot-bonus";
+
+    private final Plugin m_plugin;
+    private final Database m_database;
+    private final Messages m_messages;
+    private final PlayerDirectory m_players;
+    private final Logger m_logger;
+    private final DatabaseWorker m_worker;
+    private final Wallet m_wallet;
+    private final Tokens m_tokens;
+    private final TokenCashier m_cashier;
+    private final BankItems m_bankItems;
+    private final BankChests m_bankChests;
+    private final BankMenu m_bankMenu;
+    private final Boosters m_boosters;
+    private final BoosterMenu m_boosterMenu;
+    private final List<CommandProvider> m_commands;
+
+    /**
+     * Create the module. Call it before the first player joins.
+     *
+     * @param _plugin   the plugin that owns the listeners and the tasks
+     * @param _database the database, with the tables of {@link EconomySchema}
+     * @param _messages the texts
+     * @param _players  every known player
+     * @param _sessions the data of the connected players
+     * @param _economy  the economy found by Vault
+     */
+    public EconomyModule(Plugin _plugin, Database _database, Messages _messages, PlayerDirectory _players,
+            Sessions _sessions, Economy _economy)
+    {
+        this.m_plugin = _plugin;
+        this.m_database = _database;
+        this.m_messages = _messages;
+        this.m_players = _players;
+        this.m_logger = _plugin.getLogger();
+        this.m_worker = new DatabaseWorker(m_logger);
+        Clock clock = Clock.systemUTC();
+        EventPublisher events = _plugin.getServer().getPluginManager()::callEvent;
+
+        this.m_wallet = new VaultWallet(_economy, events, m_logger);
+        this.m_tokens = new Tokens(new TokenRepository(_database, clock), m_worker.background(), events, m_logger);
+        this.m_cashier = new TokenCashier(m_tokens, _messages);
+
+        BankAccountRepository accountRepository = new BankAccountRepository(_database);
+        SessionStore<BankAccount> accounts = _sessions.add(accountRepository);
+        Bank bank = new Bank(accounts, m_wallet);
+        this.m_bankItems = new BankItems(new BankItemRepository(_database), m_worker.background(), m_logger);
+        this.m_bankChests = new BankChests(bank, m_bankItems, _messages);
+        this.m_bankMenu = new BankMenu(bank, m_bankChests, _messages);
+
+        this.m_boosters = new Boosters(new BoosterRepository(_database), m_worker.background(), m_tokens, events,
+                clock, m_logger);
+        this.m_boosterMenu = new BoosterMenu(m_boosters, m_cashier, m_tokens, _players, _messages, clock);
+
+        CommandSupport support = new CommandSupport(_messages, _players);
+        this.m_commands = List.of(new TokensCommand(support, m_tokens),
+                new InvoicesCommand(support, new InvoiceMenu(m_tokens, _players, _messages, ZoneId.systemDefault())),
+                new BankCommand(support, bank, m_bankMenu,
+                        new BankInspection(accounts, accountRepository, m_bankItems, m_worker.background(), _messages),
+                        m_logger),
+                new BoosterCommand(support, m_boosters, m_boosterMenu));
+    }
+
+    /**
+     * Copy the old tokens the first time, then start. The loots are improved only if PhatLoots is there.
+     *
+     * @param _legacyTokens the file that held the tokens before the version 6
+     */
+    public void start(Path _legacyTokens)
+    {
+        new LegacyTokens(m_database, m_logger).copy(_legacyTokens);
+        m_boosters.load();
+        register(new TokensListener(m_tokens), new BoosterAnnouncer(m_players, m_messages),
+                new CreatureMoneyListener(m_boosters, m_wallet, m_messages, RandomGenerator.getDefault()),
+                new DeathMoneyListener(m_wallet, this::killPercent, m_messages));
+        BukkitScheduler scheduler = m_plugin.getServer().getScheduler();
+        register(new BankChestListener(m_bankChests, m_bankMenu, m_messages,
+                task -> scheduler.runTask(m_plugin, task)));
+        if (m_plugin.getServer().getPluginManager().isPluginEnabled(PHATLOOTS))
+        {
+            register(new LootBonusListener(m_boosters, m_plugin.getConfig().getDoubleList(LOOT_BONUS)));
+        }
+        else
+        {
+            m_logger.warning("PhatLoots is missing, so the boosters do not improve the loots");
+        }
+
+        scheduler.runTaskTimer(m_plugin, m_worker::runAnswers, 1, 1);
+        scheduler.runTaskTimer(m_plugin, m_boosters::tick, TICKS_PER_SECOND, TICKS_PER_SECOND);
+        scheduler.runTaskTimer(m_plugin, this::retry, RETRY_TICKS, RETRY_TICKS);
+    }
+
+    /**
+     * Save everything. Call it when the server stops, before the inventories of the players close and before the
+     * database closes.
+     */
+    public void stop()
+    {
+        m_bankChests.closeAll();
+        retry();
+        m_worker.close();
+        if (m_tokens.waitingGifts() > 0 || m_bankItems.countUnsaved() > 0)
+        {
+            m_logger.log(Level.SEVERE, "{0} gifts and {1} bank chests are lost, the gifts are in this log",
+                    new Object[] {m_tokens.waitingGifts(), m_bankItems.countUnsaved()});
+        }
+    }
+
+    /**
+     * Get the pocket money.
+     *
+     * @return the wallet
+     */
+    public Wallet wallet()
+    {
+        return m_wallet;
+    }
+
+    /**
+     * Get the tokens.
+     *
+     * @return the tokens
+     */
+    public Tokens tokens()
+    {
+        return m_tokens;
+    }
+
+    /**
+     * Get what sells something for tokens.
+     *
+     * @return the cashier
+     */
+    public TokenCashier cashier()
+    {
+        return m_cashier;
+    }
+
+    /**
+     * Get the boosters.
+     *
+     * @return the boosters
+     */
+    public Boosters boosters()
+    {
+        return m_boosters;
+    }
+
+    /**
+     * Get the menu of the boosters, for the intendant.
+     *
+     * @return the menu
+     */
+    public BoosterMenu boosterMenu()
+    {
+        return m_boosterMenu;
+    }
+
+    /**
+     * Get the menu of the bank, for the bankers.
+     *
+     * @return the menu
+     */
+    public BankMenu bankMenu()
+    {
+        return m_bankMenu;
+    }
+
+    /**
+     * Get the commands of the module.
+     *
+     * @return the commands, to register
+     */
+    public List<CommandProvider> commands()
+    {
+        return m_commands;
+    }
+
+    private void register(Listener... _listeners)
+    {
+        PluginManager plugins = m_plugin.getServer().getPluginManager();
+        for (Listener listener : _listeners)
+        {
+            plugins.registerEvents(listener, m_plugin);
+        }
+    }
+
+    private int killPercent()
+    {
+        return m_boosters.active().map(booster -> booster.level().killPercent()).orElse(0);
+    }
+
+    private void retry()
+    {
+        m_tokens.retryGifts();
+        m_bankItems.retrySaves();
+        m_boosters.retrySaves();
+    }
+}

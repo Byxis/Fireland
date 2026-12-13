@@ -101,7 +101,61 @@ public enum EconomyMessage implements MessageKey
     /** The money and the level of a player, for the staff. */
     BANK_INSPECTION_ACCOUNT("bank.inspection.account"),
     /** The staff changed a bank. */
-    BANK_CHANGED("bank.changed");
+    BANK_CHANGED("bank.changed"),
+
+    /** The title of the menu of the boosters. */
+    BOOSTER_TITLE("booster.title"),
+    /** No booster is active. */
+    BOOSTER_NONE("booster.none"),
+    /** The active booster. */
+    BOOSTER_ACTIVE("booster.active"),
+    /** A booster of the line. */
+    BOOSTER_WAITING("booster.waiting"),
+    /** Who bought a booster. */
+    BOOSTER_BUYER("booster.buyer"),
+    /** When the active booster ends. */
+    BOOSTER_REMAINING("booster.remaining"),
+    /** How to give up a booster. */
+    BOOSTER_CANCEL("booster.cancel"),
+    /** A booster was given up. */
+    BOOSTER_CANCELLED("booster.cancelled"),
+    /** The booster already started. */
+    BOOSTER_TOO_LATE("booster.too-late"),
+    /** The name of a level. */
+    BOOSTER_LEVEL("booster.level"),
+    /** The bonus of experience. */
+    BOOSTER_EXPERIENCE("booster.experience"),
+    /** The money of the creatures. */
+    BOOSTER_MONEY("booster.money"),
+    /** The bonus on the killed players. */
+    BOOSTER_KILLS("booster.kills"),
+    /** The bonus on the loots. */
+    BOOSTER_LOOTS("booster.loots"),
+    /** A booster for sale. */
+    BOOSTER_OFFER("booster.offer"),
+    /** The price of a booster. */
+    BOOSTER_PRICE("booster.price"),
+    /** A booster was bought and started. */
+    BOOSTER_BOUGHT("booster.bought"),
+    /** A booster was bought and waits. */
+    BOOSTER_QUEUED("booster.queued"),
+    /** A booster was paid but could not be stored. */
+    BOOSTER_REFUNDED("booster.refunded"),
+    /** The staff created a booster. */
+    BOOSTER_CREATED("booster.created"),
+    /** The staff stopped the active booster. */
+    BOOSTER_STOPPED("booster.stopped"),
+    /** Everyone learns that a booster starts. */
+    BOOSTER_STARTED("booster.started"),
+    /** Everyone learns that a booster ends. */
+    BOOSTER_ENDED("booster.ended"),
+    /** A creature gave money. */
+    BOOSTER_CREATURE("booster.creature"),
+
+    /** The money lost by a player who dies. */
+    DEATH_LOSS("death.loss"),
+    /** The money won by the player who killed another one. */
+    DEATH_GAIN("death.gain");
 
     private final String m_path;
 

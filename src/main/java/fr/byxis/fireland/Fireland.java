@@ -41,7 +41,6 @@ import fr.byxis.player.intendant.Manager;
 import fr.byxis.player.items.infection.Mask;
 import fr.byxis.player.items.morphine.FallDamage;
 import fr.byxis.player.items.water.Thirst;
-import fr.byxis.player.packet.PacketPlayer;
 import fr.byxis.player.shop.ShopCommandManager;
 import fr.byxis.player.shop.ShopEventManager;
 import fr.byxis.player.workshop.WorkshopManager;
@@ -111,7 +110,6 @@ public class Fireland extends JavaPlugin
         getCommand("workshop").setExecutor(new WorkshopManager(this));
         getCommand("workshop").setTabCompleter(new WorkshopManagerTabCompleter(this));
         getCommand("intendant").setExecutor(new IntendantCommand(this));
-        getCommand("playpacket").setExecutor(new PacketPlayer(this));
         getCommand("booster").setExecutor(new BoosterManager(this));
         getCommand("booster").setTabCompleter(new BoosterCommandCompleter(this));
 

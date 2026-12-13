@@ -75,8 +75,8 @@ A module publishes a Bukkit event when something happened that others may react 
 ```mermaid
 flowchart LR
     economy["<b>economy</b>"] -- publishes --> event(["TokensChangedEvent"])
-    scoreboard["<b>plugin</b><br/>scoreboard"] -- listens --> event
-    quests["<b>progression</b><br/>quests"] -- listens --> event
+    event -- reaches --> scoreboard["<b>plugin</b><br/>scoreboard"]
+    event -- reaches --> quests["<b>progression</b><br/>quests"]
 ```
 
 The rules:

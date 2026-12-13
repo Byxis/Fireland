@@ -90,6 +90,3 @@ commands:
   frestart:
     description: commande pour redemarrer le serveur
     aliases: [restart, frs, rs]
-  stats:
-    description: commandes pour les statistiques (heatmaps, comptages)
-    permission: fireland.command.stats

@@ -9,3 +9,49 @@ menu:
 
 session:
   unavailable: "<red>Your data could not be loaded. Try again in a few minutes."
+
+stats:
+  failed: "An error occurred. The details are in the console."
+  no-data: "No data."
+  period:
+    always: "since the beginning"
+    days: "over the last <days> days"
+  unknown:
+    world: "Unknown or unloaded world: <world>"
+    layer: "Invalid layer name: <layer>. Use letters, digits, - and _."
+    type: "Unknown type: <type>"
+  count:
+    title: "<gold>Statistics <period>:"
+    line: "<gray>- <yellow><type></yellow>: <white><count>"
+    pending: "Facts not saved yet: <count>"
+  top:
+    title: "<gold>Ranking of <type> <period>:"
+    line: "<gray><rank>. <yellow><subject></yellow>: <white><count></white> times, players: <white><players>"
+    line-amount: "<gray><rank>. <yellow><subject></yellow>: <white><count></white> times, players: <white><players></white>, total: <white><total></white>, average: <white><average>"
+    no-subject: "no subject"
+  flush:
+    done: "Facts saved: <count>"
+  map:
+    settings-invalid: "The analytics.map section of config.yml is invalid: <reason>"
+    missing: "The map <file> does not exist. Run /stats scan first."
+    outdated: "The map <file> was made with other settings. Run /stats scan again."
+  scan:
+    heights: "yMin must be lower than or equal to yMax."
+    too-large: "Image too large: <width> x <height> pixels, at most <maximum> per side."
+    busy: "A scan is already running."
+    started: "Scan started (<width> x <height> pixels). The result will be in <yellow><file></yellow>."
+    large: "<gold>This image is very large. The scan will be long and will use a lot of memory."
+    progress: "Scan of <file>: <percent>%"
+    done: "Scan finished in <minutes> min <seconds> s: <yellow><file>"
+    not-saved: "The scan is finished, but <file> could not be saved. The details are in the console."
+  upscale:
+    started: "Enlarging the map..."
+    too-large: "The enlarged map would be larger than <maximum> pixels per side."
+    done: "Enlarged map: <yellow><file>"
+  heatmap:
+    started: "Drawing the heatmap..."
+    done: "Heatmap drawn with <count> point(s): <yellow><file>"
+  test:
+    players-only: "Use this command in game, in the world <world>."
+    no-chest: "No chest within <radius> blocks in the loaded chunks."
+    found: "Chests found within <radius> blocks: <chests>. Invented openings: <count>."

@@ -10,7 +10,10 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 /**
  * Send texts to players in their own language, with the same prefix and colors everywhere.
- * The texts use the MiniMessage format, and their variables are given as placeholders.
+ *
+ * <p>The texts use MiniMessage, the text format of Paper: tags such as {@code <gold>} or {@code <click>} replace the old
+ * section sign codes. A variable is written {@code <name>} in the file and given as a placeholder. A placeholder made
+ * with {@code Placeholder.unparsed} is shown as it is, so a player cannot add a color or a link through it.</p>
  */
 public class Messages
 {

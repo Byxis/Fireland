@@ -3,14 +3,15 @@ package fr.byxis.fireland.core.player;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.core.persistence.CoreSchema;
 import fr.byxis.fireland.core.persistence.Database;
+import fr.byxis.fireland.core.persistence.MigrationRunner;
 import fr.byxis.fireland.core.persistence.TestDatabase;
-import java.sql.Connection;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.logging.Logger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,11 +29,7 @@ class PlayerDirectoryTest
     void setUp() throws SQLException
     {
         m_database = TestDatabase.create();
-        try (Connection connection = m_database.connection(); Statement statement = connection.createStatement())
-        {
-            statement.execute("CREATE TABLE players ("
-                    + "uuid VARCHAR(36) PRIMARY KEY, name VARCHAR(16) NOT NULL, first_joined TIMESTAMP NOT NULL)");
-        }
+        CoreSchema.migrate(new MigrationRunner(m_database, Logger.getLogger("test")));
         m_repository = new PlayerRepository(m_database);
         m_directory = new PlayerDirectory(m_repository);
     }

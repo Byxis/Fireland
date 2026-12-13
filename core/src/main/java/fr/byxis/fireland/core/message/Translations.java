@@ -1,15 +1,15 @@
 package fr.byxis.fireland.core.message;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.Map;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.plugin.Plugin;
 
 /**
  * The texts of every language. A text missing from a language is shown in French.
@@ -24,43 +24,60 @@ public class Translations
     }
 
     /**
-     * Load the message files from the folder of the plugin, and create the ones that do not exist.
+     * Load the message files from a folder, and create the ones that do not exist.
      * A key missing from a file, for example after an update, keeps the text shipped with the plugin.
      *
-     * @param _plugin the plugin that ships the message files
+     * @param _folder    the folder of the plugin
+     * @param _resources the class loader that holds the shipped message files
      * @return the texts
      */
-    public static Translations load(Plugin _plugin)
+    public static Translations load(Path _folder, ClassLoader _resources)
     {
         Map<Language, YamlConfiguration> texts = new EnumMap<>(Language.class);
         for (Language language : Language.values())
         {
-            File file = new File(_plugin.getDataFolder(), language.fileName());
-            if (!file.exists())
-            {
-                _plugin.saveResource(language.fileName(), false);
-            }
-            YamlConfiguration text = YamlConfiguration.loadConfiguration(file);
-            text.setDefaults(readShipped(_plugin, language));
-            texts.put(language, text);
+            texts.put(language, loadLanguage(_folder.resolve(language.fileName()), _resources));
         }
         return new Translations(texts);
     }
 
-    private static YamlConfiguration readShipped(Plugin _plugin, Language _language)
+    private static YamlConfiguration loadLanguage(Path _file, ClassLoader _resources)
     {
-        try (InputStream stream = _plugin.getResource(_language.fileName()))
+        String name = _file.getFileName().toString();
+        try (InputStream stream = _resources.getResourceAsStream(name))
         {
             if (stream == null)
             {
-                throw new IllegalStateException("The plugin does not contain " + _language.fileName());
+                throw new IllegalStateException("The plugin does not contain " + name);
             }
-            return YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
+            byte[] shipped = stream.readAllBytes();
+            if (Files.notExists(_file))
+            {
+                Files.createDirectories(_file.getParent());
+                Files.write(_file, shipped);
+            }
+            YamlConfiguration texts = parse(Files.readString(_file), name);
+            texts.setDefaults(parse(new String(shipped, StandardCharsets.UTF_8), name));
+            return texts;
         }
         catch (IOException e)
         {
-            throw new UncheckedIOException("Could not read " + _language.fileName(), e);
+            throw new UncheckedIOException("Could not read " + name, e);
         }
+    }
+
+    private static YamlConfiguration parse(String _content, String _name)
+    {
+        YamlConfiguration texts = new YamlConfiguration();
+        try
+        {
+            texts.loadFromString(_content);
+        }
+        catch (InvalidConfigurationException e)
+        {
+            throw new IllegalStateException(_name + " is not valid YAML", e);
+        }
+        return texts;
     }
 
     /**

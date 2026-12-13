@@ -25,6 +25,7 @@ import fr.byxis.faction.zone.ZoneManager;
 import fr.byxis.fireland.core.command.CommandRegistrar;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.message.Translations;
+import fr.byxis.fireland.core.persistence.CoreSchema;
 import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.core.persistence.DatabaseConfig;
 import fr.byxis.fireland.core.persistence.MigrationRunner;
@@ -57,7 +58,6 @@ import fr.byxis.player.workshop.WorkshopManagerEvent;
 import fr.byxis.player.workshop.WorkshopManagerTabCompleter;
 import fr.byxis.storage.StorageEvent;
 import java.util.Date;
-import java.util.List;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.*;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -172,13 +172,13 @@ public class Fireland extends JavaPlugin
     private void enableCore()
     {
         database = Database.connect(DatabaseConfig.from(getConfig().getConfigurationSection("databases.fireland")));
-        new MigrationRunner(database, getLogger()).migrate("core", List.of("001_create_players_and_items.sql"));
+        CoreSchema.migrate(new MigrationRunner(database, getLogger()));
         databaseManager = new DatabaseManager(database);
 
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
         getServer().getPluginManager().registerEvents(new PlayerDirectoryListener(players, getLogger()), this);
 
-        Messages messages = new Messages(Translations.load(this));
+        Messages messages = new Messages(Translations.load(getDataPath(), getClassLoader()));
         new CommandRegistrar(this).register(new DiscordCommand(messages));
     }
 

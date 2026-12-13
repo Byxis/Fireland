@@ -1,10 +1,11 @@
 plugins {
     id("fireland.java-conventions")
+    `java-test-fixtures`
 }
 
 dependencies {
     implementation(libs.hikari)
-    runtimeOnly(libs.mysql)
+    runtimeOnly(libs.mariadb)
 
-    testRuntimeOnly(libs.h2)
+    testFixturesImplementation(libs.testcontainers.mariadb)
 }

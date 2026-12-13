@@ -49,7 +49,7 @@ public record DatabaseConfig(String host, int port, String name, String user, St
      */
     public String jdbcUrl()
     {
-        return "jdbc:mysql://" + host + ":" + port + "/" + name;
+        return "jdbc:mariadb://" + host + ":" + port + "/" + name;
     }
 
     /**

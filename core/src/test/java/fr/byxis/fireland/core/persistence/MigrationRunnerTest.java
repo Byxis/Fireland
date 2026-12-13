@@ -24,7 +24,7 @@ class MigrationRunnerTest
     private MigrationRunner m_runner;
 
     @BeforeEach
-    void setUp()
+    void setUp() throws SQLException
     {
         m_database = TestDatabase.create();
         m_runner = new MigrationRunner(m_database, Logger.getLogger("test"));

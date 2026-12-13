@@ -4,6 +4,7 @@ import com.github.spotbugs.snom.SpotBugsTask
 
 plugins {
     java
+    jacoco
     checkstyle
     pmd
     id("com.github.spotbugs")
@@ -24,6 +25,10 @@ dependencies {
     testImplementation(libs.findLibrary("junit-jupiter").get())
     testImplementation(libs.findLibrary("paper").get())
     testRuntimeOnly(libs.findLibrary("junit-launcher").get())
+}
+
+jacoco {
+    toolVersion = libs.findVersion("jacoco").get().requiredVersion
 }
 
 checkstyle {
@@ -57,5 +62,10 @@ tasks {
 
     withType<Test>().configureEach {
         useJUnitPlatform()
+        finalizedBy(tasks.named("jacocoTestReport"))
+    }
+
+    withType<JacocoReport>().configureEach {
+        reports.csv.required = true
     }
 }

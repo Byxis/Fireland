@@ -27,7 +27,7 @@ class DatabaseConfigTest
         DatabaseConfig config = DatabaseConfig.from(createSection());
 
         assertEquals(new DatabaseConfig("localhost", 3306, "fireland", "player", "secret"), config);
-        assertEquals("jdbc:mysql://localhost:3306/fireland", config.jdbcUrl());
+        assertEquals("jdbc:mariadb://localhost:3306/fireland", config.jdbcUrl());
     }
 
     @Test

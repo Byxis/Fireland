@@ -12,7 +12,7 @@ import java.time.Duration;
  */
 public class Database implements AutoCloseable
 {
-    private static final String DRIVER = "com.mysql.cj.jdbc.Driver";
+    private static final String DRIVER = "org.mariadb.jdbc.Driver";
     private static final int MAXIMUM_CONNECTIONS = 30;
     private static final int IDLE_CONNECTIONS = 10;
     private static final Duration CONNECTION_TIMEOUT = Duration.ofMinutes(1);
@@ -22,7 +22,7 @@ public class Database implements AutoCloseable
 
     private final HikariDataSource m_dataSource;
 
-    Database(HikariDataSource _dataSource)
+    private Database(HikariDataSource _dataSource)
     {
         this.m_dataSource = _dataSource;
     }

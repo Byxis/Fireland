@@ -1,11 +1,24 @@
 # analytics
 
-What happens on the server, kept to balance the game: deaths, kills, PhatLoots, and later money and essaims. This module
+What happens on the server, kept to balance the game: deaths, kills, creatures, PhatLoots, playtime, and later money and
+essaims. This module
 only uses `core`.
 
 - Design: [RFC 0001, the analytics module](docs/rfc/0001-analytics-module.md)
 - Diagrams: [architecture](docs/architecture.md)
 - Decisions: [ADR 0001, one table for every fact](docs/adr/0001-one-table-for-every-fact.md)
+
+## Recorded facts
+
+| Type | Subject | Amount |
+|---|---|---|
+| `DEATH` | What killed the player, such as `zombie` or `fall` | |
+| `KILL` | | |
+| `CREATURE_KILLED` | The creature in MythicMobs, such as `Infecte` | How many in the last five minutes |
+| `LOOT_TAKEN` | The name of the PhatLoot | |
+| `SESSION` | | Minutes connected |
+
+`/stats top CREATURE_KILLED` shows the total of each creature. `count` shows rows, so use the total to count creatures.
 
 ## Record a fact
 

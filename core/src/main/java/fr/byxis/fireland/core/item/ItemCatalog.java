@@ -1,8 +1,10 @@
 package fr.byxis.fireland.core.item;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import org.bukkit.inventory.ItemStack;
 
@@ -35,6 +37,16 @@ public class ItemCatalog
     public boolean contains(String _id)
     {
         return m_categories.containsKey(_id);
+    }
+
+    /**
+     * Get the identifier of every item.
+     *
+     * @return the identifiers, in alphabetical order
+     */
+    public Set<String> ids()
+    {
+        return Collections.unmodifiableSet(m_categories.keySet());
     }
 
     /**

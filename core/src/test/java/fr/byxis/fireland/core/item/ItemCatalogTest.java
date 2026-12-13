@@ -112,6 +112,7 @@ class ItemCatalogTest
     {
         assertTrue(m_catalog.contains("scope"));
         assertEquals(ItemCategory.ATTACHMENT, m_catalog.categoryOf("scope"));
+        assertEquals(CATEGORIES.keySet(), m_catalog.ids());
     }
 
     @Test

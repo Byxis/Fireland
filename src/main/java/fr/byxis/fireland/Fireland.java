@@ -32,6 +32,7 @@ import fr.byxis.fireland.core.item.WeaponMechanicsFactory;
 import fr.byxis.fireland.core.menu.MenuListener;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.message.Translations;
+import fr.byxis.fireland.core.permission.PermissionNode;
 import fr.byxis.fireland.core.permission.PermissionRegistrar;
 import fr.byxis.fireland.core.persistence.CoreSchema;
 import fr.byxis.fireland.core.persistence.Database;
@@ -42,6 +43,7 @@ import fr.byxis.fireland.core.player.PlayerDirectoryListener;
 import fr.byxis.fireland.core.player.PlayerRepository;
 import fr.byxis.fireland.core.session.SessionListener;
 import fr.byxis.fireland.core.session.Sessions;
+import fr.byxis.fireland.loot.LootCommand;
 import fr.byxis.fireland.restart.RestartManager;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
@@ -69,6 +71,7 @@ import fr.byxis.player.workshop.WorkshopManagerTabCompleter;
 import fr.byxis.storage.StorageEvent;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Stream;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.*;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -202,24 +205,32 @@ public class Fireland extends JavaPlugin
         analytics.start();
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
-        permissions.register(List.of(AnalyticsPermission.values()));
+        permissions.register(Stream.<PermissionNode[]>of(AnalyticsPermission.values(), PluginPermission.values())
+                .flatMap(Stream::of).toList());
         CommandRegistrar commands = new CommandRegistrar(this);
         commands.register(new DiscordCommand(messages));
         commands.register(analytics.command());
-        loadItems();
+        ItemCatalog catalog = loadItems();
+        if (getServer().getPluginManager().isPluginEnabled("PhatLoots"))
+        {
+            commands.register(new LootCommand(catalog, messages));
+        }
     }
 
     /**
      * Load the items. They are all created once after a minute, so a title that WeaponMechanics does not know is seen
      * before a player needs it. WeaponMechanics reads its files a few seconds after the start, without announcing it.
+     *
+     * @return the items
      */
-    private void loadItems()
+    private ItemCatalog loadItems()
     {
         ItemFile file = ItemFile.load(getDataPath(), getClassLoader());
         ItemCatalog catalog = new ItemCatalog(file.categories(), List.of(
                 new CustomItemProvider(file.customItems(), getLogger()),
                 new WeaponItemProvider(file.mechanicsItems(), new WeaponMechanicsFactory(getServer().getPluginManager()))));
         getServer().getScheduler().runTaskLater(this, () -> reportBrokenItems(catalog), ITEM_CHECK_TICKS);
+        return catalog;
     }
 
     private void reportBrokenItems(ItemCatalog _catalog)

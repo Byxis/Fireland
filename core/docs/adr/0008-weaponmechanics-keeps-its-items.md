@@ -23,4 +23,5 @@ describes the few items that WeaponMechanics does not know, such as the plans.
 - The loot that comes from WeaponMechanics is recognized without any change.
 - The look of a remedy is changed in the files of WeaponMechanics, and what it does in `survival`.
 - Moving an item later is a change of one line in `items.yml`, because the other modules only know its identifier.
-- About 360 items of the loot tables have no hidden title, such as the plans. They are converted once before the reopening.
+- About 150 items of the loot tables are not recognized, such as the plans. They are [converted once](../../../docs/upgrade.md)
+  before the reopening.

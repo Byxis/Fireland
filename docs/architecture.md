@@ -1,0 +1,45 @@
+# Architecture
+
+The diagrams follow the [C4 model](https://c4model.com): the context first, then the parts of the plugin. Each module shows
+its own components in its documentation.
+
+## Context
+
+```mermaid
+flowchart TD
+    player(["<b>Player</b><br/>[Person]<br/>Plays in French or English"]):::person
+    admin(["<b>Administrator</b><br/>[Person]<br/>Runs the server"]):::person
+    paper["<b>Paper</b><br/>[External system]<br/>The Minecraft server"]:::outside
+    fireland["<b>Fireland</b><br/>[System]<br/>The plugin that holds the rules of the game"]:::inside
+    database[("<b>MariaDB</b><br/>[External system]<br/>Players, factions, tokens")]:::outside
+    plugins["<b>Other plugins</b><br/>[External systems]<br/>LuckPerms, WorldGuard, MythicMobs, WeaponMechanics"]:::outside
+
+    player -- Plays on --> paper
+    admin -- Configures --> paper
+    paper -- Sends events and commands --> fireland
+    fireland -- Reads and writes --> database
+    fireland -- Uses --> plugins
+
+    classDef person fill:#08427b,stroke:#052e56,color:#fff
+    classDef inside fill:#1168bd,stroke:#0b4884,color:#fff
+    classDef outside fill:#6b6b6b,stroke:#4d4d4d,color:#fff
+```
+
+## Containers
+
+The plugin is one jar. It is built from modules, and the arrows are the only dependencies allowed between them.
+
+```mermaid
+flowchart TD
+    subgraph jar ["Fireland.jar [System]"]
+        legacy["<b>src</b><br/>[Container: Java]<br/>The code that is not split into modules yet"]:::inside
+        core["<b>core</b><br/>[Container: Java]<br/>Database, messages, commands, known players"]:::inside
+    end
+    database[("<b>MariaDB</b><br/>[External system]<br/>One database for the whole plugin")]:::outside
+
+    legacy -- Uses --> core
+    core -- JDBC --> database
+
+    classDef inside fill:#1168bd,stroke:#0b4884,color:#fff
+    classDef outside fill:#6b6b6b,stroke:#4d4d4d,color:#fff
+```

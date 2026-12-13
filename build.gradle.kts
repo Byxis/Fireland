@@ -29,6 +29,8 @@ dependencies {
     compileOnly(libs.vault)
     compileOnly(libs.wgregionevents)
     compileOnly(libs.worldguard)
+
+    testImplementation(libs.mockbukkit)
 }
 
 tasks {

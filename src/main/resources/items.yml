@@ -1,0 +1,412 @@
+# Every item of the game. The identifier is stored in the database and in the other files, so never rename one.
+# The categories are listed in ItemCategory.
+
+# The items that only Fireland knows. A name has one color. Add its translations in resource-pack/assets/fireland/lang.
+fireland:
+  plan_painkillers:
+    category: plan
+    material: PAPER
+    model: 1
+    name: "<green>Plan de fabrication d'Anti-douleurs"
+    lore: &plan_lore
+      - "<dark_gray><lang_or:item.fireland.plan.use:'Gardez ce plan pour fabriquer cet objet.'>"
+      - "<dark_gray><lang_or:item.fireland.plan.learn:'Faites un clic droit pour l\\'apprendre.'>"
+  plan_aa12: { category: plan, material: PAPER, model: 5, name: "<gold><bold>Plan de fabrication de AA12", lore: *plan_lore }
+  plan_acr: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de ACR", lore: *plan_lore }
+  plan_ak12: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de AK12", lore: *plan_lore }
+  plan_ak74: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de AK74", lore: *plan_lore }
+  plan_akm: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de AKM", lore: *plan_lore }
+  plan_asval: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de AS VAL", lore: *plan_lore }
+  plan_barrett_m107: { category: plan, material: PAPER, model: 5, name: "<gold><bold>Plan de fabrication de Barrett M107", lore: *plan_lore }
+  plan_benelli_m4: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Benelli M4", lore: *plan_lore }
+  plan_benelli_nova: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Benelli Nova", lore: *plan_lore }
+  plan_beretta_93r: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Beretta 93R", lore: *plan_lore }
+  plan_beretta_m9: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Beretta M9", lore: *plan_lore }
+  plan_gas_bottle: { category: plan, material: PAPER, model: 5, name: "<gold><bold>Plan de fabrication de Bouteille de gaz", lore: *plan_lore }
+  plan_crossbow_bolt: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Carreau", lore: *plan_lore }
+  plan_ammo_357_magnum: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Cartouche de .357 Magnum", lore: *plan_lore }
+  plan_ammo_44_magnum: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Cartouche de .44 Magnum", lore: *plan_lore }
+  plan_ammo_792x57: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Cartouche de 7,92 × 57 mm", lore: *plan_lore }
+  plan_ammo_762x51_nato: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Cartouche de 7.62 × 51mm NATO", lore: *plan_lore }
+  plan_ammo_12_gauge: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Cartouche de Calibre 12", lore: *plan_lore }
+  plan_magazine_aa12: { category: plan, material: PAPER, model: 5, name: "<gold><bold>Plan de fabrication de Chargeur de AA12", lore: *plan_lore }
+  plan_magazine_ak: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Chargeur de AK", lore: *plan_lore }
+  plan_magazine_ak74: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Chargeur de AK74", lore: *plan_lore }
+  plan_magazine_asval: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de Chargeur de ASVAL", lore: *plan_lore }
+  plan_magazine_barrett_m107: { category: plan, material: PAPER, model: 5, name: "<gold><bold>Plan de fabrication de Chargeur de Barrett M107", lore: *plan_lore }
+  plan_magazine_beretta: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Chargeur de Beretta", lore: *plan_lore }
+  plan_magazine_cheytac_m200: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de Chargeur de CheyTac M200", lore: *plan_lore }
+  plan_magazine_colt_1911: { category: plan, material: PAPER, model: 1, name: "<green>Plan de fabrication de Chargeur de Colt 1911", lore: *plan_lore }
+  plan_magazine_cz52: { category: plan, material: PAPER, model: 1, name: "<green>Plan de fabrication de Chargeur de CZ52", lore: *plan_lore }
+  plan_magazine_cz75a: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Chargeur de CZ75a", lore: *plan_lore }
+  plan_magazine_famas: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de Chargeur de FAMAS", lore: *plan_lore }
+  plan_magazine_fn_five_seven: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Chargeur de FN Five-seveN", lore: *plan_lore }
+  plan_magazine_fn_p90: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Chargeur de FN P90", lore: *plan_lore }
+  plan_magazine_fn_scar_h: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de Chargeur de FN SCAR-H", lore: *plan_lore }
+  plan_magazine_fn_fal: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Chargeur de FNFAL", lore: *plan_lore }
+  plan_magazine_g36c: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Chargeur de G36C", lore: *plan_lore }
+  plan_magazine_glock_17: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Chargeur de Glock 17", lore: *plan_lore }
+  plan_magazine_hk_mp5: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Chargeur de HK MP5", lore: *plan_lore }
+  plan_magazine_hk_mp7: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Chargeur de HK MP7", lore: *plan_lore }
+  plan_magazine_hk_usp: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Chargeur de HK USP", lore: *plan_lore }
+  plan_magazine_hk416: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Chargeur de HK416", lore: *plan_lore }
+  plan_magazine_desert_eagle: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Chargeur de IMI Desert Eagle", lore: *plan_lore }
+  plan_magazine_iwi_ace_53: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de Chargeur de IWI ACE53", lore: *plan_lore }
+  plan_magazine_kp31_suomi: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Chargeur de KP31 Suomi", lore: *plan_lore }
+  plan_magazine_kriss_vector: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Chargeur de Kriss Vector", lore: *plan_lore }
+  plan_magazine_l86a2: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de Chargeur de L86A2", lore: *plan_lore }
+  plan_magazine_l96a1: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de Chargeur de L96A1", lore: *plan_lore }
+  plan_magazine_m134_minigun: { category: plan, material: PAPER, model: 5, name: "<gold><bold>Plan de fabrication de Chargeur de M134 Minigun", lore: *plan_lore }
+  plan_magazine_m14: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Chargeur de M14", lore: *plan_lore }
+  plan_magazine_m16: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Chargeur de M16", lore: *plan_lore }
+  plan_magazine_m249: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de Chargeur de M249", lore: *plan_lore }
+  plan_magazine_m60: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de Chargeur de M60", lore: *plan_lore }
+  plan_magazine_mac10: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Chargeur de MAC-10", lore: *plan_lore }
+  plan_magazine_makarov: { category: plan, material: PAPER, model: 1, name: "<green>Plan de fabrication de Chargeur de Makarov", lore: *plan_lore }
+  plan_magazine_mk48: { category: plan, material: PAPER, model: 5, name: "<gold><bold>Plan de fabrication de Chargeur de MK48", lore: *plan_lore }
+  plan_magazine_mp40: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Chargeur de MP40", lore: *plan_lore }
+  plan_magazine_mp9: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Chargeur de MP9", lore: *plan_lore }
+  plan_magazine_pp2000: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Chargeur de PP2000", lore: *plan_lore }
+  plan_magazine_steyr_aug: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de Chargeur de Steyr AUG", lore: *plan_lore }
+  plan_magazine_svd_dragunov: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de Chargeur de SVD Dragunov", lore: *plan_lore }
+  plan_magazine_tar21: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Chargeur de TAR21", lore: *plan_lore }
+  plan_magazine_tec9: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Chargeur de TEC-9", lore: *plan_lore }
+  plan_magazine_thompson: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Chargeur de Thompson", lore: *plan_lore }
+  plan_magazine_ump45: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Chargeur de UMP45", lore: *plan_lore }
+  plan_magazine_uzi: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Chargeur de UZI", lore: *plan_lore }
+  plan_magazine_vityaz_sn: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Chargeur de Vityaz-SN", lore: *plan_lore }
+  plan_magazine_walther_ppk: { category: plan, material: PAPER, model: 1, name: "<green>Plan de fabrication de Chargeur de Walther PPK", lore: *plan_lore }
+  plan_cheytac_m200: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de CheyTac M200", lore: *plan_lore }
+  plan_molotov: { category: plan, material: PAPER, model: 1, name: "<green>Plan de fabrication de Cocktail Molotov", lore: *plan_lore }
+  plan_colt_1911: { category: plan, material: PAPER, model: 1, name: "<green>Plan de fabrication de Colt 1911", lore: *plan_lore }
+  plan_cz52: { category: plan, material: PAPER, model: 1, name: "<green>Plan de fabrication de CZ52", lore: *plan_lore }
+  plan_cz75a: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de CZ75a", lore: *plan_lore }
+  plan_famas: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de Famas", lore: *plan_lore }
+  plan_fn_fal: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de FN FAL", lore: *plan_lore }
+  plan_fn_five_seven: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de FN Five-seveN", lore: *plan_lore }
+  plan_fn_p90: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de FN P90", lore: *plan_lore }
+  plan_fn_scar_h: { category: plan, material: PAPER, model: 5, name: "<gold><bold>Plan de fabrication de FN SCAR-H", lore: *plan_lore }
+  plan_g36c: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de G36C", lore: *plan_lore }
+  plan_glock_17: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Glock 17", lore: *plan_lore }
+  plan_grenade: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Grenade", lore: *plan_lore }
+  plan_flashbang: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Grenade assourdissante", lore: *plan_lore }
+  plan_grenade_40mm_corrosive: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de Grenade corrosive 40 x 46 mm OTAN", lore: *plan_lore }
+  plan_grenade_40mm_explosive: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de Grenade explosive 40 x 46 mm OTAN", lore: *plan_lore }
+  plan_grenade_40mm_incendiary: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de Grenade incendiaire 40 x 46 mm OTAN", lore: *plan_lore }
+  plan_hk416: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de HK 416", lore: *plan_lore }
+  plan_hk_mp5: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de HK MP5", lore: *plan_lore }
+  plan_hk_mp7: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de HK MP7", lore: *plan_lore }
+  plan_hk_usp: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de HK USP", lore: *plan_lore }
+  plan_desert_eagle: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de IMI Desert Eagle", lore: *plan_lore }
+  plan_iwi_ace_53: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de IWI ACE53", lore: *plan_lore }
+  plan_karabiner_98k: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Karabiner 98k", lore: *plan_lore }
+  plan_first_aid_kit: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Kit de premiers soins", lore: *plan_lore }
+  plan_kp31_suomi: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de KP31 Suomi", lore: *plan_lore }
+  plan_kriss_vector: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Kriss Vector", lore: *plan_lore }
+  plan_l86a2: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de L86A2", lore: *plan_lore }
+  plan_l96a1: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de L96A1", lore: *plan_lore }
+  plan_night_vision_goggles: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Lunettes de vision nocturne", lore: *plan_lore }
+  plan_m134_minigun: { category: plan, material: PAPER, model: 5, name: "<gold><bold>Plan de fabrication de M134 Minigun", lore: *plan_lore }
+  plan_m14: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de M14", lore: *plan_lore }
+  plan_m16a4: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de M16 A4", lore: *plan_lore }
+  plan_m2_flamethrower: { category: plan, material: PAPER, model: 5, name: "<gold><bold>Plan de fabrication de M2 Lance-Flammes", lore: *plan_lore }
+  plan_m249: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de M249", lore: *plan_lore }
+  plan_m32_mgl: { category: plan, material: PAPER, model: 5, name: "<gold><bold>Plan de fabrication de M32 MGL", lore: *plan_lore }
+  plan_m40a1: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de M40A1", lore: *plan_lore }
+  plan_m4a4: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de M4A1", lore: *plan_lore }
+  plan_m60: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de M60", lore: *plan_lore }
+  plan_m79: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de M79", lore: *plan_lore }
+  plan_m79_mini: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de M79-Mini", lore: *plan_lore }
+  plan_mac10: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de MAC-10", lore: *plan_lore }
+  plan_makarov: { category: plan, material: PAPER, model: 1, name: "<green>Plan de fabrication de Makarov", lore: *plan_lore }
+  plan_mk48: { category: plan, material: PAPER, model: 5, name: "<gold><bold>Plan de fabrication de MK48", lore: *plan_lore }
+  plan_mosin_nagant: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Mosin Nagant", lore: *plan_lore }
+  plan_mp40: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de MP40", lore: *plan_lore }
+  plan_mp9: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de MP9", lore: *plan_lore }
+  plan_pp2000: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de PP2000", lore: *plan_lore }
+  plan_prototype_vaccine: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Prototype de Vaccin", lore: *plan_lore }
+  plan_remington_887: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Remington 887", lore: *plan_lore }
+  plan_rocket: { category: plan, material: PAPER, model: 5, name: "<gold><bold>Plan de fabrication de Roquette", lore: *plan_lore }
+  plan_rpg7: { category: plan, material: PAPER, model: 5, name: "<gold><bold>Plan de fabrication de RPG 7", lore: *plan_lore }
+  plan_rpk: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de RPK", lore: *plan_lore }
+  plan_sw_model_686: { category: plan, material: PAPER, model: 1, name: "<green>Plan de fabrication de S&W Model 686", lore: *plan_lore }
+  plan_sw_r8: { category: plan, material: PAPER, model: 1, name: "<green>Plan de fabrication de S&W R8", lore: *plan_lore }
+  plan_antifungal_syringe: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Seringue anti-fongique", lore: *plan_lore }
+  plan_antidote_syringe: { category: plan, material: PAPER, model: 1, name: "<green>Plan de fabrication de Seringue antidote", lore: *plan_lore }
+  plan_morphine_syringe: { category: plan, material: PAPER, model: 1, name: "<green>Plan de fabrication de Seringue de morphine", lore: *plan_lore }
+  plan_spas12: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de SPAS 12", lore: *plan_lore }
+  plan_steyr_aug: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de Steyr AUG", lore: *plan_lore }
+  plan_combat_stimulant: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Stimulant de combat", lore: *plan_lore }
+  plan_ammo_762x54_clip: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Stripper clip de Cartouche de 7,62 x 54 mm", lore: *plan_lore }
+  plan_svd_dragunov: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de SVD Dragunov", lore: *plan_lore }
+  plan_svt40: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de SVT 40", lore: *plan_lore }
+  plan_tac_crossbow: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de TAC Crossbow", lore: *plan_lore }
+  plan_tar21: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de TAR 21", lore: *plan_lore }
+  plan_taurus_raging_bull: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Taurus Raging Bull", lore: *plan_lore }
+  plan_tec9: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de TEC-9", lore: *plan_lore }
+  plan_thompson: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de Thompson", lore: *plan_lore }
+  plan_ump45: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de UMP45", lore: *plan_lore }
+  plan_uzi: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Uzi", lore: *plan_lore }
+  plan_vityaz_sn: { category: plan, material: PAPER, model: 2, name: "<blue>Plan de fabrication de Vityaz-SN", lore: *plan_lore }
+  plan_vss_vintorez: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de VSS Vintorez", lore: *plan_lore }
+  plan_walther_ppk: { category: plan, material: PAPER, model: 1, name: "<green>Plan de fabrication de WaltherPPK", lore: *plan_lore }
+  green_pass: { category: key, material: MUSIC_DISC_CAT, name: "<green>Pass Vert" }
+  blue_pass: { category: key, material: MUSIC_DISC_WAIT, name: "<blue>Pass Bleu" }
+  yellow_pass: { category: key, material: MUSIC_DISC_13, name: "<yellow>Pass Jaune" }
+  red_pass: { category: key, material: MUSIC_DISC_BLOCKS, name: "<red>Pass Rouge" }
+  snow_ghillie_helmet: { category: armor, material: GOLDEN_HELMET, model: 1, name: "<gray>Casque Gillie Neige" }
+  snow_ghillie_chestplate: { category: armor, material: GOLDEN_CHESTPLATE, model: 1, name: "<gray>Veste Gillie Neige" }
+  snow_ghillie_leggings: { category: armor, material: GOLDEN_LEGGINGS, model: 1, name: "<gray>Jambières Gillie Neige" }
+  snow_ghillie_boots: { category: armor, material: GOLDEN_BOOTS, model: 1, name: "<gray>Bottes Gillie Neige" }
+
+# The items of WeaponMechanics. The title is their name in its files.
+weapons:
+  acr: { category: firearm, title: ACR }
+  ak12: { category: firearm, title: AK12 }
+  ak74: { category: firearm, title: AK74 }
+  akm: { category: firearm, title: AKM }
+  asval: { category: firearm, title: ASVAL }
+  el_famaso: { category: firearm, title: ElFamasoFamaso }
+  fn_scar_h: { category: firearm, title: FNSCARH }
+  fn_fal: { category: firearm, title: FNFAL }
+  famas: { category: firearm, title: Famas }
+  g36c: { category: firearm, title: G36C }
+  hk416: { category: firearm, title: HK416 }
+  iwi_ace_53: { category: firearm, title: IWIACE53 }
+  l86a2: { category: firearm, title: L86A2 }
+  m14: { category: firearm, title: M14 }
+  m16a4: { category: firearm, title: M16A4 }
+  m4a4: { category: firearm, title: M4A4 }
+  rpk: { category: firearm, title: RPK }
+  svt40: { category: firearm, title: SVT40 }
+  steyr_aug: { category: firearm, title: SteyrAUG }
+  tar21: { category: firearm, title: TAR21 }
+  vss_vintorez: { category: firearm, title: VSSVintorez }
+  flashbang: { category: explosive, title: Flashbang }
+  grenade: { category: explosive, title: Grenade }
+  molotov: { category: explosive, title: Molotov }
+  m134_minigun: { category: firearm, title: M134Minigun }
+  m249: { category: firearm, title: M249 }
+  m60: { category: firearm, title: M60 }
+  mk48: { category: firearm, title: MK48 }
+  baseball_bat: { category: melee, title: Battebaseball }
+  fire_axe: { category: melee, title: Hachepompier }
+  hatchet: { category: melee, title: Hachette }
+  machete: { category: melee, title: Machette }
+  crowbar: { category: melee, title: Pieddebiche }
+  pickaxe: { category: melee, title: Pioche }
+  ice_axe: { category: melee, title: Piolet }
+  saw: { category: melee, title: Scie }
+  butcher_knife: { category: melee, title: couteauboucher }
+  hammer: { category: melee, title: Marteau }
+  m2_flamethrower: { category: firearm, title: M2LanceFlammes }
+  m32_mgl: { category: firearm, title: M32MGL }
+  m32_mgl_acid: { category: firearm, title: M32MGL_Acid }
+  m32_mgl_fire: { category: firearm, title: M32MGL_Fire }
+  m79: { category: firearm, title: M79 }
+  m79_acid: { category: firearm, title: M79_Acid }
+  m79_fire: { category: firearm, title: M79_Fire }
+  m79_mini: { category: firearm, title: M79Mini }
+  m79_mini_acid: { category: firearm, title: M79Mini_Acid }
+  m79_mini_fire: { category: firearm, title: M79Mini_Fire }
+  rpg7: { category: firearm, title: RPG7 }
+  tac_crossbow: { category: firearm, title: TACCrossbow }
+  cannon: { category: firearm, title: Canon }
+  beretta_93r: { category: firearm, title: Beretta93R }
+  beretta_m9: { category: firearm, title: BerettaM9 }
+  cz52: { category: firearm, title: CZ52 }
+  cz75a: { category: firearm, title: CZ75a }
+  colt_1911: { category: firearm, title: Colt1911 }
+  fn_five_seven: { category: firearm, title: FNFiveseveN }
+  hk_usp: { category: firearm, title: HKUSP }
+  makarov: { category: firearm, title: Makarov }
+  sw_model_686: { category: firearm, title: SWModel686 }
+  sw_r8: { category: firearm, title: SWR8 }
+  taurus_raging_bull: { category: firearm, title: TaurusRagingBull }
+  walther_ppk: { category: firearm, title: WaltherPPK }
+  desert_eagle: { category: firearm, title: IMIDesertEagle }
+  glock_17: { category: firearm, title: Glock17 }
+  benelli_m4: { category: firearm, title: BenelliM4 }
+  aa12: { category: firearm, title: AA12 }
+  benelli_nova: { category: firearm, title: benellinova }
+  remington_887: { category: firearm, title: remington887 }
+  spas12: { category: firearm, title: SPAS12 }
+  barrett_m107: { category: firearm, title: BarrettM107 }
+  cheytac_m200: { category: firearm, title: CheyTacM200 }
+  karabiner_98k: { category: firearm, title: Karabiner98K }
+  l96a1: { category: firearm, title: L96A1 }
+  m40a1: { category: firearm, title: M40A1 }
+  svd_dragunov: { category: firearm, title: SVDDragunov }
+  mosin_nagant: { category: firearm, title: MosinNagant }
+  fn_p90: { category: firearm, title: FNP90 }
+  hk_mp5: { category: firearm, title: HKMP5 }
+  kp31_suomi: { category: firearm, title: KP31Suomi }
+  mac10: { category: firearm, title: MAC10 }
+  mp40: { category: firearm, title: MP40 }
+  pp2000: { category: firearm, title: PP2000 }
+  tec9: { category: firearm, title: TEC9 }
+  thompson: { category: firearm, title: Thompson }
+  ump45: { category: firearm, title: UMP45 }
+  uzi: { category: firearm, title: Uzi }
+  vityaz_sn: { category: firearm, title: VityazSN }
+  hk_mp7: { category: firearm, title: HKmp7 }
+  kriss_vector: { category: firearm, title: KrissVector }
+  mp9: { category: firearm, title: MP9 }
+  first_aid_kit: { category: medicine, title: Kitdesoin }
+  painkillers: { category: medicine, title: Antidouleurs }
+  sacred_amber: { category: medicine, title: AmbreSacre }
+  antidote_syringe: { category: medicine, title: Seringueantidote }
+  antifungal_syringe: { category: medicine, title: Seringueantifongique }
+  morphine_syringe: { category: medicine, title: Seringuemorphine }
+  berserker_serum: { category: medicine, title: Serumberserker }
+  prototype_vaccine: { category: medicine, title: Vaccinprototype }
+  combat_stimulant: { category: medicine, title: Stimulant }
+  canned_carrots: { category: food, title: carottesenconserve }
+  canned_salmon: { category: food, title: saumonenconserve }
+  canned_apple: { category: food, title: pommeenconserve }
+  canned_stew: { category: food, title: ragoutenconserve }
+  canned_mushrooms: { category: food, title: champignonsenconserve }
+  bread: { category: food, title: pain }
+  water_bottle: { category: food, title: bouteilledeau }
+  pouch: { category: backpack, title: pochette }
+  satchel: { category: backpack, title: sacoche }
+  light_backpack: { category: backpack, title: sacados }
+  sports_bag: { category: backpack, title: sacdesport }
+  hiking_backpack: { category: backpack, title: sacrandonnee }
+  military_backpack: { category: backpack, title: sacadosmilitaire }
+  weapon_repair_kit: { category: equipment, title: Kitreparation }
+  battery: { category: equipment, title: pile }
+  jerrycan: { category: equipment, title: jerrycan }
+  night_vision_goggles: { category: equipment, title: lunettesvisionnocturne }
+  gas_mask: { category: equipment, title: masqueggaz }
+  diving_mask: { category: equipment, title: masqueplongee }
+  parachute: { category: equipment, title: parachute }
+  flashlight: { category: equipment, title: lampedepoche }
+  compass: { category: equipment, title: Boussole }
+  quad: { category: equipment, title: Quad }
+  scrap: { category: material, title: debrismetallique }
+  gunpowder: { category: material, title: poudreacanon }
+  ratnik_helmet: { category: armor, title: casqueratnik }
+  ratnik_chestplate: { category: armor, title: plastronratnik }
+  ratnik_leggings: { category: armor, title: jambieresratnik }
+  ratnik_boots: { category: armor, title: bottesratnik }
+  commando_helmet: { category: armor, title: casquecommando }
+  commando_chestplate: { category: armor, title: plastroncommando }
+  commando_leggings: { category: armor, title: giletcommando }
+  commando_boots: { category: armor, title: bottescommando }
+  riot_helmet: { category: armor, title: casqueCRS }
+  riot_chestplate: { category: armor, title: plastronCRS }
+  riot_leggings: { category: armor, title: giletCRS }
+  riot_boots: { category: armor, title: bottesCRS }
+  firefighter_helmet: { category: armor, title: casquepompier }
+  firefighter_chestplate: { category: armor, title: vestepompier }
+  firefighter_leggings: { category: armor, title: pantalonpompier }
+  firefighter_boots: { category: armor, title: bottespompier }
+  ghillie_helmet: { category: armor, title: casquegillie }
+  ghillie_chestplate: { category: armor, title: vestegillie }
+  ghillie_leggings: { category: armor, title: pantalongillie }
+  ghillie_boots: { category: armor, title: bottesgillie }
+  latus_bunker_key: { category: key, title: Keybunkerlatus }
+  factory_key: { category: key, title: Keyusine }
+  water_plant_key: { category: key, title: Keystationtraitement }
+  warehouse_key: { category: key, title: Keyentrepot }
+  hangar_key: { category: key, title: Keyhangar }
+  power_plant_key: { category: key, title: Keycentrale }
+  ship_hold_key: { category: key, title: Keysoute }
+  crypt_key: { category: key, title: Keycrypte }
+  oil_station_key: { category: key, title: Keystationpetroliere }
+  laboratory_key: { category: key, title: Keylaboratoire }
+  tongue_piece: { category: trophy, title: boutlangue }
+  mycelian_heart: { category: trophy, title: coeurmycelien }
+  growth: { category: trophy, title: excroissance }
+  keratin_piece: { category: trophy, title: morceaukeratine }
+  torn_eye: { category: trophy, title: oeilarrache }
+  toxic_secretion: { category: trophy, title: secretiontoxique }
+  abyss_eye: { category: trophy, title: oeilabysses }
+
+magazines:
+  magazine_colt_1911: { category: ammunition, title: Colt1911 }
+  magazine_walther_ppk: { category: ammunition, title: WaltherPPK }
+  magazine_glock_17: { category: ammunition, title: Glock17 }
+  magazine_fn_five_seven: { category: ammunition, title: FNFiveSeveN }
+  magazine_hk_usp: { category: ammunition, title: HKUSP }
+  magazine_beretta: { category: ammunition, title: Beretta }
+  magazine_cz75a: { category: ammunition, title: CZ75a }
+  magazine_cz52: { category: ammunition, title: CZ52 }
+  magazine_makarov: { category: ammunition, title: Makarov }
+  magazine_desert_eagle: { category: ammunition, title: IMIDesertEagle }
+  magazine_kriss_vector: { category: ammunition, title: KrissVector }
+  magazine_fn_p90: { category: ammunition, title: FNP90 }
+  magazine_uzi: { category: ammunition, title: Uzi }
+  magazine_mac10: { category: ammunition, title: MAC10 }
+  magazine_tec9: { category: ammunition, title: TEC9 }
+  magazine_mp9: { category: ammunition, title: MP9 }
+  magazine_thompson: { category: ammunition, title: Thompson }
+  magazine_vityaz_sn: { category: ammunition, title: VityazSN }
+  magazine_hk_mp5: { category: ammunition, title: HKMP5 }
+  magazine_hk_mp7: { category: ammunition, title: HKMP7 }
+  magazine_ump45: { category: ammunition, title: UMP45 }
+  magazine_pp2000: { category: ammunition, title: PP2000 }
+  magazine_mp40: { category: ammunition, title: MP40 }
+  magazine_kp31_suomi: { category: ammunition, title: KP31Suomi }
+  magazine_svd_dragunov: { category: ammunition, title: SVDDragunov }
+  magazine_l96a1: { category: ammunition, title: L96A1 }
+  magazine_cheytac_m200: { category: ammunition, title: CheyTacM200 }
+  magazine_barrett_m107: { category: ammunition, title: BarrettM107 }
+  ammo_762x54_clip: { category: ammunition, title: StripperClip762x54 }
+  magazine_famas: { category: ammunition, title: Famas }
+  magazine_fn_fal: { category: ammunition, title: FNFAL }
+  magazine_m16: { category: ammunition, title: M16 }
+  magazine_l86a2: { category: ammunition, title: L86A2 }
+  magazine_fn_scar_h: { category: ammunition, title: FNSCARH }
+  magazine_tar21: { category: ammunition, title: TAR21 }
+  magazine_asval: { category: ammunition, title: ASVAL }
+  magazine_steyr_aug: { category: ammunition, title: SteyrAUG }
+  magazine_ak: { category: ammunition, title: AK }
+  magazine_ak74: { category: ammunition, title: AK74 }
+  magazine_iwi_ace_53: { category: ammunition, title: IWIACE53 }
+  magazine_g36c: { category: ammunition, title: G36C }
+  magazine_hk416: { category: ammunition, title: HK416 }
+  magazine_m14: { category: ammunition, title: M14 }
+  magazine_m60: { category: ammunition, title: M60 }
+  magazine_m249: { category: ammunition, title: M249 }
+  magazine_mk48: { category: ammunition, title: MK48 }
+  magazine_m134_minigun: { category: ammunition, title: M134Minigun }
+  magazine_aa12: { category: ammunition, title: AA12 }
+  gas_bottle: { category: ammunition, title: M2LanceFlammes }
+
+bullets:
+  ammo_357_magnum: { category: ammunition, title: 357magnum }
+  ammo_44_magnum: { category: ammunition, title: 44Magnum }
+  ammo_762x51_nato: { category: ammunition, title: 76251mmNATO }
+  ammo_792x57: { category: ammunition, title: Cartouche792x57 }
+  ammo_12_gauge: { category: ammunition, title: CartoucheCal12 }
+  crossbow_bolt: { category: ammunition, title: Carreau }
+  rocket: { category: ammunition, title: Roquette }
+  grenade_40mm_explosive: { category: ammunition, title: Grenade40mm_Explosive }
+  grenade_40mm_corrosive: { category: ammunition, title: Grenade40mm_Corrosive }
+  grenade_40mm_incendiary: { category: ammunition, title: Grenade40mm_Incendiaire }
+
+# The attachments of WeaponMechanicsPlus.
+attachments:
+  silencer_revolver: { category: attachment, title: Silencieux_Revolver }
+  silencer_smg: { category: attachment, title: Silencieux_SMG }
+  silencer_assault_rifle: { category: attachment, title: Silencieux_Fusil_Assaut }
+  silencer_shotgun: { category: attachment, title: Silencieux_Fusil_Pompe }
+  silencer_sniper_rifle: { category: attachment, title: Silencieux_Fusil_Precision }
+  silencer_machine_gun: { category: attachment, title: Silencieux_Mitrailleuse }
+  extended_magazine_revolver: { category: attachment, title: Chargeur_Haute_Capacite_Revolver }
+  tactical_grip: { category: attachment, title: Poignee_Tactique }
+  recoil_spring_assault_rifle: { category: attachment, title: Ressort_de_rappel_renforce_fusil_assaut }
+  recoil_spring_smg: { category: attachment, title: Ressort_de_rappel_renforce_SMG }
+  extended_magazine_machine_gun: { category: attachment, title: Chargeur_Haute_Capacite_Mitrailleuse }
+  extended_magazine_assault_rifle: { category: attachment, title: Chargeur_Haute_Capacite_Fusil_Assaut }
+  fire_regulator: { category: attachment, title: Regulateur }
+  scope: { category: attachment, title: Lunette_de_visee }
+  magwell_pistol: { category: attachment, title: Magwell_Tactique_Pistolet }
+  magwell_smg: { category: attachment, title: Magwell_Tactique_SMG }
+  magwell_assault_rifle: { category: attachment, title: Magwell_Tactique_Fusil_Assaut }
+  magwell_sniper_rifle: { category: attachment, title: Magwell_Tactique_Fusil_Precision }
+  magwell_machine_gun: { category: attachment, title: Magwell_Tactique_Mitrailleuse }
+  crossbow_pulley: { category: attachment, title: Poulie_arbalete }
+  crossbow_adapter: { category: attachment, title: Adaptateur_Arbalete }

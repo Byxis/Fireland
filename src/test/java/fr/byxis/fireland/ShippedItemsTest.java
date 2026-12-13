@@ -1,0 +1,91 @@
+package fr.byxis.fireland;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import fr.byxis.fireland.core.item.CustomItem;
+import fr.byxis.fireland.core.item.ItemCategory;
+import fr.byxis.fireland.core.item.ItemFile;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import net.kyori.adventure.text.TranslatableComponent;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockbukkit.mockbukkit.MockBukkit;
+
+class ShippedItemsTest
+{
+    private static final String PLAN = "plan_";
+    private static final Path LANGUAGES = Path.of("resource-pack", "assets", "fireland", "lang");
+
+    @TempDir
+    private Path m_folder;
+    private ItemFile m_items;
+
+    @BeforeEach
+    void setUp()
+    {
+        MockBukkit.mock();
+        m_items = ItemFile.load(m_folder, getClass().getClassLoader());
+    }
+
+    @AfterEach
+    void tearDown()
+    {
+        MockBukkit.unmock();
+    }
+
+    private static Map<String, String> translations(String _language) throws IOException
+    {
+        return new Gson().fromJson(Files.readString(LANGUAGES.resolve(_language + ".json")),
+                new TypeToken<Map<String, String>>() { }.getType());
+    }
+
+    @Test
+    void hasItemsOfEveryCategory()
+    {
+        for (ItemCategory category : ItemCategory.values())
+        {
+            assertTrue(m_items.categories().containsValue(category), category.name());
+        }
+    }
+
+    @Test
+    void everyPlanMakesAnItem()
+    {
+        Map<String, ItemCategory> categories = m_items.categories();
+
+        List<String> orphans = categories.keySet().stream()
+                .filter(id -> categories.get(id) == ItemCategory.PLAN)
+                .filter(id -> !id.startsWith(PLAN) || !categories.containsKey(id.substring(PLAN.length())))
+                .toList();
+
+        assertEquals(List.of(), orphans);
+    }
+
+    @Test
+    void theResourcePackHasTheSameNamesAsTheFile() throws IOException
+    {
+        Map<String, String> texts = translations("fr_fr");
+
+        for (CustomItem item : m_items.customItems().values())
+        {
+            TranslatableComponent name = assertInstanceOf(TranslatableComponent.class, item.name());
+            assertEquals(name.fallback(), texts.get(name.key()), name.key());
+        }
+    }
+
+    @Test
+    void theResourcePackHasTheSameTextsInEveryLanguage() throws IOException
+    {
+        assertEquals(translations("fr_fr").keySet(), translations("en_us").keySet());
+    }
+}

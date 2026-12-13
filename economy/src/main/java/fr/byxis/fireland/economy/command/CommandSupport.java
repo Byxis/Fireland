@@ -1,0 +1,157 @@
+package fr.byxis.fireland.economy.command;
+
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import fr.byxis.fireland.core.message.Messages;
+import fr.byxis.fireland.core.player.KnownPlayer;
+import fr.byxis.fireland.core.player.PlayerDirectory;
+import fr.byxis.fireland.economy.EconomyMessage;
+import fr.byxis.fireland.economy.EconomyPermission;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * What every command of this module needs: the texts, the permissions and the names of the players.
+ */
+public class CommandSupport
+{
+    private static final String PLAYER = "player";
+
+    private final Messages m_messages;
+    private final PlayerDirectory m_players;
+
+    /**
+     * Create the support.
+     *
+     * @param _messages the texts
+     * @param _players  every known player
+     */
+    public CommandSupport(Messages _messages, PlayerDirectory _players)
+    {
+        this.m_messages = _messages;
+        this.m_players = _players;
+    }
+
+    /**
+     * Get the texts.
+     *
+     * @return the texts
+     */
+    public Messages messages()
+    {
+        return m_messages;
+    }
+
+    /**
+     * Allow a command only with one of some permissions.
+     *
+     * @param _permissions the permissions
+     * @return the condition
+     */
+    public static Predicate<CommandSourceStack> requires(EconomyPermission... _permissions)
+    {
+        return source ->
+        {
+            for (EconomyPermission permission : _permissions)
+            {
+                if (permission.isGivenTo(source.getSender()))
+                {
+                    return true;
+                }
+            }
+            return false;
+        };
+    }
+
+    /**
+     * Create the argument that names a player. It suggests the connected ones.
+     *
+     * @return the argument
+     */
+    public static RequiredArgumentBuilder<CommandSourceStack, String> playerArgument()
+    {
+        return Commands.argument(PLAYER, StringArgumentType.word()).suggests((context, builder) ->
+        {
+            Bukkit.getOnlinePlayers().stream().map(Player::getName)
+                    .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(builder.getRemainingLowerCase()))
+                    .forEach(builder::suggest);
+            return builder.buildFuture();
+        });
+    }
+
+    /**
+     * Find the named player, connected or not, or tell the sender that nobody has this name.
+     *
+     * @param _context the typed command
+     * @return the player
+     */
+    public Optional<KnownPlayer> findKnown(CommandContext<CommandSourceStack> _context)
+    {
+        String name = StringArgumentType.getString(_context, PLAYER);
+        Optional<KnownPlayer> player = m_players.findByName(name);
+        if (player.isEmpty())
+        {
+            m_messages.error(_context.getSource().getSender(), EconomyMessage.UNKNOWN_PLAYER,
+                    Placeholder.unparsed(PLAYER, name));
+        }
+        return player;
+    }
+
+    /**
+     * Find the named player, or tell the sender that this player is not connected.
+     *
+     * @param _context the typed command
+     * @return the player
+     */
+    public Optional<Player> findConnected(CommandContext<CommandSourceStack> _context)
+    {
+        String name = StringArgumentType.getString(_context, PLAYER);
+        Optional<Player> player = Optional.ofNullable(Bukkit.getPlayerExact(name));
+        if (player.isEmpty())
+        {
+            m_messages.error(_context.getSource().getSender(), EconomyMessage.NOT_CONNECTED,
+                    Placeholder.unparsed(PLAYER, name));
+        }
+        return player;
+    }
+
+    /**
+     * Do something for the player who typed the command, or tell the console that it cannot use it.
+     *
+     * @param _context the typed command
+     * @param _action  what to do
+     */
+    public void runForPlayer(CommandContext<CommandSourceStack> _context, Consumer<Player> _action)
+    {
+        if (_context.getSource().getSender() instanceof Player player)
+        {
+            _action.accept(player);
+        }
+        else
+        {
+            m_messages.error(_context.getSource().getSender(), EconomyMessage.PLAYERS_ONLY);
+        }
+    }
+
+    /**
+     * Get who signs a change.
+     *
+     * @param _sender who typed the command
+     * @return the player, or null for the console
+     */
+    public static @Nullable UUID author(CommandSender _sender)
+    {
+        return _sender instanceof Player player ? player.getUniqueId() : null;
+    }
+}

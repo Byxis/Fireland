@@ -10,6 +10,8 @@ depend:
   - WorldGuard
 softdepend:
   - PhatLoots
+  - WeaponMechanics
+  - WeaponMechanicsPlus
 commands:
   fireland:
     description: Permet de gerer le plugin

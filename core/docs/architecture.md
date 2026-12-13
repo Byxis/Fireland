@@ -12,8 +12,10 @@ flowchart TD
         session["<b>session</b><br/>[Component: Java]<br/>Data of the connected players"]:::inside
         rights["<b>permission</b> and <b>event</b><br/>[Component: Paper API]<br/>Declared permissions, announced facts"]:::inside
         player["<b>player</b><br/>[Component: Java]<br/>Every player who joined once"]:::inside
+        item["<b>item</b><br/>[Component: Java]<br/>Every item, by its identifier"]:::inside
         persistence["<b>persistence</b><br/>[Component: HikariCP]<br/>Connection pool and SQL scripts"]:::inside
     end
+    mechanics["<b>WeaponMechanics</b><br/>[External system]<br/>Weapons, remedies, armor"]:::outside
     paper["<b>Paper</b><br/>[External system]<br/>Minecraft server"]:::outside
     database[("<b>MariaDB</b><br/>[External system]<br/>players, items, schema_migrations")]:::outside
 
@@ -23,12 +25,14 @@ flowchart TD
     modules -- Build menus --> menu
     modules -- Keep player data --> session
     modules -- Declare and announce --> rights
+    modules -- Create and recognize items --> item
     modules -- Read and write --> persistence
     command -- Registers --> paper
     player -- Uses --> persistence
     menu -- Uses --> message
     session -- Uses --> message
     rights -- Registers --> paper
+    item -- Creates with --> mechanics
     persistence -- JDBC --> database
 
     classDef inside fill:#1168bd,stroke:#0b4884,color:#fff

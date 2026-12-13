@@ -1,14 +1,9 @@
 package fr.byxis.fireland.core.message;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
+import fr.byxis.fireland.core.config.ConfigurationFile;
 import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.Map;
-import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 /**
@@ -36,48 +31,9 @@ public class Translations
         Map<Language, YamlConfiguration> texts = new EnumMap<>(Language.class);
         for (Language language : Language.values())
         {
-            texts.put(language, loadLanguage(_folder.resolve(language.fileName()), _resources));
+            texts.put(language, ConfigurationFile.load(_folder, language.fileName(), _resources));
         }
         return new Translations(texts);
-    }
-
-    private static YamlConfiguration loadLanguage(Path _file, ClassLoader _resources)
-    {
-        String name = _file.getFileName().toString();
-        try (InputStream stream = _resources.getResourceAsStream(name))
-        {
-            if (stream == null)
-            {
-                throw new IllegalStateException("The plugin does not contain " + name);
-            }
-            byte[] shipped = stream.readAllBytes();
-            if (Files.notExists(_file))
-            {
-                Files.createDirectories(_file.getParent());
-                Files.write(_file, shipped);
-            }
-            YamlConfiguration texts = parse(Files.readString(_file), name);
-            texts.setDefaults(parse(new String(shipped, StandardCharsets.UTF_8), name));
-            return texts;
-        }
-        catch (IOException e)
-        {
-            throw new UncheckedIOException("Could not read " + name, e);
-        }
-    }
-
-    private static YamlConfiguration parse(String _content, String _name)
-    {
-        YamlConfiguration texts = new YamlConfiguration();
-        try
-        {
-            texts.loadFromString(_content);
-        }
-        catch (InvalidConfigurationException e)
-        {
-            throw new IllegalStateException(_name + " is not valid YAML", e);
-        }
-        return texts;
     }
 
     /**

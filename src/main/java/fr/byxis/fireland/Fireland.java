@@ -38,7 +38,6 @@ import fr.byxis.player.booster.BoosterManager;
 import fr.byxis.player.discretion.*;
 import fr.byxis.player.intendant.IntendantCommand;
 import fr.byxis.player.intendant.Manager;
-import fr.byxis.player.items.CustomStackSizeManager;
 import fr.byxis.player.items.infection.Mask;
 import fr.byxis.player.items.morphine.FallDamage;
 import fr.byxis.player.items.water.Thirst;
@@ -193,8 +192,6 @@ public class Fireland extends JavaPlugin
 
         final Thirst thirst = null;
         ambientSoundClass = new AmbientSound(this);
-
-        changeItemsStackSize();
 
         enableCommand();
         enableEvent();
@@ -499,18 +496,6 @@ public class Fireland extends JavaPlugin
      * ent.setVelocity(loc.subtract(ent.getLocation()).toVector()); }
      */
 
-    private void changeItemsStackSize()
-    {
-        CustomStackSizeManager customStackSizeManager = new CustomStackSizeManager();
-        customStackSizeManager.changeMaterialStack(Material.WHEAT_SEEDS, 4);
-        customStackSizeManager.changeMaterialStack(Material.ECHO_SHARD, 1);
-        customStackSizeManager.changeMaterialStack(Material.IRON_NUGGET, 32);
-        customStackSizeManager.changeMaterialStack(Material.LEATHER, 1);
-        customStackSizeManager.changeMaterialStack(Material.POTION, 2);
-        customStackSizeManager.changeMaterialStack(Material.END_ROD, 1);
-        customStackSizeManager.changeMaterialStack(Material.RABBIT_HIDE, 1);
-    }
-
     public void dateListener()
     {
         Date now = new Date();
@@ -569,12 +554,6 @@ public class Fireland extends JavaPlugin
         cfgm = new ConfigManager();
         cfgm.setup();
     }
-
-    /*
-     * public void modifyStackSize(Material mat, int size) { try { Field f =
-     * Itr.class.getDeclaredField("OverStackSize"); f.setAccessible(true);
-     * f.setInt(mat, size); } catch (Exception e) { e.printStackTrace(); } }
-     */
 
     /*
      * public WorldGuardPlugin getWorldGuard() { Plugin plugin =

@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import net.milkbowl.vault.economy.Economy;
 import org.junit.jupiter.api.AfterEach;
@@ -48,12 +49,13 @@ class EconomyModuleTest
 
     private void waitForBalance(UUID _player, int _balance) throws InterruptedException
     {
-        for (int i = 0; i < MAXIMUM_TICKS && m_module.tokens().balance(_player) != _balance; i++)
+        Optional<Integer> expected = Optional.of(_balance);
+        for (int i = 0; i < MAXIMUM_TICKS && !m_module.tokens().balance(_player).equals(expected); i++)
         {
             m_server.get().getScheduler().performOneTick();
             Thread.sleep(10);
         }
-        assertEquals(_balance, m_module.tokens().balance(_player));
+        assertEquals(expected, m_module.tokens().balance(_player));
     }
 
     @Test

@@ -14,6 +14,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.AfterEach;
@@ -164,22 +165,37 @@ class TokensTest
     }
 
     @Test
+    void doesNotKnowTheBalanceUntilTheDatabaseAnswers() throws SQLException
+    {
+        m_repository.apply(new TokenChange(ANNA, 8, Reason.QUEST, "", null, null));
+        m_database.hide("economy_tokens");
+        m_tokens.connect(ANNA);
+        runBackground();
+        assertEquals(Optional.empty(), m_tokens.balance(ANNA));
+
+        m_database.show("economy_tokens");
+        m_tokens.retryReads();
+        runBackground();
+        assertEquals(Optional.of(8), m_tokens.balance(ANNA));
+    }
+
+    @Test
     void remembersTheBalanceOfTheConnectedPlayers()
     {
         m_repository.apply(new TokenChange(ANNA, 8, Reason.QUEST, "", null, null));
         m_tokens.connect(ANNA);
-        assertEquals(0, m_tokens.balance(ANNA));
+        assertEquals(Optional.empty(), m_tokens.balance(ANNA));
         runBackground();
-        assertEquals(8, m_tokens.balance(ANNA));
+        assertEquals(Optional.of(8), m_tokens.balance(ANNA));
 
         m_tokens.give(ANNA, 2, Reason.QUEST, "");
         runBackground();
-        assertEquals(10, m_tokens.balance(ANNA));
+        assertEquals(Optional.of(10), m_tokens.balance(ANNA));
 
         m_tokens.disconnect(ANNA);
         m_tokens.give(ANNA, 2, Reason.QUEST, "");
         runBackground();
-        assertEquals(0, m_tokens.balance(ANNA));
+        assertEquals(Optional.empty(), m_tokens.balance(ANNA));
     }
 
     @Test

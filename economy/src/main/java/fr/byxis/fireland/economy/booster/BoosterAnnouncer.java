@@ -1,5 +1,7 @@
 package fr.byxis.fireland.economy.booster;
 
+import static fr.byxis.fireland.common.message.Placeholders.number;
+
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.player.KnownPlayer;
 import fr.byxis.fireland.core.player.PlayerDirectory;
@@ -44,8 +46,8 @@ public class BoosterAnnouncer implements Listener
         Booster booster = _event.getBooster();
         m_messages.info(Audience.audience(Bukkit.getOnlinePlayers()), EconomyMessage.BOOSTER_STARTED,
                 Placeholder.unparsed("player", name(booster)),
-                Placeholder.unparsed("level", String.valueOf(booster.level().number())),
-                Placeholder.unparsed("hours", String.valueOf(booster.hours())));
+                number("level", booster.level().number()),
+                number("hours", booster.hours()));
         Bukkit.getOnlinePlayers().forEach(player ->
                 player.playSound(player.getLocation(), SOUND, SoundCategory.AMBIENT, 1, 1));
     }

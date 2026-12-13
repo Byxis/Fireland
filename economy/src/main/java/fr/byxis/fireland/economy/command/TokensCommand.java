@@ -1,5 +1,7 @@
 package fr.byxis.fireland.economy.command;
 
+import static fr.byxis.fireland.common.message.Placeholders.number;
+
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -73,8 +75,9 @@ public class TokensCommand implements CommandProvider
 
     private int showBalance(CommandContext<CommandSourceStack> _context)
     {
-        m_support.runForPlayer(_context, player -> m_support.messages().info(player, EconomyMessage.TOKENS_BALANCE,
-                Placeholder.unparsed(AMOUNT, String.valueOf(m_tokens.balance(player.getUniqueId())))));
+        m_support.runForPlayer(_context, player -> m_tokens.balance(player.getUniqueId()).ifPresentOrElse(
+                balance -> m_support.messages().info(player, EconomyMessage.TOKENS_BALANCE, number(AMOUNT, balance)),
+                () -> m_support.messages().error(player, EconomyMessage.TOKENS_UNAVAILABLE)));
         return Command.SINGLE_SUCCESS;
     }
 
@@ -119,8 +122,8 @@ public class TokensCommand implements CommandProvider
         {
             case PaymentResult.Paid paid -> m_support.messages().success(_sender, EconomyMessage.TOKENS_CHANGED,
                     Placeholder.unparsed("player", _player.name()),
-                    Placeholder.unparsed(AMOUNT, String.valueOf(paid.invoice().balanceAfter())),
-                    Placeholder.unparsed("number", String.valueOf(paid.invoice().number())));
+                    number(AMOUNT, paid.invoice().balanceAfter()),
+                    number("number", paid.invoice().number()));
             case PaymentResult.Refused.NOT_ENOUGH -> m_support.messages().error(_sender, EconomyMessage.TOKENS_CONFIRM,
                     Placeholder.unparsed("player", _player.name()),
                     Placeholder.unparsed("command", _confirmation),

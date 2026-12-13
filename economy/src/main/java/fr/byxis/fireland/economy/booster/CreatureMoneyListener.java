@@ -1,12 +1,13 @@
 package fr.byxis.fireland.economy.booster;
 
+import static fr.byxis.fireland.common.message.Placeholders.number;
+
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.economy.EconomyMessage;
 import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.economy.wallet.Wallet;
 import java.math.BigDecimal;
 import java.util.random.RandomGenerator;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -60,7 +61,7 @@ public class CreatureMoneyListener implements Listener
                 int amount = 1 + m_random.nextInt(booster.level().maximumCreatureMoney());
                 m_wallet.give(killer, BigDecimal.valueOf(amount), Reason.BOOSTER);
                 m_messages.info(killer, EconomyMessage.BOOSTER_CREATURE,
-                        Placeholder.unparsed("amount", String.valueOf(amount)));
+                        number("amount", amount));
             }
         });
     }

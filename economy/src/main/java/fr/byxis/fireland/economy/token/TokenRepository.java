@@ -1,8 +1,8 @@
 package fr.byxis.fireland.economy.token;
 
 import fr.byxis.fireland.core.persistence.Database;
+import fr.byxis.fireland.core.persistence.Sql;
 import fr.byxis.fireland.economy.Reason;
-import fr.byxis.fireland.economy.persistence.Sql;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;

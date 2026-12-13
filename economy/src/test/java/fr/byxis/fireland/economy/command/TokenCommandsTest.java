@@ -52,7 +52,7 @@ class TokenCommandsTest
 
     private int balance()
     {
-        return m_server.tokens().balance(m_player.getUniqueId());
+        return m_server.tokens().balance(m_player.getUniqueId()).orElseThrow();
     }
 
     @Test

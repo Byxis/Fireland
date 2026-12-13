@@ -19,6 +19,7 @@ import fr.byxis.fireland.economy.token.TokenCashier;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
 import org.bukkit.event.inventory.ClickType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -99,7 +100,7 @@ class BoosterCommandTest
 
         EconomyServer.click(m_player, LEVEL_ONE_ONE_HOUR, ClickType.LEFT);
         assertEquals(List.of("tokens.paid", "booster.bought"), EconomyServer.read(m_player));
-        assertEquals(150, m_server.tokens().balance(m_player.getUniqueId()));
+        assertEquals(Optional.of(150), m_server.tokens().balance(m_player.getUniqueId()));
         EconomyServer.click(m_player, LEVEL_ONE_ONE_HOUR, ClickType.LEFT);
         assertEquals(List.of("tokens.paid", "booster.queued"), EconomyServer.read(m_player));
         assertEquals(1, m_boosters.waiting().size());
@@ -118,7 +119,7 @@ class BoosterCommandTest
         assertEquals(1, m_boosters.waiting().size());
         EconomyServer.click(m_player, FIRST_WAITING, ClickType.SHIFT_LEFT);
         assertEquals(List.of("booster.cancelled"), EconomyServer.read(m_player));
-        assertEquals(100, m_server.tokens().balance(m_player.getUniqueId()));
+        assertEquals(Optional.of(100), m_server.tokens().balance(m_player.getUniqueId()));
         assertEquals(List.of(), EconomyServer.icon(m_player, FIRST_WAITING));
     }
 
@@ -134,7 +135,7 @@ class BoosterCommandTest
 
         EconomyServer.click(m_player, FIRST_WAITING, ClickType.SHIFT_LEFT);
         assertEquals(List.of("booster.too-late"), EconomyServer.read(m_player));
-        assertEquals(0, m_server.tokens().balance(m_player.getUniqueId()));
+        assertEquals(Optional.of(0), m_server.tokens().balance(m_player.getUniqueId()));
     }
 
     @Test
@@ -145,7 +146,7 @@ class BoosterCommandTest
         m_server.database().hide("economy_boosters");
         EconomyServer.click(m_player, LEVEL_ONE_ONE_HOUR, ClickType.LEFT);
         assertEquals(List.of("tokens.paid", "booster.refunded"), EconomyServer.read(m_player));
-        assertEquals(100, m_server.tokens().balance(m_player.getUniqueId()));
+        assertEquals(Optional.of(100), m_server.tokens().balance(m_player.getUniqueId()));
     }
 
     @Test

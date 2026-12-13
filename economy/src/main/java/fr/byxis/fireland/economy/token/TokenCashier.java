@@ -1,12 +1,13 @@
 package fr.byxis.fireland.economy.token;
 
+import static fr.byxis.fireland.common.message.Placeholders.number;
+
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.economy.EconomyMessage;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
 /**
@@ -61,8 +62,8 @@ public class TokenCashier
                 if (_purchase.operation() == null)
                 {
                     m_messages.success(_player, EconomyMessage.TOKENS_PAID,
-                            Placeholder.unparsed("amount", String.valueOf(_purchase.price())),
-                            Placeholder.unparsed("number", String.valueOf(invoice.number())));
+                            number("amount", _purchase.price()),
+                            number("number", invoice.number()));
                 }
                 _deliver.accept(invoice);
             }

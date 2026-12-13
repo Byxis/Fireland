@@ -1,5 +1,7 @@
 package fr.byxis.fireland.economy.bank;
 
+import static fr.byxis.fireland.common.message.Placeholders.number;
+
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
 import fr.byxis.fireland.core.menu.MenuIcon;
@@ -101,8 +103,8 @@ public class BankInspection
         });
         menu.set(ACCOUNT_SLOT, MenuButton.decoration(MenuIcon.of(Material.GOLD_INGOT,
                 m_messages.text(_viewer, EconomyMessage.BANK_INSPECTION_ACCOUNT,
-                        Placeholder.unparsed("money", String.valueOf(_content.account().money())),
-                        Placeholder.unparsed("level", String.valueOf(_content.account().level()))))));
+                        number("money", _content.account().money()),
+                        number("level", _content.account().level())))));
         if (_page > 0)
         {
             menu.set(PREVIOUS_SLOT, pageButton(_viewer, EconomyMessage.PREVIOUS_PAGE, _content, _page - 1));

@@ -1,5 +1,7 @@
 package fr.byxis.fireland.economy.bank;
 
+import static fr.byxis.fireland.common.message.Placeholders.number;
+
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.economy.EconomyMessage;
 import java.util.HashSet;
@@ -7,7 +9,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -79,7 +80,7 @@ public class BankChests
         }
         BankChest chest = new BankChest(_player.getUniqueId(), _number, unlocked, _items,
                 m_messages.text(_player, EconomyMessage.BANK_CHEST_TITLE,
-                        Placeholder.unparsed("number", String.valueOf(_number + 1))));
+                        number("number", _number + 1)));
         _player.openInventory(chest.getInventory());
     }
 

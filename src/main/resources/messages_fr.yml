@@ -90,6 +90,7 @@ economy:
 
 tokens:
   balance: "Vos jetons : <aqua><amount></aqua> <white>⛁"
+  unavailable: "Votre solde de jetons est indisponible pour l'instant."
   paid: "Vous avez payé <aqua><amount></aqua> <white>⛁</white>. Facture n°<number>."
   not-enough: "Vous n'avez pas assez de jetons."
   changed: "<player> a maintenant <aqua><amount></aqua> <white>⛁</white>. Facture n°<number>."

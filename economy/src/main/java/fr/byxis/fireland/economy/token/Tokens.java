@@ -155,8 +155,20 @@ public class Tokens
     public void connect(UUID _player)
     {
         m_balances.put(_player, Optional.empty());
-        m_background.run(() -> m_repository.findBalance(_player), balance -> remember(_player, balance), () ->
+        readBalance(_player);
+    }
+
+    /**
+     * Read again the balances that the database did not give.
+     */
+    public void retryReads()
+    {
+        m_balances.forEach((player, balance) ->
         {
+            if (balance.isEmpty())
+            {
+                readBalance(player);
+            }
         });
     }
 
@@ -174,11 +186,11 @@ public class Tokens
      * Get the last known balance of a connected player. Use it to show it, never to accept a payment.
      *
      * @param _player the player
-     * @return the balance, zero as long as it is not known
+     * @return the balance, or empty as long as the database did not answer
      */
-    public int balance(UUID _player)
+    public Optional<Integer> balance(UUID _player)
     {
-        return m_balances.getOrDefault(_player, Optional.empty()).orElse(0);
+        return m_balances.getOrDefault(_player, Optional.empty());
     }
 
     /**
@@ -199,6 +211,12 @@ public class Tokens
             return new InvoicePage(m_repository.findBalance(_player),
                     hasNext ? invoices.subList(0, _size) : invoices, hasNext);
         }, _answer, _onFailure);
+    }
+
+    private void readBalance(UUID _player)
+    {
+        m_background.run(() -> m_repository.findBalance(_player), balance -> remember(_player, balance),
+                () -> m_logger.log(Level.WARNING, "The balance of {0} is not known yet", _player));
     }
 
     private void deliver(TokenChange _gift)

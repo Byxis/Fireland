@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -174,8 +175,8 @@ class BoostersTest
         assertFalse(m_boosters.cancel(m_ben, waiting));
         assertTrue(m_boosters.cancel(m_anna, waiting));
         assertFalse(m_boosters.cancel(m_anna, waiting));
-        assertEquals(300, m_server.tokens().balance(m_anna));
-        assertEquals(0, m_server.tokens().balance(m_ben));
+        assertEquals(Optional.of(300), m_server.tokens().balance(m_anna));
+        assertEquals(Optional.of(0), m_server.tokens().balance(m_ben));
         m_boosters = restart();
         assertEquals(List.of(), waiting());
     }
@@ -186,7 +187,7 @@ class BoostersTest
         add(m_ben, ONE, 1);
         add(m_anna, ONE, 3);
         assertTrue(m_boosters.cancel(m_anna, m_boosters.waiting().getFirst().id()));
-        assertEquals(0, m_server.tokens().balance(m_anna));
+        assertEquals(Optional.of(0), m_server.tokens().balance(m_anna));
     }
 
     @Test
@@ -206,7 +207,7 @@ class BoostersTest
         buy(m_anna, ONE, 1);
         assertEquals(List.of("failed"), m_failures);
         assertEquals("none", active());
-        assertEquals(100, m_server.tokens().balance(m_anna));
+        assertEquals(Optional.of(100), m_server.tokens().balance(m_anna));
     }
 
     @Test
@@ -216,6 +217,7 @@ class BoostersTest
         m_server.database().hide("economy_boosters");
         wait(1);
         assertEquals("none", active());
+        assertEquals(1, m_boosters.countUnsaved());
         m_server.database().show("economy_boosters");
         m_boosters.retrySaves();
         m_boosters = restart();

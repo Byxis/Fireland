@@ -16,6 +16,8 @@ public enum EconomyMessage implements MessageKey
 
     /** The tokens of the player. */
     TOKENS_BALANCE("tokens.balance"),
+    /** The tokens of the player could not be read. */
+    TOKENS_UNAVAILABLE("tokens.unavailable"),
     /** A payment is done. */
     TOKENS_PAID("tokens.paid"),
     /** The price is too high. */

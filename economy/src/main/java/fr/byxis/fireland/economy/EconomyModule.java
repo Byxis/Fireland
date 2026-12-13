@@ -168,10 +168,11 @@ public class EconomyModule
         m_bankChests.closeAll();
         retry();
         m_worker.close();
-        if (m_tokens.waitingGifts() > 0 || m_bankItems.countUnsaved() > 0)
+        if (m_tokens.waitingGifts() + m_bankItems.countUnsaved() + m_boosters.countUnsaved() > 0)
         {
-            m_logger.log(Level.SEVERE, "{0} gifts and {1} bank chests are lost, the gifts are in this log",
-                    new Object[] {m_tokens.waitingGifts(), m_bankItems.countUnsaved()});
+            m_logger.log(Level.SEVERE, "{0} gifts, {1} bank chests and {2} changes of boosters are lost. The gifts and"
+                    + " the boosters are in this log", new Object[] {m_tokens.waitingGifts(),
+                    m_bankItems.countUnsaved(), m_boosters.countUnsaved()});
         }
     }
 
@@ -272,6 +273,7 @@ public class EconomyModule
     private void retry()
     {
         m_tokens.retryGifts();
+        m_tokens.retryReads();
         m_bankItems.retrySaves();
         m_boosters.retrySaves();
     }

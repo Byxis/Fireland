@@ -1,8 +1,8 @@
 package fr.byxis.fireland.economy.bank;
 
 import fr.byxis.fireland.core.persistence.Database;
+import fr.byxis.fireland.core.persistence.Sql;
 import fr.byxis.fireland.core.session.PlayerDataRepository;
-import fr.byxis.fireland.economy.persistence.Sql;
 import java.util.UUID;
 
 /**

@@ -1,5 +1,7 @@
 package fr.byxis.fireland.economy.command;
 
+import static fr.byxis.fireland.common.message.Placeholders.number;
+
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -124,8 +126,8 @@ public class BankCommand implements CommandProvider
                 new Object[] {sender.getName(), _name, _player.getName(), before, after});
         m_support.messages().success(sender, EconomyMessage.BANK_CHANGED,
                 Placeholder.unparsed("player", _player.getName()),
-                Placeholder.unparsed("money", String.valueOf(after.money())),
-                Placeholder.unparsed("level", String.valueOf(after.level())));
+                number("money", after.money()),
+                number("level", after.level()));
     }
 
     /**

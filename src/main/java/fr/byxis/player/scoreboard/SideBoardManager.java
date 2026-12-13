@@ -93,7 +93,7 @@ public class SideBoardManager
     private String getMoneyText(Player p)
     {
         return "§8Monnaie : §6" + Math.round(Fireland.getEconomy().wallet().balance(p).doubleValue()) + "$§r" + "  §8| §b"
-                + Fireland.getEconomy().tokens().balance(p.getUniqueId()) + "§r⛁";
+                + Fireland.getEconomy().tokens().balance(p.getUniqueId()).map(String::valueOf).orElse("?") + "§r⛁";
     }
 
     private String getBankText(Player p)

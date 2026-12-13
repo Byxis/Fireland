@@ -1,5 +1,7 @@
 package fr.byxis.fireland.economy.booster;
 
+import static fr.byxis.fireland.common.message.Placeholders.number;
+
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
 import fr.byxis.fireland.core.menu.MenuClick;
@@ -128,8 +130,9 @@ public class BoosterMenu
             _menu.set(ACTIVE_SLOT + 1 + i, waitingButton(_player, waiting.get(i), _refresh));
         }
         _menu.set(TOKENS_SLOT, MenuButton.decoration(MenuIcon.of(Material.SUNFLOWER,
-                text(_player, EconomyMessage.TOKENS_BALANCE,
-                        number("amount", m_tokens.balance(_player.getUniqueId()))))));
+                m_tokens.balance(_player.getUniqueId())
+                        .map(balance -> text(_player, EconomyMessage.TOKENS_BALANCE, number("amount", balance)))
+                        .orElseGet(() -> text(_player, EconomyMessage.TOKENS_UNAVAILABLE)))));
     }
 
     private MenuButton waitingButton(Player _player, Booster _booster, Runnable _refresh)
@@ -188,8 +191,8 @@ public class BoosterMenu
     {
         Duration remaining = Duration.between(m_clock.instant(), _booster.endsAt());
         return TagResolver.resolver(
-                Placeholder.unparsed("hours", String.valueOf(Math.max(0, remaining.toHours()))),
-                Placeholder.unparsed("minutes", String.valueOf(Math.max(0, remaining.toMinutesPart()))));
+                number("hours", Math.max(0, remaining.toHours())),
+                number("minutes", Math.max(0, remaining.toMinutesPart())));
     }
 
     private TagResolver name(Booster _booster)
@@ -201,10 +204,5 @@ public class BoosterMenu
     private Component text(Player _player, MessageKey _key, TagResolver... _values)
     {
         return m_messages.text(_player, _key, _values);
-    }
-
-    private static TagResolver number(String _name, int _value)
-    {
-        return Placeholder.unparsed(_name, String.valueOf(_value));
     }
 }

@@ -188,6 +188,16 @@ public class Boosters
         List.copyOf(m_unsaved.values()).forEach(this::write);
     }
 
+    /**
+     * Count the changes that the database refused.
+     *
+     * @return the number of boosters that wait to be saved
+     */
+    public int countUnsaved()
+    {
+        return m_unsaved.size();
+    }
+
     private void end(Booster _booster)
     {
         Booster ended = _booster.withState(Booster.State.ENDED);

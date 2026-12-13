@@ -1,7 +1,7 @@
 package fr.byxis.fireland.economy.booster;
 
 import fr.byxis.fireland.core.persistence.Database;
-import fr.byxis.fireland.economy.persistence.Sql;
+import fr.byxis.fireland.core.persistence.Sql;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;

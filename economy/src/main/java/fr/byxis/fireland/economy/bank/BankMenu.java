@@ -1,5 +1,7 @@
 package fr.byxis.fireland.economy.bank;
 
+import static fr.byxis.fireland.common.message.Placeholders.number;
+
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
 import fr.byxis.fireland.core.menu.MenuClick;
@@ -9,7 +11,6 @@ import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.economy.EconomyMessage;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Material;
 import org.bukkit.SoundCategory;
@@ -146,11 +147,6 @@ public class BankMenu
     private Component text(Player _player, MessageKey _key, TagResolver... _values)
     {
         return m_messages.text(_player, _key, _values);
-    }
-
-    private static TagResolver number(String _name, int _value)
-    {
-        return Placeholder.unparsed(_name, String.valueOf(_value));
     }
 
     private static void play(Player _player, String _sound)

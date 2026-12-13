@@ -1,7 +1,7 @@
 package fr.byxis.fireland.economy.bank;
 
 import fr.byxis.fireland.core.persistence.Database;
-import fr.byxis.fireland.economy.persistence.Sql;
+import fr.byxis.fireland.core.persistence.Sql;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;

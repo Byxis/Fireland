@@ -90,6 +90,7 @@ economy:
 
 tokens:
   balance: "Your tokens: <aqua><amount></aqua> <white>⛁"
+  unavailable: "Your balance of tokens is not available for now."
   paid: "You paid <aqua><amount></aqua> <white>⛁</white>. Invoice <number>."
   not-enough: "You do not have enough tokens."
   changed: "<player> now has <aqua><amount></aqua> <white>⛁</white>. Invoice <number>."

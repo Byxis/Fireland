@@ -1,7 +1,5 @@
-package fr.byxis.fireland.economy.persistence;
+package fr.byxis.fireland.core.persistence;
 
-import fr.byxis.fireland.core.persistence.Database;
-import fr.byxis.fireland.core.persistence.RepositoryException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -15,7 +13,7 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What the repositories of this module share: transactions, parameters and dates. Dates are stored in UTC.
+ * What the repositories of every module share: transactions, parameters and dates. Dates are stored in UTC.
  */
 public final class Sql
 {

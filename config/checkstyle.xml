@@ -6,6 +6,11 @@
 <module name="Checker">
     <property name="charset" value="UTF-8"/>
 
+    <!-- The code that is not migrated yet does not follow the strict rules -->
+    <module name="SuppressionFilter">
+        <property name="file" value="${config_loc}/checkstyle-suppressions.xml"/>
+    </module>
+
     <!-- Checks for file length -->
     <module name="FileLength"/>
 
@@ -21,6 +26,34 @@
             <property name="max" value="100"/>
         </module>
         -->
+
+        <!-- Strict rules, for the modules only -->
+        <module name="MissingJavadocType">
+            <property name="id" value="strict"/>
+            <property name="scope" value="public"/>
+        </module>
+        <module name="MissingJavadocMethod">
+            <property name="id" value="strict"/>
+            <property name="scope" value="public"/>
+            <property name="allowedAnnotations" value="Override,Test"/>
+        </module>
+        <module name="MemberName">
+            <property name="id" value="strict"/>
+            <property name="format" value="^m_[a-z][a-zA-Z0-9]*$"/>
+        </module>
+        <module name="ParameterName">
+            <property name="id" value="strict"/>
+            <property name="format" value="^_[a-z][a-zA-Z0-9]*$"/>
+        </module>
+        <module name="LeftCurly">
+            <property name="id" value="strict"/>
+            <property name="option" value="nl"/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="strict"/>
+            <property name="format" value="(^|\s)(//|/\*[^*])"/>
+            <property name="message" value="Write documentation instead of inline comments."/>
+        </module>
 
         <!-- Checks for indentation -->
         <module name="Indentation">

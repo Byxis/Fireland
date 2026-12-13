@@ -1,6 +1,5 @@
 databases:
   fireland:
-    type: "PostgreSQL"
     host: ""
     user: ""
     pass: ""

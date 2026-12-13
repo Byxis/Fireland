@@ -55,8 +55,6 @@ commands:
   faction:
     description: commandes destinees aux actions des factions
     aliases: [f,fac]
-  discord:
-    description: renvoie le discord officiel de Fireland
   jeton:
     description: commandes pour les jetons
     aliases: [ jt, jetons ]

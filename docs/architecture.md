@@ -34,13 +34,16 @@ flowchart TD
     subgraph jar ["Fireland.jar [System]"]
         legacy["<b>src</b><br/>[Container: Java]<br/>The code that is not split into modules yet"]:::inside
         analytics["<b>analytics</b><br/>[Container: Java]<br/>Statistics, maps and heatmaps"]:::inside
+        items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::inside
         core["<b>core</b><br/>[Container: Java]<br/>Database, messages, commands, known players"]:::inside
     end
     database[("<b>MariaDB</b><br/>[External system]<br/>One database for the whole plugin")]:::outside
 
     legacy -- Uses --> analytics
+    legacy -- Uses --> items
     legacy -- Uses --> core
     analytics -- Uses --> core
+    items -- Uses --> core
     core -- JDBC --> database
 
     classDef inside fill:#1168bd,stroke:#0b4884,color:#fff

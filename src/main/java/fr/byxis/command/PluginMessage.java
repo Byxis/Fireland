@@ -8,11 +8,7 @@ import fr.byxis.fireland.core.message.MessageKey;
 public enum PluginMessage implements MessageKey
 {
     /** The link of the Discord server. */
-    DISCORD_INVITATION("discord.invitation"),
-    /** How many items of PhatLoots were converted. */
-    LOOTS_CONVERTED("items.loots.converted"),
-    /** The names that must be converted by hand. */
-    LOOTS_UNKNOWN("items.loots.unknown");
+    DISCORD_INVITATION("discord.invitation");
 
     private final String m_path;
 

@@ -16,6 +16,7 @@ configurations.runtimeClasspath {
 dependencies {
     implementation(project(":analytics"))
     implementation(project(":core"))
+    implementation(project(":items"))
     implementation(libs.commons.io)
     implementation(libs.jansi)
 

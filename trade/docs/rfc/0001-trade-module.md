@@ -8,7 +8,7 @@
 Everything that turns money or materials into items, and back. The rules and the prices are the ones decided in the features
 document. The main promise is that nobody pays without receiving, and nobody receives twice.
 
-This module needs the item catalog of `core` (RFC 0003 of `core`). Left out: new prices. They will change with the statistics.
+This module needs the [item catalog](../../../items/README.md). Left out: new prices. They will change with the statistics.
 
 ## Design
 

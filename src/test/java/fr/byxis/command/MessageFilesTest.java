@@ -7,6 +7,7 @@ import fr.byxis.fireland.analytics.AnalyticsMessage;
 import fr.byxis.fireland.core.message.CoreMessage;
 import fr.byxis.fireland.core.message.Language;
 import fr.byxis.fireland.core.message.MessageKey;
+import fr.byxis.fireland.items.ItemsMessage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -36,7 +37,7 @@ class MessageFilesTest
     {
         YamlConfiguration texts = read(Language.FRENCH);
 
-        Stream.<MessageKey[]>of(CoreMessage.values(), PluginMessage.values(), AnalyticsMessage.values())
+        Stream.<MessageKey[]>of(CoreMessage.values(), PluginMessage.values(), AnalyticsMessage.values(), ItemsMessage.values())
                 .flatMap(Stream::of)
                 .forEach(key -> assertTrue(texts.isString(key.path()), key.path()));
     }

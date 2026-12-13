@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import fr.byxis.fireland.core.item.CustomItem;
-import fr.byxis.fireland.core.item.ItemCategory;
-import fr.byxis.fireland.core.item.ItemFile;
+import fr.byxis.fireland.items.CustomItem;
+import fr.byxis.fireland.items.ItemCategory;
+import fr.byxis.fireland.items.ItemFile;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

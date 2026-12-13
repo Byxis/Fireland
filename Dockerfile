@@ -1,15 +1,14 @@
-FROM maven:3.9-eclipse-temurin-22 AS build
+FROM eclipse-temurin:22-jdk AS build
 WORKDIR /build
 
-COPY pom.xml .
-COPY config ./config
-RUN mvn -B dependency:go-offline
-
+COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
+COPY gradle ./gradle
+COPY buildSrc ./buildSrc
 COPY src ./src
-RUN mvn -B package
+RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon assemble
 
 RUN mkdir -p /out/Fireland \
-    && cp target/Fireland-*.jar /out/Fireland.jar \
+    && cp build/libs/Fireland-*.jar /out/Fireland.jar \
     && sed -e '/^databases:/,/^[a-z]/{' \
            -e 's/^\(    type:\).*/\1 "MySQL"/' \
            -e 's/^\(    host:\).*/\1 "mariadb"/' \

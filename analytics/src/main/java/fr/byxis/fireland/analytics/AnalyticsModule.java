@@ -6,12 +6,15 @@ import fr.byxis.fireland.analytics.command.HeatmapCommands;
 import fr.byxis.fireland.analytics.command.MapArguments;
 import fr.byxis.fireland.analytics.command.MapCommands;
 import fr.byxis.fireland.analytics.command.StatsCommand;
+import fr.byxis.fireland.analytics.fact.CreatureKills;
 import fr.byxis.fireland.analytics.fact.FactRecorder;
 import fr.byxis.fireland.analytics.fact.FactRepository;
 import fr.byxis.fireland.analytics.fact.FactRetention;
 import fr.byxis.fireland.analytics.fact.PlayerFacts;
+import fr.byxis.fireland.analytics.listener.CreatureListener;
 import fr.byxis.fireland.analytics.listener.DeathListener;
 import fr.byxis.fireland.analytics.listener.LootListener;
+import fr.byxis.fireland.analytics.listener.SessionListener;
 import fr.byxis.fireland.analytics.map.MapArea;
 import fr.byxis.fireland.analytics.map.MapImages;
 import fr.byxis.fireland.analytics.map.MapScanner;
@@ -37,6 +40,7 @@ public class AnalyticsModule
     private static final long TICKS_PER_MINUTE = 20L * 60;
     private static final long WRITE_TICKS = 5 * TICKS_PER_MINUTE;
     private static final long DAY_TICKS = 24 * 60 * TICKS_PER_MINUTE;
+    private static final String MYTHICMOBS = "MythicMobs";
     private static final String PHATLOOTS = "PhatLoots";
     private static final String MAP_SETTINGS = "analytics.map";
 
@@ -47,6 +51,8 @@ public class AnalyticsModule
     private final FactRepository m_repository;
     private final FactRecorder m_recorder;
     private final PlayerFacts m_facts;
+    private final CreatureKills m_creatures;
+    private final SessionListener m_sessions;
 
     /**
      * Create the module.
@@ -63,6 +69,8 @@ public class AnalyticsModule
         this.m_repository = new FactRepository(_database);
         this.m_recorder = new FactRecorder(m_repository::insertAll, MAXIMUM_WAITING_FACTS, m_logger);
         this.m_facts = new PlayerFacts(m_recorder, m_clock, _plugin.getPluginMeta().getVersion());
+        this.m_creatures = new CreatureKills(m_facts);
+        this.m_sessions = new SessionListener(m_facts, m_clock);
     }
 
     /**
@@ -76,12 +84,13 @@ public class AnalyticsModule
     }
 
     /**
-     * Start to record. The loots are recorded only if PhatLoots is there.
+     * Start to record. The loots are recorded only if PhatLoots is there, and the creatures only if MythicMobs is.
      */
     public void start()
     {
         PluginManager plugins = m_plugin.getServer().getPluginManager();
         plugins.registerEvents(new DeathListener(m_facts), m_plugin);
+        plugins.registerEvents(m_sessions, m_plugin);
         if (plugins.isPluginEnabled(PHATLOOTS))
         {
             plugins.registerEvents(new LootListener(m_facts), m_plugin);
@@ -90,17 +99,28 @@ public class AnalyticsModule
         {
             m_logger.warning("PhatLoots is missing, so the loots are not recorded");
         }
+        if (plugins.isPluginEnabled(MYTHICMOBS))
+        {
+            plugins.registerEvents(new CreatureListener(m_creatures), m_plugin);
+        }
+        else
+        {
+            m_logger.warning("MythicMobs is missing, so the kills of creatures are not recorded");
+        }
 
         BukkitScheduler scheduler = m_plugin.getServer().getScheduler();
+        scheduler.runTaskTimer(m_plugin, m_creatures::record, WRITE_TICKS, WRITE_TICKS);
         scheduler.runTaskTimerAsynchronously(m_plugin, m_recorder::flush, WRITE_TICKS, WRITE_TICKS);
         scheduler.runTaskTimerAsynchronously(m_plugin, this::deleteExpiredFacts, TICKS_PER_MINUTE, DAY_TICKS);
     }
 
     /**
-     * Write the waiting facts. Call it before the database closes.
+     * End the sessions of the connected players and write the waiting facts. Call it before the database closes.
      */
     public void stop()
     {
+        m_creatures.record();
+        m_plugin.getServer().getOnlinePlayers().forEach(m_sessions::record);
         if (!m_recorder.flush())
         {
             m_logger.log(Level.SEVERE, "{0} facts are lost", m_recorder.pending());

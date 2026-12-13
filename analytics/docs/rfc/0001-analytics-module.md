@@ -48,7 +48,8 @@ essaims. [ADR 0001](../adr/0001-one-table-for-every-fact.md) explains this choic
 | `Fact` | One immutable record |
 | `FactRecorder` | Keeps the new facts in memory, then writes them together |
 | `FactRepository` | The only class with SQL |
-| `DeathListener`, `LootListener` | Record what the game announces |
+| `DeathListener`, `LootListener`, `SessionListener`, `CreatureListener` | Record what the game announces |
+| `CreatureKills` | Counts the creatures killed, and records the totals every five minutes |
 | `StatsCommand` | `/stats`, with Brigadier |
 | `map` package | The scan, the images and the heatmaps that exist today |
 
@@ -130,7 +131,8 @@ A fact that was not recorded cannot be found again later, so this list is made n
 | The server crashes | At most five minutes of facts are lost |
 | A player kills themselves | One death, no kill |
 | A player is killed by another one | A death with the subject `player`, and a kill |
-| PhatLoots is not installed | Deaths and kills are still recorded |
+| PhatLoots or MythicMobs is not installed | The rest is still recorded |
+| The server stops while players are connected | Their sessions are recorded at that time |
 | A fact is older than two years | It is deleted once a day, in small groups so the database stays available |
 | Two scans at the same time | The second one is refused, as today |
 | The name of a layer contains a path, such as `../` | The command refuses it |
@@ -154,3 +156,6 @@ The scan of a real world stays a manual check on the Docker server.
 1. **The cause of a death** is recorded, for example `zombie`, `player` or `fall`. It shows what kills
    players too often.
 2. **`/stats top`** is added now, with deaths and loots, so it is ready when money and essaims arrive.
+3. **The playtime** of each session is recorded, to compare the money earned or the deaths by hour.
+4. **The creatures killed** are recorded by kind, with one row for five minutes. A row for each kill would fill the table.
+5. **The weapon of a kill** between players will be recorded too, once the item catalog can name it.

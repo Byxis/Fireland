@@ -10,7 +10,9 @@ import fr.byxis.fireland.analytics.fact.FactPosition;
 import fr.byxis.fireland.analytics.fact.FactRecorder;
 import fr.byxis.fireland.analytics.fact.Facts;
 import fr.byxis.fireland.analytics.fact.PlayerFacts;
+import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +24,7 @@ import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -116,6 +119,21 @@ class ListenersTest
         die(attack(DamageType.PLAYER_EXPLOSION, m_victim));
 
         assertEquals(List.of("DEATH player_explosion"), recorded());
+    }
+
+    @Test
+    void recordsTheMinutesOfASession()
+    {
+        long login = m_other.getLastLogin();
+        SessionListener sessions = new SessionListener(m_playerFacts,
+                Clock.fixed(Instant.ofEpochMilli(login + 90_000), ZoneOffset.UTC));
+
+        sessions.onQuit(new PlayerQuitEvent(m_other, Component.empty(), PlayerQuitEvent.QuitReason.DISCONNECTED));
+        m_recorder.flush();
+
+        assertEquals(List.of("SESSION null"), recorded());
+        assertEquals(new BigDecimal("1.50"), m_facts.getFirst().amount());
+        assertEquals(50, m_facts.getFirst().position().x());
     }
 
     @Test

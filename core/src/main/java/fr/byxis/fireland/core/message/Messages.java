@@ -1,9 +1,11 @@
 package fr.byxis.fireland.core.message;
 
+import java.util.Arrays;
 import java.util.Locale;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.identity.Identity;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -79,6 +81,20 @@ public class Messages
     {
         Locale locale = _audience.getOrDefault(Identity.LOCALE, Locale.FRENCH);
         return MINI_MESSAGE.deserialize(m_translations.find(_key, Language.of(locale)), _placeholders);
+    }
+
+    /**
+     * Get a text in every language, one under the other, for a player whose language is not known yet.
+     *
+     * @param _key          the text
+     * @param _placeholders the variables of the text
+     * @return the text in French, then in English
+     */
+    public Component textInEveryLanguage(MessageKey _key, TagResolver... _placeholders)
+    {
+        return Component.join(JoinConfiguration.separator(Component.text("\n\n")), Arrays.stream(Language.values())
+                .map(language -> MINI_MESSAGE.deserialize(m_translations.find(_key, language), _placeholders))
+                .toList());
     }
 
     private void send(Audience _audience, NamedTextColor _color, MessageKey _key, TagResolver... _placeholders)

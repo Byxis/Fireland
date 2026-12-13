@@ -1,7 +1,7 @@
 FROM eclipse-temurin:22-jdk AS build
 WORKDIR /build
 
-COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
+COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties gradle.lockfile ./
 COPY gradle ./gradle
 COPY buildSrc ./buildSrc
 COPY core ./core

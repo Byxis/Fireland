@@ -6,6 +6,7 @@ COPY gradle ./gradle
 COPY buildSrc ./buildSrc
 COPY analytics ./analytics
 COPY core ./core
+COPY economy ./economy
 COPY src ./src
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon assemble
 

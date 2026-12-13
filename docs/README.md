@@ -10,7 +10,7 @@ Each module documents itself in the same way:
 | `<module>/docs/adr/` | Why was one choice made over another? One decision per file. |
 
 The [architecture](architecture.md) page shows the plugin as a whole, and [dependencies](dependencies.md) explains how the
-libraries are checked.
+libraries are checked. The [upgrade](upgrade.md) page lists what to do on the server to install version 6.
 
 ## Writing a document
 
@@ -21,4 +21,5 @@ libraries are checked.
 ## Modules
 
 - [core](../core/README.md)
-- [analytics](../analytics/README.md), in design
+- [items](../items/README.md)
+- [analytics](../analytics/README.md)

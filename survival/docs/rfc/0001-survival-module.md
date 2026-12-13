@@ -10,7 +10,7 @@ Their values move to configuration files.
 
 Left out, for a later version: the icons above the hotbar, and a syringe that fails when the infection is too advanced.
 
-This module needs the item catalog of `core` (RFC 0003 of `core`) to recognize a remedy or a mask.
+This module needs the [item catalog](../../../items/README.md) to recognize a remedy or a mask.
 
 ## Design
 

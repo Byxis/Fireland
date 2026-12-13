@@ -24,14 +24,10 @@ import fr.byxis.fireland.analytics.AnalyticsModule;
 import fr.byxis.fireland.analytics.AnalyticsPermission;
 import fr.byxis.fireland.analytics.AnalyticsSchema;
 import fr.byxis.fireland.core.command.CommandRegistrar;
-import fr.byxis.fireland.core.item.CustomItemProvider;
-import fr.byxis.fireland.core.item.ItemCatalog;
-import fr.byxis.fireland.core.item.ItemFile;
-import fr.byxis.fireland.core.item.WeaponItemProvider;
-import fr.byxis.fireland.core.item.WeaponMechanicsFactory;
 import fr.byxis.fireland.core.menu.MenuListener;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.message.Translations;
+import fr.byxis.fireland.core.permission.PermissionNode;
 import fr.byxis.fireland.core.permission.PermissionRegistrar;
 import fr.byxis.fireland.core.persistence.CoreSchema;
 import fr.byxis.fireland.core.persistence.Database;
@@ -42,6 +38,8 @@ import fr.byxis.fireland.core.player.PlayerDirectoryListener;
 import fr.byxis.fireland.core.player.PlayerRepository;
 import fr.byxis.fireland.core.session.SessionListener;
 import fr.byxis.fireland.core.session.Sessions;
+import fr.byxis.fireland.items.ItemsModule;
+import fr.byxis.fireland.items.ItemsPermission;
 import fr.byxis.fireland.restart.RestartManager;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
@@ -68,7 +66,7 @@ import fr.byxis.player.workshop.WorkshopManagerEvent;
 import fr.byxis.player.workshop.WorkshopManagerTabCompleter;
 import fr.byxis.storage.StorageEvent;
 import java.util.Date;
-import java.util.List;
+import java.util.stream.Stream;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.*;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -95,7 +93,6 @@ public class Fireland extends JavaPlugin
     private ConfigManager cfgm;
 
     private static final long SESSION_SAVE_TICKS = 5 * 60 * 20;
-    private static final long ITEM_CHECK_TICKS = 60 * 20L;
 
     private Database database;
     private Sessions sessions;
@@ -202,33 +199,14 @@ public class Fireland extends JavaPlugin
         analytics.start();
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
-        permissions.register(List.of(AnalyticsPermission.values()));
+        permissions.register(Stream.<PermissionNode[]>of(AnalyticsPermission.values(), ItemsPermission.values())
+                .flatMap(Stream::of).toList());
         CommandRegistrar commands = new CommandRegistrar(this);
         commands.register(new DiscordCommand(messages));
         commands.register(analytics.command());
-        loadItems();
-    }
-
-    /**
-     * Load the items. They are all created once after a minute, so a title that WeaponMechanics does not know is seen
-     * before a player needs it. WeaponMechanics reads its files a few seconds after the start, without announcing it.
-     */
-    private void loadItems()
-    {
-        ItemFile file = ItemFile.load(getDataPath(), getClassLoader());
-        ItemCatalog catalog = new ItemCatalog(file.categories(), List.of(
-                new CustomItemProvider(file.customItems(), getLogger()),
-                new WeaponItemProvider(file.mechanicsItems(), new WeaponMechanicsFactory(getServer().getPluginManager()))));
-        getServer().getScheduler().runTaskLater(this, () -> reportBrokenItems(catalog), ITEM_CHECK_TICKS);
-    }
-
-    private void reportBrokenItems(ItemCatalog _catalog)
-    {
-        List<String> broken = _catalog.findBroken();
-        if (!broken.isEmpty())
-        {
-            getLogger().severe("These items of items.yml do not work with WeaponMechanics: " + broken);
-        }
+        ItemsModule items = new ItemsModule(this, messages);
+        items.start();
+        items.commands().forEach(commands::register);
     }
 
     private void registerCoreListeners(Listener... _listeners)

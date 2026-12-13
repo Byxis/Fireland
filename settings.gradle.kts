@@ -1,6 +1,6 @@
 rootProject.name = "Fireland"
 
-include("analytics", "core")
+include("analytics", "core", "items")
 
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS

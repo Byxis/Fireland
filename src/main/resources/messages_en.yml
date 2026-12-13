@@ -3,6 +3,11 @@ prefix: "<gold><bold>Fireland</bold></gold> <dark_gray><bold>>></bold></dark_gra
 discord:
   invitation: "<click:open_url:'https://discord.gg/GagAyGEbNF'>Want to share your experience and your thoughts? Need help from the staff? Click this message to join our Discord server.</click>"
 
+items:
+  loots:
+    converted: "<items> items converted in <loots> PhatLoots."
+    unknown: "Names without a matching item, to check: <names>"
+
 menu:
   back: "<yellow>Back"
   close: "<red>Close"

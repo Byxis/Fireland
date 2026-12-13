@@ -5,12 +5,10 @@ The `Dockerfile` builds the plugin with Java 22, then runs a Paper 1.21.10 serve
 
 ## How the image is built
 
-1. The build stage copies `pom.xml` and `config/` first, so the Docker cache keeps the dependencies between builds.
-2. It runs `mvn dependency:go-offline`, so a change in `src/` does not download them again.
-3. It runs `mvn package`, never `mvn install`: the install phase uploads the jar to the production server over SFTP.
-4. It writes a default plugin `config.yml` whose `databases` section points at the `mariadb` service
+1. The build stage runs `./gradlew assemble`. Docker keeps the Gradle cache, so dependencies are downloaded only once.
+2. It writes a default plugin `config.yml` whose `databases` section points at the `mariadb` service
    (MySQL driver, user `root`, password `pass`, database `fireland`, port 3306).
-5. The runtime stage copies the jar and that config into `/plugins`, which the server image copies into `/data/plugins` on startup.
+3. The runtime stage copies the jar and that config into `/plugins`, which the server image copies into `/data/plugins` on startup.
 
 ## The `server` service
 

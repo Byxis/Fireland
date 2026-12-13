@@ -1,0 +1,46 @@
+[versions]
+beautyquests = "0.21-SNAPSHOT"
+checkstyle = "10.20.0"
+commons-io = "2.14.0"
+hikari = "5.1.0"
+item-nbt-api = "2.12.2"
+jansi = "2.4.0"
+jetbrains-annotations = "26.0.2-1"
+json-simple = "1.1.1"
+luckperms = "5.4"
+mysql = "8.0.33"
+mythicmobs = "5.2.1"
+paper = "1.21.10-R0.1-SNAPSHOT"
+phatloots = "5.6.7"
+pmd = "7.7.0"
+postgresql = "42.7.7"
+protocollib = "5.1.0"
+shadow = "9.6.1"
+spotbugs = "4.9.8"
+spotbugsPlugin = "6.5.15"
+vault = "1.7"
+wgregionevents = "v1.7.3"
+worldguard = "7.0.7"
+
+[libraries]
+beautyquests = { module = "fr.skytasul:beautyquests-core", version.ref = "beautyquests" }
+commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
+hikari = { module = "com.zaxxer:HikariCP", version.ref = "hikari" }
+item-nbt-api = { module = "de.tr7zw:item-nbt-api", version.ref = "item-nbt-api" }
+jansi = { module = "org.fusesource.jansi:jansi", version.ref = "jansi" }
+jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
+json-simple = { module = "com.googlecode.json-simple:json-simple", version.ref = "json-simple" }
+luckperms = { module = "net.luckperms:api", version.ref = "luckperms" }
+mysql = { module = "mysql:mysql-connector-java", version.ref = "mysql" }
+mythicmobs = { module = "io.lumine:Mythic-Dist", version.ref = "mythicmobs" }
+paper = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
+phatloots = { module = "maven.modrinth:phatloots", version.ref = "phatloots" }
+postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
+protocollib = { module = "com.comphenix.protocol:ProtocolLib", version.ref = "protocollib" }
+vault = { module = "com.github.MilkBowl:VaultAPI", version.ref = "vault" }
+wgregionevents = { module = "com.github.NetzkroneHD:WGRegionEvents", version.ref = "wgregionevents" }
+worldguard = { module = "com.sk89q.worldguard:worldguard-bukkit", version.ref = "worldguard" }
+
+[plugins]
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
+spotbugs = { id = "com.github.spotbugs", version.ref = "spotbugsPlugin" }

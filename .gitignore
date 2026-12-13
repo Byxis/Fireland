@@ -48,3 +48,6 @@ Thumbs.db
 *~
 
 .env
+
+# Written by Gradle next to gradle.lockfile, always empty here
+settings-gradle.lockfile

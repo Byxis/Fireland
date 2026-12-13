@@ -20,9 +20,6 @@ jobs:
         java-version: '22'
         cache: maven
 
-    - name: Generate the mapped Paper jar
-      run: mvn -B -ntp ca.bkaw:paper-nms-maven-plugin:1.4.10:init
-
     - name: Build with Maven
       run: mvn -B -ntp package -DskipTests
 

@@ -3,7 +3,7 @@ WORKDIR /build
 
 COPY pom.xml .
 COPY config ./config
-RUN mvn -B ca.bkaw:paper-nms-maven-plugin:1.4.10:init
+RUN mvn -B dependency:go-offline
 
 COPY src ./src
 RUN mvn -B package

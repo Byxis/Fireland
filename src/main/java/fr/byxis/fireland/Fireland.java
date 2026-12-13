@@ -109,8 +109,6 @@ public class Fireland extends JavaPlugin
         getCommand("jeton").setTabCompleter(new JetonsCommandManager(this));
         getCommand("facture").setExecutor(new FactureCommand(this));
         getCommand("facture").setTabCompleter(new FactureCommand(this));
-        // getCommand("rang").setExecutor(new KarmaManager(this));
-        // getCommand("rang").setTabCompleter(new KarmaManager(this));
         getCommand("workshop").setExecutor(new WorkshopManager(this));
         getCommand("workshop").setTabCompleter(new WorkshopManagerTabCompleter(this));
         getCommand("intendant").setExecutor(new IntendantCommand(this));
@@ -151,7 +149,6 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new FactionPvp(this), this);
         getServer().getPluginManager().registerEvents(new PlayerManager(this), this);
         getServer().getPluginManager().registerEvents(new JetonsCommandManager(this), this);
-        // getServer().getPluginManager().registerEvents(new KarmaManager(this), this);
         getServer().getPluginManager().registerEvents(new WorkshopManagerEvent(this), this);
         getServer().getPluginManager().registerEvents(new EntitySpawn(), this);
         getServer().getPluginManager().registerEvents(new ShopEventManager(this), this);
@@ -546,17 +543,6 @@ public class Fireland extends JavaPlugin
                     }
                 }
                 cfgm.saveEnderchest();
-            }
-            if (cfgm.getKarmaDB().get("") != null)
-            {
-                for (String s : cfgm.getKarmaDB().getConfigurationSection("").getKeys(false))
-                {
-                    if (!s.equals("max"))
-                    {
-                        cfgm.getKarmaDB().set("max." + s, 0);
-                    }
-                }
-                cfgm.saveKarmaDB();
             }
         }
     }

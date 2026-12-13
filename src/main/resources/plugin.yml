@@ -63,9 +63,6 @@ commands:
   facture:
     description: commandes pour les factures
     permission: fireland.command.facture
-  rang:
-    description: commandes pour les rangs
-    aliases: [rangs]
   workshop:
     description: commandes pour le workshop
     aliases: [ ws ]

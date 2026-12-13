@@ -4,7 +4,9 @@ The tools that every module uses: database, messages, commands and known players
 know any other module.
 
 - [Architecture](docs/architecture.md)
-- Design: [RFC 0001, the core module](docs/rfc/0001-core-module.md)
+- Design:
+  - [RFC 0001, the core module](docs/rfc/0001-core-module.md)
+  - [RFC 0002, sessions, menus, permissions and events](docs/rfc/0002-sessions-menus-permissions-events.md), a draft
 - Decisions:
   - [ADR 0001, MariaDB only](docs/adr/0001-mariadb-only.md)
   - [ADR 0002, our own migration runner](docs/adr/0002-own-migration-runner.md)
@@ -12,6 +14,7 @@ know any other module.
   - [ADR 0004, Brigadier commands](docs/adr/0004-brigadier-commands.md)
   - [ADR 0005, known players in memory](docs/adr/0005-known-players-in-memory.md)
   - [ADR 0006, tests on a real MariaDB](docs/adr/0006-tests-on-a-real-mariadb.md)
+  - [ADR 0007, events between modules](docs/adr/0007-events-between-modules.md), proposed
 
 ## How to
 

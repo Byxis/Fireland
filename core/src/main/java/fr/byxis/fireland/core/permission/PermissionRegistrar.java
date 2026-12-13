@@ -1,7 +1,9 @@
 package fr.byxis.fireland.core.permission;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
@@ -20,6 +22,7 @@ public class PermissionRegistrar
     private static final String ADMIN = "fireland.admin";
 
     private final PluginManager m_manager;
+    private final List<Permission> m_declared = new ArrayList<>();
 
     /**
      * Create the registrar.
@@ -43,7 +46,7 @@ public class PermissionRegistrar
         for (PermissionNode node : _nodes)
         {
             String admin = adminOf(node.path());
-            m_manager.addPermission(new Permission(node.path(), node.description(), node.defaultValue()));
+            declare(new Permission(node.path(), node.description(), node.defaultValue()));
             domains.computeIfAbsent(admin, key -> new HashMap<>()).put(node.path(), true);
         }
         Map<String, Boolean> admins = new HashMap<>();
@@ -55,9 +58,25 @@ public class PermissionRegistrar
         addAdmin(ADMIN, "Every permission of Fireland", admins);
     }
 
+    /**
+     * Forget the declared permissions. The server keeps them when a plugin stops, so without this a plugin that is
+     * reloaded could not declare them again.
+     */
+    public void unregister()
+    {
+        m_declared.forEach(m_manager::removePermission);
+        m_declared.clear();
+    }
+
     private void addAdmin(String _path, String _description, Map<String, Boolean> _children)
     {
-        m_manager.addPermission(new Permission(_path, _description, PermissionDefault.OP, _children));
+        declare(new Permission(_path, _description, PermissionDefault.OP, _children));
+    }
+
+    private void declare(Permission _permission)
+    {
+        m_manager.addPermission(_permission);
+        m_declared.add(_permission);
     }
 
     private static String adminOf(String _path)

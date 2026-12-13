@@ -3,6 +3,7 @@ package fr.byxis.command;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.analytics.AnalyticsMessage;
 import fr.byxis.fireland.core.message.CoreMessage;
 import fr.byxis.fireland.core.message.Language;
 import fr.byxis.fireland.core.message.MessageKey;
@@ -35,7 +36,7 @@ class MessageFilesTest
     {
         YamlConfiguration texts = read(Language.FRENCH);
 
-        Stream.<MessageKey[]>of(CoreMessage.values(), PluginMessage.values())
+        Stream.<MessageKey[]>of(CoreMessage.values(), PluginMessage.values(), AnalyticsMessage.values())
                 .flatMap(Stream::of)
                 .forEach(key -> assertTrue(texts.isString(key.path()), key.path()));
     }

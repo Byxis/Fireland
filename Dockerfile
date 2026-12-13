@@ -4,6 +4,7 @@ WORKDIR /build
 COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties gradle.lockfile ./
 COPY gradle ./gradle
 COPY buildSrc ./buildSrc
+COPY analytics ./analytics
 COPY core ./core
 COPY src ./src
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon assemble

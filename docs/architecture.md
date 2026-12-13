@@ -33,11 +33,14 @@ The plugin is one jar. It is built from modules, and the arrows are the only dep
 flowchart TD
     subgraph jar ["Fireland.jar [System]"]
         legacy["<b>src</b><br/>[Container: Java]<br/>The code that is not split into modules yet"]:::inside
+        analytics["<b>analytics</b><br/>[Container: Java]<br/>Statistics, maps and heatmaps"]:::inside
         core["<b>core</b><br/>[Container: Java]<br/>Database, messages, commands, known players"]:::inside
     end
     database[("<b>MariaDB</b><br/>[External system]<br/>One database for the whole plugin")]:::outside
 
+    legacy -- Uses --> analytics
     legacy -- Uses --> core
+    analytics -- Uses --> core
     core -- JDBC --> database
 
     classDef inside fill:#1168bd,stroke:#0b4884,color:#fff

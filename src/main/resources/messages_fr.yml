@@ -9,3 +9,49 @@ menu:
 
 session:
   unavailable: "<red>Vos données n'ont pas pu être chargées. Réessayez dans quelques minutes."
+
+stats:
+  failed: "Une erreur est survenue. Le détail est dans la console."
+  no-data: "Aucune donnée."
+  period:
+    always: "depuis le début"
+    days: "sur les <days> derniers jours"
+  unknown:
+    world: "Monde inconnu ou non chargé : <world>"
+    layer: "Nom de calque invalide : <layer>. Utilisez des lettres, des chiffres, - et _."
+    type: "Type inconnu : <type>"
+  count:
+    title: "<gold>Statistiques <period> :"
+    line: "<gray>- <yellow><type></yellow> : <white><count>"
+    pending: "Faits pas encore enregistrés : <count>"
+  top:
+    title: "<gold>Classement <type> <period> :"
+    line: "<gray><rank>. <yellow><subject></yellow> : <white><count></white> fois, joueurs : <white><players>"
+    line-amount: "<gray><rank>. <yellow><subject></yellow> : <white><count></white> fois, joueurs : <white><players></white>, total : <white><total></white>, moyenne : <white><average>"
+    no-subject: "sans sujet"
+  flush:
+    done: "Faits enregistrés : <count>"
+  map:
+    settings-invalid: "La section analytics.map de config.yml est invalide : <reason>"
+    missing: "La carte <file> n'existe pas. Lancez d'abord /stats scan."
+    outdated: "La carte <file> a été faite avec d'autres réglages. Relancez /stats scan."
+  scan:
+    heights: "yMin doit être inférieur ou égal à yMax."
+    too-large: "Image trop grande : <width> x <height> pixels, maximum <maximum> par côté."
+    busy: "Un scan est déjà en cours."
+    started: "Scan lancé (<width> x <height> pixels). Le résultat sera dans <yellow><file></yellow>."
+    large: "<gold>Cette image est très grande. Le scan sera long et utilisera beaucoup de mémoire."
+    progress: "Scan de <file> : <percent> %"
+    done: "Scan terminé en <minutes> min <seconds> s : <yellow><file>"
+    not-saved: "Le scan est terminé, mais <file> n'a pas pu être enregistré. Le détail est dans la console."
+  upscale:
+    started: "Agrandissement de la carte..."
+    too-large: "La carte agrandie dépasserait <maximum> pixels par côté."
+    done: "Carte agrandie : <yellow><file>"
+  heatmap:
+    started: "Génération de la heatmap..."
+    done: "Heatmap générée avec <count> point(s) : <yellow><file>"
+  test:
+    players-only: "Cette commande s'utilise en jeu, dans le monde <world>."
+    no-chest: "Aucun coffre à moins de <radius> blocs dans les chunks chargés."
+    found: "Coffres trouvés à moins de <radius> blocs : <chests>. Ouvertures inventées : <count>."

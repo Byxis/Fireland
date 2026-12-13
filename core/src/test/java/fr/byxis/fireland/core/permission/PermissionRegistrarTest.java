@@ -2,6 +2,7 @@ package fr.byxis.fireland.core.permission;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -101,5 +102,17 @@ class PermissionRegistrarTest
     void refusesTheSamePermissionTwice()
     {
         assertThrows(IllegalArgumentException.class, () -> m_registrar.register(List.of(OPEN, OPEN)));
+    }
+
+    @Test
+    void canDeclareThePermissionsAgainAfterAReload()
+    {
+        m_registrar.register(List.of(OPEN, EDIT));
+        m_registrar.unregister();
+        assertNull(m_server.getPluginManager().getPermission("fireland.admin"));
+
+        new PermissionRegistrar(m_server.getPluginManager()).register(List.of(OPEN, EDIT));
+
+        assertTrue(m_player.hasPermission("fireland.shop.open"));
     }
 }

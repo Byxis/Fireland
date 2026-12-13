@@ -1,0 +1,151 @@
+package fr.byxis.fireland.analytics;
+
+import fr.byxis.fireland.analytics.command.CommandSupport;
+import fr.byxis.fireland.analytics.command.FactCommands;
+import fr.byxis.fireland.analytics.command.HeatmapCommands;
+import fr.byxis.fireland.analytics.command.MapArguments;
+import fr.byxis.fireland.analytics.command.MapCommands;
+import fr.byxis.fireland.analytics.command.StatsCommand;
+import fr.byxis.fireland.analytics.fact.FactRecorder;
+import fr.byxis.fireland.analytics.fact.FactRepository;
+import fr.byxis.fireland.analytics.fact.FactRetention;
+import fr.byxis.fireland.analytics.fact.PlayerFacts;
+import fr.byxis.fireland.analytics.listener.DeathListener;
+import fr.byxis.fireland.analytics.listener.LootListener;
+import fr.byxis.fireland.analytics.map.MapArea;
+import fr.byxis.fireland.analytics.map.MapImages;
+import fr.byxis.fireland.analytics.map.MapScanner;
+import fr.byxis.fireland.core.command.CommandProvider;
+import fr.byxis.fireland.core.message.Messages;
+import fr.byxis.fireland.core.persistence.Database;
+import fr.byxis.fireland.core.persistence.RepositoryException;
+import java.time.Clock;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.PluginManager;
+import org.bukkit.scheduler.BukkitScheduler;
+
+/**
+ * The statistics of the server. This is the only class that the plugin has to know: it creates the others.
+ */
+public class AnalyticsModule
+{
+    private static final int MAXIMUM_WAITING_FACTS = 50_000;
+    private static final int DELETED_AT_ONCE = 1000;
+    private static final long TICKS_PER_MINUTE = 20L * 60;
+    private static final long WRITE_TICKS = 5 * TICKS_PER_MINUTE;
+    private static final long DAY_TICKS = 24 * 60 * TICKS_PER_MINUTE;
+    private static final String PHATLOOTS = "PhatLoots";
+    private static final String MAP_SETTINGS = "analytics.map";
+
+    private final Plugin m_plugin;
+    private final Messages m_messages;
+    private final Logger m_logger;
+    private final Clock m_clock = Clock.systemUTC();
+    private final FactRepository m_repository;
+    private final FactRecorder m_recorder;
+    private final PlayerFacts m_facts;
+
+    /**
+     * Create the module.
+     *
+     * @param _plugin   the plugin that owns the listeners and the tasks
+     * @param _database the database, with the tables of {@link AnalyticsSchema}
+     * @param _messages the texts
+     */
+    public AnalyticsModule(Plugin _plugin, Database _database, Messages _messages)
+    {
+        this.m_plugin = _plugin;
+        this.m_messages = _messages;
+        this.m_logger = _plugin.getLogger();
+        this.m_repository = new FactRepository(_database);
+        this.m_recorder = new FactRecorder(m_repository::insertAll, MAXIMUM_WAITING_FACTS, m_logger);
+        this.m_facts = new PlayerFacts(m_recorder, m_clock, _plugin.getPluginMeta().getVersion());
+    }
+
+    /**
+     * Get what the other modules use to record their own facts.
+     *
+     * @return the entry point
+     */
+    public PlayerFacts facts()
+    {
+        return m_facts;
+    }
+
+    /**
+     * Start to record. The loots are recorded only if PhatLoots is there.
+     */
+    public void start()
+    {
+        PluginManager plugins = m_plugin.getServer().getPluginManager();
+        plugins.registerEvents(new DeathListener(m_facts), m_plugin);
+        if (plugins.isPluginEnabled(PHATLOOTS))
+        {
+            plugins.registerEvents(new LootListener(m_facts), m_plugin);
+        }
+        else
+        {
+            m_logger.warning("PhatLoots is missing, so the loots are not recorded");
+        }
+
+        BukkitScheduler scheduler = m_plugin.getServer().getScheduler();
+        scheduler.runTaskTimerAsynchronously(m_plugin, m_recorder::flush, WRITE_TICKS, WRITE_TICKS);
+        scheduler.runTaskTimerAsynchronously(m_plugin, this::deleteExpiredFacts, TICKS_PER_MINUTE, DAY_TICKS);
+    }
+
+    /**
+     * Write the waiting facts. Call it before the database closes.
+     */
+    public void stop()
+    {
+        if (!m_recorder.flush())
+        {
+            m_logger.log(Level.SEVERE, "{0} facts are lost", m_recorder.pending());
+        }
+    }
+
+    /**
+     * Create the /stats command.
+     *
+     * @return the command, to register
+     */
+    public CommandProvider command()
+    {
+        BukkitScheduler scheduler = m_plugin.getServer().getScheduler();
+        CommandSupport support = new CommandSupport(m_messages,
+                task -> scheduler.runTaskAsynchronously(m_plugin, task),
+                task -> scheduler.runTask(m_plugin, task), m_logger);
+        MapImages images = new MapImages(m_plugin.getDataPath());
+        MapArguments arguments = new MapArguments(support, this::readMapSettings);
+        return new StatsCommand(
+                new FactCommands(support, m_recorder, m_repository, m_clock),
+                new MapCommands(support, arguments, new MapScanner(m_plugin, images), images),
+                new HeatmapCommands(support, arguments, m_repository, images, m_clock));
+    }
+
+    private MapArea readMapSettings()
+    {
+        ConfigurationSection settings = m_plugin.getConfig().getConfigurationSection(MAP_SETTINGS);
+        if (settings == null)
+        {
+            throw new IllegalArgumentException("it does not exist");
+        }
+        return MapArea.from(settings);
+    }
+
+    private void deleteExpiredFacts()
+    {
+        try
+        {
+            int deleted = new FactRetention(m_repository, m_clock, DELETED_AT_ONCE).deleteExpired();
+            m_logger.log(Level.INFO, "Deleted {0} facts older than two years", deleted);
+        }
+        catch (RepositoryException e)
+        {
+            m_logger.log(Level.WARNING, "Could not delete the old facts, the next try is tomorrow", e);
+        }
+    }
+}

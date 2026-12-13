@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import fr.byxis.fireland.core.event.RecordingEventPublisher;
 import fr.byxis.fireland.economy.EconomyDatabase;
 import fr.byxis.fireland.economy.Reason;
+import fr.byxis.fireland.economy.task.Background;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.util.ArrayDeque;
@@ -36,7 +37,9 @@ class TokensTest
     {
         m_database = new EconomyDatabase();
         m_repository = new TokenRepository(m_database.get(), Clock.systemUTC());
-        m_tokens = new Tokens(m_repository, m_background::add, Runnable::run, m_events, Logger.getLogger("test"));
+        m_tokens = new Tokens(m_repository,
+                new Background(m_background::add, Runnable::run, Logger.getLogger("test")), m_events,
+                Logger.getLogger("test"));
     }
 
     @AfterEach

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.economy.Reason;
+import fr.byxis.fireland.economy.task.Background;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.util.ArrayDeque;
@@ -32,7 +33,8 @@ class TokenCashierTest
         m_player = m_server.join("Anna");
         m_server.tokens().give(m_player.getUniqueId(), 25, Reason.QUEST, "");
         Tokens slowTokens = new Tokens(new TokenRepository(m_server.database().get(), Clock.systemUTC()),
-                m_background::add, Runnable::run, m_server.events(), EconomyServer.logger());
+                new Background(m_background::add, Runnable::run, EconomyServer.logger()), m_server.events(),
+                EconomyServer.logger());
         m_cashier = new TokenCashier(slowTokens, m_server.messages());
     }
 

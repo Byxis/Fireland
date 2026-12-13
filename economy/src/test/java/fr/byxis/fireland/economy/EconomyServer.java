@@ -12,11 +12,19 @@ import fr.byxis.fireland.core.persistence.CoreSchema;
 import fr.byxis.fireland.core.persistence.MigrationRunner;
 import fr.byxis.fireland.core.player.PlayerDirectory;
 import fr.byxis.fireland.core.player.PlayerRepository;
+import fr.byxis.fireland.core.session.SessionListener;
+import fr.byxis.fireland.core.session.SessionStore;
+import fr.byxis.fireland.core.session.Sessions;
+import fr.byxis.fireland.economy.bank.BankAccount;
+import fr.byxis.fireland.economy.bank.BankAccountRepository;
 import fr.byxis.fireland.economy.command.CommandSupport;
+import fr.byxis.fireland.economy.task.Background;
 import fr.byxis.fireland.economy.token.TokenRepository;
 import fr.byxis.fireland.economy.token.Tokens;
+import fr.byxis.fireland.economy.wallet.MemoryWallet;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.lang.reflect.Proxy;
+import java.net.InetAddress;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.util.ArrayList;
@@ -27,6 +35,8 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
@@ -48,6 +58,11 @@ public final class EconomyServer implements AutoCloseable
     private final Messages m_messages = TestMessages.create();
     private final PlayerDirectory m_players;
     private final Tokens m_tokens;
+    private final Background m_background = new Background(Runnable::run, Runnable::run, logger());
+    private final MemoryWallet m_wallet = new MemoryWallet();
+    private final Sessions m_sessions = new Sessions(logger());
+    private final SessionStore<BankAccount> m_accounts;
+    private final SessionListener m_listener;
 
     /**
      * Start the server.
@@ -59,8 +74,10 @@ public final class EconomyServer implements AutoCloseable
         this.m_database = new EconomyDatabase();
         CoreSchema.migrate(new MigrationRunner(m_database.get(), logger()));
         this.m_players = new PlayerDirectory(new PlayerRepository(m_database.get()));
-        this.m_tokens = new Tokens(new TokenRepository(m_database.get(), Clock.systemUTC()), Runnable::run,
-                Runnable::run, m_events, logger());
+        this.m_tokens = new Tokens(new TokenRepository(m_database.get(), Clock.systemUTC()), m_background,
+                m_events, logger());
+        this.m_accounts = m_sessions.add(new BankAccountRepository(m_database.get()));
+        this.m_listener = new SessionListener(m_sessions, m_messages, logger());
         m_server.getPluginManager().registerEvents(new MenuListener(Runnable::run), m_plugin);
     }
 
@@ -135,6 +152,36 @@ public final class EconomyServer implements AutoCloseable
     }
 
     /**
+     * Get what runs the tasks of the database, here at once.
+     *
+     * @return the runner
+     */
+    public Background background()
+    {
+        return m_background;
+    }
+
+    /**
+     * Get the pocket money.
+     *
+     * @return the wallet
+     */
+    public MemoryWallet wallet()
+    {
+        return m_wallet;
+    }
+
+    /**
+     * Get the bank accounts of the connected players.
+     *
+     * @return the accounts
+     */
+    public SessionStore<BankAccount> accounts()
+    {
+        return m_accounts;
+    }
+
+    /**
      * Get the logger of the tests.
      *
      * @return the logger
@@ -155,6 +202,10 @@ public final class EconomyServer implements AutoCloseable
         PlayerMock player = m_server.addPlayer(_name);
         m_players.register(player.getUniqueId(), _name);
         m_tokens.connect(player.getUniqueId());
+        InetAddress address = InetAddress.getLoopbackAddress();
+        m_listener.onPreLogin(new AsyncPlayerPreLoginEvent(_name, address, address, player.getUniqueId(), false,
+                m_server.createProfile(player.getUniqueId(), _name), "localhost", null));
+        m_listener.onJoin(new PlayerJoinEvent(player, Component.empty()));
         return player;
     }
 
@@ -293,6 +344,7 @@ public final class EconomyServer implements AutoCloseable
     @Override
     public void close()
     {
+        m_sessions.close();
         m_database.close();
         MockBukkit.unmock();
     }

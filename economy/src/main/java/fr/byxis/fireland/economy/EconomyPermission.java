@@ -16,7 +16,19 @@ public enum EconomyPermission implements PermissionNode
     /** See one's own invoices. */
     INVOICES_VIEW("fireland.invoices.view", PermissionDefault.TRUE, "See your own invoices with /invoices"),
     /** See the invoices of any player. */
-    INVOICES_OTHERS("fireland.invoices.others", PermissionDefault.OP, "See the invoices of any player");
+    INVOICES_OTHERS("fireland.invoices.others", PermissionDefault.OP, "See the invoices of any player"),
+    /** Open one's own bank anywhere, or the bank of a player for that player. */
+    BANK_OPEN("fireland.bank.open", PermissionDefault.OP, "Open a bank without a banker"),
+    /** See the bank of any player. */
+    BANK_SEE("fireland.bank.see", PermissionDefault.OP, "See the bank of any player"),
+    /** Change the money and the level of a bank. */
+    BANK_SET("fireland.bank.set", PermissionDefault.OP, "Change the money and the level of a bank"),
+    /** A second chest. */
+    BANK_BONUS_1("fireland.bank.bonus.1", PermissionDefault.FALSE, "One more chest in the bank, from level 5"),
+    /** A third chest. */
+    BANK_BONUS_2("fireland.bank.bonus.2", PermissionDefault.FALSE, "One more chest in the bank, from level 5"),
+    /** A fourth chest. */
+    BANK_BONUS_3("fireland.bank.bonus.3", PermissionDefault.FALSE, "One more chest in the bank, from level 5");
 
     private final String m_path;
     private final PermissionDefault m_defaultValue;

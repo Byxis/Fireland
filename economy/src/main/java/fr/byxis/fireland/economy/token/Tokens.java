@@ -1,8 +1,8 @@
 package fr.byxis.fireland.economy.token;
 
 import fr.byxis.fireland.core.event.EventPublisher;
-import fr.byxis.fireland.core.persistence.RepositoryException;
 import fr.byxis.fireland.economy.Reason;
+import fr.byxis.fireland.economy.task.Background;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -10,7 +10,6 @@ import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.logging.Level;
@@ -24,8 +23,7 @@ import org.jetbrains.annotations.Nullable;
 public class Tokens
 {
     private final TokenRepository m_repository;
-    private final Executor m_background;
-    private final Executor m_mainThread;
+    private final Background m_background;
     private final EventPublisher m_events;
     private final Logger m_logger;
     private final Map<UUID, Optional<Integer>> m_balances = new ConcurrentHashMap<>();
@@ -35,17 +33,14 @@ public class Tokens
      * Create the service.
      *
      * @param _repository reads and writes the tokens
-     * @param _background runs the tasks that use the database, one after the other
-     * @param _mainThread runs the answers on the main thread
+     * @param _background runs what uses the database
      * @param _events     announces the changes
      * @param _logger     where the failures are written
      */
-    public Tokens(TokenRepository _repository, Executor _background, Executor _mainThread, EventPublisher _events,
-            Logger _logger)
+    public Tokens(TokenRepository _repository, Background _background, EventPublisher _events, Logger _logger)
     {
         this.m_repository = _repository;
         this.m_background = _background;
-        this.m_mainThread = _mainThread;
         this.m_events = _events;
         this.m_logger = _logger;
     }
@@ -145,7 +140,7 @@ public class Tokens
      */
     public void replaceBalance(UUID _player, int _balance, @Nullable UUID _author, Consumer<PaymentResult> _answer)
     {
-        run(() -> m_repository.replaceBalance(_player, _balance, _author), invoice ->
+        m_background.run(() -> m_repository.replaceBalance(_player, _balance, _author), invoice ->
         {
             invoice.ifPresent(written -> announce(written, written.amount()));
             _answer.accept(toResult(invoice, PaymentResult.Refused.UNCHANGED));
@@ -160,7 +155,7 @@ public class Tokens
     public void connect(UUID _player)
     {
         m_balances.put(_player, Optional.empty());
-        run(() -> m_repository.findBalance(_player), balance -> remember(_player, balance), () ->
+        m_background.run(() -> m_repository.findBalance(_player), balance -> remember(_player, balance), () ->
         {
         });
     }
@@ -197,7 +192,7 @@ public class Tokens
      */
     public void findInvoices(UUID _player, int _offset, int _size, Consumer<InvoicePage> _answer, Runnable _onFailure)
     {
-        run(() ->
+        m_background.run(() ->
         {
             List<Invoice> invoices = m_repository.findInvoices(_player, _offset, _size + 1);
             boolean hasNext = invoices.size() > _size;
@@ -208,7 +203,7 @@ public class Tokens
 
     private void deliver(TokenChange _gift)
     {
-        run(() -> m_repository.apply(_gift),
+        m_background.run(() -> m_repository.apply(_gift),
                 invoice -> invoice.ifPresent(written -> announce(written, written.amount())), () ->
                 {
                     m_waitingGifts.add(_gift);
@@ -219,7 +214,7 @@ public class Tokens
     private void change(int _amount, Supplier<Optional<Invoice>> _work, PaymentResult _refusal,
             Consumer<PaymentResult> _answer)
     {
-        run(_work, invoice ->
+        m_background.run(_work, invoice ->
         {
             invoice.ifPresent(written -> announce(written, _amount));
             _answer.accept(toResult(invoice, _refusal));
@@ -241,24 +236,5 @@ public class Tokens
     private void remember(UUID _player, int _balance)
     {
         m_balances.computeIfPresent(_player, (player, previous) -> Optional.of(_balance));
-    }
-
-    private <T> void run(Supplier<T> _work, Consumer<T> _answer, Runnable _onFailure)
-    {
-        m_background.execute(() ->
-        {
-            T result;
-            try
-            {
-                result = _work.get();
-            }
-            catch (RepositoryException e)
-            {
-                m_logger.log(Level.SEVERE, "The tokens could not be read or changed", e);
-                m_mainThread.execute(_onFailure);
-                return;
-            }
-            m_mainThread.execute(() -> _answer.accept(result));
-        });
     }
 }

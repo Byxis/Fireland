@@ -7,5 +7,7 @@ dependencies {
     implementation(libs.hikari)
     runtimeOnly(libs.mariadb)
 
+    testImplementation(libs.mockbukkit)
+    testFixturesImplementation(libs.paper)
     testFixturesImplementation(libs.testcontainers.mariadb)
 }

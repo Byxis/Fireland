@@ -2,3 +2,10 @@ prefix: "<gold><bold>Fireland</bold></gold> <dark_gray><bold>>></bold></dark_gra
 
 discord:
   invitation: "<click:open_url:'https://discord.gg/GagAyGEbNF'>Envie de partager votre expérience et vos impressions ? Besoin d'un membre du staff ? Rejoignez notre serveur Discord dès maintenant en cliquant sur ce message.</click>"
+
+menu:
+  back: "<yellow>Retour"
+  close: "<red>Quitter"
+
+session:
+  unavailable: "<red>Vos données n'ont pas pu être chargées. Réessayez dans quelques minutes."

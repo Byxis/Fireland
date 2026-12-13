@@ -62,6 +62,21 @@ tasks {
 
     withType<Test>().configureEach {
         useJUnitPlatform()
+
+        val skipped = mutableListOf<String>()
+        addTestListener(object : TestListener
+        {
+            override fun afterTest(descriptor: TestDescriptor, result: TestResult)
+            {
+                if (result.resultType == TestResult.ResultType.SKIPPED)
+                {
+                    skipped.add("${descriptor.className} ${descriptor.displayName}")
+                }
+            }
+        })
+        doLast {
+            check(skipped.isEmpty()) { "A skipped test proves nothing:\n" + skipped.joinToString("\n") }
+        }
         finalizedBy(tasks.named("jacocoTestReport"))
     }
 

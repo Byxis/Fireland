@@ -1,12 +1,13 @@
 # core
 
-The tools that every module uses: database, messages, commands and known players. This module has no game rule and does not
+The tools that every module uses: database, messages, commands, player data, menus,
+permissions and events. This module has no game rule and does not
 know any other module.
 
 - [Architecture](docs/architecture.md)
 - Design:
   - [RFC 0001, the core module](docs/rfc/0001-core-module.md)
-  - [RFC 0002, sessions, menus, permissions and events](docs/rfc/0002-sessions-menus-permissions-events.md), a draft
+  - [RFC 0002, sessions, menus, permissions and events](docs/rfc/0002-sessions-menus-permissions-events.md)
 - Decisions:
   - [ADR 0001, MariaDB only](docs/adr/0001-mariadb-only.md)
   - [ADR 0002, our own migration runner](docs/adr/0002-own-migration-runner.md)
@@ -14,7 +15,7 @@ know any other module.
   - [ADR 0004, Brigadier commands](docs/adr/0004-brigadier-commands.md)
   - [ADR 0005, known players in memory](docs/adr/0005-known-players-in-memory.md)
   - [ADR 0006, tests on a real MariaDB](docs/adr/0006-tests-on-a-real-mariadb.md)
-  - [ADR 0007, events between modules](docs/adr/0007-events-between-modules.md), proposed
+  - [ADR 0007, events between modules](docs/adr/0007-events-between-modules.md)
 
 ## How to
 
@@ -39,6 +40,34 @@ Write a class that implements `CommandProvider`, then pass it to `CommandRegistr
 
 `PlayerDirectory.findByName` and `find` work for any player who joined once, connected or not, and never block.
 
+### Keep data for each player
+
+1. Write an immutable record, and a `PlayerDataRepository` that loads and saves it.
+2. Add it when the plugin starts: `SessionStore<Wallet> wallets = sessions.add(new WalletRepository(database))`.
+3. Read with `wallets.find(uuid)`, and change with `wallets.update(uuid, wallet -> wallet.add(50))`.
+
+The store loads before the player enters, and saves every five minutes and when they leave.
+
+### Create a menu
+
+```java
+Menu menu = new Menu(messages.text(player, ShopMessage.TITLE), 3);
+menu.set(13, new MenuButton(MenuIcon.of(Material.EMERALD, name), click -> shop.buy(click.player(), item)));
+layout.apply(menu, player);
+menu.open(player);
+```
+
+`MenuLayout` fills the last row. The service checks the price and the rights again, because a menu protects nothing.
+
+### Add a permission
+
+List it in the enum of the module that implements `PermissionNode`. `PermissionRegistrar.register` declares the permissions of
+every module in one call, and creates the `admin` ones.
+
+### Announce an event
+
+Give an `EventPublisher` to the service, and publish after the change succeeded. In a test, use `RecordingEventPublisher`.
+
 ## Tests
 
 ```sh
@@ -48,7 +77,7 @@ Write a class that implements `CommandProvider`, then pass it to `CommandRegistr
 Docker must be running, because the tests use a real MariaDB. The coverage report is written to
 `core/build/reports/jacoco/test/html/index.html`.
 
-Other modules can use `TestDatabase` in their own tests:
+Other modules can use `TestDatabase`, `TestMessages` and `RecordingEventPublisher` in their own tests:
 
 ```kotlin
 testImplementation(testFixtures(project(":core")))

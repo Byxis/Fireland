@@ -6,7 +6,13 @@ package fr.byxis.fireland.core.message;
 public enum CoreMessage implements MessageKey
 {
     /** What every chat message of the plugin starts with. */
-    PREFIX("prefix");
+    PREFIX("prefix"),
+    /** The button that goes back to the previous menu. */
+    MENU_BACK("menu.back"),
+    /** The button that closes a menu. */
+    MENU_CLOSE("menu.close"),
+    /** Why a player whose data cannot be loaded is refused. */
+    SESSION_UNAVAILABLE("session.unavailable");
 
     private final String m_path;
 

@@ -9,4 +9,5 @@ once two modules need it, not before.
 | Class | What it does |
 |---|---|
 | `CommandSupport` | The name of a player in a command, the permissions, and the commands that the console cannot use |
+| `Placeholders` | A number in a text |
 | `CommonMessage` | The texts of these helpers |

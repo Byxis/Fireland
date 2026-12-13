@@ -1,6 +1,6 @@
 # RFC 0001: the economy module
 
-- Status: draft, accepted when its pull request is merged
+- Status: accepted
 - Date: 2026-12-13
 
 ## Goal
@@ -17,8 +17,8 @@ Left out: the prices, which do not change for now, and the shops, which belong t
 | Service | What the other modules call |
 |---|---|
 | `Wallet` | `pay` and `give` pocket money, with a reason |
-| `Tokens` | `pay`, `give` and `balance`, with a reason |
-| `Invoices` | The history of the tokens of a player, connected or not |
+| `Tokens` | `pay`, `give`, `refund` and `balance`, with a reason, and the invoices of a player, connected or not |
+| `TokenCashier` | Sells something for tokens: takes the payment, tells the player, then delivers |
 | `Bank` | Opens the bank of a player |
 | `Boosters` | The booster that is active now |
 
@@ -91,6 +91,7 @@ scoreboard, listens to them.
 | `/bank open <player>` | The Citizens NPC | Opens the bank for the player who clicked |
 | `/bank see <player>` | Staff | Shows the bank of a player |
 | `/booster` | Players | Shows the active booster and the line |
+| `/bank set money` and `/bank set upgrade` | Administrators | Changes the bank of a connected player |
 | `/booster create` and `/booster stop` | Administrators | A free booster, or the end of the current one |
 
 `/facture` and `/jeton` still work, as other names of the same commands.
@@ -124,9 +125,19 @@ Written before the code:
 - **Boosters:** the line, the extension, the cancellation and a restart, with a fake clock.
 - **Death:** with and without killer, with a booster, without money.
 
-## Open questions
+## Decisions
 
-1. **Level 7 of the bank** costs 100,000 $ and gives nothing. Proposed: remove it.
-2. **The staff in the bank of a player.** Proposed: read only. The other choice is a special permission to take items out.
-3. **The old invoices.** Proposed: copy the 333 invoices with the tokens, because they explain the balances.
-4. **English command names**, with the French ones kept as other names. Proposed: yes, for every module.
+1. **Level 7 of the bank** cost 100,000 $ and gave nothing, so it is removed.
+2. **The staff in the bank of a player** can only look.
+3. **The old invoices** are copied with the tokens, because they explain the balances.
+4. **The command names** are English, with the French ones kept as other names.
+5. **The workshop** writes one invoice for each craft, and each payment for this craft adds to it.
+6. **`/bank set`** stays, for the tests and to help a player. Each use is written in the console.
+7. **The boosters** add 1, 2 or 3 points to the chance of each PhatLoots item, instead of 5, 10 or 15. The values are in
+   `config.yml`.
+8. **The test tokens** of three members of the staff are not copied.
+
+## After this module
+
+Two decisions came later and are not built yet. Fireland will keep the pocket money itself and give it to the other plugins
+through Vault. What a player owns will be saved at the same moment as the world, so a crash cannot copy or lose an item.

@@ -8,6 +8,7 @@ know any other module.
 - Design:
   - [RFC 0001, the core module](docs/rfc/0001-core-module.md)
   - [RFC 0002, sessions, menus, permissions and events](docs/rfc/0002-sessions-menus-permissions-events.md)
+  - [RFC 0003, the item catalog](docs/rfc/0003-item-catalog.md), a draft
 - Decisions:
   - [ADR 0001, MariaDB only](docs/adr/0001-mariadb-only.md)
   - [ADR 0002, our own migration runner](docs/adr/0002-own-migration-runner.md)

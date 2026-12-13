@@ -1,6 +1,6 @@
 # RFC 0001: the core module
 
-- Status: draft, accepted when its pull request is merged
+- Status: accepted
 - Date: 2026-12-13
 
 ## Goal
@@ -8,7 +8,7 @@
 Give every module the same tools, so that a module only contains its own rules. This part covers the database, the messages,
 the commands and the known players.
 
-Menus, player sessions and permissions are left out. They get their own RFC, before their code.
+Menus, player sessions and permissions are left out. They have their own [RFC](0002-sessions-menus-permissions-events.md), before their code.
 
 ## Design
 

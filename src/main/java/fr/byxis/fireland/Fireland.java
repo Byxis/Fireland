@@ -23,6 +23,7 @@ import fr.byxis.faction.faction.FactionManagerTabCompleter;
 import fr.byxis.faction.faction.FactionPvp;
 import fr.byxis.faction.zone.ZoneManager;
 import fr.byxis.fireland.core.command.CommandRegistrar;
+import fr.byxis.fireland.core.menu.MenuListener;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.message.Translations;
 import fr.byxis.fireland.core.persistence.CoreSchema;
@@ -32,6 +33,8 @@ import fr.byxis.fireland.core.persistence.MigrationRunner;
 import fr.byxis.fireland.core.player.PlayerDirectory;
 import fr.byxis.fireland.core.player.PlayerDirectoryListener;
 import fr.byxis.fireland.core.player.PlayerRepository;
+import fr.byxis.fireland.core.session.SessionListener;
+import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.restart.RestartManager;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
@@ -63,6 +66,7 @@ import org.bukkit.*;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Listener;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
@@ -82,7 +86,10 @@ public class Fireland extends JavaPlugin
 
     private ConfigManager cfgm;
 
+    private static final long SESSION_SAVE_TICKS = 5 * 60 * 20;
+
     private Database database;
+    private Sessions sessions;
     private DatabaseManager databaseManager;
 
     private ProtocolManager protocolManager;
@@ -176,10 +183,23 @@ public class Fireland extends JavaPlugin
         databaseManager = new DatabaseManager(database);
 
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
-        getServer().getPluginManager().registerEvents(new PlayerDirectoryListener(players, getLogger()), this);
-
         Messages messages = new Messages(Translations.load(getDataPath(), getClassLoader()));
+        sessions = new Sessions(getLogger());
+        getServer().getScheduler().runTaskTimer(this, sessions::saveAll, SESSION_SAVE_TICKS, SESSION_SAVE_TICKS);
+
+        registerCoreListeners(
+                new PlayerDirectoryListener(players, getLogger()),
+                new SessionListener(sessions, messages, getLogger()),
+                new MenuListener(task -> getServer().getScheduler().runTask(this, task)));
         new CommandRegistrar(this).register(new DiscordCommand(messages));
+    }
+
+    private void registerCoreListeners(Listener... _listeners)
+    {
+        for (Listener listener : _listeners)
+        {
+            getServer().getPluginManager().registerEvents(listener, this);
+        }
     }
 
     public void onEnable()
@@ -509,6 +529,7 @@ public class Fireland extends JavaPlugin
         getLogger().info(" ");
         getLogger().info(Ansi.ansi().fg(Ansi.Color.RED).toString() + "================================");
 
+        sessions.close();
         database.close();
     }
 

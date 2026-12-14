@@ -2,7 +2,6 @@ package fr.byxis.fireland.analytics.command;
 
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import fr.byxis.fireland.analytics.AnalyticsMessage;
-import fr.byxis.fireland.analytics.fact.PlayerFactType;
 import fr.byxis.fireland.core.message.Messages;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.time.Clock;
@@ -18,7 +17,6 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.stream.Stream;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.CommandSender;
 
@@ -34,6 +32,7 @@ public class CommandSupport
     private final Executor m_background;
     private final Executor m_mainThread;
     private final Logger m_logger;
+    private final List<String> m_types;
 
     /**
      * Create the support.
@@ -42,13 +41,16 @@ public class CommandSupport
      * @param _background runs the slow work
      * @param _mainThread runs what touches the game
      * @param _logger     the logger that reports the errors
+     * @param _types      the names of the types of facts
      */
-    public CommandSupport(Messages _messages, Executor _background, Executor _mainThread, Logger _logger)
+    public CommandSupport(Messages _messages, Executor _background, Executor _mainThread, Logger _logger,
+            List<String> _types)
     {
         this.m_messages = _messages;
         this.m_background = _background;
         this.m_mainThread = _mainThread;
         this.m_logger = _logger;
+        this.m_types = List.copyOf(_types);
     }
 
     Messages messages()
@@ -91,7 +93,7 @@ public class CommandSupport
      */
     Optional<String> findType(CommandSender _sender, String _name)
     {
-        Optional<String> type = types().filter(_name::equalsIgnoreCase).findFirst();
+        Optional<String> type = m_types.stream().filter(_name::equalsIgnoreCase).findFirst();
         if (type.isEmpty())
         {
             m_messages.error(_sender, AnalyticsMessage.UNKNOWN_TYPE, Placeholder.unparsed("type", _name));
@@ -99,9 +101,9 @@ public class CommandSupport
         return type;
     }
 
-    static Stream<String> types()
+    List<String> types()
     {
-        return Stream.of(PlayerFactType.values()).map(PlayerFactType::name);
+        return m_types;
     }
 
     static Optional<Instant> since(Clock _clock, int _days)

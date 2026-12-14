@@ -7,6 +7,7 @@ import fr.byxis.fireland.utilities.BasicUtilities;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.InventoryUtilities;
 import fr.byxis.player.primes.PrimeEvent;
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
@@ -103,7 +104,7 @@ public class MenuPrime
         inv.setItem(15, InventoryUtilities.setItemMeta(Material.GOLD_INGOT, "§eAjouter 100$", (short) 0));
         inv.setItem(16, InventoryUtilities.setItemMeta(Material.RAW_GOLD, "§eAjouter 1000$", (short) 0));
 
-        if (Fireland.getEco().getBalance(p) >= amount)
+        if (Fireland.getEconomy().wallet().balance(p).compareTo(BigDecimal.valueOf(amount)) >= 0)
         {
             inv.setItem(27, InventoryUtilities.setItemMeta(Material.STRUCTURE_VOID, "§aAjouter la prime", (short) 0, 1));
         }

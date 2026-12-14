@@ -1,5 +1,6 @@
 package fr.byxis.event;
 
+import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
@@ -54,7 +55,7 @@ public class VillagerInteraction implements Listener
         }
         else if (e.getRightClicked().getCustomName().contains("Banquier"))
         {
-            PermissionUtilities.commandExecutor(p, "bank", "fireland.command.bank");
+            Fireland.getEconomy().bankMenu().open(p);
         }
         else if (e.getRightClicked().getCustomName().contains("Vendeur de Pass Vert"))
         {

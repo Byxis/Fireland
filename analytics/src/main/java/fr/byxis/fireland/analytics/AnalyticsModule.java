@@ -10,6 +10,8 @@ import fr.byxis.fireland.analytics.fact.CreatureKills;
 import fr.byxis.fireland.analytics.fact.FactRecorder;
 import fr.byxis.fireland.analytics.fact.FactRepository;
 import fr.byxis.fireland.analytics.fact.FactRetention;
+import fr.byxis.fireland.analytics.fact.FactType;
+import fr.byxis.fireland.analytics.fact.PlayerFactType;
 import fr.byxis.fireland.analytics.fact.PlayerFacts;
 import fr.byxis.fireland.analytics.listener.CreatureListener;
 import fr.byxis.fireland.analytics.listener.DeathListener;
@@ -23,8 +25,10 @@ import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.core.persistence.RepositoryException;
 import java.time.Clock;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
@@ -130,14 +134,17 @@ public class AnalyticsModule
     /**
      * Create the /stats command.
      *
+     * @param _otherTypes the types recorded by the other modules, to rank them too
      * @return the command, to register
      */
-    public CommandProvider command()
+    public CommandProvider command(FactType... _otherTypes)
     {
         BukkitScheduler scheduler = m_plugin.getServer().getScheduler();
+        List<String> types = Stream.<FactType[]>of(PlayerFactType.values(), _otherTypes).flatMap(Stream::of).map(FactType::name)
+                .toList();
         CommandSupport support = new CommandSupport(m_messages,
                 task -> scheduler.runTaskAsynchronously(m_plugin, task),
-                task -> scheduler.runTask(m_plugin, task), m_logger);
+                task -> scheduler.runTask(m_plugin, task), m_logger, types);
         MapImages images = new MapImages(m_plugin.getDataPath());
         MapArguments arguments = new MapArguments(support, this::readMapSettings);
         return new StatsCommand(

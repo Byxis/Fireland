@@ -39,9 +39,6 @@ commands:
   shop:
     description: Permet d'ouvrir les differents shops disponible
     permission: fireland.command.shop
-  bank:
-    description: Permet d'ouvrir la banque
-    permission: fireland.command.bank
   rename:
     description: Permet de renommer les items dans la main
     permission: fireland.command.Rename
@@ -58,21 +55,12 @@ commands:
   faction:
     description: commandes destinees aux actions des factions
     aliases: [f,fac]
-  jeton:
-    description: commandes pour les jetons
-    aliases: [ jt, jetons ]
-  facture:
-    description: commandes pour les factures
-    permission: fireland.command.facture
   workshop:
     description: commandes pour le workshop
     aliases: [ ws ]
   intendant:
     description: commande pour l intendant
     permission: fireland.command.intendant
-  booster:
-    description: commandes pour creer ou visualiser les boosters actifs
-    permission: fireland.command.booster
   backpack:
     description: donne un sac a dos
     permission: fireland.command.backpack

@@ -2,9 +2,49 @@
 
 What to do by hand on the server, besides the jar. Each pull request that needs a step adds it here.
 
-1. **Permissions:** in LuckPerms, replace `fireland.command.stats` with `fireland.analytics.view` and `fireland.analytics.map`.
-2. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it.
-3. **PhatLoots:** convert the items made before version 6, such as the plans. The game does not recognize them otherwise.
+## Permissions
+
+Replace these names in LuckPerms. Nothing is needed for the players: they can use `/tokens`, `/invoices` and `/booster`.
+
+| Before | Now |
+|---|---|
+| `fireland.command.jeton.admin` | `fireland.tokens.manage` |
+| `fireland.admin.facture` | `fireland.invoices.others` |
+| `fireland.command.bank` | `fireland.bank.open` |
+| `fireland.command.bank.see` | `fireland.bank.see` |
+| `fireland.command.bank.set` | `fireland.bank.set` |
+| `fireland.admin.booster` | `fireland.booster.manage` |
+| `fireland.command.stats` | `fireland.analytics.view` and `fireland.analytics.map` |
+| `fireland.workshop.reduction.33` | `fireland.workshop.reduction.30` |
+| `fireland.command.facture`, `fireland.command.booster` | Remove them |
+
+`fireland.bank.bonus.1`, `.2` and `.3` keep their names. The moderators also have `fireland.command.jeton.admin`.
+
+## Files of the other plugins
+
+| File | Change |
+|---|---|
+| `AdvancedCrates/Crates/Vote.yml` | `jeton add 5 %player%` becomes `tokens give %player% 5`, seven times |
+| `SuperbVote/config.yml` | `jeton add 2 %player%` becomes `tokens give %player% 2`, four times |
+| `CrazyEnvoys/tiers/Normal.yml` | `jeton give 5 %Player%` becomes `tokens give %Player% 5` |
+| `EliteLootbox/lootbox/test1.yml` | The same change, if this test box is kept |
+| `CommandNPC/commands.yml` | For the sixteen bankers, `bank` typed by the player as an operator becomes `bank open %name` typed by the console |
+
+## Shop of the website
+
+The commands that give tokens are set on the site of the shop. `jeton add <amount> <player>` becomes
+`tokens give <player> <amount>`.
+
+## Tokens
+
+The balances of `jetonsdb.yml` and the invoices of `jeton_history` are copied at the first start. Nothing is deleted, so keep
+both until the balances are checked. The players listed in `economy.tokens.reset-at-copy` of `config.yml` start with zero. An old
+booster that is still active is not copied.
+
+## Items
+
+1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it.
+2. **PhatLoots:** convert the items made before version 6, such as the plans. The game does not recognize them otherwise.
    1. Copy the folder `plugins/PhatLoots/LootTables`, because the command writes the files.
    2. Wait one minute after the start, then run `/items convert-loots` with the permission `fireland.item.convert`.
    3. The command shows the names that it could not match. Replace these items by hand, or leave them if they are only objects.

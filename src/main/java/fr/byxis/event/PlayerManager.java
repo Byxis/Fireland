@@ -3,7 +3,6 @@ package fr.byxis.event;
 import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
 
 import fr.byxis.fireland.Fireland;
-import fr.byxis.fireland.utilities.BasicUtilities;
 import fr.byxis.player.level.LevelStorage;
 import fr.byxis.player.level.PlayerLevel;
 import net.md_5.bungee.api.ChatMessageType;
@@ -17,7 +16,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -53,24 +51,6 @@ public class PlayerManager implements Listener
             if (e.getDamager() instanceof Player p && p.getGameMode() != GameMode.CREATIVE)
             {
                 e.setCancelled(true);
-            }
-        }
-    }
-
-    @EventHandler
-    private void playerKillZombie(EntityDeathEvent e)
-    {
-        if (e.getEntity().getKiller() != null && main.getHashMapManager().getBooster() != null)
-        {
-            Player killer = e.getEntity().getKiller();
-            int money = BasicUtilities.generateInt((int) main.getHashMapManager().getBooster().getMoneyMin(),
-                    (int) main.getHashMapManager().getBooster().getMoneyMax() + 1);
-            if (money > 0)
-            {
-                Fireland.getEco().depositPlayer(killer, money);
-                killer.spigot().sendMessage(ChatMessageType.ACTION_BAR,
-                        new TextComponent("§7Vous avez gagné " + money + "$ grâce au boost de "
-                                + ((Player) Bukkit.getOfflinePlayer(main.getHashMapManager().getBooster().getUuid())).getName() + "."));
             }
         }
     }

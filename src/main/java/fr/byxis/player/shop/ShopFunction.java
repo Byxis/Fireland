@@ -1,17 +1,21 @@
 package fr.byxis.player.shop;
 
-import static fr.byxis.fireland.Fireland.getEco;
+import static fr.byxis.fireland.common.message.Placeholders.number;
 import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
 import static fr.byxis.player.quest.QuestManager.actualiseBuyProgress;
 import static fr.byxis.player.quest.QuestManager.actualiseSellProgress;
 
 import fr.byxis.db.DbConnection;
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.economy.Reason;
+import fr.byxis.fireland.economy.token.Purchase;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.InventoryUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
-import fr.byxis.jeton.JetonManager;
+import fr.byxis.fireland.utilities.QuietConsole;
 import fr.byxis.player.level.PlayerLevel;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -19,6 +23,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -28,6 +35,7 @@ import org.bukkit.inventory.PlayerInventory;
 
 public class ShopFunction
 {
+    private static final int MAXIMUM_SOLD = 64;
 
     private final Fireland main;
     private final Player sender;
@@ -317,86 +325,74 @@ public class ShopFunction
         {
             if (item.getCurrency().equals("J"))
             {
-                if (PermissionUtilities.hasPermission(_p, item.getCommand()))
-                {
-                    InGameUtilities.sendPlayerError(_p, "Vous avez déjà ce skin !");
-                }
-                else if (JetonManager.payJetons(_p, item.getPrice(), "Achat du skin " + item.getItemName(), false, true))
-                {
-                    PermissionUtilities.addPermission(_p, item.getCommand());
-                    InGameUtilities.sendPlayerInformation(_p, "Vous avez acheté le skin " + item.getItemName() + " pour " + item.getPrice()
-                            + "§f⛁ ! Merci pour votre achat !");
-                    InGameUtilities.playPlayerSound(_p, "gun.hud.money_drop", SoundCategory.AMBIENT, 1, 1);
-                }
+                buySkin(_p, item);
             }
             else if (item.getCurrency().equals("$"))
             {
-                double balance = getEco().getBalance(_p);
-                double prix;
-                if (!item.getItemName().contains("Pass") && !_shop.contains("pets"))
-                {
-                    prix = priceReduction(_p.getUniqueId(), item.getPrice(), _shop);
-                }
-                else
-                {
-                    prix = item.getPrice();
-                }
-
-                if (_p.getGameMode() == GameMode.CREATIVE)
-                {
-                    String command = item.getCommand().replaceAll("Player", _p.getName());
-                    if (command.contains("mcgive"))
-                    {
-                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
-                                "minecraft:give " + _p.getName() + " minecraft:" + item.getMat().name().toLowerCase()
-                                        + "{display:{Name:'[{\"text\":\"§r" + "§r " + item.getItemName() + "\"}]'}} 1");
-                    }
-                    else
-                    {
-                        PermissionUtilities.commandExecutor(_p, command, "crackshot.give.all");
-                    }
-                    _p.sendMessage("§aVous avez acheté : " + item.getItemName() + "§r§a pour §c" + prix + "$ §a!");
-                    InGameUtilities.playPlayerSound(_p, "gun.hud.money_drop", SoundCategory.AMBIENT, 1, 1);
-                }
-                else if (balance >= prix)
-                {
-                    actualiseBuyProgress(_p, (int) prix);
-                    String command = item.getCommand().replaceAll("Player", _p.getName());
-                    if (command.contains("mcgive"))
-                    {
-                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
-                                "minecraft:give " + _p.getName() + " minecraft:" + item.getMat().name().toLowerCase()
-                                        + "{display:{Name:'[{\"text\":\"§r" + "§r " + item.getItemName() + "\"}]'}} 1");
-                        getEco().withdrawPlayer(_p, prix);
-                        _p.sendMessage("§aVous avez acheté : " + item.getItemName() + "§r§a pour §c" + prix + "$ §a!");
-                    }
-                    else if (command.contains("minecraft:give"))
-                    {
-                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), item.getCommand().replaceAll("Player", _p.getName()));
-                        getEco().withdrawPlayer(_p, prix);
-                        _p.sendMessage("§aVous avez acheté : " + item.getItemName() + "§r§a pour §c" + prix + "$ §a!");
-                    }
-                    else
-                    {
-                        if (command.contains("wm give") || command.contains("wmp give"))
-                        {
-                            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
-                        }
-                        else
-                        {
-                            PermissionUtilities.commandExecutor(_p, command, "frere_c_quoi_la_perm");
-                        }
-                        getEco().withdrawPlayer(_p, prix);
-                        _p.sendMessage("§aVous avez acheté : " + item.getItemName() + "§r§a pour §6" + prix + "$ §a!");
-                        InGameUtilities.playPlayerSound(_p, "gun.hud.money_drop", SoundCategory.AMBIENT, 1, 1);
-                    }
-                }
-                else
-                {
-                    _p.sendMessage("§cVous n'avez pas assez d'argent.");
-                }
+                buyWithMoney(_p, item, _shop);
             }
         }
+    }
+
+    private void buySkin(Player _player, ShopItemClass _item)
+    {
+        if (PermissionUtilities.hasPermission(_player, _item.getCommand()))
+        {
+            Fireland.getMessages().error(_player, ShopMessage.OWNED);
+            return;
+        }
+        Purchase purchase = Purchase.of(_item.getPrice(), Reason.SKIN, ChatColor.stripColor(_item.getItemName()));
+        Fireland.getEconomy().cashier().charge(_player, purchase, invoice ->
+        {
+            PermissionUtilities.addPermission(_player, _item.getCommand());
+            Fireland.getMessages().success(_player, ShopMessage.BOUGHT_SKIN, name(_item));
+            InGameUtilities.playPlayerSound(_player, "gun.hud.money_drop", SoundCategory.AMBIENT, 1, 1);
+        });
+    }
+
+    private void buyWithMoney(Player _player, ShopItemClass _item, String _shop)
+    {
+        double price = _item.getPrice();
+        if (!_item.getItemName().contains("Pass") && !_shop.contains("pets"))
+        {
+            price = priceReduction(_player.getUniqueId(), _item.getPrice(), _shop);
+        }
+        if (_player.getGameMode() != GameMode.CREATIVE)
+        {
+            if (!Fireland.getEconomy().wallet().pay(_player, BigDecimal.valueOf(price), Reason.SHOP))
+            {
+                Fireland.getMessages().error(_player, ShopMessage.NOT_ENOUGH);
+                return;
+            }
+            actualiseBuyProgress(_player, (int) price);
+        }
+        deliver(_player, _item);
+        Fireland.getMessages().success(_player, ShopMessage.BOUGHT, name(_item), price(price));
+        InGameUtilities.playPlayerSound(_player, "gun.hud.money_drop", SoundCategory.AMBIENT, 1, 1);
+    }
+
+    private static void deliver(Player _player, ShopItemClass _item)
+    {
+        String command = _item.getCommand().replaceAll("Player", _player.getName());
+        if (command.contains("minecraft:give") || command.contains("wm give") || command.contains("wmp give"))
+        {
+            QuietConsole.run(command);
+        }
+        else
+        {
+            PermissionUtilities.commandExecutor(_player, command, "crackshot.give.all");
+        }
+    }
+
+    private static TagResolver name(ShopItemClass _item)
+    {
+        return Placeholder.component("item", LegacyComponentSerializer.legacySection().deserialize(_item.getItemName()));
+    }
+
+    private static TagResolver price(double _price)
+    {
+        return Placeholder.unparsed("price",
+                BigDecimal.valueOf(_price).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString());
     }
 
     public void sellItem(ItemStack _itemClicked, Player _p, String _shop, boolean _isShiftClicked)
@@ -466,24 +462,21 @@ public class ShopFunction
                         if (ChatColor.stripColor(itemName).equalsIgnoreCase(ChatColor.stripColor(item.getItemName()))
                                 || ChatColor.stripColor(itemName).equalsIgnoreCase(ChatColor.stripColor(item.getItemName()) + " B"))
                         {
-                            if (nbr + itemInv.getAmount() >= 64)
-                            {
-                                itemInv.setAmount(itemInv.getAmount() - nbr);
-                                nbr += 64 - itemInv.getAmount();
-                                break;
-                            }
-                            else
-                            {
-                                nbr += itemInv.getAmount();
-                                itemInv.setAmount(0);
-                            }
+                            int taken = Math.min(MAXIMUM_SOLD - nbr, itemInv.getAmount());
+                            itemInv.setAmount(itemInv.getAmount() - taken);
+                            nbr += taken;
                         }
                     }
 
                 }
+                if (nbr == 0)
+                {
+                    Fireland.getMessages().error(_p, ShopMessage.NOTHING_TO_SELL);
+                    return;
+                }
                 actualiseSellProgress(_p, (int) (nbr * sell));
-                getEco().depositPlayer(_p, nbr * sell);
-                _p.sendMessage("§aVous avez vendu " + nbr + " §7" + item.getItemName() + " pour un total de §6" + nbr * sell + "$§a !");
+                Fireland.getEconomy().wallet().give(_p, BigDecimal.valueOf(nbr * sell), Reason.SALE);
+                tellSale(_p, item, nbr);
             }
             else
             {
@@ -532,18 +525,24 @@ public class ShopFunction
 
                 if (founded)
                 {
-                    getEco().depositPlayer(_p, sell);
+                    Fireland.getEconomy().wallet().give(_p, BigDecimal.valueOf(sell), Reason.SALE);
                     actualiseSellProgress(_p, (int) (sell));
-                    _p.sendMessage("§aVous avez vendu un §7" + item.getItemName() + "§a pour " + sell + "$ !");
-                    InGameUtilities.playPlayerSound(_p, "gun.hud.money_pickup", SoundCategory.AMBIENT, 1, 1);
+                    tellSale(_p, item, 1);
                 }
                 else
                 {
-                    _p.sendMessage("§cVous devez avoir l'item sur vous.");
+                    Fireland.getMessages().error(_p, ShopMessage.NOTHING_TO_SELL);
                 }
             }
 
         }
+    }
+
+    private static void tellSale(Player _player, ShopItemClass _item, int _count)
+    {
+        Fireland.getMessages().success(_player, ShopMessage.SOLD, name(_item), number("count", _count),
+                price((double) _count * _item.getSell()));
+        InGameUtilities.playPlayerSound(_player, "gun.hud.money_pickup", SoundCategory.AMBIENT, 1, 1);
     }
 
     private double priceReduction(UUID _uuid, double amount, String _shop)

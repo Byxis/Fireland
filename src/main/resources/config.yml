@@ -38,3 +38,13 @@ analytics:
     min-z: -3000
     max-z: 3000
     blocks-per-pixel: 4
+
+economy:
+  tokens:
+    # These players start the version 6 with zero tokens, because theirs came from tests: Byxis_, Fyrelix, Sheyito
+    reset-at-copy:
+      - "aa6d3762-13a1-442b-9ba0-bf81ef4abeef"
+      - "f5b0d344-c11b-41d9-8244-f1c575609b31"
+      - "4ae46d4c-c70f-463f-be67-bcf38101a306"
+  booster:
+    loot-bonus: [1, 2, 3]

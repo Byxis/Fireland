@@ -1,17 +1,24 @@
 package fr.byxis.player.workshop;
 
+import static fr.byxis.fireland.common.message.Placeholders.number;
 import static fr.byxis.fireland.utilities.BasicUtilities.generateInt;
 import static fr.byxis.player.level.LevelStorage.addPlayerXp;
 
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.economy.Reason;
+import fr.byxis.fireland.economy.token.Purchase;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
-import fr.byxis.jeton.JetonManager;
+import fr.byxis.fireland.utilities.QuietConsole;
 import fr.byxis.player.level.LevelStorage;
 import fr.byxis.player.workshop.recycler.RecyclerFunction;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.concurrent.TimeUnit;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
@@ -238,7 +245,7 @@ public class WorkshopManagerEvent implements Listener
                                     wf.removeFromQueue(item, p.getUniqueId().toString());
                                     if (item.getCommand().contains("wm give"))
                                     {
-                                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                                        QuietConsole.run(
                                                 item.getCommand().replaceAll("Player", ((Player) e.getView().getPlayer()).getName()));
                                     }
                                     else
@@ -253,20 +260,7 @@ public class WorkshopManagerEvent implements Listener
                         }
                         else
                         {
-                            String desc = "Accélération de craft, nom d'arme : " + item.getItemName() + ", date création :"
-                                    + item.getCreationDate().toString();
-                            if (JetonManager.payJetons(p, 1, desc, true, false))
-                            {
-                                InGameUtilities.sendPlayerSucces(p, "Vous avez accéléré le temps de craft de 30min !");
-                                wf.setUnbreakable(item, p.getUniqueId().toString());
-                                wf.removeTime(item, p.getUniqueId().toString());
-                                wf.openCraftingMenu(p, wf.getInvPageCurrent(e.getView()));
-                            }
-                            else
-                            {
-                                p.sendMessage(
-                                        "§cVous ne pouvez pas encore récupérer cet item et vous n'avez pas de jetons pour accélérer le craft !");
-                            }
+                            speedUp(p, item);
                         }
                         break;
                     }
@@ -319,5 +313,32 @@ public class WorkshopManagerEvent implements Listener
             RecyclerFunction rf = new RecyclerFunction(main);
             rf.giveBackItem(e.getView(), p);
         }
+    }
+
+    private void speedUp(Player _player, WorkshopCraftingItemClass _item)
+    {
+        String operation = _player.getUniqueId() + " " + _item.getCreationDate().getTime();
+        Purchase purchase = Purchase.of(WorkshopFunction.SPEED_UP_PRICE, Reason.WORKSHOP, ChatColor.stripColor(_item.getItemName())).groupedAs(operation);
+        Fireland.getEconomy().cashier().charge(_player, purchase, invoice ->
+        {
+            WorkshopFunction workshop = new WorkshopFunction(main, _player);
+            workshop.setUnbreakable(_item, _player.getUniqueId().toString());
+            workshop.removeTime(_item, _player.getUniqueId().toString());
+            tellSpeedUp(_player, _item);
+            if (_player.getOpenInventory().getTitle().contains("Attente"))
+            {
+                workshop.openCraftingMenu(_player, workshop.getInvPageCurrent(_player.getOpenInventory()));
+            }
+        });
+    }
+
+    private static void tellSpeedUp(Player _player, WorkshopCraftingItemClass _item)
+    {
+        long remaining = TimeUnit.MILLISECONDS.toMinutes(_item.getFinishDate().getTime() - System.currentTimeMillis()
+                + TimeUnit.MINUTES.toMillis(1) - 1) - WorkshopFunction.SPEED_UP_MINUTES;
+        Fireland.getMessages().success(_player, remaining > 0 ? WorkshopMessage.SPED_UP : WorkshopMessage.READY,
+                Placeholder.component("item", LegacyComponentSerializer.legacySection().deserialize(_item.getItemName())),
+                number("minutes", WorkshopFunction.SPEED_UP_MINUTES), number("price", WorkshopFunction.SPEED_UP_PRICE),
+                number("remaining", remaining));
     }
 }

@@ -7,6 +7,9 @@ dependencies {
     implementation(project(":core"))
     implementation(project(":economy"))
     implementation(project(":items"))
+    compileOnly(libs.mythicmobs)
+    compileOnly(libs.wgregionevents)
+    compileOnly(libs.worldguard)
 
     testImplementation(testFixtures(project(":core")))
     testImplementation(testFixtures(project(":economy")))

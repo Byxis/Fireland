@@ -164,6 +164,7 @@ public class EconomyModule
                 .collect(Collectors.toUnmodifiableSet());
         new LegacyTokens(m_database, reset, m_logger).copy(_legacyTokens);
         new EssentialsMoney(m_purseRepository, m_logger).copy(_essentialsPlayers);
+        m_tokens.cancelPending();
         m_purses.load();
         m_vault.open(m_purses, m_players);
         m_boosters.load();

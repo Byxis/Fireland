@@ -14,6 +14,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -66,7 +67,7 @@ public class Tokens implements SavedWithWorld
 
     /**
      * Give tokens won in the game. They are written with the next save of the world, or before the next change that the
-     * database must accept. Those of a player who is away are written at once.
+     * database must accept, and then a crash cancels their invoice. Those of a player who is away are written at once.
      *
      * @param _player the player, connected or not
      * @param _amount the tokens, zero or more
@@ -98,13 +99,26 @@ public class Tokens implements SavedWithWorld
     @Override
     public void saveAll()
     {
-        List.copyOf(m_unsaved).forEach(this::write);
+        List.copyOf(m_unsaved).forEach(gift -> write(gift, m_repository::apply));
+        confirm(m_repository::confirmAll);
     }
 
     @Override
     public void save(UUID _uuid)
     {
-        List.copyOf(m_unsaved).stream().filter(gift -> gift.player().equals(_uuid)).forEach(this::write);
+        unsaved(_uuid).forEach(gift -> write(gift, m_repository::apply));
+        confirm(() -> m_repository.confirm(_uuid));
+    }
+
+    /**
+     * Take back the tokens that were spent before the save of the world, because a crash undid what gave them. Call it when
+     * the server starts, before the first player joins.
+     */
+    public void cancelPending()
+    {
+        m_repository.cancelPending().forEach(invoice ->
+                m_logger.log(Level.WARNING, "The server crashed before this invoice was saved with the world,"
+                        + " so it is cancelled: {0}", invoice));
     }
 
     /**
@@ -117,9 +131,30 @@ public class Tokens implements SavedWithWorld
         return m_unsaved.size();
     }
 
-    private void write(TokenChange _gift)
+    private void writeEarly(UUID _player)
     {
-        m_background.run(() -> m_repository.apply(_gift), invoice ->
+        unsaved(_player).forEach(gift -> write(gift, m_repository::applyPending));
+    }
+
+    private List<TokenChange> unsaved(UUID _player)
+    {
+        return m_unsaved.stream().filter(gift -> gift.player().equals(_player)).toList();
+    }
+
+    private void confirm(Runnable _work)
+    {
+        m_background.run(() ->
+        {
+            _work.run();
+            return true;
+        }, done ->
+        {
+        }, () -> m_logger.severe("The invoices of the last gifts are not confirmed yet"));
+    }
+
+    private void write(TokenChange _gift, Function<TokenChange, Optional<Invoice>> _writer)
+    {
+        m_background.run(() -> _writer.apply(_gift), invoice ->
         {
             m_unsaved.remove(_gift);
             invoice.ifPresent(written -> remember(written.player(), written.balanceAfter()));
@@ -178,7 +213,8 @@ public class Tokens implements SavedWithWorld
     }
 
     /**
-     * Give a new value to the balance for the staff.
+     * Give a new value to the balance for the staff. What the player won before is final, so a crash does not change the
+     * new balance.
      *
      * @param _player  the player, connected or not
      * @param _balance the new balance
@@ -243,7 +279,7 @@ public class Tokens implements SavedWithWorld
 
     private int unsavedAmount(UUID _player)
     {
-        return m_unsaved.stream().filter(gift -> gift.player().equals(_player)).mapToInt(TokenChange::amount).sum();
+        return unsaved(_player).stream().mapToInt(TokenChange::amount).sum();
     }
 
     /**
@@ -257,7 +293,7 @@ public class Tokens implements SavedWithWorld
      */
     public void findInvoices(UUID _player, int _offset, int _size, Consumer<InvoicePage> _answer, Runnable _onFailure)
     {
-        save(_player);
+        writeEarly(_player);
         m_background.run(() ->
         {
             List<Invoice> invoices = m_repository.findInvoices(_player, _offset, _size + 1);
@@ -286,7 +322,7 @@ public class Tokens implements SavedWithWorld
     private void change(TokenChange _change, Supplier<Optional<Invoice>> _work, PaymentResult _refusal,
             Consumer<PaymentResult> _answer)
     {
-        save(_change.player());
+        writeEarly(_change.player());
         m_background.run(_work, invoice ->
         {
             invoice.ifPresent(written -> announce(written, _change.amount()));

@@ -12,8 +12,11 @@ Tokens saved at once would survive a crash that undoes the quest, so the player 
 
 `Tokens.give` keeps the gift in memory, and the save of the world writes it with its invoice. The balance that is shown counts
 it at once. The purchases, the refunds and the changes made by the staff, the votes and the shop of the website are still written
-at once. Before one of them, the gifts of this player are written too, so the database still decides alone and the balance
-never goes below zero by a payment.
+at once. Before one of them, the gifts of this player are written too, so the database still decides alone and a payment
+never takes the balance below zero.
+
+The invoice of a gift written before the save of the world is `PENDING`. The save makes it `CONFIRMED`. If the server crashes
+first, the next start marks it `CANCELLED` and takes the tokens back. The player still sees it in `/invoices`.
 
 ## Other options
 
@@ -23,6 +26,8 @@ never goes below zero by a payment.
 ## Consequences
 
 - After a crash, the tokens and the quests go back to the same moment.
-- A player who wins tokens, pays at once, and meets a crash before the next save keeps these tokens and can do the quest again.
+- A player who wins tokens, spends them at once, and meets a crash before the next save keeps what they bought, and their balance
+  can be below zero. They cannot buy anything until they win the tokens again.
+- A balance chosen by the staff is final: the gifts before it are confirmed.
 - The payments of the workshop stay immediate, because the crafts are still written at once. Both will wait for the world when
-  the crafts move to the sessions.
+  the crafts move to the sessions, and a payment can then use the same states.

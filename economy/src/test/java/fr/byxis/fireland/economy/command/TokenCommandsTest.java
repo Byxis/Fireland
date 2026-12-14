@@ -100,7 +100,7 @@ class TokenCommandsTest
         m_server.tokens().give(m_player.getUniqueId(), 5, Reason.QUEST, "Daily");
         m_server.run(m_player, "invoices");
         assertEquals(List.of("invoices.number", "invoices.given", "invoices.reason", "invoices.detail",
-                "invoices.balance-after", "invoices.date"), EconomyServer.icon(m_player, 0));
+                "invoices.balance-after", "invoices.date", "invoices.pending"), EconomyServer.icon(m_player, 0));
         assertEquals(List.of("invoices.number", "invoices.given", "invoices.reason", "invoices.balance-after",
                 "invoices.author", "invoices.date"), EconomyServer.icon(m_player, 1));
         assertEquals(List.of("invoices.balance"), EconomyServer.icon(m_player, BALANCE));
@@ -135,5 +135,17 @@ class TokenCommandsTest
         assertEquals(List.of("economy.unavailable"), m_server.run(m_player, "invoices"));
         assertEquals(List.of("economy.unavailable"), m_server.run(m_admin, "tokens give Anna 5"));
         assertFalse(EconomyServer.hasMenu(m_player));
+    }
+
+    @Test
+    void showsWhichInvoicesAreNotFinal() throws CommandSyntaxException
+    {
+        m_server.tokens().give(m_player.getUniqueId(), 5, Reason.QUEST, "");
+        m_server.run(m_player, "invoices");
+        assertEquals("invoices.pending", EconomyServer.icon(m_player, 0).getLast());
+
+        m_server.tokens().cancelPending();
+        m_server.run(m_player, "invoices");
+        assertEquals("invoices.cancelled", EconomyServer.icon(m_player, 0).getLast());
     }
 }

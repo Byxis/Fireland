@@ -134,6 +134,8 @@ invoices:
   balance-after: "<gray>Balance after: <white><value>"
   author: "<gray>By: <white><value>"
   date: "<gray>Date: <white><value>"
+  pending: "<yellow>Waiting for the save of the world"
+  cancelled: "<red>Cancelled: the server stopped before the save"
 
 bank:
   unavailable: "The bank is not available for now. Try again in a few minutes."

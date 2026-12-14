@@ -207,6 +207,55 @@ class TokensTest
         assertEquals(5, m_repository.findBalance(ANNA));
     }
 
+    private void winAndSpend()
+    {
+        connect();
+        m_tokens.give(ANNA, 5, Reason.QUEST, "");
+        m_tokens.pay(ANNA, Purchase.of(4, Reason.SKIN, ""), m_results::add);
+        runBackground();
+    }
+
+    @Test
+    void takesBackAfterACrashWhatWasWonAndSpent()
+    {
+        winAndSpend();
+        m_tokens.cancelPending();
+
+        assertEquals(-4, m_repository.findBalance(ANNA));
+        assertEquals(List.of(InvoiceState.CONFIRMED, InvoiceState.CANCELLED),
+                m_repository.findInvoices(ANNA, 0, 10).stream().map(Invoice::state).toList());
+    }
+
+    @Test
+    void keepsWhatWasWonAndSpentOnceTheWorldIsSaved()
+    {
+        winAndSpend();
+        m_tokens.saveAll();
+        runBackground();
+        m_tokens.cancelPending();
+        assertEquals(1, m_repository.findBalance(ANNA));
+    }
+
+    @Test
+    void keepsWhatWasWonAndSpentByAPlayerWhoLeft()
+    {
+        winAndSpend();
+        m_tokens.save(ANNA);
+        runBackground();
+        m_tokens.cancelPending();
+        assertEquals(1, m_repository.findBalance(ANNA));
+    }
+
+    @Test
+    void keepsTheBalanceChosenByTheStaffAfterACrash()
+    {
+        winAndSpend();
+        m_tokens.replaceBalance(ANNA, 2, ADMIN, m_results::add);
+        runBackground();
+        m_tokens.cancelPending();
+        assertEquals(2, m_repository.findBalance(ANNA));
+    }
+
     @Test
     void refusesAnAmountThatIsNotPositive()
     {

@@ -36,7 +36,8 @@ economy.cashier().charge(player, Purchase.of(200, Reason.SKIN, "M4 winter"), inv
 economy.tokens().give(playerId, 5, Reason.QUEST, "");
 ```
 
-`tokens().give(...)` is for what is won in the game: it is shown at once and saved with the world.
+`tokens().give(...)` is for what is won in the game: it is shown at once and saved with the world. If it is spent before
+the save, its invoice is pending, and a crash cancels it.
 
 What cannot be delivered is given back with `tokens().refund(...)`. `tokens().balance(...)` is only there to be shown, and it is
 empty while the database does not answer.

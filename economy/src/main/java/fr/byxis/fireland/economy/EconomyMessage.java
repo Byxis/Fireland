@@ -32,6 +32,16 @@ public enum EconomyMessage implements MessageKey
     MONEY_TOP_TITLE("money.top.title"),
     /** One player of the ranking. */
     MONEY_TOP_LINE("money.top.line"),
+    /** A player is hidden from the ranking. */
+    MONEY_TOP_HIDE("money.top.hide"),
+    /** A player is in the ranking again. */
+    MONEY_TOP_SHOW("money.top.show"),
+    /** The player was already hidden, or already shown. */
+    MONEY_TOP_UNCHANGED("money.top.unchanged"),
+    /** The names of the hidden players. */
+    MONEY_TOP_HIDDEN("money.top.hidden"),
+    /** Nobody is hidden. */
+    MONEY_TOP_NOBODY("money.top.nobody"),
     /** The staff changed the money of a player. */
     MONEY_CHANGED("money.changed"),
     /** The balance would be negative or too high. */

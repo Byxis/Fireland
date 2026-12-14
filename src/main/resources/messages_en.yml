@@ -107,6 +107,11 @@ money:
   top:
     title: "Richest players, page <page>/<pages> <gray>(total of the server: <total> $)"
     line: "<gray><rank>. <white><player></white>: <gold><total> $</gold> (pocket <pocket> $, bank <bank> $)"
+    hide: "<player> is now hidden from the ranking."
+    show: "<player> is in the ranking again."
+    unchanged: "Nothing to change for <player>."
+    hidden: "Players hidden from the ranking: <white><players>"
+    nobody: "No player is hidden from the ranking."
 
 tokens:
   balance: "Your tokens: <aqua><amount></aqua> <white>⛁"

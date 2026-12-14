@@ -17,6 +17,7 @@ import fr.byxis.fireland.economy.bank.BankInspection;
 import fr.byxis.fireland.economy.bank.BankItemRepository;
 import fr.byxis.fireland.economy.bank.BankItems;
 import fr.byxis.fireland.economy.bank.BankMenu;
+import fr.byxis.fireland.economy.bank.HiddenPlayerRepository;
 import fr.byxis.fireland.economy.bank.WealthRanking;
 import fr.byxis.fireland.economy.booster.BoosterAnnouncer;
 import fr.byxis.fireland.economy.booster.BoosterMenu;
@@ -138,7 +139,8 @@ public class EconomyModule
         _sessions.add(m_bankChests);
         this.m_commands = List.of(new BalanceCommand(support, m_wallet), new PayCommand(support, m_wallet),
                 new BalanceTopCommand(support,
-                        new WealthRanking(m_purses, accounts, accountRepository, m_worker.background()), _players),
+                        new WealthRanking(m_purses, accounts, accountRepository,
+                                new HiddenPlayerRepository(_database), m_worker.background()), _players),
                 new EcoCommand(support, m_wallet),
                 new TokensCommand(support, m_tokens),
                 new InvoicesCommand(support, new InvoiceMenu(m_tokens, _players, _messages, ZoneId.systemDefault())),

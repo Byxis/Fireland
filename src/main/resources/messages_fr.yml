@@ -107,6 +107,11 @@ money:
   top:
     title: "Joueurs les plus riches, page <page>/<pages> <gray>(total du serveur : <total> $)"
     line: "<gray><rank>. <white><player></white> : <gold><total> $</gold> (poche <pocket> $, banque <bank> $)"
+    hide: "<player> est maintenant caché du classement."
+    show: "<player> est de nouveau dans le classement."
+    unchanged: "Rien à changer pour <player>."
+    hidden: "Joueurs cachés du classement : <white><players>"
+    nobody: "Aucun joueur n'est caché du classement."
 
 tokens:
   balance: "Vos jetons : <aqua><amount></aqua> <white>⛁"

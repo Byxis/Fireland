@@ -9,6 +9,7 @@ import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.economy.bank.BankAccount;
 import fr.byxis.fireland.economy.bank.BankAccountRepository;
+import fr.byxis.fireland.economy.bank.HiddenPlayerRepository;
 import fr.byxis.fireland.economy.bank.WealthRanking;
 import fr.byxis.fireland.economy.wallet.PocketMoney;
 import fr.byxis.fireland.economy.wallet.PurseRepository;
@@ -107,7 +108,7 @@ class MoneyCommandsTest
     void ranksThePlayersWithTheMoneyOfTheirBank() throws CommandSyntaxException, SQLException
     {
         BankAccountRepository banks = new BankAccountRepository(m_server.database().get());
-        WealthRanking ranking = new WealthRanking(m_purses, m_server.accounts(), banks, m_server.background());
+        WealthRanking ranking = createRanking(banks);
         banks.save(AWAY, new BankAccount(500, 0));
         banks.save(m_anna.getUniqueId(), new BankAccount(3, 0));
         m_server.accounts().update(m_bob.getUniqueId(), account -> new BankAccount(40, 0));
@@ -123,6 +124,31 @@ class MoneyCommandsTest
         m_server.database().hide("economy_bank_accounts");
         assertEquals(List.of("economy.unavailable"), run(m_anna, "baltop"));
         m_server.database().show("economy_bank_accounts");
+    }
+
+    private WealthRanking createRanking(BankAccountRepository _banks)
+    {
+        return new WealthRanking(m_purses, m_server.accounts(), _banks,
+                new HiddenPlayerRepository(m_server.database().get()), m_server.background());
+    }
+
+    @Test
+    void hidesAPlayerFromTheRanking() throws CommandSyntaxException
+    {
+        m_server.register(new BalanceTopCommand(m_server.commandSupport(),
+                createRanking(new BankAccountRepository(m_server.database().get())), m_server.players()));
+        m_server.allow(m_anna, EconomyPermission.MONEY_TOP);
+        assertThrows(CommandSyntaxException.class, () -> run(m_anna, "baltop hide Anna"));
+        CommandSender console = m_server.get().getConsoleSender();
+        assertEquals(List.of("money.top.nobody"), run(console, "baltop hidden"));
+
+        assertEquals(List.of("money.top.hide"), run(console, "baltop hide Anna"));
+        assertEquals(List.of("money.top.unchanged"), run(console, "baltop hide Anna"));
+        assertEquals(List.of("money.top.hidden"), run(console, "baltop hidden"));
+        assertEquals(List.of("money.top.title"), run(m_anna, "baltop"));
+
+        assertEquals(List.of("money.top.show"), run(console, "baltop show Anna"));
+        assertEquals(List.of("money.top.title", "money.top.line"), run(m_anna, "baltop"));
     }
 
     @Test

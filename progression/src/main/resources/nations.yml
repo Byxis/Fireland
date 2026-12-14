@@ -1,0 +1,17 @@
+# The ranks of the nations. A mistake here stops the start of the server, and the log names the wrong value.
+
+# What each rank changes in the prices, in percent: cheaper at home, more expensive in the other nation.
+discount-per-rank: 5
+
+# How many kills open the ranks 1 to 4: infected for the state, players for the outcasts.
+ranks:
+  state: [1, 1500, 5000, 10000]
+  outcasts: [1, 60, 150, 300]
+
+# The price to choose another nation, by rank.
+change:
+  0: { tokens: 5, money: 1000 }
+  1: { tokens: 10, money: 3000 }
+  2: { tokens: 15, money: 5000 }
+  3: { tokens: 20, money: 7000 }
+  4: { tokens: 25, money: 10000 }

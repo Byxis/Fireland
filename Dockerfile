@@ -7,6 +7,7 @@ COPY buildSrc ./buildSrc
 COPY analytics ./analytics
 COPY core ./core
 COPY items ./items
+COPY progression ./progression
 COPY src ./src
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon assemble
 

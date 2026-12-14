@@ -28,6 +28,10 @@ public enum EconomyMessage implements MessageKey
     MONEY_NOT_ENOUGH("money.not-enough"),
     /** The player tried to send money to themselves. */
     MONEY_SELF("money.self"),
+    /** The title of the ranking of the richest players. */
+    MONEY_TOP_TITLE("money.top.title"),
+    /** One player of the ranking. */
+    MONEY_TOP_LINE("money.top.line"),
     /** The staff changed the money of a player. */
     MONEY_CHANGED("money.changed"),
     /** The balance would be negative or too high. */

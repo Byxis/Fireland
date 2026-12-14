@@ -73,6 +73,16 @@ public class Purses implements SavedWithWorld
     }
 
     /**
+     * Get the money of every player who has ever had some.
+     *
+     * @return a copy of the balances
+     */
+    public Map<UUID, BigDecimal> balances()
+    {
+        return Map.copyOf(m_balances);
+    }
+
+    /**
      * Add or remove money.
      *
      * @param _uuid   the player

@@ -104,6 +104,9 @@ money:
   self: "You cannot send money to yourself."
   changed: "<player> now has <gold><amount> $</gold>."
   refused: "The balance of <player> would be negative or too high."
+  top:
+    title: "Richest players, page <page>/<pages> <gray>(total of the server: <total> $)"
+    line: "<gray><rank>. <white><player></white>: <gold><total> $</gold> (pocket <pocket> $, bank <bank> $)"
 
 tokens:
   balance: "Your tokens: <aqua><amount></aqua> <white>⛁"

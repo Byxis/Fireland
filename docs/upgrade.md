@@ -60,7 +60,8 @@ disabled-commands:
 ```
 
 The balances of `plugins/Essentials/userdata` are copied at the first start. Nothing is deleted there. `/eco give <player> <amount>`
-does not change, so the vote plugin needs nothing. There is no `/baltop` any more.
+does not change, so the vote plugin needs nothing. `/baltop` now also counts the money of
+the bank.
 
 ## Tokens
 

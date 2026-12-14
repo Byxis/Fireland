@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.time.InstantSource;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
@@ -53,6 +54,16 @@ public class SessionStore<T>
     public Optional<T> find(UUID _uuid)
     {
         return Optional.ofNullable(m_sessions.get(_uuid)).map(Session::data);
+    }
+
+    /**
+     * Get the players whose data is loaded.
+     *
+     * @return a copy of their identifiers
+     */
+    public Set<UUID> players()
+    {
+        return Set.copyOf(m_sessions.keySet());
     }
 
     /**

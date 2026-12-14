@@ -13,6 +13,8 @@ public enum EconomyPermission implements PermissionNode
     MONEY_VIEW("fireland.money.view", PermissionDefault.TRUE, "See your own money with /balance"),
     /** See the pocket money of any player. */
     MONEY_OTHERS("fireland.money.others", PermissionDefault.OP, "See the money of any player"),
+    /** See the richest players. */
+    MONEY_TOP("fireland.money.top", PermissionDefault.TRUE, "See the richest players with /baltop"),
     /** Send money to another player. */
     MONEY_PAY("fireland.money.pay", PermissionDefault.TRUE, "Send money to a player with /pay"),
     /** Change the pocket money of any player. */

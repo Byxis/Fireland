@@ -94,7 +94,7 @@ class EconomyModuleTest
     @Test
     void declaresItsCommandsAndPermissions()
     {
-        assertEquals(List.of("balance", "pay", "eco", "tokens", "invoices", "bank", "booster"),
+        assertEquals(List.of("balance", "pay", "baltop", "eco", "tokens", "invoices", "bank", "booster"),
                 m_module.commands().stream().map(command -> command.build().getName()).toList());
         assertTrue(m_module.commands().stream().noneMatch(command -> command.description().isBlank()));
         new PermissionRegistrar(m_server.get().getPluginManager()).register(List.of(EconomyPermission.values()));

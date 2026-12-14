@@ -50,6 +50,7 @@ Payments that belong together go on one invoice with `groupedAs(...)`. The works
 |---|---|---|
 | `/balance` | `/bal`, `/money`, `/solde` | `fireland.money.view`, given to everyone |
 | `/balance <player>` | | `fireland.money.others` |
+| `/baltop [page]` | `/balancetop`, `/moneytop` | `fireland.money.top`, given to everyone. It counts the pocket and the bank |
 | `/pay <player> <amount>` | `/payer` | `fireland.money.pay`, given to everyone |
 | `/eco give, take or set <player> <amount>` | `/economy` | `fireland.money.manage` |
 | `/tokens` | `/jeton`, `/jetons`, `/jt` | `fireland.tokens.view`, given to everyone |

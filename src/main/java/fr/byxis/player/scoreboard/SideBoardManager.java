@@ -1,11 +1,10 @@
 package fr.byxis.player.scoreboard;
 
-import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
-
 import fr.byxis.fireland.Fireland;
 import fr.byxis.player.discretion.DiscretionManager;
 import fr.byxis.player.items.infection.virus.InfectionManager;
 import fr.byxis.player.primes.PrimeEvent;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.*;
 
@@ -147,7 +146,8 @@ public class SideBoardManager
 
     private String getRankText(Player p)
     {
-        return "§8Niveau : §7" + getPlayerLevel(p.getUniqueId()).getStringRank() + " §8(Niv. " + getPlayerLevel(p.getUniqueId()).getLevel()
-                + ")";
+        String rank = LegacyComponentSerializer.legacySection()
+                .serialize(Fireland.getMessages().text(p, Fireland.getProgression().nations().rankNameOf(p)));
+        return "§8Niveau : §7" + rank + " §8(Niv. " + Fireland.getProgression().levels().levelOf(p) + ")";
     }
 }

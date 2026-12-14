@@ -1,10 +1,7 @@
 package fr.byxis.event;
 
-import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
-
 import fr.byxis.fireland.Fireland;
-import fr.byxis.player.level.LevelStorage;
-import fr.byxis.player.level.PlayerLevel;
+import fr.byxis.fireland.progression.nation.Nation;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
@@ -79,8 +76,7 @@ public class PlayerManager implements Listener
     {
         if (e.getPlayer().getLocation().getWorld().getName().equals("essaim"))
         {
-            PlayerLevel pl = getPlayerLevel(e.getPlayer().getUniqueId());
-            if (pl.getNation().equals(LevelStorage.Nation.Bannis))
+            if (Fireland.getProgression().nations().nationOf(e.getPlayer()) == Nation.OUTCASTS)
             {
                 e.getPlayer().teleport(new Location(Bukkit.getWorld("world"), 341.5, 72, -209.5));
             }

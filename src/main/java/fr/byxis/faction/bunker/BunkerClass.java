@@ -1,7 +1,6 @@
 package fr.byxis.faction.bunker;
 
 import static fr.byxis.fireland.utilities.InGameUtilities.debugp;
-import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
 
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
@@ -19,10 +18,9 @@ import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import fr.byxis.db.DbConnection;
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.progression.nation.Nation;
 import fr.byxis.fireland.utilities.BasicUtilities;
 import fr.byxis.fireland.utilities.InGameUtilities;
-import fr.byxis.player.level.LevelStorage;
-import fr.byxis.player.level.PlayerLevel;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -170,8 +168,7 @@ public class BunkerClass
         else if (doTpBackSpawn)
         {
             debugp(6, "TpBackSpawn");
-            PlayerLevel pl = getPlayerLevel(p.getUniqueId());
-            if (pl.getNation().equals(LevelStorage.Nation.Bannis))
+            if (Fireland.getProgression().nations().nationOf(p) == Nation.OUTCASTS)
                 p.teleport(new Location(Bukkit.getWorld("world"), 341.5, 72, -209.5));
             else
                 p.teleport(new Location(Bukkit.getWorld("world"), -448.5, 65, -448.5));

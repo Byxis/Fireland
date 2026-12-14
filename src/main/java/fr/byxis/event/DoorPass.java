@@ -1,10 +1,8 @@
 package fr.byxis.event;
 
-import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
-
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.progression.level.Levels;
 import fr.byxis.fireland.utilities.InGameUtilities;
-import fr.byxis.player.level.PlayerLevel;
 import fr.byxis.player.pvpmanager.PvPManager;
 import java.util.ArrayList;
 import java.util.UUID;
@@ -178,13 +176,13 @@ public class DoorPass implements Listener
             }.runTaskLater(main, 20);
             int passTime = main.getConfig().getInt("time.doorpass");
             int handTime = main.getConfig().getInt("time.handpass");
-            PlayerLevel pl = getPlayerLevel(p.getUniqueId());
+            Levels levels = Fireland.getProgression().levels();
             if (e.getClickedBlock().getType() == Material.DEAD_TUBE_CORAL_WALL_FAN)
             {
-                if (!pl.hasAccesstoShop("passv"))
+                if (!levels.opens(p, "passv"))
                 {
                     e.getPlayer()
-                            .sendMessage("§cVous devez être niveau " + pl.getLevelAccesstoShop("passv") + " afin de débloquer cette zone.");
+                            .sendMessage("§cVous devez être niveau " + levels.levelOfShop("passv") + " afin de débloquer cette zone.");
                 }
                 else if (p.getItemInHand().getType() == Material.MUSIC_DISC_CAT)
                 {
@@ -203,10 +201,10 @@ public class DoorPass implements Listener
             }
             else if (e.getClickedBlock().getType() == Material.DEAD_BRAIN_CORAL_WALL_FAN)
             {
-                if (!pl.hasAccesstoShop("passb"))
+                if (!levels.opens(p, "passb"))
                 {
                     e.getPlayer()
-                            .sendMessage("§cVous devez être niveau " + pl.getLevelAccesstoShop("passb") + " afin de débloquer cette zone.");
+                            .sendMessage("§cVous devez être niveau " + levels.levelOfShop("passb") + " afin de débloquer cette zone.");
                 }
                 else if (p.getItemInHand().getType() == Material.MUSIC_DISC_WAIT)
                 {
@@ -225,10 +223,10 @@ public class DoorPass implements Listener
             }
             else if (e.getClickedBlock().getType() == Material.DEAD_BUBBLE_CORAL_WALL_FAN)
             {
-                if (!pl.hasAccesstoShop("passj"))
+                if (!levels.opens(p, "passj"))
                 {
                     e.getPlayer()
-                            .sendMessage("§cVous devez être niveau " + pl.getLevelAccesstoShop("passj") + " afin de débloquer cette zone.");
+                            .sendMessage("§cVous devez être niveau " + levels.levelOfShop("passj") + " afin de débloquer cette zone.");
                 }
                 else if (p.getItemInHand().getType() == Material.MUSIC_DISC_13)
                 {
@@ -247,10 +245,10 @@ public class DoorPass implements Listener
             }
             else if (e.getClickedBlock().getType() == Material.DEAD_FIRE_CORAL_WALL_FAN)
             {
-                if (!pl.hasAccesstoShop("passr"))
+                if (!levels.opens(p, "passr"))
                 {
                     e.getPlayer()
-                            .sendMessage("§cVous devez être niveau " + pl.getLevelAccesstoShop("passr") + " afin de débloquer cette zone.");
+                            .sendMessage("§cVous devez être niveau " + levels.levelOfShop("passr") + " afin de débloquer cette zone.");
                 }
                 else if (p.getItemInHand().getType() == Material.MUSIC_DISC_BLOCKS)
                 {

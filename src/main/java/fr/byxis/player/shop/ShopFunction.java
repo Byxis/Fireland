@@ -1,19 +1,17 @@
 package fr.byxis.player.shop;
 
 import static fr.byxis.fireland.common.message.Placeholders.number;
-import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
-import static fr.byxis.player.quest.QuestManager.actualiseBuyProgress;
-import static fr.byxis.player.quest.QuestManager.actualiseSellProgress;
 
 import fr.byxis.db.DbConnection;
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.economy.token.Purchase;
+import fr.byxis.fireland.progression.nation.Nation;
+import fr.byxis.fireland.progression.quest.QuestAction;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.InventoryUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.fireland.utilities.QuietConsole;
-import fr.byxis.player.level.PlayerLevel;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.Connection;
@@ -22,7 +20,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -197,16 +194,15 @@ public class ShopFunction
         }
         else
         {
-            PlayerLevel pl = getPlayerLevel(p.getUniqueId());
-            if (pl.getReduction() > 0 && pl.hasAccessToReductions(_shop))
+            double price = priceFor(p, item.getPrice(), _shop);
+            long change = Math.round((price / item.getPrice() - 1) * 100);
+            if (change < 0)
             {
-                double price = priceReduction(p.getUniqueId(), item.getPrice(), _shop);
-                return "§6§m" + item.getPrice() + "$§r §d" + price + "$ §8(-" + Math.round(pl.getReduction() * 100) + "%)";
+                return "§6§m" + item.getPrice() + "$§r §d" + price + "$ §8(" + change + "%)";
             }
-            else if (pl.getReduction() > 0 && pl.hasAccessToAugmentation(_shop))
+            else if (change > 0)
             {
-                double price = priceReduction(p.getUniqueId(), item.getPrice(), _shop);
-                return "§6§m" + item.getPrice() + "$§r §c" + price + "$ §8(+" + Math.round(pl.getReduction() * 100) + "%)";
+                return "§6§m" + item.getPrice() + "$§r §c" + price + "$ §8(+" + change + "%)";
             }
             return item.getPrice() + "$";
         }
@@ -355,7 +351,7 @@ public class ShopFunction
         double price = _item.getPrice();
         if (!_item.getItemName().contains("Pass") && !_shop.contains("pets"))
         {
-            price = priceReduction(_player.getUniqueId(), _item.getPrice(), _shop);
+            price = priceFor(_player, _item.getPrice(), _shop);
         }
         if (_player.getGameMode() != GameMode.CREATIVE)
         {
@@ -364,7 +360,7 @@ public class ShopFunction
                 Fireland.getMessages().error(_player, ShopMessage.NOT_ENOUGH);
                 return;
             }
-            actualiseBuyProgress(_player, (int) price);
+            Fireland.getProgression().quests().record(_player, new QuestAction.Buy((int) price));
         }
         deliver(_player, _item);
         Fireland.getMessages().success(_player, ShopMessage.BOUGHT, name(_item), price(price));
@@ -474,7 +470,7 @@ public class ShopFunction
                     Fireland.getMessages().error(_p, ShopMessage.NOTHING_TO_SELL);
                     return;
                 }
-                actualiseSellProgress(_p, (int) (nbr * sell));
+                Fireland.getProgression().quests().record(_p, new QuestAction.Sell((int) (nbr * sell)));
                 Fireland.getEconomy().wallet().give(_p, BigDecimal.valueOf(nbr * sell), Reason.SALE);
                 tellSale(_p, item, nbr);
             }
@@ -526,7 +522,7 @@ public class ShopFunction
                 if (founded)
                 {
                     Fireland.getEconomy().wallet().give(_p, BigDecimal.valueOf(sell), Reason.SALE);
-                    actualiseSellProgress(_p, (int) (sell));
+                    Fireland.getProgression().quests().record(_p, new QuestAction.Sell((int) sell));
                     tellSale(_p, item, 1);
                 }
                 else
@@ -545,18 +541,18 @@ public class ShopFunction
         InGameUtilities.playPlayerSound(_player, "gun.hud.money_pickup", SoundCategory.AMBIENT, 1, 1);
     }
 
-    private double priceReduction(UUID _uuid, double amount, String _shop)
+    private static double priceFor(Player _player, double _price, String _shop)
     {
-        PlayerLevel pl = getPlayerLevel(_uuid);
-        if (pl.hasAccessToReductions(_shop))
+        Nation merchant = Nation.NEUTRAL;
+        if (_shop.contains("_nation"))
         {
-            return amount - amount * pl.getReduction();
+            merchant = Nation.STATE;
         }
-        else if (pl.hasAccessToAugmentation(_shop))
+        else if (_shop.contains("_bannis"))
         {
-            return amount + amount * pl.getReduction();
+            merchant = Nation.OUTCASTS;
         }
-        return amount;
+        return Fireland.getProgression().nations().priceFor(_player, merchant, _price);
     }
 
     public void addItemOnShop(String _name, Material _item, short _dura, int _price, int _sell, String _shop, String _command,

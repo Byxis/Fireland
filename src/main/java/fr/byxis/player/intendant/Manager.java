@@ -2,8 +2,6 @@ package fr.byxis.player.intendant;
 
 import static fr.byxis.player.intendant.menu.MenuEssaim.openEssaimMenu;
 import static fr.byxis.player.intendant.menu.MenuIntendant.openIntendant;
-import static fr.byxis.player.intendant.menu.MenuLevel.openLevelMenu;
-import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
 import static fr.byxis.player.primes.PrimeEvent.addPrime;
 
 import fr.byxis.faction.faction.FactionFunctions;
@@ -15,12 +13,8 @@ import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.utilities.*;
 import fr.byxis.player.intendant.menu.*;
-import fr.byxis.player.level.LevelStorage;
-import fr.byxis.player.level.PlayerLevel;
-import fr.byxis.player.quest.QuestManager;
 import java.math.BigDecimal;
 import java.util.List;
-import net.md_5.bungee.api.chat.ClickEvent;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -75,13 +69,13 @@ public class Manager implements Listener
                         Fireland.getEconomy().boosterMenu().openShop(p, click -> openIntendant(main, click.player()));
                     }
                     case BELL -> {
-                        MenuQuest.openQuestMenu(main, p);
+                        Fireland.getProgression().questMenu().open(p, click -> openIntendant(main, click.player()));
                     }
                     case NETHER_STAR -> {
                         // TODO: Succès
                     }
                     case WHITE_BANNER, BLACK_BANNER -> {
-                        openLevelMenu(main, p, 0);
+                        Fireland.getProgression().levelMenu().open(p, click -> openIntendant(main, click.player()));
                     }
                     case DEAD_FIRE_CORAL -> {
                         openEssaimMenu(main, p);
@@ -429,29 +423,6 @@ public class Manager implements Listener
                     MenuFaction.openFaction(main, p, true);
                 }
             }
-            else if (inv.getTitle().contains("Quêtes quotidiennes"))
-            {
-                /** Click check **/
-
-                InventoryUtilities.clickManager(e);
-
-                ItemStack itemclicked = e.getCurrentItem();
-                if (itemclicked == null)
-                    return;
-
-                /** Click check **/
-
-                switch (itemclicked.getType())
-                {
-                    case RED_STAINED_GLASS_PANE -> {
-                        openIntendant(main, p);
-                    }
-                    case STRUCTURE_VOID -> {
-                        QuestManager.claimRewards(p);
-                        MenuQuest.openQuestMenu(main, p);
-                    }
-                }
-            }
             else if (inv.getTitle().equalsIgnoreCase("§4Primes"))
             {
                 /** Click check **/
@@ -633,103 +604,8 @@ public class Manager implements Listener
                     }
                 }
             }
-            else if (inv.getTitle().contains("Choisir sa nation"))
-            {
-                /** Click check **/
-                InventoryUtilities.clickManager(e);
-
-                ItemStack itemclicked = e.getCurrentItem();
-                if (itemclicked == null)
-                {
-                    return;
-                }
-
-                /** Click check **/
-
-                if (itemclicked.getType().name().contains("_BANNER"))
-                {
-                    getPlayerLevel(p.getUniqueId()).setCanChange(false);
-                    if (itemclicked.getItemMeta().getDisplayName().contains("Bannis"))
-                    {
-                        getPlayerLevel(p.getUniqueId()).setNation(LevelStorage.Nation.Bannis);
-                        InGameUtilities.sendPlayerError(p, "Vous avez rejoint la nation des Bannis.");
-                        InGameUtilities.playPlayerSound(p, Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.AMBIENT, 1, 1);
-                        for (Player player : Bukkit.getOnlinePlayers())
-                        {
-                            if (!player.getName().equalsIgnoreCase(p.getName()))
-                                player.sendMessage("§cLe joueur " + p.getName() + " a rejoint la nation des Bannis.");
-                        }
-                    }
-                    else if (itemclicked.getItemMeta().getDisplayName().contains("Neutre"))
-                    {
-                        getPlayerLevel(p.getUniqueId()).setNation(LevelStorage.Nation.Neutre);
-                        InGameUtilities.sendPlayerInformation(p, "Vous avez rejoint la nation des Neutres.");
-                        InGameUtilities.playPlayerSound(p, Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.AMBIENT, 1, 1);
-                        for (Player player : Bukkit.getOnlinePlayers())
-                        {
-                            if (!player.getName().equalsIgnoreCase(p.getName()))
-                                player.sendMessage("§7Le joueur " + p.getName() + " a rejoint la nation des Neutres.");
-                        }
-                    }
-                    else if (itemclicked.getItemMeta().getDisplayName().contains("Etat"))
-                    {
-                        getPlayerLevel(p.getUniqueId()).setNation(LevelStorage.Nation.Etat);
-                        InGameUtilities.sendPlayerSucces(p, "Vous avez rejoint la nation de l'Etat.");
-                        InGameUtilities.playPlayerSound(p, Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.AMBIENT, 1, 1);
-                        for (Player player : Bukkit.getOnlinePlayers())
-                        {
-                            if (!player.getName().equalsIgnoreCase(p.getName()))
-                                player.sendMessage("§aLe joueur " + p.getName() + " a rejoint la nation de l'Etat.");
-                        }
-                    }
-                    p.closeInventory();
-                }
-            }
-            else if (inv.getTitle().contains("Votre niveau : "))
-            {
-                /** Click check **/
-
-                InventoryUtilities.clickManager(e);
-
-                ItemStack itemclicked = e.getCurrentItem();
-                if (itemclicked == null)
-                    return;
-
-                /** Click check **/
-
-                switch (itemclicked.getType())
-                {
-                    case RED_STAINED_GLASS_PANE, LIME_STAINED_GLASS_PANE -> {
-                        openLevelMenu(main, p, getPageNumber(itemclicked) - 1);
-                    }
-                    case DIAMOND_BLOCK, DIAMOND -> {
-                        getPlayerLevel(p.getUniqueId()).claimRewards(main,
-                                Integer.parseInt(itemclicked.getItemMeta().getDisplayName().split(" ")[1]));
-                        openLevelMenu(main, p, Integer.parseInt(itemclicked.getItemMeta().getDisplayName().split(" ")[1]) / 44);
-                    }
-                    case WHITE_BANNER, BLACK_BANNER -> {
-                        PlayerLevel pl = getPlayerLevel(p.getUniqueId());
-                        InGameUtilities.sendInteractivePlayerMessage(p,
-                                "§cPour changer de nation, cliquez sur ce message. Vous devez payer " + pl.getJetonPriceNationChange()
-                                        + "§f⛁§c et " + pl.getMoneyPriceNationChange() + "§f$",
-                                "/level changeNation8484", "§cCliquez ici pour changer de nation", ClickEvent.Action.RUN_COMMAND);
-                        p.closeInventory();
-                    }
-                }
-            }
         }
     }
 
-    public int getPageNumber(ItemStack item)
-    {
-        // Remove color codes
-        String strippedInput = ChatColor.stripColor(item.getItemMeta().getDisplayName());
-
-        // Extract the number before the slash
-        String numberString = strippedInput.substring(strippedInput.indexOf('[') + 1, strippedInput.indexOf('/'));
-
-        // Convert the number string to an integer and return it
-        return Integer.parseInt(numberString);
-    }
 
 }

@@ -45,6 +45,9 @@ import fr.byxis.fireland.economy.EconomyPermission;
 import fr.byxis.fireland.economy.EconomySchema;
 import fr.byxis.fireland.items.ItemsModule;
 import fr.byxis.fireland.items.ItemsPermission;
+import fr.byxis.fireland.progression.ProgressionModule;
+import fr.byxis.fireland.progression.ProgressionPermission;
+import fr.byxis.fireland.progression.ProgressionSchema;
 import fr.byxis.fireland.restart.RestartManager;
 import fr.byxis.fireland.statistics.EconomyFactListener;
 import fr.byxis.fireland.statistics.EconomyFactType;
@@ -88,6 +91,7 @@ public class Fireland extends JavaPlugin
     private boolean moonPhase = true;
 
     private static EconomyModule economy;
+    private static ProgressionModule progression;
     private static Messages messages;
 
     private ConfigManager cfgm;
@@ -173,6 +177,7 @@ public class Fireland extends JavaPlugin
         CoreSchema.migrate(migrations);
         AnalyticsSchema.migrate(migrations);
         EconomySchema.migrate(migrations);
+        ProgressionSchema.migrate(migrations);
         databaseManager = new DatabaseManager(database);
 
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
@@ -189,19 +194,24 @@ public class Fireland extends JavaPlugin
         economy = new EconomyModule(this, database, messages, players, sessions, _vaultEconomy);
         economy.start(getDataPath().resolve("jetonsdb.yml"));
         registerCoreListeners(new EconomyFactListener(analytics.facts()));
+        ItemsModule items = new ItemsModule(this, messages);
+        items.start();
+        progression = new ProgressionModule(this, database, messages, players, sessions, economy, items.catalog(),
+                PermissionUtilities::addPermission,
+                player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().isInfected(player));
+        progression.start();
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         permissions.register(Stream.<PermissionNode[]>of(AnalyticsPermission.values(), EconomyPermission.values(),
-                ItemsPermission.values()).flatMap(Stream::of).toList());
+                ItemsPermission.values(), ProgressionPermission.values()).flatMap(Stream::of).toList());
         CommandCase commandCase = new CommandCase();
         registerCoreListeners(new CommandCaseListener(commandCase));
         CommandRegistrar commands = new CommandRegistrar(this, commandCase);
         commands.register(new DiscordCommand(messages));
         commands.register(analytics.command(EconomyFactType.values()));
         economy.commands().forEach(commands::register);
-        ItemsModule items = new ItemsModule(this, messages);
-        items.start();
         items.commands().forEach(commands::register);
+        progression.commands().forEach(commands::register);
     }
 
     private void registerCoreListeners(Listener... _listeners)
@@ -632,6 +642,16 @@ public class Fireland extends JavaPlugin
     public static EconomyModule getEconomy()
     {
         return economy;
+    }
+
+    /**
+     * Get the levels, the nations and the quests.
+     *
+     * @return the module
+     */
+    public static ProgressionModule getProgression()
+    {
+        return progression;
     }
 
     public PlayerAddonsEnabler getPlayerAddonsEnabler()

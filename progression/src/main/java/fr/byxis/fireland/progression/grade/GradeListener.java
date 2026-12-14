@@ -2,6 +2,9 @@ package fr.byxis.fireland.progression.grade;
 
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.progression.ProgressionMessage;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Predicate;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -23,6 +26,7 @@ public class GradeListener implements Listener
     private final GradeMessages m_grades;
     private final Messages m_messages;
     private final Predicate<Player> m_infected;
+    private final Set<UUID> m_infectedDeaths = new HashSet<>();
 
     /**
      * Create the listener.
@@ -63,6 +67,21 @@ public class GradeListener implements Listener
     }
 
     /**
+     * Remember who was infected, because the infection ends with the death.
+     *
+     * @param _event the death
+     */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onDying(PlayerDeathEvent _event)
+    {
+        m_infectedDeaths.remove(_event.getEntity().getUniqueId());
+        if (m_infected.test(_event.getEntity()))
+        {
+            m_infectedDeaths.add(_event.getEntity().getUniqueId());
+        }
+    }
+
+    /**
      * Replace the message of a death.
      *
      * @param _event the death
@@ -82,7 +101,7 @@ public class GradeListener implements Listener
         {
             return GradeMessages.PLAYER_KILL;
         }
-        if (m_infected.test(_player))
+        if (m_infectedDeaths.remove(_player.getUniqueId()))
         {
             return GradeMessages.INFECTION;
         }

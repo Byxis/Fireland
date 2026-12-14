@@ -108,16 +108,20 @@ public class SessionStore<T>
      */
     void leave(UUID _uuid)
     {
-        m_sessions.computeIfPresent(_uuid, (uuid, session) -> session.disconnect());
-        m_saver.execute(() -> save(_uuid));
+        Session<T> session = m_sessions.computeIfPresent(_uuid, (uuid, current) -> current.disconnect());
+        if (session != null)
+        {
+            m_saver.execute(() -> save(_uuid, session.data()));
+        }
     }
 
     /**
-     * Save every session that changed, and forget the players who never finished their connection.
+     * Save every session that changed, as it is now, and forget the players who never finished their connection.
      */
     void saveAll()
     {
-        m_saver.execute(() -> m_sessions.keySet().forEach(this::save));
+        Map<UUID, Session<T>> sessions = Map.copyOf(m_sessions);
+        m_saver.execute(() -> sessions.forEach((uuid, session) -> save(uuid, session.data())));
     }
 
     /**
@@ -130,7 +134,7 @@ public class SessionStore<T>
         return m_sessions.values().stream().filter(Session::isChanged).count();
     }
 
-    private void save(UUID _uuid)
+    private void save(UUID _uuid, T _data)
     {
         Session<T> session = m_sessions.get(_uuid);
         if (session == null)
@@ -139,14 +143,14 @@ public class SessionStore<T>
         }
         try
         {
-            if (session.isChanged())
+            if (!_data.equals(session.saved()))
             {
-                m_repository.save(_uuid, session.data());
+                m_repository.save(_uuid, _data);
             }
             Instant oldestLogin = m_clock.instant().minus(LOGIN_LIMIT);
             m_sessions.computeIfPresent(_uuid, (uuid, current) ->
             {
-                Session<T> saved = current.withSaved(session.data());
+                Session<T> saved = current.withSaved(_data);
                 return saved.isOver(oldestLogin) ? null : saved;
             });
         }

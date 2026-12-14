@@ -34,6 +34,7 @@ flowchart TD
     subgraph jar ["Fireland.jar [System]"]
         legacy["<b>src</b><br/>[Container: Java]<br/>The code that is not split into modules yet"]:::inside
         analytics["<b>analytics</b><br/>[Container: Java]<br/>Statistics, maps and heatmaps"]:::inside
+        items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::inside
         economy["<b>economy</b><br/>[Container: Java]<br/>Money, tokens, bank and boosters"]:::inside
         common["<b>common</b><br/>[Container: Java]<br/>Helpers shared by the modules"]:::inside
         core["<b>core</b><br/>[Container: Java]<br/>Database, messages, commands, known players"]:::inside
@@ -42,11 +43,13 @@ flowchart TD
 
     legacy -- Uses --> analytics
     legacy -- Uses --> economy
+    legacy -- Uses --> items
     legacy -- Uses --> common
     legacy -- Uses --> core
     analytics -- Uses --> core
     economy -- Uses --> common
     economy -- Uses --> core
+    items -- Uses --> core
     common -- Uses --> core
     core -- JDBC --> database
 

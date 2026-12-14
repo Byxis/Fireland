@@ -31,6 +31,8 @@ Commands and their permissions are declared in [plugin.yml](src/main/resources/p
 ## Modules
 
 - [core](core): database, messages, commands and known players. It has no game rule and knows no other module.
+- [analytics](analytics): statistics, maps and heatmaps.
+- [items](items): every item of the game, by its identifier.
 - [src](src): the code that is not split into modules yet.
 
 The [documentation](docs/README.md) explains the architecture, the designs and the decisions.

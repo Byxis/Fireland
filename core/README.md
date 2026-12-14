@@ -1,14 +1,13 @@
 # core
 
 The tools that every module uses: database, messages, commands, player data, menus,
-permissions, events and items. This module has no game rule and does not
+permissions and events. This module has no game rule and does not
 know any other module.
 
 - [Architecture](docs/architecture.md)
 - Design:
   - [RFC 0001, the core module](docs/rfc/0001-core-module.md)
   - [RFC 0002, sessions, menus, permissions and events](docs/rfc/0002-sessions-menus-permissions-events.md)
-  - [RFC 0003, the item catalog](docs/rfc/0003-item-catalog.md)
 - Decisions:
   - [ADR 0001, MariaDB only](docs/adr/0001-mariadb-only.md)
   - [ADR 0002, our own migration runner](docs/adr/0002-own-migration-runner.md)
@@ -17,8 +16,6 @@ know any other module.
   - [ADR 0005, known players in memory](docs/adr/0005-known-players-in-memory.md)
   - [ADR 0006, tests on a real MariaDB](docs/adr/0006-tests-on-a-real-mariadb.md)
   - [ADR 0007, events between modules](docs/adr/0007-events-between-modules.md)
-  - [ADR 0008, WeaponMechanics keeps its items](docs/adr/0008-weaponmechanics-keeps-its-items.md)
-  - [ADR 0009, names of items in the resource pack](docs/adr/0009-names-in-the-resource-pack.md)
 
 ## How to
 
@@ -66,24 +63,6 @@ menu.open(player);
 
 List it in the enum of the module that implements `PermissionNode`. `PermissionRegistrar.register` declares the permissions of
 every module in one call, and creates the `admin` ones.
-
-### Add an item
-
-1. Add it to `items.yml`. For an item of WeaponMechanics, write its title. Otherwise, write its material and its name.
-2. If Fireland describes it, add its name to both files of [resource-pack](../resource-pack/README.md).
-
-### Give an item
-
-```java
-Optional<ItemStack> item = catalog.create("antidote_syringe", 2);
-if (item.isEmpty() || !ItemGiver.hasSpace(player.getInventory(), List.of(item.get())))
-{
-    return;
-}
-```
-
-Create it and check the space before the payment, then call `ItemGiver.give`. `catalog.identify(item)` gives the identifier of an
-item in hand, even renamed or damaged.
 
 ### Announce an event
 

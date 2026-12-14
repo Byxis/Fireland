@@ -14,6 +14,8 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.command.bank.see` | `fireland.bank.see` |
 | `fireland.command.bank.set` | `fireland.bank.set` |
 | `fireland.admin.booster` | `fireland.booster.manage` |
+| `fireland.command.stats` | `fireland.analytics.view` and `fireland.analytics.map` |
+| `fireland.workshop.reduction.33` | `fireland.workshop.reduction.30` |
 | `fireland.command.facture`, `fireland.command.booster` | Remove them |
 
 `fireland.bank.bonus.1`, `.2` and `.3` keep their names. The moderators also have `fireland.command.jeton.admin`.
@@ -38,3 +40,13 @@ The commands that give tokens are set on the site of the shop. `jeton add <amoun
 The balances of `jetonsdb.yml` and the invoices of `jeton_history` are copied at the first start. Nothing is deleted, so keep
 both until the balances are checked. The players listed in `economy.tokens.reset-at-copy` of `config.yml` start with zero. An old
 booster that is still active is not copied.
+
+## Items
+
+1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it.
+2. **PhatLoots:** convert the items made before version 6, such as the plans. The game does not recognize them otherwise.
+   1. Copy the folder `plugins/PhatLoots/LootTables`, because the command writes the files.
+   2. Wait one minute after the start, then run `/items convert-loots` with the permission `fireland.item.convert`.
+   3. The command shows the names that it could not match. Replace these items by hand, or leave them if they are only objects.
+
+Running the command again is safe: an item that is already converted does not change.

@@ -18,6 +18,7 @@ dependencies {
     implementation(project(":common"))
     implementation(project(":core"))
     implementation(project(":economy"))
+    implementation(project(":items"))
     implementation(libs.commons.io)
     implementation(libs.jansi)
 

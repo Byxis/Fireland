@@ -1,0 +1,45 @@
+# items
+
+Every item of the game, by its identifier: create it, recognize it and give it. This module only uses `core`.
+
+- [Architecture](docs/architecture.md)
+- Design: [RFC 0001, the item catalog](docs/rfc/0001-item-catalog.md)
+- Decisions:
+  - [ADR 0001, WeaponMechanics keeps its items](docs/adr/0001-weaponmechanics-keeps-its-items.md)
+  - [ADR 0002, names of items in the resource pack](docs/adr/0002-names-in-the-resource-pack.md)
+  - [ADR 0003, items in their own module](docs/adr/0003-items-in-their-own-module.md)
+
+## Add an item
+
+1. Add it to `items.yml`. For an item of WeaponMechanics, write its title. Otherwise, write its material and its name.
+2. If Fireland describes it, add its name to both files of [resource-pack](../resource-pack/README.md).
+
+## Give an item
+
+```java
+Optional<ItemStack> item = catalog.create("antidote_syringe", 2);
+if (item.isEmpty() || !ItemGiver.hasSpace(player.getInventory(), List.of(item.get())))
+{
+    return;
+}
+```
+
+Create it and check the space before the payment, then call `ItemGiver.give`. `catalog.identify(item)` gives the identifier of an
+item in hand, even renamed or damaged.
+
+## Commands
+
+| Command | Permission |
+|---|---|
+| `/items convert-loots` | `fireland.item.convert` |
+
+It converts the old items of PhatLoots, see [Upgrade to version 6](../docs/upgrade.md).
+
+## Tests
+
+```sh
+./gradlew :items:test
+```
+
+They need neither Docker nor WeaponMechanics. The real WeaponMechanics is checked one minute after each start of a server: the log
+lists the items that do not work.

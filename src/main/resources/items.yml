@@ -113,7 +113,7 @@ fireland:
   plan_m249: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de M249", lore: *plan_lore }
   plan_m32_mgl: { category: plan, material: PAPER, model: 5, name: "<gold><bold>Plan de fabrication de M32 MGL", lore: *plan_lore }
   plan_m40a1: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de M40A1", lore: *plan_lore }
-  plan_m4a4: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de M4A1", lore: *plan_lore }
+  plan_m4a4: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de M4A4", lore: *plan_lore }
   plan_m60: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de M60", lore: *plan_lore }
   plan_m79: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de M79", lore: *plan_lore }
   plan_m79_mini: { category: plan, material: PAPER, model: 4, name: "<yellow>Plan de fabrication de M79-Mini", lore: *plan_lore }

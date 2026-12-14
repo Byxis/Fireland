@@ -1,25 +1,29 @@
 package fr.byxis.fireland.economy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.core.permission.PermissionRegistrar;
 import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.economy.token.TokenRepository;
+import fr.byxis.fireland.economy.wallet.PurseRepository;
+import fr.byxis.fireland.economy.wallet.VaultEconomy;
 import java.io.IOException;
-import java.lang.reflect.Proxy;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import net.milkbowl.vault.economy.Economy;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class EconomyModuleTest
 {
@@ -28,6 +32,7 @@ class EconomyModuleTest
     @TempDir
     private Path m_folder;
 
+    private final VaultEconomy m_vault = new VaultEconomy();
     private EconomyServer m_server;
     private EconomyModule m_module;
 
@@ -35,10 +40,8 @@ class EconomyModuleTest
     void setUp() throws SQLException
     {
         m_server = new EconomyServer();
-        Economy economy = (Economy) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] {Economy.class},
-                (proxy, method, arguments) -> 0.0);
         m_module = new EconomyModule(m_server.plugin(), m_server.database().get(), m_server.messages(),
-                m_server.players(), new Sessions(EconomyServer.logger()), economy);
+                m_server.players(), new Sessions(EconomyServer.logger()), m_vault);
     }
 
     @AfterEach
@@ -63,7 +66,7 @@ class EconomyModuleTest
     {
         UUID player = UUID.randomUUID();
         Path file = Files.writeString(m_folder.resolve("jetonsdb.yml"), player + ": 12\n");
-        m_module.start(file);
+        m_module.start(file, m_folder);
         m_module.tokens().connect(player);
         waitForBalance(player, 12);
 
@@ -73,9 +76,25 @@ class EconomyModuleTest
     }
 
     @Test
+    void copiesTheOldMoneyThenGivesItToTheOtherPlugins() throws IOException
+    {
+        PlayerMock player = m_server.join("Anna");
+        Files.writeString(m_folder.resolve(player.getUniqueId() + ".yml"), "money: '12.5'\n");
+        assertFalse(m_vault.isEnabled());
+        m_module.start(m_folder.resolve("jetonsdb.yml"), m_folder);
+
+        assertTrue(m_vault.isEnabled());
+        assertEquals(12.5, m_vault.getBalance(player));
+        assertTrue(m_vault.depositPlayer(player, 1).transactionSuccess());
+        m_module.stop();
+        assertEquals(Map.of(player.getUniqueId(), new BigDecimal("13.50")),
+                new PurseRepository(m_server.database().get()).load());
+    }
+
+    @Test
     void declaresItsCommandsAndPermissions()
     {
-        assertEquals(List.of("tokens", "invoices", "bank", "booster"),
+        assertEquals(List.of("balance", "pay", "baltop", "eco", "tokens", "invoices", "bank", "booster"),
                 m_module.commands().stream().map(command -> command.build().getName()).toList());
         assertTrue(m_module.commands().stream().noneMatch(command -> command.description().isBlank()));
         new PermissionRegistrar(m_server.get().getPluginManager()).register(List.of(EconomyPermission.values()));

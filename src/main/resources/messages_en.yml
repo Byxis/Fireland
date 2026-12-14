@@ -87,11 +87,31 @@ economy:
     booster: "Booster"
     kill: "Player killed"
     death: "Death"
+    transfer: "Money sent between players"
     bank-transfer: "Bank transfer"
     bank-upgrade: "Bank upgrade"
     staff: "Change by the staff"
     refund: "Refund"
     legacy: "Old invoice"
+
+money:
+  balance: "Your money: <gold><amount> $"
+  balance-other: "Money of <player>: <gold><amount> $"
+  sent: "You sent <gold><amount> $</gold> to <player>."
+  received: "<player> sent you <gold><amount> $</gold>."
+  given: "You received <gold><amount> $</gold>."
+  not-enough: "You do not have enough money on you."
+  self: "You cannot send money to yourself."
+  changed: "<player> now has <gold><amount> $</gold>."
+  refused: "The balance of <player> would be negative or too high."
+  top:
+    title: "Richest players, page <page>/<pages> <gray>(total of the server: <total> $)"
+    line: "<gray><rank>. <white><player></white>: <gold><total> $</gold> (pocket <pocket> $, bank <bank> $)"
+    hide: "<player> is now hidden from the ranking."
+    show: "<player> is in the ranking again."
+    unchanged: "Nothing to change for <player>."
+    hidden: "Players hidden from the ranking: <white><players>"
+    nobody: "No player is hidden from the ranking."
 
 tokens:
   balance: "Your tokens: <aqua><amount></aqua> <white>⛁"

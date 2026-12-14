@@ -40,6 +40,8 @@ public enum Reason implements MessageKey
     KILL,
     /** The money lost by a player who dies. */
     DEATH,
+    /** Money sent to another player. */
+    TRANSFER,
     /** Money that goes from the pocket to the bank, or back. */
     BANK_TRANSFER,
     /** A better bank. */

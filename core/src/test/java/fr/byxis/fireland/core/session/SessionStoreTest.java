@@ -173,6 +173,37 @@ class SessionStoreTest
     }
 
     @Test
+    void savesTheDataAsItWasAtTheMomentOfTheSave()
+    {
+        enter();
+        m_store.update(PLAYER, value -> 5);
+        m_store.saveAll();
+        m_store.update(PLAYER, value -> 0);
+        runSaves();
+        assertEquals(5, m_repository.row(PLAYER));
+
+        m_store.saveAll();
+        m_store.update(PLAYER, value -> 9);
+        runSaves();
+        assertEquals(0, m_repository.row(PLAYER));
+        assertEquals(1, m_store.countUnsaved());
+    }
+
+    @Test
+    void writesAValueThatCameBackWhileTheFirstSaveWaited()
+    {
+        enter();
+        m_store.update(PLAYER, value -> 5);
+        m_store.saveAll();
+        m_store.update(PLAYER, value -> 0);
+        m_store.saveAll();
+        runSaves();
+
+        assertEquals(0, m_repository.row(PLAYER));
+        assertEquals(0, m_store.countUnsaved());
+    }
+
+    @Test
     void forgetsAPlayerWhoNeverFinishedTheConnection()
     {
         m_store.load(PLAYER);

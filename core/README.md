@@ -16,6 +16,7 @@ know any other module.
   - [ADR 0005, known players in memory](docs/adr/0005-known-players-in-memory.md)
   - [ADR 0006, tests on a real MariaDB](docs/adr/0006-tests-on-a-real-mariadb.md)
   - [ADR 0007, events between modules](docs/adr/0007-events-between-modules.md)
+  - [ADR 0008, save the players with the world](docs/adr/0008-save-the-players-with-the-world.md)
 
 ## How to
 
@@ -46,7 +47,8 @@ Write a class that implements `CommandProvider`, then pass it to `CommandRegistr
 2. Add it when the plugin starts: `SessionStore<Wallet> wallets = sessions.add(new WalletRepository(database))`.
 3. Read with `wallets.find(uuid)`, and change with `wallets.update(uuid, wallet -> wallet.add(50))`.
 
-The store loads before the player enters, and saves every five minutes and when they leave.
+The store loads before the player enters, and saves with the world and when they leave. Other data joins the same
+save with `SavedWithWorld`.
 
 ### Create a menu
 

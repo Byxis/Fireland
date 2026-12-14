@@ -1,26 +1,26 @@
 package fr.byxis.fireland.economy.bank;
 
+import fr.byxis.fireland.core.session.SavedWithWorld;
 import fr.byxis.fireland.economy.task.Background;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * The items of the banks. A chest is saved as soon as it closes. Until the database confirms it, the chest stays in
+ * The items of the banks. A chest that closes is saved with the world. Until the database confirms it, the chest stays in
  * memory, so an item is never lost nor copied when the bank opens again too soon. Call every method on the main thread.
  */
-public class BankItems
+public class BankItems implements SavedWithWorld
 {
     private final BankItemRepository m_repository;
     private final Background m_background;
     private final Logger m_logger;
-    private final Map<ChestKey, Map<Integer, byte[]>> m_unsaved = new HashMap<>();
+    private final Map<ChestKey, Map<Integer, byte[]>> m_unsaved = new ConcurrentHashMap<>();
 
     /**
      * Create the service.
@@ -63,7 +63,7 @@ public class BankItems
     }
 
     /**
-     * Replace the items of one chest. If the database does not answer, {@link #retrySaves()} tries again.
+     * Replace the items of one chest. They are written by the next save.
      *
      * @param _owner the player
      * @param _chest the number of the chest, from 0
@@ -73,17 +73,25 @@ public class BankItems
     {
         Map<Integer, byte[]> written = new TreeMap<>();
         _items.forEach((slot, item) -> written.put(slot, item.serializeAsBytes()));
-        ChestKey key = new ChestKey(_owner, _chest);
-        m_unsaved.put(key, written);
-        write(key, written);
+        m_unsaved.put(new ChestKey(_owner, _chest), written);
     }
 
-    /**
-     * Save again the chests that the database refused.
-     */
-    public void retrySaves()
+    @Override
+    public void saveAll()
     {
-        List.copyOf(m_unsaved.entrySet()).forEach(chest -> write(chest.getKey(), chest.getValue()));
+        Map.copyOf(m_unsaved).forEach(this::write);
+    }
+
+    @Override
+    public void save(UUID _uuid)
+    {
+        m_unsaved.forEach((chest, items) ->
+        {
+            if (chest.owner().equals(_uuid))
+            {
+                write(chest, items);
+            }
+        });
     }
 
     /**

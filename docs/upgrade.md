@@ -14,6 +14,8 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.command.bank.see` | `fireland.bank.see` |
 | `fireland.command.bank.set` | `fireland.bank.set` |
 | `fireland.admin.booster` | `fireland.booster.manage` |
+| `essentials.eco` | `fireland.money.manage` |
+| `essentials.balance.others` | `fireland.money.others` |
 | `fireland.command.stats` | `fireland.analytics.view` and `fireland.analytics.map` |
 | `fireland.workshop.reduction.33` | `fireland.workshop.reduction.30` |
 | `fireland.command.facture`, `fireland.command.booster` | Remove them |
@@ -34,6 +36,29 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 
 The commands that give tokens are set on the site of the shop. `jeton add <amount> <player>` becomes
 `tokens give <player> <amount>`.
+
+## Save with the world
+
+In `config/paper-global.yml`, set `player-auto-save.rate` to `0`. Fireland saves the inventories with the world, at the same moment
+as the money. Keep `ticks-per.autosave` in `bukkit.yml`: it is the time between two saves.
+
+## Pocket money
+
+Fireland replaces the economy of EssentialsX. In `plugins/Essentials/config.yml`, turn off its commands:
+
+```yaml
+disabled-commands:
+  - balance
+  - balancetop
+  - eco
+  - pay
+  - paytoggle
+  - payconfirmtoggle
+```
+
+The balances of `plugins/Essentials/userdata` are copied at the first start. Nothing is deleted there. `/eco give <player> <amount>`
+does not change, so the vote plugin needs nothing. `/baltop` now also counts the money of
+the bank.
 
 ## Tokens
 

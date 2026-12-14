@@ -9,6 +9,7 @@ import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuListener;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.message.TestMessages;
+import fr.byxis.fireland.core.permission.PermissionNode;
 import fr.byxis.fireland.core.persistence.CoreSchema;
 import fr.byxis.fireland.core.persistence.MigrationRunner;
 import fr.byxis.fireland.core.player.PlayerDirectory;
@@ -172,6 +173,16 @@ public final class EconomyServer implements AutoCloseable
     }
 
     /**
+     * Get the data of the connected players, to add the one of another module before the first player joins.
+     *
+     * @return the sessions
+     */
+    public Sessions sessions()
+    {
+        return m_sessions;
+    }
+
+    /**
      * Get the bank accounts of the connected players.
      *
      * @return the accounts
@@ -215,9 +226,9 @@ public final class EconomyServer implements AutoCloseable
      * @param _player      the player
      * @param _permissions the permissions
      */
-    public void allow(PlayerMock _player, EconomyPermission... _permissions)
+    public void allow(PlayerMock _player, PermissionNode... _permissions)
     {
-        for (EconomyPermission permission : _permissions)
+        for (PermissionNode permission : _permissions)
         {
             _player.addAttachment(m_plugin, permission.path(), true);
         }

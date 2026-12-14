@@ -11,8 +11,8 @@ and give the money back, or copy the money of a deposit.
 ## Decision
 
 Fireland keeps the pocket money in `economy_pocket_money`. All the balances stay in memory and are saved with the world, by the
-rule of `core`. `VaultEconomy` gives them to the other plugins, so nothing changes for them. `/balance`, `/pay` and `/eco`
-replace the commands of EssentialsX.
+rule of `core`. `VaultEconomy` gives them to the other plugins, so nothing changes for them. `/balance`, `/baltop`,
+`/pay` and `/eco` replace the commands of EssentialsX.
 
 ## Other options
 
@@ -24,4 +24,4 @@ replace the commands of EssentialsX.
 - A purchase, a sale and a deposit in the bank are saved together with the inventory.
 - The memory holds one number for each player who ever came, which is nothing for a few thousand players.
 - A change made by hand in the table while the server runs is lost. Use `/eco`.
-- The signs and the `/sell` command of EssentialsX would still use its own money. The server uses neither.
+- EssentialsX also asks Vault, so its signs and its `/sell` command use this money too.

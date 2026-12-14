@@ -54,9 +54,6 @@ disabled-commands:
   - pay
   - paytoggle
   - payconfirmtoggle
-  - sell
-  - worth
-  - setworth
 ```
 
 The balances of `plugins/Essentials/userdata` are copied at the first start. Nothing is deleted there. `/eco give <player> <amount>`

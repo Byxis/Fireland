@@ -9,7 +9,7 @@ flowchart TD
     modules["<b>Other modules</b><br/>[Container: Java]<br/>Shops, quests, factions"]:::outside
     listeners["<b>Listeners of the plugin</b><br/>[Container: Java]<br/>Statistics"]:::outside
     subgraph economy ["economy [Container]"]
-        command["<b>command</b><br/>[Component: Brigadier]<br/>/balance, /pay, /eco, /tokens, /invoices, /bank, /booster"]:::inside
+        command["<b>command</b><br/>[Component: Brigadier]<br/>/balance, /baltop, /pay, /eco, /tokens, /invoices, /bank, /booster"]:::inside
         wallet["<b>wallet</b><br/>[Component: JDBC, Vault]<br/>Pocket money, and what a death costs"]:::inside
         token["<b>token</b><br/>[Component: JDBC]<br/>Payments, gifts, invoices and the copy of the old ones"]:::inside
         bank["<b>bank</b><br/>[Component: JDBC, sessions]<br/>Money, levels and chests"]:::inside

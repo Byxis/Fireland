@@ -42,6 +42,22 @@ public final class FileSection
     }
 
     /**
+     * Read a file without adding the shipped values to it, so something that the administrators removed stays removed.
+     * The file is created if it does not exist.
+     *
+     * @param _folder    the folder of the plugin
+     * @param _name      the name of the file
+     * @param _resources the class loader that holds the shipped file
+     * @return the whole file
+     */
+    public static FileSection loadAsWritten(Path _folder, String _name, ClassLoader _resources)
+    {
+        YamlConfiguration values = ConfigurationFile.load(_folder, _name, _resources);
+        values.setDefaults(new YamlConfiguration());
+        return new FileSection(_name, values);
+    }
+
+    /**
      * Get the names of the values.
      *
      * @return the names
@@ -152,6 +168,30 @@ public final class FileSection
     }
 
     /**
+     * Get a text that must exist.
+     *
+     * @param _key its name
+     * @return the text
+     */
+    public String requiredText(String _key)
+    {
+        Optional<String> text = text(_key);
+        check(text.isPresent(), _key, "is missing");
+        return text.orElseThrow();
+    }
+
+    /**
+     * Get a whole number that can be missing.
+     *
+     * @param _key its name
+     * @return the number, which is not negative, or 0 if it is missing
+     */
+    public int optionalNumber(String _key)
+    {
+        return keys().contains(_key) ? number(_key, 0) : 0;
+    }
+
+    /**
      * Stop the start of the server if a value is wrong.
      *
      * @param _valid   whether the value is right
@@ -163,9 +203,21 @@ public final class FileSection
     {
         if (!_valid)
         {
-            String path = m_values.getCurrentPath();
-            String parent = path == null || path.isEmpty() ? "" : path + ".";
-            throw new IllegalStateException(m_file + ": " + parent + _key + " " + _problem);
+            throw error(_key, _problem);
         }
+    }
+
+    /**
+     * Create the error that stops the start of the server.
+     *
+     * @param _key     the name of the wrong value
+     * @param _problem what is wrong, after the name of the value
+     * @return the error, to throw
+     */
+    public IllegalStateException error(String _key, String _problem)
+    {
+        String path = m_values.getCurrentPath();
+        String parent = path == null || path.isEmpty() ? "" : path + ".";
+        return new IllegalStateException(m_file + ": " + parent + _key + " " + _problem);
     }
 }

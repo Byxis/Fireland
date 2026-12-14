@@ -2,10 +2,12 @@ package fr.byxis.fireland.progression.quest;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
@@ -36,6 +38,16 @@ public final class QuestBook
             require(m_firstParts.containsKey(id), id + " is in parts that turn in a circle");
         }
         require(firstParts().count() >= DailyQuests.COUNT, "A day needs " + DailyQuests.COUNT + " different quests");
+    }
+
+    /**
+     * Get the name of every quest.
+     *
+     * @return the names, in alphabetical order
+     */
+    public Set<String> ids()
+    {
+        return Collections.unmodifiableSet(m_quests.keySet());
     }
 
     /**

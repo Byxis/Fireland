@@ -107,6 +107,106 @@ class TokensTest
         assertEquals(List.of(), events());
     }
 
+    private void connect()
+    {
+        m_tokens.connect(ANNA);
+        runBackground();
+    }
+
+    @Test
+    void savesWhatAPlayerWinsWithTheWorld()
+    {
+        connect();
+        m_tokens.give(ANNA, 5, Reason.QUEST, "");
+        m_tokens.give(ANNA, 2, Reason.LEVEL, "3");
+        runBackground();
+        assertEquals(List.of("5 5 QUEST", "2 7 LEVEL"), events());
+        assertEquals(Optional.of(7), m_tokens.balance(ANNA));
+        assertEquals(0, m_repository.findBalance(ANNA));
+
+        m_tokens.saveAll();
+        m_tokens.saveAll();
+        runBackground();
+        assertEquals(7, m_repository.findBalance(ANNA));
+        assertEquals(Optional.of(7), m_tokens.balance(ANNA));
+        assertEquals(0, m_tokens.countUnsaved());
+        assertEquals(2, events().size());
+    }
+
+    @Test
+    void savesWhatAPlayerWonWhenTheyLeave()
+    {
+        connect();
+        m_tokens.give(ANNA, 5, Reason.QUEST, "");
+        m_tokens.save(ADMIN);
+        runBackground();
+        assertEquals(1, m_tokens.countUnsaved());
+
+        m_tokens.disconnect(ANNA);
+        m_tokens.save(ANNA);
+        connect();
+        assertEquals(5, m_repository.findBalance(ANNA));
+        assertEquals(Optional.of(5), m_tokens.balance(ANNA));
+    }
+
+    @Test
+    void acceptsAPaymentWithTokensThatAreNotSavedYet()
+    {
+        connect();
+        m_tokens.give(ANNA, 5, Reason.QUEST, "");
+        m_tokens.pay(ANNA, Purchase.of(4, Reason.SKIN, ""), m_results::add);
+        m_tokens.pay(ANNA, Purchase.of(4, Reason.SKIN, ""), m_results::add);
+        runBackground();
+
+        assertEquals(1, paidInvoice(m_results.getFirst()).balanceAfter());
+        assertEquals(PaymentResult.Refused.NOT_ENOUGH, m_results.getLast());
+        assertEquals(Optional.of(1), m_tokens.balance(ANNA));
+    }
+
+    @Test
+    void countsWhatWasWonDuringAPayment()
+    {
+        connect();
+        m_tokens.give(ANNA, 5, Reason.QUEST, "");
+        m_tokens.pay(ANNA, Purchase.of(4, Reason.SKIN, ""), m_results::add);
+        m_tokens.give(ANNA, 10, Reason.QUEST, "");
+        runBackground();
+
+        assertEquals(List.of("5 5 QUEST", "10 15 QUEST", "-4 11 SKIN"), events());
+        assertEquals(Optional.of(11), m_tokens.balance(ANNA));
+    }
+
+    @Test
+    void replacesTheWholeBalanceWithTheUnsavedTokens()
+    {
+        connect();
+        m_tokens.give(ANNA, 5, Reason.QUEST, "");
+        m_tokens.replaceBalance(ANNA, 2, ADMIN, m_results::add);
+        runBackground();
+        m_tokens.saveAll();
+        runBackground();
+
+        assertEquals(-3, paidInvoice(m_results.getFirst()).amount());
+        assertEquals(2, m_repository.findBalance(ANNA));
+    }
+
+    @Test
+    void keepsTheUnsavedTokensWhileTheDatabaseIsDown() throws SQLException
+    {
+        connect();
+        m_tokens.give(ANNA, 5, Reason.QUEST, "");
+        m_database.hide("economy_invoices");
+        m_tokens.saveAll();
+        runBackground();
+        assertEquals(1, m_tokens.countUnsaved());
+        assertEquals(Optional.of(5), m_tokens.balance(ANNA));
+
+        m_database.show("economy_invoices");
+        m_tokens.saveAll();
+        runBackground();
+        assertEquals(5, m_repository.findBalance(ANNA));
+    }
+
     @Test
     void refusesAnAmountThatIsNotPositive()
     {

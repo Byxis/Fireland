@@ -141,4 +141,5 @@ Written before the code:
 ## After this module
 
 Fireland now keeps the pocket money itself, and saves it with the world: [ADR 0003](../adr/0003-fireland-keeps-the-pocket-money.md).
-The tokens are still saved at once. Those spent on a craft or won in a quest will follow the world too.
+The tokens won in the game follow the world too: [ADR 0004](../adr/0004-won-tokens-are-saved-with-the-world.md). Those spent on a
+craft will do the same when the crafts move to the sessions.

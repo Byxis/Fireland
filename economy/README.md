@@ -8,6 +8,7 @@ Pocket money, tokens, invoices, bank and boosters. This module only uses `core` 
   - [ADR 0001, tokens are paid in the database](docs/adr/0001-tokens-are-paid-in-the-database.md)
   - [ADR 0002, pocket money stays in Vault](docs/adr/0002-pocket-money-stays-in-vault.md), replaced by the next one
   - [ADR 0003, Fireland keeps the pocket money](docs/adr/0003-fireland-keeps-the-pocket-money.md)
+  - [ADR 0004, the tokens won in the game are saved with the world](docs/adr/0004-won-tokens-are-saved-with-the-world.md)
 
 ## Use it
 
@@ -34,6 +35,8 @@ player waits is ignored.
 economy.cashier().charge(player, Purchase.of(200, Reason.SKIN, "M4 winter"), invoice -> giveSkin(player));
 economy.tokens().give(playerId, 5, Reason.QUEST, "");
 ```
+
+`tokens().give(...)` is for what is won in the game: it is shown at once and saved with the world.
 
 What cannot be delivered is given back with `tokens().refund(...)`. `tokens().balance(...)` is only there to be shown, and it is
 empty while the database does not answer.

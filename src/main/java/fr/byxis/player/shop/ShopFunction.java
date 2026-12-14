@@ -374,12 +374,7 @@ public class ShopFunction
     private static void deliver(Player _player, ShopItemClass _item)
     {
         String command = _item.getCommand().replaceAll("Player", _player.getName());
-        if (command.contains("mcgive"))
-        {
-            QuietConsole.run("minecraft:give " + _player.getName() + " minecraft:" + _item.getMat().name().toLowerCase()
-                    + "{display:{Name:'[{\"text\":\"§r" + "§r " + _item.getItemName() + "\"}]'}} 1");
-        }
-        else if (command.contains("minecraft:give") || command.contains("wm give") || command.contains("wmp give"))
+        if (command.contains("minecraft:give") || command.contains("wm give") || command.contains("wmp give"))
         {
             QuietConsole.run(command);
         }

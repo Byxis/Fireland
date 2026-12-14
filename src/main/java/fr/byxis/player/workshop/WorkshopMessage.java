@@ -11,6 +11,8 @@ public enum WorkshopMessage implements MessageKey
     SPEED_UP("workshop.speed-up"),
     /** The item will be ready sooner. */
     SPED_UP("workshop.sped-up"),
+    /** The rank makes the crafts faster. */
+    FASTER("workshop.faster"),
     /** The item is ready after the payment. */
     READY("workshop.ready");
 

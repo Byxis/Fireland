@@ -666,30 +666,18 @@ public class WorkshopFunction
         {
             if (hasPlan(p, item.getRecipeName()) || item.isKnown())
             {
-                double reduction = 0;
-                if (p.hasPermission("fireland.workshop.reduction.15"))
+                int percent = CraftReduction.percent(p::hasPermission);
+                if (percent > 0)
                 {
-                    reduction = 0.15;
-                    InGameUtilities.sendPlayerBonus(p, "Grâce à votre rang, vous craftez 15% plus vite ! Merci de soutenir Fireland !");
+                    Fireland.getMessages().success(p, WorkshopMessage.FASTER, number("percent", percent));
                 }
-                else if (p.hasPermission("fireland.workshop.reduction.10"))
-                {
-                    reduction = 0.10;
-                    InGameUtilities.sendPlayerBonus(p, "Grâce à votre rang, vous craftez 10% plus vite ! Merci de soutenir Fireland !");
-                }
-                else if (p.hasPermission("fireland.workshop.reduction.5"))
-                {
-                    reduction = 0.05;
-                    InGameUtilities.sendPlayerBonus(p, "Grâce à votre rang, vous craftez 5% plus vite ! Merci de soutenir Fireland !");
-                }
-                if (addItemToCraft(p.getUniqueId().toString(), item, reduction))
+                if (addItemToCraft(p.getUniqueId().toString(), item, percent / 100.0))
                 {
                     InGameUtilities.playPlayerSound(p, "block.anvil.use", SoundCategory.BLOCKS, 1, 0);
                     InGameUtilities.playPlayerSound(p, "gun.hud.scraps", SoundCategory.BLOCKS, 1, 2);
                     removeItemsOnInventoryOfPlayer(p, Material.NETHERITE_SCRAP, item.getScrap());
                     removeItemsOnInventoryOfPlayer(p, Material.GUNPOWDER, item.getGunPowder());
                     removeItemsOnInventoryOfPlayer(p, Material.HONEYCOMB, item.getMedicine());
-                    System.out.println(item);
                     System.out.println("NAME: " + item.getItemName());
                     p.sendMessage("§aVous avez craft §6" + item.getItemName() + "§a !");
 

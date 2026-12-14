@@ -12,7 +12,9 @@ import fr.byxis.fireland.analytics.AnalyticsPermission;
 import fr.byxis.fireland.analytics.AnalyticsSchema;
 import fr.byxis.fireland.analytics.fact.FactRecorder;
 import fr.byxis.fireland.analytics.fact.FactRepository;
+import fr.byxis.fireland.analytics.fact.FactType;
 import fr.byxis.fireland.analytics.fact.Facts;
+import fr.byxis.fireland.analytics.fact.PlayerFactType;
 import fr.byxis.fireland.analytics.map.MapArea;
 import fr.byxis.fireland.analytics.map.MapImages;
 import fr.byxis.fireland.analytics.map.MapScanner;
@@ -30,7 +32,9 @@ import java.time.Clock;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.plugin.Plugin;
@@ -45,6 +49,9 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 class StatsCommandTest
 {
     private static final String MAP = "map_world_surface.png";
+    private static final String OTHER_TYPE = "TYPE_OF_ANOTHER_MODULE";
+    private static final List<String> FACT_TYPES = Stream.concat(
+            Stream.of(PlayerFactType.values()).map(FactType::name), Stream.of(OTHER_TYPE)).toList();
 
     @TempDir
     private Path m_folder;
@@ -76,7 +83,7 @@ class StatsCommandTest
         m_images = new MapImages(m_folder);
 
         CommandSupport support = new CommandSupport(TestMessages.create(), Runnable::run, Runnable::run, logger,
-                List.of("DEATH", "KILL", "SHOP_SALE"));
+                FACT_TYPES);
         Clock clock = Clock.fixed(Facts.NOW, ZoneOffset.UTC);
         MapArguments arguments = new MapArguments(support, this::area);
         m_dispatcher.getRoot().addChild(new StatsCommand(
@@ -159,8 +166,10 @@ class StatsCommandTest
         allow(AnalyticsPermission.MAP);
         assertEquals(List.of("heatmap", "scan", "test", "upscale"), allowedSubcommands());
         assertEquals(List.of("world"), suggest("stats heatmap "));
-        assertEquals(List.of("ALL", "DEATH", "KILL", "SHOP_SALE"), suggest("stats heatmap world surface "));
+        assertEquals(Stream.concat(Stream.of("ALL"), FACT_TYPES.stream()).sorted().toList(),
+                suggest("stats heatmap world surface "));
         assertEquals(List.of("DEATH"), suggest("stats heatmap world surface d"));
+        assertEquals(List.of(OTHER_TYPE), suggest("stats heatmap world surface t"));
     }
 
     @Test
@@ -186,7 +195,7 @@ class StatsCommandTest
 
         assertEquals(List.of("stats.top.title", "stats.top.line", "stats.top.line"), run("stats top death"));
         assertEquals(List.of("stats.top.title", "stats.no-data"), run("stats top DEATH 7 5.0"));
-        assertEquals(List.of("stats.top.title", "stats.no-data"), run("stats top shop_sale"));
+        assertEquals(List.of("stats.top.title", "stats.no-data"), run("stats top " + OTHER_TYPE.toLowerCase(Locale.ROOT)));
         assertEquals(List.of("stats.unknown.type"), run("stats top SALE"));
     }
 

@@ -159,6 +159,7 @@ shop:
   nothing-to-sell: "You do not carry this item."
 
 workshop:
+  faster: "Your rank makes your crafts <percent>% faster. Thank you for supporting Fireland!"
   speed-up: "<gray>Click: <green>-<minutes> min</green> for <aqua><price></aqua> <white>⛁"
   sped-up: "<white><item></white>: <green>-<minutes> min</green> for <aqua><price></aqua> <white>⛁</white>, <white><remaining> min</white> left."
   ready: "<white><item></white> is ready, for <aqua><price></aqua> <white>⛁</white>."

@@ -159,6 +159,7 @@ shop:
   nothing-to-sell: "Vous n'avez pas cet objet sur vous."
 
 workshop:
+  faster: "Grâce à votre grade, vous fabriquez <percent> % plus vite. Merci de soutenir Fireland !"
   speed-up: "<gray>Clic : <green>-<minutes> min</green> pour <aqua><price></aqua> <white>⛁"
   sped-up: "<white><item></white> : <green>-<minutes> min</green> pour <aqua><price></aqua> <white>⛁</white>, encore <white><remaining> min</white>."
   ready: "<white><item></white> est prêt, pour <aqua><price></aqua> <white>⛁</white>."

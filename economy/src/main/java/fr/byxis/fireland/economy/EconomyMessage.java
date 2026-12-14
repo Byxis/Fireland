@@ -14,6 +14,25 @@ public enum EconomyMessage implements MessageKey
     /** The button of the previous page. */
     PREVIOUS_PAGE("economy.previous-page"),
 
+    /** The pocket money of the player. */
+    MONEY_BALANCE("money.balance"),
+    /** The pocket money of another player. */
+    MONEY_BALANCE_OTHER("money.balance-other"),
+    /** Money was sent to another player. */
+    MONEY_SENT("money.sent"),
+    /** Money came from another player. */
+    MONEY_RECEIVED("money.received"),
+    /** The staff or another plugin gave money. */
+    MONEY_GIVEN("money.given"),
+    /** The player does not have this much. */
+    MONEY_NOT_ENOUGH("money.not-enough"),
+    /** The player tried to send money to themselves. */
+    MONEY_SELF("money.self"),
+    /** The staff changed the money of a player. */
+    MONEY_CHANGED("money.changed"),
+    /** The balance would be negative or too high. */
+    MONEY_REFUSED("money.refused"),
+
     /** The tokens of the player. */
     TOKENS_BALANCE("tokens.balance"),
     /** The tokens of the player could not be read. */

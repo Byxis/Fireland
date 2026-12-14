@@ -9,19 +9,20 @@ flowchart TD
     modules["<b>Other modules</b><br/>[Container: Java]<br/>Shops, quests, factions"]:::outside
     listeners["<b>Listeners of the plugin</b><br/>[Container: Java]<br/>Statistics"]:::outside
     subgraph economy ["economy [Container]"]
-        command["<b>command</b><br/>[Component: Brigadier]<br/>/tokens, /invoices, /bank, /booster"]:::inside
-        wallet["<b>wallet</b><br/>[Component: Vault]<br/>Pocket money, and what a death costs"]:::inside
+        command["<b>command</b><br/>[Component: Brigadier]<br/>/balance, /pay, /eco, /tokens, /invoices, /bank, /booster"]:::inside
+        wallet["<b>wallet</b><br/>[Component: JDBC, Vault]<br/>Pocket money, and what a death costs"]:::inside
         token["<b>token</b><br/>[Component: JDBC]<br/>Payments, gifts, invoices and the copy of the old ones"]:::inside
         bank["<b>bank</b><br/>[Component: JDBC, sessions]<br/>Money, levels and chests"]:::inside
         booster["<b>booster</b><br/>[Component: JDBC]<br/>The line of boosters and their effects"]:::inside
         task["<b>task</b><br/>[Component: Java]<br/>Asks the database off the main thread, answers on it"]:::inside
     end
-    vault["<b>Vault</b><br/>[External system]<br/>EssentialsX keeps the pocket money"]:::outside
+    vault["<b>Vault</b><br/>[External system]<br/>Gives the pocket money to the other plugins"]:::outside
     phatloots["<b>PhatLoots</b><br/>[External system]<br/>Loots"]:::outside
     database[("<b>MariaDB</b><br/>[External system]<br/>economy_*")]:::outside
 
     player -- Types --> command
     staff -- Types --> command
+    command -- Uses --> wallet
     command -- Uses --> token
     command -- Uses --> bank
     command -- Uses --> booster
@@ -35,7 +36,9 @@ flowchart TD
     token -- Runs on --> task
     bank -- Runs on --> task
     booster -- Runs on --> task
-    wallet --> vault
+    wallet -- Provides the economy --> vault
+    wallet -- Runs on --> task
+    wallet -- Reads and writes --> database
     token -- Reads and writes --> database
     bank -- Reads and writes --> database
     booster -- Reads and writes --> database

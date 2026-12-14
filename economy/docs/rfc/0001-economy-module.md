@@ -110,7 +110,7 @@ scoreboard, listens to them.
 | A deposit with cents, or close to the limit | The cents stay in the pocket. What fits is deposited |
 | The bonus permission of the bank ends with items in the extra slots | The items stay, and can be taken out but not put in |
 | The staff looks at a bank while the player uses it | Read only, so nothing can be copied |
-| The server crashes with a bank closed just before | The bank is saved, but Paper may restore an older inventory. This limit exists today and is not solved here |
+| The server crashes with a bank closed just before | The bank and the inventory both go back to the last save of the world |
 | Same player buys a second booster | It extends the first one when the level is the same. Otherwise it waits in line |
 | A waiting booster is cancelled | Refunded in full. A booster that started is not refunded |
 | `/bank` or `/invoices` with an unknown name | A clear message |
@@ -140,5 +140,5 @@ Written before the code:
 
 ## After this module
 
-Two decisions came later and are not built yet. Fireland will keep the pocket money itself and give it to the other plugins
-through Vault. What a player owns will be saved at the same moment as the world, so a crash cannot copy or lose an item.
+Fireland now keeps the pocket money itself, and saves it with the world: [ADR 0003](../adr/0003-fireland-keeps-the-pocket-money.md).
+The tokens are still saved at once. Those spent on a craft or won in a quest will follow the world too.

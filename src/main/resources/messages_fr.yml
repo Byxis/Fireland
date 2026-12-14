@@ -87,11 +87,23 @@ economy:
     booster: "Booster"
     kill: "Joueur tué"
     death: "Mort"
+    transfer: "Argent envoyé entre joueurs"
     bank-transfer: "Transfert bancaire"
     bank-upgrade: "Amélioration de la banque"
     staff: "Modification du staff"
     refund: "Remboursement"
     legacy: "Ancienne facture"
+
+money:
+  balance: "Votre argent : <gold><amount> $"
+  balance-other: "Argent de <player> : <gold><amount> $"
+  sent: "Vous avez envoyé <gold><amount> $</gold> à <player>."
+  received: "<player> vous a envoyé <gold><amount> $</gold>."
+  given: "Vous avez reçu <gold><amount> $</gold>."
+  not-enough: "Vous n'avez pas assez d'argent sur vous."
+  self: "Vous ne pouvez pas vous envoyer de l'argent."
+  changed: "<player> a maintenant <gold><amount> $</gold>."
+  refused: "Le solde de <player> serait négatif ou trop élevé."
 
 tokens:
   balance: "Vos jetons : <aqua><amount></aqua> <white>⛁"

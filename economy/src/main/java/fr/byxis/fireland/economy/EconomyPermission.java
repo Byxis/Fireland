@@ -9,6 +9,14 @@ import org.bukkit.permissions.PermissionDefault;
  */
 public enum EconomyPermission implements PermissionNode
 {
+    /** See one's own pocket money. */
+    MONEY_VIEW("fireland.money.view", PermissionDefault.TRUE, "See your own money with /balance"),
+    /** See the pocket money of any player. */
+    MONEY_OTHERS("fireland.money.others", PermissionDefault.OP, "See the money of any player"),
+    /** Send money to another player. */
+    MONEY_PAY("fireland.money.pay", PermissionDefault.TRUE, "Send money to a player with /pay"),
+    /** Change the pocket money of any player. */
+    MONEY_MANAGE("fireland.money.manage", PermissionDefault.OP, "Give, take and set the money of a player"),
     /** See one's own tokens. */
     TOKENS_VIEW("fireland.tokens.view", PermissionDefault.TRUE, "See your own tokens with /tokens"),
     /** Change the tokens of any player. */

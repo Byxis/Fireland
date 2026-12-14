@@ -9,7 +9,8 @@ import java.util.List;
 public final class EconomySchema
 {
     private static final String MODULE = "economy";
-    private static final List<String> SCRIPTS = List.of("001_create_tokens_bank_and_boosters.sql");
+    private static final List<String> SCRIPTS = List.of("001_create_tokens_bank_and_boosters.sql",
+            "002_create_pocket_money.sql");
 
     private EconomySchema()
     {

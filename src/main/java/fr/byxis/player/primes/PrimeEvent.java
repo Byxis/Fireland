@@ -2,7 +2,9 @@ package fr.byxis.player.primes;
 
 import fr.byxis.faction.faction.FactionFunctions;
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.utilities.InGameUtilities;
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.UUID;
 import org.bukkit.Bukkit;
@@ -138,7 +140,7 @@ public class PrimeEvent implements Listener
 
             if (prime > 0 && !(ff.playerFactionName(p).equalsIgnoreCase(ff.playerFactionName(killer))))
             {
-                Fireland.getEco().depositPlayer(killer, prime);
+                Fireland.getEconomy().wallet().give(killer, BigDecimal.valueOf(prime), Reason.BOUNTY);
                 setPrime(p, 0);
                 for (Player player : Bukkit.getOnlinePlayers())
                 {

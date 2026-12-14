@@ -1,6 +1,6 @@
 # ADR 0002: pocket money stays in Vault
 
-- Status: proposed, accepted with [RFC 0001](../rfc/0001-economy-module.md)
+- Status: accepted with [RFC 0001](../rfc/0001-economy-module.md)
 - Date: 2026-12-13
 
 ## Context

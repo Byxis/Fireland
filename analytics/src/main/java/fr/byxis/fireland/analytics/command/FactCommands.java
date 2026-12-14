@@ -67,7 +67,7 @@ public class FactCommands
     {
         return Commands.literal("top")
                 .then(Commands.argument(TYPE, StringArgumentType.word())
-                        .suggests(CommandSupport.suggest(CommandSupport.types().toList()))
+                        .suggests(CommandSupport.suggest(m_support.types()))
                         .executes(context -> showRanking(context, CommandSupport.ALWAYS, Optional.empty()))
                         .then(Commands.argument(DAYS, IntegerArgumentType.integer(1))
                                 .executes(context -> showRanking(context,

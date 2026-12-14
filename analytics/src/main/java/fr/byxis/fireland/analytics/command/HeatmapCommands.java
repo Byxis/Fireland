@@ -77,7 +77,7 @@ public class HeatmapCommands
 
     LiteralArgumentBuilder<CommandSourceStack> heatmap()
     {
-        List<String> filters = Stream.concat(Stream.of(EVERY_TYPE), CommandSupport.types()).toList();
+        List<String> filters = Stream.concat(Stream.of(EVERY_TYPE), m_support.types().stream()).toList();
         return MapArguments.command("heatmap", MapArguments.layerArgument()
                 .then(Commands.argument(TYPE, StringArgumentType.word())
                         .suggests(CommandSupport.suggest(filters))

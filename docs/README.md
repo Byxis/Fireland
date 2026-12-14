@@ -21,5 +21,7 @@ libraries are checked. The [upgrade](upgrade.md) page lists what to do on the se
 ## Modules
 
 - [core](../core/README.md)
-- [items](../items/README.md)
 - [analytics](../analytics/README.md)
+- [common](../common/README.md)
+- [economy](../economy/README.md)
+- [items](../items/README.md)

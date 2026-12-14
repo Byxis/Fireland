@@ -170,42 +170,20 @@ public class ShopCommandManager implements CommandExecutor, TabCompleter
             else if (strings.length == 5)
             {
                 l.add("--Commande");
-                l.add("mcgive");
                 l.add("shot");
             }
             else if (strings.length == 6)
             {
-                if (strings[4].equalsIgnoreCase("mcgive"))
-                {
-                    l.add("NE RIEN METTRE APRES mcgive");
-                }
-                else
-                {
-                    l.add("give");
-                }
+                l.add("give");
             }
             else if (strings.length == 7)
             {
-                if (strings[4].equalsIgnoreCase("mcgive"))
-                {
-                    l.add("NE RIEN METTRE APRES mcgive");
-                }
-                else
-                {
-                    l.add("item");
-                }
+                l.add("item");
             }
             else if (strings.length == 8)
             {
-                if (strings[4].equalsIgnoreCase("mcgive"))
-                {
-                    l.add("NE RIEN METTRE APRES mcgive");
-                }
-                else
-                {
-                    l.add("--METTRE QUE PLAYER");
-                    l.add("Player");
-                }
+                l.add("--METTRE QUE PLAYER");
+                l.add("Player");
             }
         }
         return l;

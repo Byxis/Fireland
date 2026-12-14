@@ -6,8 +6,8 @@ import fr.byxis.faction.essaim.essaimClass.EssaimClass;
 import fr.byxis.faction.essaim.essaimClass.EssaimGroup;
 import fr.byxis.faction.essaim.repository.EssaimRepository;
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.utilities.InGameUtilities;
-import fr.byxis.jeton.JetonManager;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -90,7 +90,7 @@ public class EssaimRewardService
 
         int finalReward = group.calculateJetonReward(amount);
 
-        JetonManager.addJetonsPlayer(player.getUniqueId(), finalReward);
+        Fireland.getEconomy().tokens().give(player.getUniqueId(), finalReward, Reason.ESSAIM, essaimName);
 
         m_repository.recordPlayerReward(player.getUniqueId(), essaimName, rewardType, rewardId);
 

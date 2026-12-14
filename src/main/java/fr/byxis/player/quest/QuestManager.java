@@ -1,10 +1,11 @@
 package fr.byxis.player.quest;
 
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.utilities.BasicUtilities;
 import fr.byxis.fireland.utilities.InGameUtilities;
-import fr.byxis.jeton.JetonManager;
 import fr.byxis.player.quest.questclass.*;
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.Map;
@@ -271,8 +272,8 @@ public class QuestManager
                 return;
             }
         }
-        Fireland.getEco().depositPlayer(p, 200);
-        JetonManager.addJetonsPlayer(p.getUniqueId(), 1);
+        Fireland.getEconomy().wallet().give(p, BigDecimal.valueOf(200), Reason.QUEST);
+        Fireland.getEconomy().tokens().give(p.getUniqueId(), 1, Reason.QUEST, "");
         InGameUtilities.sendPlayerSucces(p, "Vous avez récupéré les récompenses de missions.");
         playerQuest.get(p.getUniqueId()).setClaimed(true);
     }

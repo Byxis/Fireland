@@ -1,14 +1,15 @@
 package fr.byxis.faction.faction;
 
-import static fr.byxis.fireland.Fireland.getEco;
 import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
 
 import fr.byxis.faction.bunker.BunkerClass;
 import fr.byxis.faction.faction.events.PlayerLeaveFactionEvent;
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.utilities.BasicUtilities;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
+import java.math.BigDecimal;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
@@ -158,10 +159,10 @@ public class FactionManager implements Listener, CommandExecutor
                     InGameUtilities.sendPlayerError(p, "Le nom est invalide. Merci de ne pas utiliser de caractères spéciaux.");
                     return false;
                 }
-                double money = getEco().getBalance(p);
-                if (money >= 1000 && factionFunctions.creatingFaction(p, args[1]))
+                BigDecimal price = BigDecimal.valueOf(1000);
+                if (Fireland.getEconomy().wallet().balance(p).compareTo(price) >= 0 && factionFunctions.creatingFaction(p, args[1]))
                 {
-                    getEco().withdrawPlayer(p, 1000);
+                    Fireland.getEconomy().wallet().pay(p, price, Reason.FACTION);
                     InGameUtilities.sendPlayerSucces(p, "Vous avez créé la faction " + args[1]);
                     for (Player op : Bukkit.getOnlinePlayers())
                     {
@@ -528,13 +529,13 @@ public class FactionManager implements Listener, CommandExecutor
             if (args.length == 2)
             {
                 int money = Integer.parseInt(args[1]);
-                if (getEco().getBalance(p) >= money)
+                if (Fireland.getEconomy().wallet().balance(p).compareTo(BigDecimal.valueOf(money)) >= 0)
                 {
                     if (money + factionInfo.getCurrentMoney() <= factionInfo.getMaxMoney() && money >= 0)
                     {
                         if (factionFunctions.deposit(factionInfo.getName(), money))
                         {
-                            getEco().withdrawPlayer(p, money);
+                            Fireland.getEconomy().wallet().pay(p, BigDecimal.valueOf(money), Reason.FACTION);
                         }
                     }
                     else
@@ -569,7 +570,7 @@ public class FactionManager implements Listener, CommandExecutor
                         if (factionFunctions.take(factionInfo.getName(), amount))
                         {
                             InGameUtilities.sendPlayerInformation(p, "Vous avez retiré " + amount + "$ !");
-                            getEco().depositPlayer(p, amount);
+                            Fireland.getEconomy().wallet().give(p, BigDecimal.valueOf(amount), Reason.FACTION);
                         }
                     }
                     else

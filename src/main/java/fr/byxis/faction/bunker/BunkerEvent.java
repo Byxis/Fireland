@@ -7,9 +7,11 @@ import fr.byxis.faction.faction.FactionFunctions;
 import fr.byxis.faction.faction.FactionInformation;
 import fr.byxis.faction.faction.FactionPlayerInformation;
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.economy.Reason;
+import fr.byxis.fireland.economy.token.Invoice;
+import fr.byxis.fireland.economy.token.Purchase;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.InventoryUtilities;
-import fr.byxis.jeton.JetonManager;
 import net.md_5.bungee.api.chat.ClickEvent;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
@@ -115,21 +117,7 @@ public class BunkerEvent implements Listener
                     {
                         if (infos.getCurrentMoney() >= bk.getAmeliorationPriceMoney())
                         {
-                            if (JetonManager.getJetonsPlayer(p.getUniqueId()) >= bk.getAmeliorationPriceJetons())
-                            {
-                                if (bk.getAmeliorationPriceJetons() > 0)
-                                {
-                                    JetonManager.payJetons(p, bk.getAmeliorationPriceJetons(),
-                                            "Achat de l'amélioration de bunker" + (bk.getBunkerLevel() + 1), false, true);
-                                }
-                                ff.sendFactionPlayer(infos.getName(), "Le bunker de votre faction a été amélioré !");
-                                ff.take(infos.getName(), bk.getAmeliorationPriceMoney());
-                                bk.upgrade();
-                            }
-                            else
-                            {
-                                InGameUtilities.sendPlayerError(p, "Vous n'avez pas assez de jetons pour améliorer le bunker.");
-                            }
+                            upgradeBunker(p, bk, infos.getName());
                         }
                         else
                         {
@@ -380,5 +368,42 @@ public class BunkerEvent implements Listener
         {
             InGameUtilities.playPlayerSound((Player) e.getPlayer(), Sound.BLOCK_CHEST_CLOSE, SoundCategory.BLOCKS, 1, 1);
         }
+    }
+
+    private void upgradeBunker(Player _player, BunkerClass _bunker, String _faction)
+    {
+        int tokens = _bunker.getAmeliorationPriceJetons();
+        int money = _bunker.getAmeliorationPriceMoney();
+        if (tokens <= 0)
+        {
+            finishUpgrade(_player, _bunker, _faction, money);
+            return;
+        }
+        Purchase purchase = Purchase.of(tokens, Reason.BUNKER, _faction + ", " + (_bunker.getBunkerLevel() + 1));
+        Fireland.getEconomy().cashier().charge(_player, purchase, invoice ->
+        {
+            if (!finishUpgrade(_player, _bunker, _faction, money))
+            {
+                refund(_player, invoice);
+            }
+        });
+    }
+
+    private boolean finishUpgrade(Player _player, BunkerClass _bunker, String _faction, int _money)
+    {
+        FactionFunctions functions = new FactionFunctions(main, _player);
+        if (!functions.take(_faction, _money))
+        {
+            InGameUtilities.sendPlayerError(_player, "La faction n'a pas les fonds pour améliorer le bunker.");
+            return false;
+        }
+        functions.sendFactionPlayer(_faction, "Le bunker de votre faction a été amélioré !");
+        _bunker.upgrade();
+        return true;
+    }
+
+    private static void refund(Player _player, Invoice _invoice)
+    {
+        Fireland.getEconomy().tokens().refund(_player.getUniqueId(), -_invoice.amount(), _invoice.number());
     }
 }

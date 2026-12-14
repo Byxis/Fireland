@@ -12,11 +12,13 @@ import fr.byxis.faction.faction.FactionPlayerInformation;
 import fr.byxis.faction.zone.ZoneConfigFileManager;
 import fr.byxis.faction.zone.zoneclass.FactionZoneInformation;
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.utilities.*;
 import fr.byxis.player.intendant.menu.*;
 import fr.byxis.player.level.LevelStorage;
 import fr.byxis.player.level.PlayerLevel;
 import fr.byxis.player.quest.QuestManager;
+import java.math.BigDecimal;
 import java.util.List;
 import net.md_5.bungee.api.chat.ClickEvent;
 import org.bukkit.*;
@@ -26,7 +28,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 
 public class Manager implements Listener
 {
@@ -71,7 +72,7 @@ public class Manager implements Listener
                             InGameUtilities.sendPlayerError(p, "Vous n'avez pas de faction.");
                     }
                     case FIREWORK_ROCKET -> {
-                        MenuBooster.openBoosters(main, p);
+                        Fireland.getEconomy().boosterMenu().openShop(p, click -> openIntendant(main, click.player()));
                     }
                     case BELL -> {
                         MenuQuest.openQuestMenu(main, p);
@@ -428,50 +429,6 @@ public class Manager implements Listener
                     MenuFaction.openFaction(main, p, true);
                 }
             }
-            else if (inv.getTitle().contains("Boosters"))
-            {
-                /** Click check **/
-
-                InventoryUtilities.clickManager(e);
-
-                ItemStack itemclicked = e.getCurrentItem();
-                if (itemclicked == null)
-                {
-                    return;
-                }
-
-                /** Click check **/
-
-                if (itemclicked.getType() == Material.RED_STAINED_GLASS_PANE
-                        && itemclicked.getItemMeta().getDisplayName().contains("Retour à l'intendant"))
-                {
-                    openIntendant(main, p);
-                }
-                else if (itemclicked.getType() == Material.FIREWORK_ROCKET)
-                {
-                    ItemMeta meta = itemclicked.getItemMeta();
-                    int duration = 1;
-                    if (meta.getDisplayName().contains("3h"))
-                    {
-                        duration = 3;
-                    }
-                    else if (meta.getDisplayName().contains("5h"))
-                    {
-                        duration = 5;
-                    }
-                    int level = 1;
-                    if (meta.getDisplayName().contains("Lvl. 2"))
-                    {
-                        level = 2;
-                    }
-                    else if (meta.getDisplayName().contains("Lvl. 3"))
-                    {
-                        level = 3;
-                    }
-                    PermissionUtilities.commandExecutor(p, "booster create " + level + " " + duration, "fireland.command.booster");
-                    MenuBooster.openBoosters(main, p);
-                }
-            }
             else if (inv.getTitle().contains("Quêtes quotidiennes"))
             {
                 /** Click check **/
@@ -617,11 +574,11 @@ public class Manager implements Listener
                         }
                     }
                     case STRUCTURE_VOID, BARRIER -> {
-                        if (Fireland.getEco().getBalance(p) > money)
+                        if (Fireland.getEconomy().wallet().balance(p).compareTo(BigDecimal.valueOf(money)) >= 0)
                         {
                             if (money > 0)
                             {
-                                Fireland.getEco().withdrawPlayer(p, money);
+                                Fireland.getEconomy().wallet().pay(p, BigDecimal.valueOf(money), Reason.BOUNTY);
                                 addPrime(BasicUtilities.getUuid(player), money);
                                 if (Bukkit.getPlayer(player) != null && Bukkit.getPlayer(player).isOnline())
                                 {

@@ -6,7 +6,8 @@ Pocket money, tokens, invoices, bank and boosters. This module only uses `core` 
 - Diagrams: [architecture](docs/architecture.md)
 - Decisions:
   - [ADR 0001, tokens are paid in the database](docs/adr/0001-tokens-are-paid-in-the-database.md)
-  - [ADR 0002, pocket money stays in Vault](docs/adr/0002-pocket-money-stays-in-vault.md)
+  - [ADR 0002, pocket money stays in Vault](docs/adr/0002-pocket-money-stays-in-vault.md), replaced by the next one
+  - [ADR 0003, Fireland keeps the pocket money](docs/adr/0003-fireland-keeps-the-pocket-money.md)
 
 ## Use it
 
@@ -21,6 +22,8 @@ if (economy.wallet().pay(player, new BigDecimal("1500"), Reason.SHOP))
     giveItem(player);
 }
 ```
+
+The money is saved with the world, like the items of the bank. The other plugins use it through Vault.
 
 ### Tokens
 
@@ -45,6 +48,12 @@ Payments that belong together go on one invoice with `groupedAs(...)`. The works
 
 | Command | Other names | Permission |
 |---|---|---|
+| `/balance` | `/bal`, `/money`, `/solde` | `fireland.money.view`, given to everyone |
+| `/balance <player>` | | `fireland.money.others` |
+| `/baltop [page]` | `/balancetop`, `/moneytop` | `fireland.money.top`, given to everyone. It counts the pocket and the bank |
+| `/baltop hide or show <player>` and `/baltop hidden` | | `fireland.money.hide` |
+| `/pay <player> <amount>` | `/payer` | `fireland.money.pay`, given to everyone |
+| `/eco give, take or set <player> <amount>` | `/economy` | `fireland.money.manage` |
 | `/tokens` | `/jeton`, `/jetons`, `/jt` | `fireland.tokens.view`, given to everyone |
 | `/tokens give, take or set <player> <amount>` | | `fireland.tokens.manage` |
 | `/invoices` | `/facture`, `/factures` | `fireland.invoices.view`, given to everyone |
@@ -68,4 +77,4 @@ and 4 at every level, up to 216 for a Veteran. Only the best rank of a player co
 ## Tests
 
 The tests of the tokens, the bank and the boosters need Docker, because they use a real MariaDB. The other modules can use
-`MemoryWallet` from the test fixtures instead of Vault.
+`MemoryWallet` from the test fixtures instead.

@@ -17,6 +17,8 @@ import fr.byxis.fireland.economy.bank.BankInspection;
 import fr.byxis.fireland.economy.bank.BankItemRepository;
 import fr.byxis.fireland.economy.bank.BankItems;
 import fr.byxis.fireland.economy.bank.BankMenu;
+import fr.byxis.fireland.economy.bank.HiddenPlayerRepository;
+import fr.byxis.fireland.economy.bank.WealthRanking;
 import fr.byxis.fireland.economy.booster.BoosterAnnouncer;
 import fr.byxis.fireland.economy.booster.BoosterMenu;
 import fr.byxis.fireland.economy.booster.BoosterMenuListener;
@@ -24,9 +26,13 @@ import fr.byxis.fireland.economy.booster.BoosterRepository;
 import fr.byxis.fireland.economy.booster.Boosters;
 import fr.byxis.fireland.economy.booster.CreatureMoneyListener;
 import fr.byxis.fireland.economy.booster.LootBonusListener;
+import fr.byxis.fireland.economy.command.BalanceCommand;
+import fr.byxis.fireland.economy.command.BalanceTopCommand;
 import fr.byxis.fireland.economy.command.BankCommand;
 import fr.byxis.fireland.economy.command.BoosterCommand;
+import fr.byxis.fireland.economy.command.EcoCommand;
 import fr.byxis.fireland.economy.command.InvoicesCommand;
+import fr.byxis.fireland.economy.command.PayCommand;
 import fr.byxis.fireland.economy.command.TokensCommand;
 import fr.byxis.fireland.economy.task.DatabaseWorker;
 import fr.byxis.fireland.economy.token.InvoiceMenu;
@@ -36,7 +42,11 @@ import fr.byxis.fireland.economy.token.TokenRepository;
 import fr.byxis.fireland.economy.token.Tokens;
 import fr.byxis.fireland.economy.token.TokensListener;
 import fr.byxis.fireland.economy.wallet.DeathMoneyListener;
-import fr.byxis.fireland.economy.wallet.VaultWallet;
+import fr.byxis.fireland.economy.wallet.EssentialsMoney;
+import fr.byxis.fireland.economy.wallet.PocketMoney;
+import fr.byxis.fireland.economy.wallet.PurseRepository;
+import fr.byxis.fireland.economy.wallet.Purses;
+import fr.byxis.fireland.economy.wallet.VaultEconomy;
 import fr.byxis.fireland.economy.wallet.Wallet;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -48,7 +58,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
-import net.milkbowl.vault.economy.Economy;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
@@ -71,7 +80,10 @@ public class EconomyModule
     private final PlayerDirectory m_players;
     private final Logger m_logger;
     private final DatabaseWorker m_worker;
-    private final Wallet m_wallet;
+    private final VaultEconomy m_vault;
+    private final PurseRepository m_purseRepository;
+    private final Purses m_purses;
+    private final PocketMoney m_wallet;
     private final Tokens m_tokens;
     private final TokenCashier m_cashier;
     private final Bank m_bank;
@@ -90,10 +102,10 @@ public class EconomyModule
      * @param _messages the texts
      * @param _players  every known player
      * @param _sessions the data of the connected players
-     * @param _economy  the economy found by Vault
+     * @param _vault    what gives the pocket money to the other plugins
      */
     public EconomyModule(Plugin _plugin, Database _database, Messages _messages, PlayerDirectory _players,
-            Sessions _sessions, Economy _economy)
+            Sessions _sessions, VaultEconomy _vault)
     {
         this.m_plugin = _plugin;
         this.m_database = _database;
@@ -104,7 +116,10 @@ public class EconomyModule
         Clock clock = Clock.systemUTC();
         EventPublisher events = _plugin.getServer().getPluginManager()::callEvent;
 
-        this.m_wallet = new VaultWallet(_economy, events, m_logger);
+        this.m_vault = _vault;
+        this.m_purseRepository = new PurseRepository(_database);
+        this.m_purses = new Purses(m_purseRepository, m_worker.background(), m_logger);
+        this.m_wallet = new PocketMoney(m_purses, events);
         this.m_tokens = new Tokens(new TokenRepository(_database, clock), m_worker.background(), events, m_logger);
         this.m_cashier = new TokenCashier(m_tokens, _messages);
 
@@ -120,7 +135,14 @@ public class EconomyModule
         this.m_boosterMenu = new BoosterMenu(m_boosters, m_cashier, m_tokens, _players, _messages, clock);
 
         CommandSupport support = new CommandSupport(_messages, _players);
-        this.m_commands = List.of(new TokensCommand(support, m_tokens),
+        _sessions.add(m_purses);
+        _sessions.add(m_bankChests);
+        this.m_commands = List.of(new BalanceCommand(support, m_wallet), new PayCommand(support, m_wallet),
+                new BalanceTopCommand(support,
+                        new WealthRanking(m_purses, accounts, accountRepository,
+                                new HiddenPlayerRepository(_database), m_worker.background()), _players),
+                new EcoCommand(support, m_wallet),
+                new TokensCommand(support, m_tokens),
                 new InvoicesCommand(support, new InvoiceMenu(m_tokens, _players, _messages, ZoneId.systemDefault())),
                 new BankCommand(support, m_bank, m_bankMenu,
                         new BankInspection(accounts, accountRepository, m_bankItems, m_worker.background(), _messages),
@@ -131,14 +153,18 @@ public class EconomyModule
     /**
      * Copy the old tokens the first time, then start. The loots are improved only if PhatLoots is there.
      *
-     * @param _legacyTokens the file that held the tokens before the version 6
+     * @param _legacyTokens      the file that held the tokens before the version 6
+     * @param _essentialsPlayers the folder where EssentialsX held the pocket money before the version 6
      */
-    public void start(Path _legacyTokens)
+    public void start(Path _legacyTokens, Path _essentialsPlayers)
     {
         Set<UUID> reset = m_plugin.getConfig().getStringList(RESET_TOKENS).stream()
                 .map(UUID::fromString)
                 .collect(Collectors.toUnmodifiableSet());
         new LegacyTokens(m_database, reset, m_logger).copy(_legacyTokens);
+        new EssentialsMoney(m_purseRepository, m_logger).copy(_essentialsPlayers);
+        m_purses.load();
+        m_vault.open(m_purses, m_players);
         m_boosters.load();
         register(new TokensListener(m_tokens), new BoosterAnnouncer(m_players, m_messages),
                 new BoosterMenuListener(m_boosterMenu),
@@ -168,13 +194,16 @@ public class EconomyModule
     public void stop()
     {
         m_bankChests.closeAll();
+        m_bankChests.saveAll();
+        m_purses.saveAll();
         retry();
         m_worker.close();
-        if (m_tokens.waitingGifts() + m_bankItems.countUnsaved() + m_boosters.countUnsaved() > 0)
+        if (m_tokens.waitingGifts() + m_bankItems.countUnsaved() + m_boosters.countUnsaved()
+                + m_purses.countUnsaved() > 0)
         {
-            m_logger.log(Level.SEVERE, "{0} gifts, {1} bank chests and {2} changes of boosters are lost. The gifts and"
-                    + " the boosters are in this log", new Object[] {m_tokens.waitingGifts(),
-                    m_bankItems.countUnsaved(), m_boosters.countUnsaved()});
+            m_logger.log(Level.SEVERE, "{0} gifts, {1} bank chests and {2} changes of boosters are lost, and"
+                    + " the money of {3} players is old. The gifts and the boosters are in this log", new Object[] {m_tokens.waitingGifts(),
+                    m_bankItems.countUnsaved(), m_boosters.countUnsaved(), m_purses.countUnsaved()});
         }
     }
 
@@ -276,7 +305,6 @@ public class EconomyModule
     {
         m_tokens.retryGifts();
         m_tokens.retryReads();
-        m_bankItems.retrySaves();
         m_boosters.retrySaves();
     }
 }

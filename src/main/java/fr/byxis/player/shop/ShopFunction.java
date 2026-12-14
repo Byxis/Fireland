@@ -1,5 +1,6 @@
 package fr.byxis.player.shop;
 
+import static fr.byxis.fireland.common.message.Placeholders.money;
 import static fr.byxis.fireland.common.message.Placeholders.number;
 
 import fr.byxis.db.DbConnection;
@@ -13,7 +14,6 @@ import fr.byxis.fireland.utilities.InventoryUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.fireland.utilities.QuietConsole;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -387,8 +387,7 @@ public class ShopFunction
 
     private static TagResolver price(double _price)
     {
-        return Placeholder.unparsed("price",
-                BigDecimal.valueOf(_price).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString());
+        return money("price", BigDecimal.valueOf(_price));
     }
 
     public void sellItem(ItemStack _itemClicked, Player _p, String _shop, boolean _isShiftClicked)

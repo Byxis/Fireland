@@ -3,6 +3,7 @@ package fr.byxis.fireland.economy.bank;
 import static fr.byxis.fireland.common.message.Placeholders.number;
 
 import fr.byxis.fireland.core.message.Messages;
+import fr.byxis.fireland.core.session.SavedWithWorld;
 import fr.byxis.fireland.economy.EconomyMessage;
 import java.util.HashSet;
 import java.util.Map;
@@ -17,7 +18,7 @@ import org.bukkit.inventory.ItemStack;
 /**
  * Open and save the chests of the banks.
  */
-public class BankChests
+public class BankChests implements SavedWithWorld
 {
     private final Bank m_bank;
     private final BankItems m_items;
@@ -120,6 +121,19 @@ public class BankChests
                 player.closeInventory();
             });
         }
+    }
+
+    @Override
+    public void saveAll()
+    {
+        Bukkit.getOnlinePlayers().forEach(player -> find(player).ifPresent(this::save));
+        m_items.saveAll();
+    }
+
+    @Override
+    public void save(UUID _uuid)
+    {
+        m_items.save(_uuid);
     }
 
     private static Optional<BankChest> find(Player _player)

@@ -12,6 +12,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
@@ -133,6 +134,8 @@ class BankChestsTest
         m_chests.open(m_player, 0);
         runBackground();
         assertTrue(m_player.getOpenInventory().getTopInventory().isEmpty());
+        m_chests.saveAll();
+        runBackground();
         assertEquals(0, m_items.countUnsaved());
     }
 
@@ -142,6 +145,7 @@ class BankChestsTest
         open(0).setItem(0, ItemStack.of(Material.DIAMOND));
         m_server.database().hide("economy_bank_items");
         m_player.closeInventory();
+        m_items.saveAll();
         runBackground();
         assertEquals(1, m_items.countUnsaved());
         m_chests.open(m_player, 0);
@@ -150,7 +154,7 @@ class BankChestsTest
 
         m_server.database().show("economy_bank_items");
         assertEquals(ItemStack.of(Material.DIAMOND), open(0).getItem(0));
-        m_items.retrySaves();
+        m_items.saveAll();
         runBackground();
         assertEquals(0, m_items.countUnsaved());
         assertEquals(1, new BankItemRepository(m_server.database().get()).load(m_player.getUniqueId()).size());
@@ -228,11 +232,44 @@ class BankChestsTest
         assertEquals(List.of("bank.chest.name", "bank.chest.rank", "bank.chest.level"), EconomyServer.icon(m_player, FIRST_CHEST + 1));
     }
 
+    private int countStored()
+    {
+        return new BankItemRepository(m_server.database().get()).load(m_player.getUniqueId()).size();
+    }
+
+    @Test
+    void savesTheChestsWithTheWorldAndNotBefore()
+    {
+        open(0).setItem(0, ItemStack.of(Material.DIAMOND));
+        m_player.closeInventory();
+        runBackground();
+        assertEquals(0, countStored());
+
+        open(0).setItem(1, ItemStack.of(Material.DIAMOND));
+        m_chests.saveAll();
+        runBackground();
+        assertEquals(2, countStored());
+    }
+
+    @Test
+    void savesTheChestsOfAPlayerWhoLeaves()
+    {
+        open(0).setItem(0, ItemStack.of(Material.DIAMOND));
+        m_player.closeInventory();
+        m_chests.save(UUID.randomUUID());
+        runBackground();
+        assertEquals(0, countStored());
+        m_chests.save(m_player.getUniqueId());
+        runBackground();
+        assertEquals(1, countStored());
+    }
+
     @Test
     void savesTheOpenChestsWhenTheServerStops()
     {
         open(0).setItem(0, ItemStack.of(Material.DIAMOND));
         m_chests.closeAll();
+        m_chests.saveAll();
         runBackground();
         assertEquals(1, new BankItemRepository(m_server.database().get()).load(m_player.getUniqueId()).size());
     }

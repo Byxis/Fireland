@@ -40,9 +40,11 @@ import fr.byxis.fireland.core.player.PlayerDirectoryListener;
 import fr.byxis.fireland.core.player.PlayerRepository;
 import fr.byxis.fireland.core.session.SessionListener;
 import fr.byxis.fireland.core.session.Sessions;
+import fr.byxis.fireland.core.session.WorldSaveListener;
 import fr.byxis.fireland.economy.EconomyModule;
 import fr.byxis.fireland.economy.EconomyPermission;
 import fr.byxis.fireland.economy.EconomySchema;
+import fr.byxis.fireland.economy.wallet.VaultEconomy;
 import fr.byxis.fireland.items.ItemsModule;
 import fr.byxis.fireland.items.ItemsPermission;
 import fr.byxis.fireland.progression.ProgressionModule;
@@ -67,7 +69,6 @@ import fr.byxis.player.shop.ShopEventManager;
 import fr.byxis.player.workshop.WorkshopManager;
 import fr.byxis.player.workshop.WorkshopManagerEvent;
 import fr.byxis.player.workshop.WorkshopManagerTabCompleter;
-import java.util.Optional;
 import java.util.stream.Stream;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.*;
@@ -75,7 +76,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
-import org.bukkit.plugin.RegisteredServiceProvider;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -85,6 +86,7 @@ import org.fusesource.jansi.Ansi;
 
 public class Fireland extends JavaPlugin
 {
+    private static final String ESSENTIALS_PLAYERS = "Essentials/userdata";
 
     private boolean night = false;
     private boolean day = true;
@@ -93,10 +95,10 @@ public class Fireland extends JavaPlugin
     private static EconomyModule economy;
     private static ProgressionModule progression;
     private static Messages messages;
+    private final VaultEconomy vaultEconomy = new VaultEconomy();
 
     private ConfigManager cfgm;
 
-    private static final long SESSION_SAVE_TICKS = 5 * 60 * 20;
 
     private Database database;
     private Sessions sessions;
@@ -170,7 +172,7 @@ public class Fireland extends JavaPlugin
         zoneManager.registerEvents();
     }
 
-    private void enableCore(Economy _vaultEconomy)
+    private void enableCore()
     {
         database = Database.connect(DatabaseConfig.from(getConfig().getConfigurationSection("databases.fireland")));
         MigrationRunner migrations = new MigrationRunner(database, getLogger());
@@ -183,16 +185,16 @@ public class Fireland extends JavaPlugin
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
         messages = new Messages(Translations.load(getDataPath(), getClassLoader()));
         sessions = new Sessions(getLogger());
-        getServer().getScheduler().runTaskTimer(this, sessions::saveAll, SESSION_SAVE_TICKS, SESSION_SAVE_TICKS);
 
         registerCoreListeners(
                 new PlayerDirectoryListener(players, getLogger()),
                 new SessionListener(sessions, messages, getLogger()),
+                new WorldSaveListener(sessions, getServer()::savePlayers),
                 new MenuListener(task -> getServer().getScheduler().runTask(this, task)));
         analytics = new AnalyticsModule(this, database, messages);
         analytics.start();
-        economy = new EconomyModule(this, database, messages, players, sessions, _vaultEconomy);
-        economy.start(getDataPath().resolve("jetonsdb.yml"));
+        economy = new EconomyModule(this, database, messages, players, sessions, vaultEconomy);
+        economy.start(getDataPath().resolve("jetonsdb.yml"), getDataPath().resolveSibling(ESSENTIALS_PLAYERS));
         registerCoreListeners(new EconomyFactListener(analytics.facts()));
         ItemsModule items = new ItemsModule(this, messages);
         items.start();
@@ -222,6 +224,15 @@ public class Fireland extends JavaPlugin
         }
     }
 
+    /**
+     * Announce the economy before the other plugins start, because they look for it only once.
+     */
+    @Override
+    public void onLoad()
+    {
+        getServer().getServicesManager().register(Economy.class, vaultEconomy, this, ServicePriority.Highest);
+    }
+
     public void onEnable()
     {
         getLogger().info(Ansi.ansi().fg(Ansi.Color.GREEN).toString() + "================================");
@@ -235,14 +246,7 @@ public class Fireland extends JavaPlugin
 
         loadConfigManager();
         saveDefaultConfig();
-        Optional<Economy> vaultEconomy = findVaultEconomy();
-        if (vaultEconomy.isEmpty())
-        {
-            getLogger().severe("Fireland needs Vault and a plugin that gives it an economy");
-            getServer().getPluginManager().disablePlugin(this);
-            return;
-        }
-        enableCore(vaultEconomy.get());
+        enableCore();
         hashMapManager = new HashMapManager(this);
 
         protocolManager = ProtocolLibrary.getProtocolManager();
@@ -546,12 +550,6 @@ public class Fireland extends JavaPlugin
     public DatabaseManager getDatabaseManager()
     {
         return databaseManager;
-    }
-
-    private Optional<Economy> findVaultEconomy()
-    {
-        return Optional.ofNullable(getServer().getServicesManager().getRegistration(Economy.class))
-                .map(RegisteredServiceProvider::getProvider);
     }
 
     public void loadConfigManager()

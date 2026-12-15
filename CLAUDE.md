@@ -1,13 +1,13 @@
 # Working on Fireland
 
-Fireland is a Paper 1.21.10 plugin (Java 22) for a survival server. Version 6 splits the old monolith in `src` into Gradle
-modules. Read [README.md](README.md), [docs/README.md](docs/README.md) and [docs/architecture.md](docs/architecture.md) first,
+Fireland is a Paper plugin for a survival server. The versions of Paper and Java are in
+[gradle/libs.versions.toml](gradle/libs.versions.toml). The old code in `src` moves into Gradle modules, one step at a time. Read [README.md](README.md), [docs/README.md](docs/README.md) and [docs/architecture.md](docs/architecture.md) first,
 then the README, RFCs and ADRs of the module you touch.
 
 ## Workflow
 
-- Branch from `v6` with `feat/<topic>` or `bugfix/<topic>`, and open one pull request per step into `v6`. Never stack a pull
-  request on a branch that is not merged.
+- Branch from the development branch with `feat/<topic>` or `bugfix/<topic>`, and open one pull request per step into it.
+  Ask the maintainer which branch it is. Never stack a pull request on a branch that is not merged.
 - A new module or a large change starts with an RFC in its own pull request. Code comes after it is merged.
 - Write the failing test first, then the code. What only a running server can show is checked on the Docker test server,
   see [docker/README.md](docker/README.md).

@@ -26,12 +26,18 @@ public class TokenRepository
     private static final String READ = "SELECT balance FROM economy_tokens WHERE player = ?";
     private static final String WRITE = "UPDATE economy_tokens SET balance = ? WHERE player = ?";
     private static final String INSERT_INVOICE = "INSERT INTO economy_invoices"
-            + " (player, amount, balance_after, reason, detail, author, operation, created_at)"
-            + " VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+            + " (player, amount, balance_after, reason, detail, author, operation, created_at, state)"
+            + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
     private static final String EXTEND_INVOICE = "UPDATE economy_invoices"
             + " SET amount = amount + ?, balance_after = ?, created_at = ? WHERE number = ?";
     private static final String FIND_BY_OPERATION = "SELECT * FROM economy_invoices WHERE operation = ?";
     private static final String FIND_BY_NUMBER = "SELECT * FROM economy_invoices WHERE number = ?";
+    private static final String FIND_PENDING = "SELECT * FROM economy_invoices WHERE state = 'PENDING'"
+            + " ORDER BY number FOR UPDATE";
+    private static final String CONFIRM = "UPDATE economy_invoices SET state = 'CONFIRMED' WHERE state = 'PENDING'";
+    private static final String CONFIRM_PLAYER = CONFIRM + " AND player = ?";
+    private static final String CANCEL = "UPDATE economy_invoices SET state = 'CANCELLED' WHERE number = ?";
+    private static final String TAKE_BACK = "UPDATE economy_tokens SET balance = balance - ? WHERE player = ?";
     private static final String FIND_BY_PLAYER = "SELECT * FROM economy_invoices WHERE player = ?"
             + " ORDER BY created_at DESC, number DESC LIMIT ? OFFSET ?";
 
@@ -68,7 +74,7 @@ public class TokenRepository
             Optional<Invoice> previous = findByOperation(connection, _change);
             return Optional.of(previous.isPresent()
                     ? extend(connection, previous.get(), _change, balance)
-                    : write(connection, _change, balance));
+                    : write(connection, _change, balance, InvoiceState.CONFIRMED));
         });
     }
 
@@ -80,12 +86,66 @@ public class TokenRepository
      */
     public Optional<Invoice> apply(TokenChange _change)
     {
+        return apply(_change, InvoiceState.CONFIRMED);
+    }
+
+    /**
+     * Change the balance like {@link #apply(TokenChange)}, but leave the invoice pending until the world is saved.
+     *
+     * @param _change the change
+     * @return the invoice, or empty if this operation was already applied
+     */
+    public Optional<Invoice> applyPending(TokenChange _change)
+    {
+        return apply(_change, InvoiceState.PENDING);
+    }
+
+    /**
+     * Make every pending invoice final.
+     */
+    public void confirmAll()
+    {
+        Sql.inTransaction(m_database, "Could not confirm the invoices", connection -> Sql.update(connection, CONFIRM));
+    }
+
+    /**
+     * Make the pending invoices of a player final.
+     *
+     * @param _player the player
+     */
+    public void confirm(UUID _player)
+    {
+        Sql.inTransaction(m_database, "Could not confirm the invoices of " + _player,
+                connection -> Sql.update(connection, CONFIRM_PLAYER, _player.toString()));
+    }
+
+    /**
+     * Cancel every pending invoice and take its tokens back, even below zero.
+     *
+     * @return the invoices as they were before
+     */
+    public List<Invoice> cancelPending()
+    {
+        return Sql.inTransaction(m_database, "Could not cancel the pending invoices", connection ->
+        {
+            List<Invoice> pending = Sql.query(connection, TokenRepository::read, FIND_PENDING);
+            for (Invoice invoice : pending)
+            {
+                Sql.update(connection, TAKE_BACK, invoice.amount(), invoice.player().toString());
+                Sql.update(connection, CANCEL, invoice.number());
+            }
+            return pending;
+        });
+    }
+
+    private Optional<Invoice> apply(TokenChange _change, InvoiceState _state)
+    {
         return Sql.inTransaction(m_database, FAILURE + _change.player(), connection ->
         {
             int balance = lock(connection, _change.player()) + _change.amount();
             return findByOperation(connection, _change).isPresent()
                     ? Optional.empty()
-                    : Optional.of(write(connection, _change, balance));
+                    : Optional.of(write(connection, _change, balance, _state));
         });
     }
 
@@ -105,7 +165,8 @@ public class TokenRepository
             return difference == 0
                     ? Optional.empty()
                     : Optional.of(write(connection,
-                            new TokenChange(_player, difference, Reason.STAFF, "", _author, null), _balance));
+                            new TokenChange(_player, difference, Reason.STAFF, "", _author, null), _balance,
+                            InvoiceState.CONFIRMED));
         });
     }
 
@@ -150,15 +211,17 @@ public class TokenRepository
                         .stream().findFirst();
     }
 
-    private Invoice write(Connection _connection, TokenChange _change, int _balance) throws SQLException
+    private Invoice write(Connection _connection, TokenChange _change, int _balance, InvoiceState _state)
+            throws SQLException
     {
         Sql.update(_connection, WRITE, _balance, _change.player().toString());
         Instant now = now();
         String author = _change.author() == null ? null : _change.author().toString();
         long number = Sql.insert(_connection, INSERT_INVOICE, _change.player().toString(), _change.amount(), _balance,
-                _change.reason().name(), _change.detail(), author, _change.operation(), Sql.toStored(now));
+                _change.reason().name(), _change.detail(), author, _change.operation(), Sql.toStored(now),
+                _state.name());
         return new Invoice(number, _change.player(), _change.amount(), _balance, _change.reason(), _change.detail(),
-                _change.author(), now);
+                _change.author(), now, _state);
     }
 
     private Invoice extend(Connection _connection, Invoice _invoice, TokenChange _change, int _balance)
@@ -180,6 +243,7 @@ public class TokenRepository
         return new Invoice(_result.getLong("number"), UUID.fromString(_result.getString("player")),
                 _result.getInt("amount"), _result.getObject("balance_after", Integer.class),
                 Reason.valueOf(_result.getString("reason")), _result.getString("detail"),
-                author == null ? null : UUID.fromString(author), Sql.readDate(_result, "created_at"));
+                author == null ? null : UUID.fromString(author), Sql.readDate(_result, "created_at"),
+                InvoiceState.valueOf(_result.getString("state")));
     }
 }

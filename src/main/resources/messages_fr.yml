@@ -134,6 +134,8 @@ invoices:
   balance-after: "<gray>Solde après : <white><value>"
   author: "<gray>Par : <white><value>"
   date: "<gray>Date : <white><value>"
+  pending: "<yellow>En cours de validation"
+  cancelled: "<red>Annulée"
 
 bank:
   unavailable: "La banque est momentanément indisponible. Réessayez dans quelques minutes."

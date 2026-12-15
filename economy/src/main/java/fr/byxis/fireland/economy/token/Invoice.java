@@ -16,8 +16,9 @@ import org.jetbrains.annotations.Nullable;
  * @param detail       what they were for
  * @param author       the member of the staff who asked for it, or null
  * @param createdAt    when the tokens moved
+ * @param state        whether the invoice is final
  */
 public record Invoice(long number, UUID player, int amount, @Nullable Integer balanceAfter, Reason reason,
-        String detail, @Nullable UUID author, Instant createdAt)
+        String detail, @Nullable UUID author, Instant createdAt, InvoiceState state)
 {
 }

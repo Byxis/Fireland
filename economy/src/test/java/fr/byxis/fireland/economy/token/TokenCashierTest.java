@@ -32,6 +32,7 @@ class TokenCashierTest
         m_server = new EconomyServer();
         m_player = m_server.join("Anna");
         m_server.tokens().give(m_player.getUniqueId(), 25, Reason.QUEST, "");
+        m_server.tokens().saveAll();
         Tokens slowTokens = new Tokens(new TokenRepository(m_server.database().get(), Clock.systemUTC()),
                 new Background(m_background::add, Runnable::run, EconomyServer.logger()), m_server.events(),
                 EconomyServer.logger());

@@ -1,0 +1,63 @@
+# Working on Fireland
+
+Fireland is a Paper 1.21.10 plugin (Java 22) for a survival server. Version 6 splits the old monolith in `src` into Gradle
+modules. Read [README.md](README.md), [docs/README.md](docs/README.md) and [docs/architecture.md](docs/architecture.md) first,
+then the README, RFCs and ADRs of the module you touch.
+
+## Workflow
+
+- Branch from `v6` with `feat/<topic>` or `bugfix/<topic>`, and open one pull request per step into `v6`. Never stack a pull
+  request on a branch that is not merged.
+- A new module or a large change starts with an RFC in its own pull request. Code comes after it is merged.
+- Write the failing test first, then the code. What only a running server can show is checked on the Docker test server,
+  see [docker/README.md](docker/README.md).
+- Ask the maintainer for every product decision instead of choosing. Write the decision in the RFC or an ADR.
+- Every manual step on the server (permissions, files of other plugins, settings) goes in [docs/upgrade.md](docs/upgrade.md).
+- Never run `./gradlew deploy`: it uploads to the production server.
+- Commit messages start with `Feat:`, `Fix:`, `Refactor:`, `Docs:`, `Build:` or `Chore:`, in English. Never force push.
+
+## Code
+
+- English only: code, Javadoc, docs, commit messages. The game texts are in `messages_fr.yml` and `messages_en.yml`.
+- No inline comments. Public types and methods have Javadoc with every tag, and so does any other method that has a Javadoc.
+- Fields start with `m_`, parameters with `_`. Braces go on a new line. Checkstyle fails the build, see [config](config).
+- Keep it simple: no interface, layer or option without a present need. Prefer immutable records.
+- A rule of the game never depends on Bukkit when it can be avoided, so it can be tested without a server.
+- Publish a custom event when other modules may react to a fact. Call a service directly when the caller needs the answer.
+- Never swallow an error: log its cause, and show the player a clear message instead of a wrong value.
+
+## Modules
+
+The arrows of [docs/architecture.md](docs/architecture.md) are the only dependencies allowed.
+
+| Module | Role |
+|---|---|
+| `core` | Database, migrations, messages, commands, permissions, events, sessions. No game rule |
+| `common` | Small game helpers that two modules need, such as a player argument |
+| `items` | Every item by its identifier: create, recognize, give |
+| `analytics`, `economy`, ... | One area of the game each |
+| `src` | The code not moved yet, and the plugin class that only starts and links the modules |
+
+- SQL goes through `core.persistence.Sql`. Dates are stored in UTC. A new table is a numbered script in
+  `src/main/resources/db/<module>/`, never an edited one.
+- Items are created and recognized with `ItemCatalog`, never by their displayed name or with a command.
+- Each module has `README.md`, `docs/architecture.md` (C4 in a Mermaid `flowchart`), `docs/rfc/` and `docs/adr/`. Start from
+  [docs/templates](docs/templates).
+
+## Saving
+
+What a player owns is saved in one tick with the world: inventory, money, bank, thirst, experience, quests and crafts. It
+happens on the save of the main world, when the player leaves and when the server stops. Paper's own player save is off
+(`player-auto-save.rate: 0`). A spend is saved at the same moment as what it buys. Only tokens spent on something that is not
+an item (skin, pet, booster, bunker, nation), and tokens received from the shop, a vote or the staff, are written at once.
+
+## Commands
+
+```sh
+./gradlew build
+./gradlew :economy:test
+docker compose up --build server
+```
+
+The tests of `core` and of the repositories use a real MariaDB through Testcontainers, so Docker must run. The build fails when
+a test is skipped, because MockBukkit skips what it cannot run.

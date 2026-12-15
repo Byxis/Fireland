@@ -25,9 +25,6 @@ commands:
     description: Permet de voir la map et se teleporter
     permission: fireland.command.heliport
     aliases: [menu]
-  thirst:
-    description: Permet de modifier la barre de soif
-    permission: fireland.command.thirst
   cure:
     description: Permet d'enlever l'infection
     permission: fireland.command.cure

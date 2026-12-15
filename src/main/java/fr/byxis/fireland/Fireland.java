@@ -47,6 +47,9 @@ import fr.byxis.fireland.economy.EconomySchema;
 import fr.byxis.fireland.economy.wallet.VaultEconomy;
 import fr.byxis.fireland.items.ItemsModule;
 import fr.byxis.fireland.items.ItemsPermission;
+import fr.byxis.fireland.survival.SurvivalModule;
+import fr.byxis.fireland.survival.SurvivalPermission;
+import fr.byxis.fireland.survival.SurvivalSchema;
 import fr.byxis.fireland.restart.RestartManager;
 import fr.byxis.fireland.statistics.EconomyFactListener;
 import fr.byxis.fireland.statistics.EconomyFactType;
@@ -60,7 +63,6 @@ import fr.byxis.player.intendant.IntendantCommand;
 import fr.byxis.player.intendant.Manager;
 import fr.byxis.player.items.infection.Mask;
 import fr.byxis.player.items.morphine.FallDamage;
-import fr.byxis.player.items.water.Thirst;
 import fr.byxis.player.shop.ShopCommandManager;
 import fr.byxis.player.shop.ShopEventManager;
 import fr.byxis.player.workshop.WorkshopManager;
@@ -90,6 +92,7 @@ public class Fireland extends JavaPlugin
     private boolean moonPhase = true;
 
     private static EconomyModule economy;
+    private static SurvivalModule survival;
     private static Messages messages;
     private final VaultEconomy vaultEconomy = new VaultEconomy();
 
@@ -175,6 +178,7 @@ public class Fireland extends JavaPlugin
         CoreSchema.migrate(migrations);
         AnalyticsSchema.migrate(migrations);
         EconomySchema.migrate(migrations);
+        SurvivalSchema.migrate(migrations);
         databaseManager = new DatabaseManager(database);
 
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
@@ -191,16 +195,19 @@ public class Fireland extends JavaPlugin
         economy = new EconomyModule(this, database, messages, players, sessions, vaultEconomy);
         economy.start(getDataPath().resolve("jetonsdb.yml"), getDataPath().resolveSibling(ESSENTIALS_PLAYERS));
         registerCoreListeners(new EconomyFactListener(analytics.facts()));
+        survival = new SurvivalModule(this, database, messages, players, sessions);
+        survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1));
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         permissions.register(Stream.<PermissionNode[]>of(AnalyticsPermission.values(), EconomyPermission.values(),
-                ItemsPermission.values()).flatMap(Stream::of).toList());
+                ItemsPermission.values(), SurvivalPermission.values()).flatMap(Stream::of).toList());
         CommandCase commandCase = new CommandCase();
         registerCoreListeners(new CommandCaseListener(commandCase));
         CommandRegistrar commands = new CommandRegistrar(this, commandCase);
         commands.register(new DiscordCommand(messages));
         commands.register(analytics.command(EconomyFactType.values()));
         economy.commands().forEach(commands::register);
+        survival.commands().forEach(commands::register);
         ItemsModule items = new ItemsModule(this, messages);
         items.start();
         items.commands().forEach(commands::register);
@@ -250,7 +257,6 @@ public class Fireland extends JavaPlugin
         playerAddonsEnabler = new PlayerAddonsEnabler(this);
         final AmbientSound ambientSoundClass;
 
-        final Thirst thirst = null;
         ambientSoundClass = new AmbientSound(this);
 
         enableCommand();
@@ -259,7 +265,6 @@ public class Fireland extends JavaPlugin
         restartManager = new RestartManager(this);
 
         // changeItemsStackSize();
-        final FileConfiguration playerDBConfig = cfgm.getPlayerDB();
 
         new BukkitRunnable()
         {
@@ -279,43 +284,6 @@ public class Fireland extends JavaPlugin
                 {
                     if (p.getGameMode().equals(GameMode.SURVIVAL) || p.getGameMode().equals(GameMode.ADVENTURE))
                     {
-
-                        double thirst = playerDBConfig.getDouble("thirst." + p.getUniqueId());
-                        if (thirst * 0.01f >= 1)
-                        {
-                            p.setExp(1);
-                        }
-                        else if (thirst * 0.01f <= 0)
-                        {
-                            p.setExp(0);
-                        }
-                        else
-                        {
-                            p.setExp((float) thirst * 0.01f);
-                        }
-
-                        if (p.isClimbing() || p.isSprinting() || p.isSwimming())
-                        {
-                            if (!((Entity) p).isOnGround())
-                            {
-                                playerDBConfig.set("thirst." + p.getUniqueId(), thirst - 0.4);
-                                cfgm.savePlayerDB();
-                            }
-                            else
-                            {
-                                playerDBConfig.set("thirst." + p.getUniqueId(), thirst - 0.2);
-                                cfgm.savePlayerDB();
-                            }
-                        }
-
-                        if (thirst <= 0f)
-                        {
-                            p.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 80, 0, false, false));
-                            if (p.getHealth() > 1)
-                            {
-                                p.damage(1);
-                            }
-                        }
 
                         if (hasLegsBroken(p))
                         {
@@ -386,28 +354,6 @@ public class Fireland extends JavaPlugin
             }
         }.runTaskTimer(this, 0, 40);
 
-        new BukkitRunnable()
-        {
-            @Override
-            public void run()
-            {
-                for (Player p : getServer().getOnlinePlayers())
-                {
-                    if (p.getGameMode().equals(GameMode.SURVIVAL) || p.getGameMode().equals(GameMode.ADVENTURE))
-                    {
-
-                        float thirst = (float) playerDBConfig.getDouble("thirst." + p.getUniqueId());
-
-                        if (thirst <= 0f)
-                        {
-                            p.sendMessage("§8Vous avez soif !");
-                        }
-                    }
-
-                }
-
-            }
-        }.runTaskTimer(this, 0, 400);
         new BukkitRunnable()
         {
             @Override
@@ -630,6 +576,11 @@ public class Fireland extends JavaPlugin
     public static EconomyModule getEconomy()
     {
         return economy;
+    }
+
+    public static SurvivalModule getSurvival()
+    {
+        return survival;
     }
 
     public PlayerAddonsEnabler getPlayerAddonsEnabler()

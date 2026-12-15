@@ -18,9 +18,10 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `essentials.balance.others` | `fireland.money.others` |
 | `fireland.command.stats` | `fireland.analytics.view` and `fireland.analytics.map` |
 | `fireland.workshop.reduction.33` | `fireland.workshop.reduction.30` |
+| `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
 | `fireland.command.facture`, `fireland.command.booster` | Remove them |
 
-`fireland.bank.bonus.1`, `.2` and `.3` keep their names. The moderators also have `fireland.command.jeton.admin`.
+`fireland.bank.bonus.1`, `.2` and `.3` keep their names, and so do `fireland.thirst.1`, `.2` and `.3`. The moderators also have `fireland.command.jeton.admin`.
 
 ## Files of the other plugins
 

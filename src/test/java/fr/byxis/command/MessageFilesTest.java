@@ -11,6 +11,7 @@ import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.economy.EconomyMessage;
 import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.items.ItemsMessage;
+import fr.byxis.fireland.survival.SurvivalMessage;
 import fr.byxis.player.shop.ShopMessage;
 import fr.byxis.player.workshop.WorkshopMessage;
 import java.io.IOException;
@@ -44,7 +45,7 @@ class MessageFilesTest
 
         Stream.<MessageKey[]>of(CoreMessage.values(), PluginMessage.values(), AnalyticsMessage.values(),
                         CommonMessage.values(), EconomyMessage.values(), Reason.values(), ShopMessage.values(),
-                        WorkshopMessage.values(), ItemsMessage.values())
+                        WorkshopMessage.values(), ItemsMessage.values(), SurvivalMessage.values())
                 .flatMap(Stream::of)
                 .forEach(key -> assertTrue(texts.isString(key.path()), key.path()));
     }

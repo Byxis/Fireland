@@ -36,6 +36,7 @@ flowchart TD
         analytics["<b>analytics</b><br/>[Container: Java]<br/>Statistics, maps and heatmaps"]:::inside
         items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::inside
         economy["<b>economy</b><br/>[Container: Java]<br/>Money, tokens, bank and boosters"]:::inside
+        survival["<b>survival</b><br/>[Container: Java]<br/>Thirst, then the rest of the body"]:::inside
         common["<b>common</b><br/>[Container: Java]<br/>Helpers shared by the modules"]:::inside
         core["<b>core</b><br/>[Container: Java]<br/>Database, messages, commands, known players"]:::inside
     end
@@ -44,11 +45,14 @@ flowchart TD
     legacy -- Uses --> analytics
     legacy -- Uses --> economy
     legacy -- Uses --> items
+    legacy -- Uses --> survival
     legacy -- Uses --> common
     legacy -- Uses --> core
     analytics -- Uses --> core
     economy -- Uses --> common
     economy -- Uses --> core
+    survival -- Uses --> common
+    survival -- Uses --> core
     items -- Uses --> core
     common -- Uses --> core
     core -- JDBC --> database

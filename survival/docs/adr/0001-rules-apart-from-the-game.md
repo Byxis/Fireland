@@ -1,6 +1,6 @@
 # ADR 0001: rules apart from the game
 
-- Status: proposed, accepted with [RFC 0001](../rfc/0001-survival-module.md)
+- Status: accepted with [RFC 0001](../rfc/0001-survival-module.md)
 - Date: 2026-12-13
 
 ## Context

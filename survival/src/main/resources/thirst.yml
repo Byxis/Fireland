@@ -1,0 +1,25 @@
+# The thirst of the players, from 0 to 100, shown in the experience bar.
+
+# What the gauge loses every two seconds. Standing still costs nothing.
+loss:
+  walking: 0.05
+  # Also swimming and climbing.
+  running: 0.2
+  running-in-air: 0.4
+
+# At this level or below, the health no longer comes back.
+no-regeneration-at: 10
+
+# What a bottle gives back.
+clean-water: 35
+dirty-water: 10
+
+# The chances of a dirty bottle, between 0 and 1.
+dirty-water-wither-chance: 0.5
+dirty-water-infection-chance: 0.05
+
+# The minutes between two free purifications, for the permissions fireland.thirst.1, .2 and .3. Without one of them, no purification.
+purification-minutes:
+  1: 45
+  2: 30
+  3: 15

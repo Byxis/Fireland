@@ -213,3 +213,9 @@ booster:
 death:
   loss: "You lost <amount> $!"
   gain: "You won <gold><amount> $</gold> by killing <player>."
+
+thirst:
+  thirsty: "<dark_gray>You are thirsty!"
+  purified: "Your survival skills let you purify this bottle of water."
+  purification-ready: "You can purify a bottle of water again."
+  changed: "The thirst of <player> is now <amount>."

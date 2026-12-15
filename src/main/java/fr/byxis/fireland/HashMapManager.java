@@ -13,7 +13,6 @@ public class HashMapManager
     private HashMap<String, Inventory> storageFactionMap;
     private HashMap<UUID, String> factionPrefixMap;
     private HashMap<UUID, Boolean> isTeleporting;
-    private static HashMap<UUID, Boolean> purify;
     private static Fireland main;
 
     public HashMapManager(Fireland _main)
@@ -32,8 +31,6 @@ public class HashMapManager
 
         if (HashMapManager.discretionMap == null)
             HashMapManager.discretionMap = new HashMap<>();
-        if (HashMapManager.purify == null)
-            HashMapManager.purify = new HashMap<>();
     }
 
     public HashMap<UUID, String> getFactionMap()
@@ -107,34 +104,6 @@ public class HashMapManager
     public void removeFactionPrefixMap(UUID uuid)
     {
         this.factionPrefixMap.remove(uuid);
-    }
-
-    public static boolean canPurify(Player p)
-    {
-        UUID uuid = p.getUniqueId();
-        if (p.hasPermission("fireland.thirst.1") || p.hasPermission("fireland.thirst.2") || p.hasPermission("fireland.thirst.3"))
-        {
-            if (!purify.containsKey(uuid))
-            {
-                purify.put(uuid, true);
-            }
-            return purify.get(uuid);
-        }
-        return false;
-    }
-
-    public static void setPurify(Player p, boolean b)
-    {
-
-        UUID uuid = p.getUniqueId();
-        if (purify.containsKey(uuid))
-        {
-            purify.replace(uuid, b);
-        }
-        else
-        {
-            purify.put(uuid, b);
-        }
     }
 
     public boolean isTeleporting(UUID uuid)

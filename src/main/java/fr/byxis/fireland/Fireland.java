@@ -186,7 +186,9 @@ public class Fireland extends JavaPlugin
                 new SessionListener(sessions, messages, getLogger()),
                 new WorldSaveListener(sessions, getServer()::savePlayers),
                 new MenuListener(task -> getServer().getScheduler().runTask(this, task)));
-        analytics = new AnalyticsModule(this, database, messages);
+        ItemsModule items = new ItemsModule(this, messages);
+        items.start();
+        analytics = new AnalyticsModule(this, database, messages, items.catalog()::identify);
         analytics.start();
         economy = new EconomyModule(this, database, messages, players, sessions, vaultEconomy);
         economy.start(getDataPath().resolve("jetonsdb.yml"), getDataPath().resolveSibling(ESSENTIALS_PLAYERS));
@@ -201,8 +203,6 @@ public class Fireland extends JavaPlugin
         commands.register(new DiscordCommand(messages));
         commands.register(analytics.command(EconomyFactType.values()));
         economy.commands().forEach(commands::register);
-        ItemsModule items = new ItemsModule(this, messages);
-        items.start();
         items.commands().forEach(commands::register);
     }
 

@@ -1,8 +1,7 @@
 # analytics
 
-What happens on the server, kept to balance the game: deaths, kills, creatures, PhatLoots, playtime, and later money and
-essaims. This module
-only uses `core`.
+What happens on the server, kept to balance the game: deaths, kills, creatures, PhatLoots, shots, places, food, playtime
+and the health of the server. This module only uses `core`: the item catalog is given to it as a function.
 
 - Design: [RFC 0001, the analytics module](docs/rfc/0001-analytics-module.md)
 - Diagrams: [architecture](docs/architecture.md)
@@ -13,12 +12,21 @@ only uses `core`.
 | Type | Subject | Amount |
 |---|---|---|
 | `DEATH` | What killed the player, such as `zombie` or `fall` | |
-| `KILL` | | |
+| `KILL` | The item in the hand of the killer, such as `ak47` | |
 | `CREATURE_KILLED` | The creature in MythicMobs, such as `Infecte` | How many in the last five minutes |
 | `LOOT_TAKEN` | The name of the PhatLoot | |
-| `SESSION` | | Minutes connected |
+| `LOOT_ITEM` | An item found in the PhatLoot | Quantity |
+| `ITEM_CONSUMED` | The food or drink | |
+| `WEAPON_HIT`, `WEAPON_HEADSHOT` | The weapon | Hits in the last five minutes |
+| `WEAPON_DAMAGE` | The weapon | Damage in the last five minutes |
+| `PRESENCE` | | One each minute, for a player in survival or adventure mode |
+| `FIRST_JOIN` | | |
+| `SESSION` | The language of the game, such as `fr-FR` | Minutes connected |
+| `SERVER_PLAYERS`, `SERVER_TPS` | | Players connected and ticks per second, every five minutes, for the player `00000000-0000-0000-0000-000000000000` |
 
-`/stats top CREATURE_KILLED` shows the total of each creature. `count` shows rows, so use the total to count creatures.
+An item is named by its identifier in the catalog, by its material otherwise, and an empty hand is `hand`.
+
+`/stats top CREATURE_KILLED` shows the total of each creature. `count` shows rows, so use the total for the types that add up.
 
 ## Record a fact
 

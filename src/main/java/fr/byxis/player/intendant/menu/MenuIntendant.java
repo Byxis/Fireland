@@ -1,7 +1,5 @@
 package fr.byxis.player.intendant.menu;
 
-import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
-
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.InventoryUtilities;
@@ -31,10 +29,10 @@ public class MenuIntendant
         craftMenu.setItem(16, InventoryUtilities.setItemMeta(Material.DEAD_FIRE_CORAL, "§cEssaims", (short) 0));
         craftMenu.setItem(30, InventoryUtilities.setItemMeta(Material.PLAYER_HEAD, "§4Primes", (short) 0));
         craftMenu.setItem(32, InventoryUtilities.setItemMeta(Material.NETHERITE_SWORD, "§aFactions", (short) 0));
-        switch (getPlayerLevel(p.getUniqueId()).getNation())
+        switch (Fireland.getProgression().nations().nationOf(p))
         {
-            case Etat -> craftMenu.setItem(34, InventoryUtilities.getEtatBanner("§aVotre niveau"));
-            case Bannis -> craftMenu.setItem(34, InventoryUtilities.getBannisBanner("§cVotre niveau"));
+            case STATE -> craftMenu.setItem(34, InventoryUtilities.getEtatBanner("§aVotre niveau"));
+            case OUTCASTS -> craftMenu.setItem(34, InventoryUtilities.getBannisBanner("§cVotre niveau"));
             default -> craftMenu.setItem(34, InventoryUtilities.getNeutreBanner("§fVotre niveau"));
         }
     }

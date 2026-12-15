@@ -1,0 +1,31 @@
+# The quests of the day. Their texts are in quests_fr.yml and quests_en.yml. A mistake here stops the start of the
+# server, and the log names the wrong value. The name of a quest is stored for the players, so never rename one.
+#
+# The objectives, and what each one needs:
+#   kill: type (the name in MythicMobs), amount
+#   block: material, amount (different blocks)
+#   place: world, x, y, z (one precise block)
+#   region: region (the name in WorldGuard)
+#   craft: amount (items that did not break)
+#   buy, sell: amount (money)
+# Every quest can give money and tokens. A quest in several parts names the part of the next day with next.
+
+# What the four quests of a day give together.
+bonus: { money: 200, tokens: 1 }
+
+quests:
+  massacre-1: { objective: kill, type: Infecte, amount: 20, money: 100, next: massacre-2 }
+  massacre-2: { objective: kill, type: Exploseur, amount: 1, money: 100, tokens: 1 }
+  chests: { objective: block, material: CHEST, amount: 40, money: 100 }
+  crafting: { objective: craft, amount: 5, money: 100 }
+  buying: { objective: buy, amount: 500, money: 100 }
+  selling: { objective: sell, amount: 500, money: 160 }
+  # The places below are the ones of the old map.
+  radio-1: { objective: place, world: world, x: -196, y: 165, z: 171, money: 100, tokens: 1, next: radio-2 }
+  radio-2: { objective: place, world: world, x: -196, y: 165, z: 171, money: 100, tokens: 1, next: radio-3 }
+  radio-3: { objective: place, world: world, x: -708, y: 111, z: -424, money: 100, tokens: 1 }
+  wandering-1: { objective: region, region: station-meteo, money: 100, tokens: 1, next: wandering-2 }
+  wandering-2: { objective: region, region: businessdistrict, money: 100, tokens: 1, next: wandering-3 }
+  wandering-3: { objective: region, region: aerodrome, money: 100, tokens: 1, next: wandering-4 }
+  wandering-4: { objective: region, region: labo, money: 100, tokens: 1, next: wandering-5 }
+  wandering-5: { objective: region, region: porte-avion, money: 100, tokens: 3 }

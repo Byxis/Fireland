@@ -12,7 +12,7 @@ Left out:
 
 - A new balance of the experience. The values stay the same, but they can now be changed without touching the code.
 - The rule "no fight before level 10". This module answers the question, and `survival` blocks the damage.
-- The places of the five "Errances" quests. The five names are the same today, and only Alexis knows the right ones.
+- The right places of the quests "Errances" and "Tour radio". The map changed, so Alexis will set them in `quests.yml`.
 
 ## Design
 
@@ -47,9 +47,11 @@ flowchart LR
 | `experience.yml` | Points for each zombie, boss and action, the favored nation, and the curve of the levels |
 | `levels.yml` | What each level gives and which shops it opens |
 | `nations.yml` | The thresholds of the ranks, the prices to change, the discount |
-| `quests.yml` | The quests |
+| `quests.yml` | The quests and the bonus of the day |
+| `quests_fr.yml` and `quests_en.yml` | The texts of the quests |
+| `rank-messages.yml` | One message for each paid rank and each event, written by the staff |
 
-A mistake in a file stops the start of the plugin, with the name of the file and the wrong line. A server that starts with half of
+A mistake in a file stops the start of the plugin, with the name of the file and of the wrong value. A server that starts with half of
 its quests is harder to understand than one that says why it does not start. See
 [ADR 0001](../adr/0001-game-values-in-configuration-files.md).
 
@@ -65,18 +67,18 @@ is one new class.
 
 | Table | Content |
 |---|---|
-| `progression_players` | Level, experience, nation, rank, kills that count for the rank, right to choose a nation |
+| `progression_players` | Level, experience, nation, kills that count for the rank, right to choose a nation, date of the quests |
 | `progression_level_rewards` | The rewards already taken |
 | `progression_quests` | The four quests of each player, their date and their progress |
 | `progression_quest_blocks` | The blocks already counted, so the same chest counts once |
 | `progression_victims` | Who killed whom today, so the same victim gives points once a day |
 
-The level and the quests are sessions of `core`. A reward is different: the database marks it as taken first, then it is given. A
-crash can therefore lose a reward, which the staff can give again, but never give it twice.
+The rank is not stored, because the kills give it. Everything else is one session of `core`, rewards included, so a reward and
+what it changes are saved together. Only a paid change of nation is saved at once.
 
 ### Events
 
-`LevelReachedEvent`, `NationChangedEvent`, `RankReachedEvent` and `QuestCompletedEvent`.
+`LevelReachedEvent`, `NationChangedEvent`, `RankReachedEvent`, `QuestCompletedEvent` and `QuestsRenewedEvent`.
 
 ### Commands
 
@@ -87,7 +89,7 @@ crash can therefore lose a reward, which the staff can give again, but never giv
 | `/nation` | Players | Opens the choice, if they have the right or can pay for it |
 | `/quests` | Players | Opens the quests of the day |
 | `/quests reset <player>` | Administrators | New quests now |
-| `/rank` | Players with a paid rank | Changes their messages |
+| `/rank <paid rank> <message> <text>` | Administrators | Changes a message of a paid rank |
 
 The choice of a nation and its payment are a Dialog of Paper, which calls the service. The hidden command `changeNation8484`
 disappears.
@@ -103,9 +105,9 @@ disappears.
 | One kill gives several levels | One message and one sound, for the last level |
 | A zombie is not in `experience.yml` | No experience. The log says its name once |
 | A weapon reward with a full inventory | Refused with a message, and the reward stays available |
-| Two clicks on the same reward | The database accepts the first one only |
+| Two clicks on the same reward | The first one marks it as taken, so the second one is refused |
 | The player pays to change nation, then leaves before choosing | The right is kept |
-| The player chooses the nation they already have | The button is disabled |
+| The player pays to change nation | The nation they already have is not proposed |
 | The player changes nation | The rank and its kills go back to zero |
 | The server is off at midnight | The quests change at the next connection |
 | The daily bonus is ready at midnight but was not taken | It is given, at the next connection if the player is away |
@@ -124,9 +126,13 @@ Written before the code:
 - **Nations:** each threshold, one kill before and one after, and the discount for each side.
 - **Quests:** midnight, the change of hour in March and October, the draw without duplicate, where every quest can come out.
 - **Files:** each kind of mistake gives a clear message, and the shipped files are valid.
-- **Rewards:** on a real MariaDB, two claims at the same time pay once.
+- **Rewards:** a second claim is refused, and a full inventory keeps the reward.
+- **Storage:** on a real MariaDB, what is read is what was written.
 
 ## Decided
 
 1. **The daily bonus** that is ready but not taken before midnight is given automatically, because the player earned it.
 2. **A quest in several parts that is not finished** at midnight comes back the next day with its progress.
+3. **The messages of the paid ranks** are one text for each rank, written by the staff.
+4. **The texts of the quests** are in one file for each language.
+5. **"Tour radio"** has its three parts in order again, and "Massacre" has two.

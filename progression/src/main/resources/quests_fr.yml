@@ -1,0 +1,15 @@
+# The texts of quests.yml in French. <amount> is the amount of the quest, and <x>, <y>, <z> are its place.
+massacre-1: { title: "Massacre (1/2)", description: "Tuez <amount> infectés." }
+massacre-2: { title: "Massacre (2/2)", description: "Tuez <amount> exploseur." }
+chests: { title: "Les farmers sont de sortie", description: "Ouvrez <amount> coffres différents." }
+crafting: { title: "Artisanat", description: "Fabriquez <amount> objets à l'atelier." }
+buying: { title: "Commerce : achats", description: "Achetez pour un total de <amount> $." }
+selling: { title: "Commerce : ventes", description: "Vendez pour un total de <amount> $." }
+radio-1: { title: "Tour radio (1/3)", description: "Réactivez la radio de la colline en <x>, <y>, <z>." }
+radio-2: { title: "Tour radio (2/3)", description: "Réactivez la radio de la station militaire en <x>, <y>, <z>." }
+radio-3: { title: "Tour radio (3/3)", description: "Réactivez la radio de la ville en <x>, <y>, <z>." }
+wandering-1: { title: "Errances (1/5)", description: "Découvrez la station météo." }
+wandering-2: { title: "Errances (2/5)", description: "Découvrez le quartier d'affaires." }
+wandering-3: { title: "Errances (3/5)", description: "Découvrez l'aérodrome." }
+wandering-4: { title: "Errances (4/5)", description: "Découvrez le laboratoire." }
+wandering-5: { title: "Errances (5/5)", description: "Découvrez le porte-avions." }

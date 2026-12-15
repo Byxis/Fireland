@@ -1,7 +1,6 @@
 package fr.byxis.player.workshop;
 
 import static fr.byxis.fireland.common.message.Placeholders.number;
-import static fr.byxis.player.quest.QuestManager.actualiseCraftProgress;
 
 import com.google.errorprone.annotations.DoNotCall;
 import fr.byxis.db.DbConnection;
@@ -13,7 +12,6 @@ import fr.byxis.fireland.utilities.PermissionUtilities;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -193,7 +191,6 @@ public class WorkshopFunction
 
     public void craftItemNbr(String _recipeName, String _uuid, int _amount)
     {
-        actualiseCraftProgress(Bukkit.getPlayer(UUID.fromString(_uuid)), _amount);
         final DbConnection firelandConnection = main.getDatabaseManager().getFirelandConnection();
         try (Connection connection = firelandConnection.getConnection())
         {

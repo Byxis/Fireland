@@ -11,12 +11,18 @@ import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.economy.EconomyMessage;
 import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.items.ItemsMessage;
+import fr.byxis.fireland.progression.ProgressionMessage;
+import fr.byxis.fireland.progression.level.LevelRewards;
+import fr.byxis.fireland.progression.nation.Nation;
+import fr.byxis.fireland.progression.nation.NationRules;
+import fr.byxis.fireland.progression.nation.RankName;
 import fr.byxis.player.shop.ShopMessage;
 import fr.byxis.player.workshop.WorkshopMessage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
@@ -37,6 +43,13 @@ class MessageFilesTest
         assertEquals(read(Language.FRENCH).getKeys(true), read(Language.ENGLISH).getKeys(true));
     }
 
+    private static MessageKey[] rankNames()
+    {
+        Stream<RankName> ranks = IntStream.rangeClosed(0, NationRules.HIGHEST_RANK).boxed()
+                .flatMap(rank -> Stream.of(new RankName(Nation.STATE, rank), new RankName(Nation.OUTCASTS, rank)));
+        return Stream.concat(ranks, Stream.of(new RankName(Nation.NEUTRAL, 0))).toArray(MessageKey[]::new);
+    }
+
     @Test
     void everyKeyHasAText() throws IOException
     {
@@ -44,7 +57,8 @@ class MessageFilesTest
 
         Stream.<MessageKey[]>of(CoreMessage.values(), PluginMessage.values(), AnalyticsMessage.values(),
                         CommonMessage.values(), EconomyMessage.values(), Reason.values(), ShopMessage.values(),
-                        WorkshopMessage.values(), ItemsMessage.values())
+                        WorkshopMessage.values(), ItemsMessage.values(),
+                        ProgressionMessage.values(), LevelRewards.Result.values(), rankNames())
                 .flatMap(Stream::of)
                 .forEach(key -> assertTrue(texts.isString(key.path()), key.path()));
     }

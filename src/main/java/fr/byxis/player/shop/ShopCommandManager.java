@@ -1,7 +1,5 @@
 package fr.byxis.player.shop;
 
-import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
-
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import java.util.ArrayList;
@@ -48,7 +46,7 @@ public class ShopCommandManager implements CommandExecutor, TabCompleter
                     player.sendMessage("§cCe shop n'existe pas.");
                     return true;
                 }
-                if (getPlayerLevel(player.getUniqueId()).hasAccesstoShop(name))
+                if (Fireland.getProgression().levels().opens(player, name))
                     sf.openInv(player, name.replaceAll("_", " "), 1);
                 else
                 {

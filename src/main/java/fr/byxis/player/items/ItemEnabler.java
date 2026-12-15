@@ -10,8 +10,6 @@ import fr.byxis.player.items.infection.virus.InfectionTickSystem;
 import fr.byxis.player.items.lamp.Lamp;
 import fr.byxis.player.items.notes.OpenNotes;
 import fr.byxis.player.items.parachute.Parachute;
-import fr.byxis.player.items.water.BottleFilled;
-import fr.byxis.player.items.water.Thirst;
 
 public class ItemEnabler
 {
@@ -29,7 +27,6 @@ public class ItemEnabler
         backPack();
         lamp();
         parachute();
-        water();
         boussole();
         notes();
     }
@@ -66,13 +63,6 @@ public class ItemEnabler
     private void parachute()
     {
         main.getServer().getPluginManager().registerEvents(new Parachute(main), main);
-    }
-
-    private void water()
-    {
-        main.getServer().getPluginManager().registerEvents(new BottleFilled(main), main);
-        main.getCommand("thirst").setExecutor(new Thirst(main));
-        main.getServer().getPluginManager().registerEvents(new Thirst(main), main);
     }
 
     private void boussole()

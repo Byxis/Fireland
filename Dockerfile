@@ -8,6 +8,7 @@ COPY analytics ./analytics
 COPY common ./common
 COPY core ./core
 COPY economy ./economy
+COPY survival ./survival
 COPY items ./items
 COPY progression ./progression
 COPY src ./src

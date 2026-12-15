@@ -291,3 +291,9 @@ progression:
     already-taken: "You already took this reward."
     no-space: "Make some space in your inventory, the reward stays available."
     unavailable: "This reward is not available for now, try again later."
+
+thirst:
+  thirsty: "<dark_gray>You are thirsty!"
+  purified: "Your survival skills let you purify this bottle of water."
+  purification-ready: "You can purify a bottle of water again."
+  changed: "The thirst of <player> is now <amount>."

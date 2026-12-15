@@ -291,3 +291,9 @@ progression:
     already-taken: "Vous avez déjà pris cette récompense."
     no-space: "Faites de la place dans votre inventaire, la récompense reste disponible."
     unavailable: "Cette récompense n'est pas disponible pour le moment, réessayez plus tard."
+
+thirst:
+  thirsty: "<dark_gray>Vous avez soif !"
+  purified: "Votre expérience de la survie vous a permis de purifier cette bouteille d'eau."
+  purification-ready: "Vous pouvez de nouveau purifier une bouteille d'eau."
+  changed: "La soif de <player> est maintenant de <amount>."

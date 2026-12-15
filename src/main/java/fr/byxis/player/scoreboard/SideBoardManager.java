@@ -107,7 +107,7 @@ public class SideBoardManager
         {
             state += "§2Infection " + m_manager.getInfectionName(p);
         }
-        if (m_main.getCfgm().getPlayerDB().getDouble("thirst." + p.getUniqueId()) <= 10)
+        if (Fireland.getSurvival().isThirsty(p.getUniqueId()))
         {
             if (!state.isEmpty())
             {

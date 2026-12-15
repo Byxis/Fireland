@@ -1,6 +1,6 @@
 # RFC 0001: the survival module
 
-- Status: draft, accepted when its pull request is merged
+- Status: accepted
 - Date: 2026-12-13
 
 ## Goal

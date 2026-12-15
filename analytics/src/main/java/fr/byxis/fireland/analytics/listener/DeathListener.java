@@ -1,5 +1,6 @@
 package fr.byxis.fireland.analytics.listener;
 
+import fr.byxis.fireland.analytics.fact.ItemNames;
 import fr.byxis.fireland.analytics.fact.PlayerFactType;
 import fr.byxis.fireland.analytics.fact.PlayerFacts;
 import org.bukkit.damage.DamageSource;
@@ -11,22 +12,25 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 
 /**
- * Record the death of each player with its cause, and the kill of the player behind it.
+ * Record the death of each player with its cause, and the kill of the player behind it with their weapon.
  */
 public class DeathListener implements Listener
 {
     private static final String PLAYER = "player";
 
     private final PlayerFacts m_facts;
+    private final ItemNames m_items;
 
     /**
      * Create the listener.
      *
      * @param _facts where the facts are recorded
+     * @param _items names the weapon of a kill
      */
-    public DeathListener(PlayerFacts _facts)
+    public DeathListener(PlayerFacts _facts, ItemNames _items)
     {
         this.m_facts = _facts;
+        this.m_items = _items;
     }
 
     /**
@@ -45,7 +49,7 @@ public class DeathListener implements Listener
             return;
         }
         m_facts.record(PlayerFactType.DEATH, victim, PLAYER);
-        m_facts.record(PlayerFactType.KILL, killer, null);
+        m_facts.record(PlayerFactType.KILL, killer, m_items.name(killer.getInventory().getItemInMainHand()));
     }
 
     private static String nameCause(DamageSource _source, Player _victim)

@@ -5,7 +5,7 @@ The C4 component diagram. The context and the other modules are in the [general 
 ```mermaid
 flowchart TD
     admin(["<b>Administrator</b><br/>[Person]"]):::person
-    game["<b>Paper, PhatLoots and MythicMobs</b><br/>[External systems]<br/>Deaths, sessions, loots and creatures"]:::outside
+    game["<b>Paper, PhatLoots, MythicMobs and WeaponMechanics</b><br/>[External systems]<br/>Deaths, sessions, loots, creatures and hits"]:::outside
     modules["<b>Other modules</b><br/>[Container: Java]<br/>Money, essaims, purchases"]:::outside
     subgraph analytics ["analytics [Container]"]
         listener["<b>listener</b><br/>[Component: Paper events]<br/>Turns an event into a fact"]:::inside

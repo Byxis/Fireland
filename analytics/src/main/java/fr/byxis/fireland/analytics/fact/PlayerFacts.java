@@ -11,6 +11,9 @@ import org.jetbrains.annotations.Nullable;
  */
 public class PlayerFacts
 {
+    /** The player of the facts about the whole server, which is no real player. */
+    public static final UUID SERVER = new UUID(0, 0);
+
     private final FactRecorder m_recorder;
     private final Clock m_clock;
     private final String m_serverVersion;

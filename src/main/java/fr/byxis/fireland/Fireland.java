@@ -71,8 +71,6 @@ import fr.byxis.player.workshop.WorkshopManagerTabCompleter;
 import java.util.stream.Stream;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.*;
-import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.ServicePriority;

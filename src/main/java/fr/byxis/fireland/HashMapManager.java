@@ -3,7 +3,6 @@ package fr.byxis.fireland;
 import fr.byxis.player.discretion.DiscretionClass;
 import java.util.HashMap;
 import java.util.UUID;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 
 public class HashMapManager

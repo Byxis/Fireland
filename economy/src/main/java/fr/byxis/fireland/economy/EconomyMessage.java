@@ -84,6 +84,10 @@ public enum EconomyMessage implements MessageKey
     INVOICES_AUTHOR("invoices.author"),
     /** When the tokens moved. */
     INVOICES_DATE("invoices.date"),
+    /** The invoice waits for the save of the world. */
+    INVOICES_PENDING("invoices.pending"),
+    /** A crash cancelled the invoice. */
+    INVOICES_CANCELLED("invoices.cancelled"),
 
     /** The items or the account of a bank could not be read. */
     BANK_UNAVAILABLE("bank.unavailable"),

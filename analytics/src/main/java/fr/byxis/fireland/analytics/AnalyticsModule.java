@@ -6,16 +6,20 @@ import fr.byxis.fireland.analytics.command.HeatmapCommands;
 import fr.byxis.fireland.analytics.command.MapArguments;
 import fr.byxis.fireland.analytics.command.MapCommands;
 import fr.byxis.fireland.analytics.command.StatsCommand;
-import fr.byxis.fireland.analytics.fact.CreatureKills;
 import fr.byxis.fireland.analytics.fact.FactRecorder;
 import fr.byxis.fireland.analytics.fact.FactRepository;
 import fr.byxis.fireland.analytics.fact.FactRetention;
+import fr.byxis.fireland.analytics.fact.FactTotals;
 import fr.byxis.fireland.analytics.fact.FactType;
+import fr.byxis.fireland.analytics.fact.ItemNames;
 import fr.byxis.fireland.analytics.fact.PlayerFactType;
 import fr.byxis.fireland.analytics.fact.PlayerFacts;
+import fr.byxis.fireland.analytics.listener.CombatListener;
+import fr.byxis.fireland.analytics.listener.ConsumptionListener;
 import fr.byxis.fireland.analytics.listener.CreatureListener;
 import fr.byxis.fireland.analytics.listener.DeathListener;
 import fr.byxis.fireland.analytics.listener.LootListener;
+import fr.byxis.fireland.analytics.listener.Samplers;
 import fr.byxis.fireland.analytics.listener.SessionListener;
 import fr.byxis.fireland.analytics.map.MapArea;
 import fr.byxis.fireland.analytics.map.MapImages;
@@ -26,10 +30,14 @@ import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.core.persistence.RepositoryException;
 import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
+import org.bukkit.Server;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.scheduler.BukkitScheduler;
@@ -46,6 +54,7 @@ public class AnalyticsModule
     private static final long DAY_TICKS = 24 * 60 * TICKS_PER_MINUTE;
     private static final String MYTHICMOBS = "MythicMobs";
     private static final String PHATLOOTS = "PhatLoots";
+    private static final String WEAPONMECHANICS = "WeaponMechanics";
     private static final String MAP_SETTINGS = "analytics.map";
 
     private final Plugin m_plugin;
@@ -55,7 +64,9 @@ public class AnalyticsModule
     private final FactRepository m_repository;
     private final FactRecorder m_recorder;
     private final PlayerFacts m_facts;
-    private final CreatureKills m_creatures;
+    private final FactTotals m_totals;
+    private final ItemNames m_items;
+    private final Samplers m_samplers;
     private final SessionListener m_sessions;
 
     /**
@@ -64,8 +75,10 @@ public class AnalyticsModule
      * @param _plugin   the plugin that owns the listeners and the tasks
      * @param _database the database, with the tables of {@link AnalyticsSchema}
      * @param _messages the texts
+     * @param _identify  gives the identifier of an item of the catalog, or empty for any other item
      */
-    public AnalyticsModule(Plugin _plugin, Database _database, Messages _messages)
+    public AnalyticsModule(Plugin _plugin, Database _database, Messages _messages,
+                           Function<ItemStack, Optional<String>> _identify)
     {
         this.m_plugin = _plugin;
         this.m_messages = _messages;
@@ -73,7 +86,9 @@ public class AnalyticsModule
         this.m_repository = new FactRepository(_database);
         this.m_recorder = new FactRecorder(m_repository::insertAll, MAXIMUM_WAITING_FACTS, m_logger);
         this.m_facts = new PlayerFacts(m_recorder, m_clock, _plugin.getPluginMeta().getVersion());
-        this.m_creatures = new CreatureKills(m_facts);
+        this.m_totals = new FactTotals(m_facts);
+        this.m_items = new ItemNames(_identify);
+        this.m_samplers = new Samplers(m_facts, () -> _plugin.getServer().getTPS()[0]);
         this.m_sessions = new SessionListener(m_facts, m_clock);
     }
 
@@ -88,16 +103,18 @@ public class AnalyticsModule
     }
 
     /**
-     * Start to record. The loots are recorded only if PhatLoots is there, and the creatures only if MythicMobs is.
+     * Start to record. The loots are recorded only if PhatLoots is there, the creatures only if MythicMobs is, and the
+     * hits only if WeaponMechanics is.
      */
     public void start()
     {
         PluginManager plugins = m_plugin.getServer().getPluginManager();
-        plugins.registerEvents(new DeathListener(m_facts), m_plugin);
+        plugins.registerEvents(new DeathListener(m_facts, m_items), m_plugin);
+        plugins.registerEvents(new ConsumptionListener(m_facts, m_items), m_plugin);
         plugins.registerEvents(m_sessions, m_plugin);
         if (plugins.isPluginEnabled(PHATLOOTS))
         {
-            plugins.registerEvents(new LootListener(m_facts), m_plugin);
+            plugins.registerEvents(new LootListener(m_facts, m_items), m_plugin);
         }
         else
         {
@@ -105,15 +122,28 @@ public class AnalyticsModule
         }
         if (plugins.isPluginEnabled(MYTHICMOBS))
         {
-            plugins.registerEvents(new CreatureListener(m_creatures), m_plugin);
+            plugins.registerEvents(new CreatureListener(m_totals), m_plugin);
         }
         else
         {
             m_logger.warning("MythicMobs is missing, so the kills of creatures are not recorded");
         }
+        if (plugins.isPluginEnabled(WEAPONMECHANICS))
+        {
+            plugins.registerEvents(new CombatListener(m_totals, m_items), m_plugin);
+        }
+        else
+        {
+            m_logger.warning("WeaponMechanics is missing, so the hits are not recorded");
+        }
 
         BukkitScheduler scheduler = m_plugin.getServer().getScheduler();
-        scheduler.runTaskTimer(m_plugin, m_creatures::record, WRITE_TICKS, WRITE_TICKS);
+        Server server = m_plugin.getServer();
+        scheduler.runTaskTimer(m_plugin, m_totals::record, WRITE_TICKS, WRITE_TICKS);
+        scheduler.runTaskTimer(m_plugin, () -> m_samplers.recordPresence(server.getOnlinePlayers()),
+                TICKS_PER_MINUTE, TICKS_PER_MINUTE);
+        scheduler.runTaskTimer(m_plugin, () -> m_samplers.recordServer(server.getOnlinePlayers(),
+                server.getWorlds().getFirst().getSpawnLocation()), WRITE_TICKS, WRITE_TICKS);
         scheduler.runTaskTimerAsynchronously(m_plugin, m_recorder::flush, WRITE_TICKS, WRITE_TICKS);
         scheduler.runTaskTimerAsynchronously(m_plugin, this::deleteExpiredFacts, TICKS_PER_MINUTE, DAY_TICKS);
     }
@@ -123,7 +153,7 @@ public class AnalyticsModule
      */
     public void stop()
     {
-        m_creatures.record();
+        m_totals.record();
         m_plugin.getServer().getOnlinePlayers().forEach(m_sessions::record);
         if (!m_recorder.flush())
         {

@@ -70,7 +70,7 @@ class TokenRepositoryTest
         Invoice invoice = m_repository.pay(change(ANNA, -200, null)).orElseThrow();
 
         assertEquals(100, m_repository.findBalance(ANNA));
-        assertEquals(new Invoice(2, ANNA, -200, 100, Reason.SKIN, "AK-47", null, NOW), invoice);
+        assertEquals(new Invoice(2, ANNA, -200, 100, Reason.SKIN, "AK-47", null, NOW, InvoiceState.CONFIRMED), invoice);
         assertEquals(invoice, m_repository.findInvoices(ANNA, 0, 10).getFirst());
     }
 
@@ -125,7 +125,7 @@ class TokenRepositoryTest
         long number = m_repository.pay(change(ANNA, -1, "craft")).orElseThrow().number();
         Invoice second = m_repository.pay(change(ANNA, -1, "craft")).orElseThrow();
 
-        assertEquals(new Invoice(number, ANNA, -2, 0, Reason.SKIN, "AK-47", null, NOW), second);
+        assertEquals(new Invoice(number, ANNA, -2, 0, Reason.SKIN, "AK-47", null, NOW, InvoiceState.CONFIRMED), second);
         assertEquals(Optional.empty(), m_repository.pay(change(ANNA, -1, "craft")));
         assertEquals(List.of(second), m_repository.findInvoices(ANNA, 0, 1));
         assertEquals(2, m_repository.findInvoices(ANNA, 0, 10).size());
@@ -174,5 +174,38 @@ class TokenRepositoryTest
         assertEquals(List.of(3, 2), amounts(2));
         assertEquals(List.of(1), amounts(4));
         assertEquals(7, m_repository.findBalance(BEN));
+    }
+
+    private List<InvoiceState> states(UUID _player)
+    {
+        return m_repository.findInvoices(_player, 0, 10).stream().map(Invoice::state).toList();
+    }
+
+    @Test
+    void cancelsOnlyThePendingInvoices()
+    {
+        m_repository.apply(change(ANNA, 1, "saved"));
+        m_repository.applyPending(change(ANNA, 5, "won"));
+        m_repository.pay(change(ANNA, -6, null));
+        m_repository.applyPending(change(BEN, 3, "other"));
+        m_repository.confirm(BEN);
+
+        assertEquals(List.of(5), m_repository.cancelPending().stream().map(Invoice::amount).toList());
+        assertEquals(List.of(), m_repository.cancelPending());
+        assertEquals(-5, m_repository.findBalance(ANNA));
+        assertEquals(3, m_repository.findBalance(BEN));
+        assertEquals(List.of(InvoiceState.CONFIRMED, InvoiceState.CANCELLED, InvoiceState.CONFIRMED), states(ANNA));
+    }
+
+    @Test
+    void cancelsNothingThatIsConfirmed()
+    {
+        m_repository.applyPending(change(ANNA, 5, "won"));
+        m_repository.applyPending(change(BEN, 3, "other"));
+        m_repository.confirmAll();
+
+        assertEquals(List.of(), m_repository.cancelPending());
+        assertEquals(List.of(InvoiceState.CONFIRMED), states(ANNA));
+        assertEquals(5, m_repository.findBalance(ANNA));
     }
 }

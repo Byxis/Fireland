@@ -1,7 +1,5 @@
 package fr.byxis.faction.faction;
 
-import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
-
 import fr.byxis.faction.bunker.BunkerClass;
 import fr.byxis.faction.faction.events.PlayerLeaveFactionEvent;
 import fr.byxis.fireland.Fireland;
@@ -105,7 +103,7 @@ public class FactionManager implements Listener, CommandExecutor
                         {
                             if (!victim.getName().equalsIgnoreCase(p.getName()))
                             {
-                                if (getPlayerLevel(victim.getUniqueId()).getLevel() < 10)
+                                if (Fireland.getProgression().levels().levelOf(victim) < 10)
                                 {
                                     InGameUtilities.sendPlayerError(p, "Le joueur doit être le niveau 10 afin de rejoindre une faction !");
                                     return false;
@@ -147,7 +145,7 @@ public class FactionManager implements Listener, CommandExecutor
                 InGameUtilities.sendPlayerError(p, "Vous ne pouvez pas mettre d'espace dans le nom de votre faction !");
                 return false;
             }
-            if (getPlayerLevel(p.getUniqueId()).getLevel() < 10)
+            if (Fireland.getProgression().levels().levelOf(p) < 10)
             {
                 InGameUtilities.sendPlayerError(p, "Vous devez atteindre le niveau 10 pour créer une faction !");
                 return false;
@@ -192,7 +190,7 @@ public class FactionManager implements Listener, CommandExecutor
                 return true;
             }
 
-            if (getPlayerLevel(p.getUniqueId()).getLevel() < 10)
+            if (Fireland.getProgression().levels().levelOf(p) < 10)
             {
                 InGameUtilities.sendPlayerError(p, "Vous devez atteindre le niveau 10 pour rejoindre une faction !");
                 return false;

@@ -2,15 +2,14 @@ package fr.byxis.player.workshop;
 
 import static fr.byxis.fireland.common.message.Placeholders.number;
 import static fr.byxis.fireland.utilities.BasicUtilities.generateInt;
-import static fr.byxis.player.level.LevelStorage.addPlayerXp;
 
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.economy.token.Purchase;
+import fr.byxis.fireland.progression.quest.QuestAction;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.fireland.utilities.QuietConsole;
-import fr.byxis.player.level.LevelStorage;
 import fr.byxis.player.workshop.recycler.RecyclerFunction;
 import java.sql.Timestamp;
 import java.util.ArrayList;
@@ -70,11 +69,11 @@ public class WorkshopManagerEvent implements Listener
                     {
                         switch (max)
                         {
-                            case 1 -> addPlayerXp(e.getPlayer().getUniqueId(), 20, LevelStorage.Nation.Null);
-                            case 3 -> addPlayerXp(e.getPlayer().getUniqueId(), 40, LevelStorage.Nation.Null);
-                            case 5 -> addPlayerXp(e.getPlayer().getUniqueId(), 60, LevelStorage.Nation.Null);
-                            case 10 -> addPlayerXp(e.getPlayer().getUniqueId(), 80, LevelStorage.Nation.Null);
-                            case 20 -> addPlayerXp(e.getPlayer().getUniqueId(), 100, LevelStorage.Nation.Null);
+                            case 1 -> Fireland.getProgression().levels().addExperience(e.getPlayer(), 20);
+                            case 3 -> Fireland.getProgression().levels().addExperience(e.getPlayer(), 40);
+                            case 5 -> Fireland.getProgression().levels().addExperience(e.getPlayer(), 60);
+                            case 10 -> Fireland.getProgression().levels().addExperience(e.getPlayer(), 80);
+                            case 20 -> Fireland.getProgression().levels().addExperience(e.getPlayer(), 100);
                         }
                         e.getPlayer().playSound(e.getPlayer().getLocation(), "minecraft:entity.player.levelup", 1, 1);
                         wf.learnRecipe(name, e.getPlayer().getUniqueId().toString());
@@ -229,6 +228,7 @@ public class WorkshopManagerEvent implements Listener
                                 }
                                 wf.openCraftingMenu(p, wf.getInvPageCurrent(e.getView()));
                                 wf.craftItemNbr(item.getPlanName(), p.getUniqueId().toString(), 1);
+                                Fireland.getProgression().quests().record(p, new QuestAction.Craft(1));
                             }
                             else
                             {
@@ -255,6 +255,7 @@ public class WorkshopManagerEvent implements Listener
                                     }
                                     wf.openCraftingMenu(p, wf.getInvPageCurrent(e.getView()));
                                     wf.craftItemNbr(item.getPlanName(), p.getUniqueId().toString(), 1);
+                                    Fireland.getProgression().quests().record(p, new QuestAction.Craft(1));
                                 }
                             }
                         }

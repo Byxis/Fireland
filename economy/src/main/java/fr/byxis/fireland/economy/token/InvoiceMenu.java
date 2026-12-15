@@ -132,9 +132,26 @@ public class InvoiceMenu
                     m_players.find(_invoice.author()).map(KnownPlayer::name).orElse(_invoice.author().toString())));
         }
         lines.add(text(_viewer, EconomyMessage.INVOICES_DATE, DATE.format(_invoice.createdAt().atZone(m_zone))));
-        return MenuIcon.of(isGift ? Material.LIME_DYE : Material.RED_DYE,
+        switch (_invoice.state())
+        {
+            case PENDING -> lines.add(m_messages.text(_viewer, EconomyMessage.INVOICES_PENDING));
+            case CANCELLED -> lines.add(m_messages.text(_viewer, EconomyMessage.INVOICES_CANCELLED));
+            case CONFIRMED ->
+            {
+            }
+        }
+        return MenuIcon.of(material(_invoice),
                 text(_viewer, EconomyMessage.INVOICES_NUMBER, String.valueOf(_invoice.number())),
                 lines.toArray(Component[]::new));
+    }
+
+    private static Material material(Invoice _invoice)
+    {
+        if (_invoice.state() == InvoiceState.CANCELLED)
+        {
+            return Material.GRAY_DYE;
+        }
+        return _invoice.amount() >= 0 ? Material.LIME_DYE : Material.RED_DYE;
     }
 
     private Component text(Player _viewer, MessageKey _key, String _value)

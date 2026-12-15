@@ -158,4 +158,20 @@ The scan of a real world stays a manual check on the Docker server.
 2. **`/stats top`** is added now, with deaths and loots, so it is ready when money and essaims arrive.
 3. **The playtime** of each session is recorded, to compare the money earned or the deaths by hour.
 4. **The creatures killed** are recorded by kind, with one row for five minutes. A row for each kill would fill the table.
-5. **The weapon of a kill** between players will be recorded too, once the item catalog can name it.
+5. **The weapon of a kill** between players is the subject of `KILL`: the item in the hand of the killer.
+6. **Six more kinds**, accepted on 2026-12-13. An item is named by its identifier in the catalog, or else by its material.
+   The module receives the catalog as a function, so it does not depend on `items`. The chat is never recorded.
+
+| Type | Subject | Amount | When |
+|---|---|---|---|
+| `WEAPON_HIT`, `WEAPON_HEADSHOT` | Weapon | Hits | Added up for five minutes, on players and creatures alike |
+| `WEAPON_DAMAGE` | Weapon | Damage | Added up for five minutes |
+| `PRESENCE` | | | Each minute, for each player in survival or adventure mode |
+| `LOOT_ITEM` | Item | Quantity | For each item found in a PhatLoot |
+| `ITEM_CONSUMED` | Item | | Food and drinks. The remedies come with `survival` |
+| `SERVER_PLAYERS`, `SERVER_TPS` | | Players, ticks per second | Every five minutes, for the player `00000000-0000-0000-0000-000000000000` |
+| `FIRST_JOIN` | | | The first time a player joins |
+| `SESSION` | Language of the game, such as `fr-FR` | Minutes | Already recorded, the language is new |
+
+`PRESENCE` is the largest: about 1,440 facts a day for each player. With 30 players, that is about 30 million rows in two
+years, which MariaDB keeps without trouble with the indexes of the table.

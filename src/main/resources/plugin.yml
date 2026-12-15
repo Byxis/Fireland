@@ -67,14 +67,8 @@ commands:
   fnote:
     description: permet de modifier les notes
     permission: fireland.command.notes
-  rank:
-    description: permet de modifier les messages de rangs
-    permission: fireland.admin
   bunker:
     description: permet de rejoindre les bunkers
-  level:
-    description: commande pour les levels
-    aliases: [lvl]
   frestart:
     description: commande pour redemarrer le serveur
     aliases: [restart, frs, rs]

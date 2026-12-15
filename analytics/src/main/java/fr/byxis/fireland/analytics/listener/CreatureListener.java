@@ -1,8 +1,10 @@
 package fr.byxis.fireland.analytics.listener;
 
-import fr.byxis.fireland.analytics.fact.CreatureKills;
 import fr.byxis.fireland.analytics.fact.FactPosition;
+import fr.byxis.fireland.analytics.fact.FactTotals;
+import fr.byxis.fireland.analytics.fact.PlayerFactType;
 import io.lumine.mythic.bukkit.events.MythicMobDeathEvent;
+import java.math.BigDecimal;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -13,14 +15,14 @@ import org.bukkit.event.Listener;
  */
 public class CreatureListener implements Listener
 {
-    private final CreatureKills m_kills;
+    private final FactTotals m_kills;
 
     /**
      * Create the listener.
      *
      * @param _kills counts the kills
      */
-    public CreatureListener(CreatureKills _kills)
+    public CreatureListener(FactTotals _kills)
     {
         this.m_kills = _kills;
     }
@@ -35,7 +37,8 @@ public class CreatureListener implements Listener
     {
         if (_event.getKiller() instanceof Player player)
         {
-            m_kills.add(player.getUniqueId(), _event.getMobType().getInternalName(), FactPosition.of(player.getLocation()));
+            m_kills.add(PlayerFactType.CREATURE_KILLED, player.getUniqueId(), _event.getMobType().getInternalName(),
+                    BigDecimal.ONE, FactPosition.of(player.getLocation()));
         }
     }
 }

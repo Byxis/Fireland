@@ -136,6 +136,7 @@ public class EconomyModule
 
         CommandSupport support = new CommandSupport(_messages, _players);
         _sessions.add(m_purses);
+        _sessions.add(m_tokens);
         _sessions.add(m_bankChests);
         this.m_commands = List.of(new BalanceCommand(support, m_wallet), new PayCommand(support, m_wallet),
                 new BalanceTopCommand(support,
@@ -163,6 +164,7 @@ public class EconomyModule
                 .collect(Collectors.toUnmodifiableSet());
         new LegacyTokens(m_database, reset, m_logger).copy(_legacyTokens);
         new EssentialsMoney(m_purseRepository, m_logger).copy(_essentialsPlayers);
+        m_tokens.cancelPending();
         m_purses.load();
         m_vault.open(m_purses, m_players);
         m_boosters.load();
@@ -196,13 +198,14 @@ public class EconomyModule
         m_bankChests.closeAll();
         m_bankChests.saveAll();
         m_purses.saveAll();
+        m_tokens.saveAll();
         retry();
         m_worker.close();
-        if (m_tokens.waitingGifts() + m_bankItems.countUnsaved() + m_boosters.countUnsaved()
+        if (countWaitingGifts() + m_bankItems.countUnsaved() + m_boosters.countUnsaved()
                 + m_purses.countUnsaved() > 0)
         {
             m_logger.log(Level.SEVERE, "{0} gifts, {1} bank chests and {2} changes of boosters are lost, and"
-                    + " the money of {3} players is old. The gifts and the boosters are in this log", new Object[] {m_tokens.waitingGifts(),
+                    + " the money of {3} players is old. The gifts and the boosters are in this log", new Object[] {countWaitingGifts(),
                     m_bankItems.countUnsaved(), m_boosters.countUnsaved(), m_purses.countUnsaved()});
         }
     }
@@ -294,6 +297,11 @@ public class EconomyModule
         {
             plugins.registerEvents(listener, m_plugin);
         }
+    }
+
+    private int countWaitingGifts()
+    {
+        return m_tokens.waitingGifts() + m_tokens.countUnsaved();
     }
 
     private int killPercent()

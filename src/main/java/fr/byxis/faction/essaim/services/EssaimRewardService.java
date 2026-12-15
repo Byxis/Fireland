@@ -1,7 +1,5 @@
 package fr.byxis.faction.essaim.services;
 
-import static fr.byxis.player.level.LevelStorage.addPlayerXp;
-
 import fr.byxis.faction.essaim.essaimClass.EssaimClass;
 import fr.byxis.faction.essaim.essaimClass.EssaimGroup;
 import fr.byxis.faction.essaim.repository.EssaimRepository;
@@ -64,7 +62,7 @@ public class EssaimRewardService
 
             if (rewards.hasXp())
             {
-                addPlayerXp(member.getUniqueId(), rewards.getXpAmount());
+                Fireland.getProgression().levels().addExperience(member, rewards.getXpAmount());
             }
 
             for (int i = 0; i < rewards.getCommandRewards().size(); i++)

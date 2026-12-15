@@ -47,6 +47,9 @@ import fr.byxis.fireland.economy.EconomySchema;
 import fr.byxis.fireland.economy.wallet.VaultEconomy;
 import fr.byxis.fireland.items.ItemsModule;
 import fr.byxis.fireland.items.ItemsPermission;
+import fr.byxis.fireland.progression.ProgressionModule;
+import fr.byxis.fireland.progression.ProgressionPermission;
+import fr.byxis.fireland.progression.ProgressionSchema;
 import fr.byxis.fireland.survival.SurvivalModule;
 import fr.byxis.fireland.survival.SurvivalPermission;
 import fr.byxis.fireland.survival.SurvivalSchema;
@@ -90,6 +93,7 @@ public class Fireland extends JavaPlugin
     private boolean moonPhase = true;
 
     private static EconomyModule economy;
+    private static ProgressionModule progression;
     private static SurvivalModule survival;
     private static Messages messages;
     private final VaultEconomy vaultEconomy = new VaultEconomy();
@@ -176,6 +180,7 @@ public class Fireland extends JavaPlugin
         CoreSchema.migrate(migrations);
         AnalyticsSchema.migrate(migrations);
         EconomySchema.migrate(migrations);
+        ProgressionSchema.migrate(migrations);
         SurvivalSchema.migrate(migrations);
         databaseManager = new DatabaseManager(database);
 
@@ -188,17 +193,24 @@ public class Fireland extends JavaPlugin
                 new SessionListener(sessions, messages, getLogger()),
                 new WorldSaveListener(sessions, getServer()::savePlayers),
                 new MenuListener(task -> getServer().getScheduler().runTask(this, task)));
-        analytics = new AnalyticsModule(this, database, messages);
+        ItemsModule items = new ItemsModule(this, messages);
+        items.start();
+        analytics = new AnalyticsModule(this, database, messages, items.catalog()::identify);
         analytics.start();
         economy = new EconomyModule(this, database, messages, players, sessions, vaultEconomy);
         economy.start(getDataPath().resolve("jetonsdb.yml"), getDataPath().resolveSibling(ESSENTIALS_PLAYERS));
         registerCoreListeners(new EconomyFactListener(analytics.facts()));
+        progression = new ProgressionModule(this, database, messages, players, sessions, economy, items.catalog(),
+                PermissionUtilities::addPermission,
+                player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().isInfected(player));
+        progression.start();
         survival = new SurvivalModule(this, database, messages, players, sessions);
         survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1));
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         permissions.register(Stream.<PermissionNode[]>of(AnalyticsPermission.values(), EconomyPermission.values(),
-                ItemsPermission.values(), SurvivalPermission.values()).flatMap(Stream::of).toList());
+                ItemsPermission.values(), ProgressionPermission.values(), SurvivalPermission.values())
+                .flatMap(Stream::of).toList());
         CommandCase commandCase = new CommandCase();
         registerCoreListeners(new CommandCaseListener(commandCase));
         CommandRegistrar commands = new CommandRegistrar(this, commandCase);
@@ -206,9 +218,8 @@ public class Fireland extends JavaPlugin
         commands.register(analytics.command(EconomyFactType.values()));
         economy.commands().forEach(commands::register);
         survival.commands().forEach(commands::register);
-        ItemsModule items = new ItemsModule(this, messages);
-        items.start();
         items.commands().forEach(commands::register);
+        progression.commands().forEach(commands::register);
     }
 
     private void registerCoreListeners(Listener... _listeners)
@@ -574,6 +585,16 @@ public class Fireland extends JavaPlugin
     public static EconomyModule getEconomy()
     {
         return economy;
+    }
+
+    /**
+     * Get the levels, the nations and the quests.
+     *
+     * @return the module
+     */
+    public static ProgressionModule getProgression()
+    {
+        return progression;
     }
 
     public static SurvivalModule getSurvival()

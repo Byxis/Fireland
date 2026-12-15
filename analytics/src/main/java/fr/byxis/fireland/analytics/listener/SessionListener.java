@@ -9,10 +9,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 /**
- * Record how long each player stays connected.
+ * Record the first join of each player, and how long they stay connected with the language of their game.
  */
 public class SessionListener implements Listener
 {
@@ -31,6 +32,21 @@ public class SessionListener implements Listener
     {
         this.m_facts = _facts;
         this.m_clock = _clock;
+    }
+
+    /**
+     * Record a player who joins for the first time.
+     *
+     * @param _event the arrival
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onJoin(PlayerJoinEvent _event)
+    {
+        Player player = _event.getPlayer();
+        if (!player.hasPlayedBefore())
+        {
+            m_facts.record(PlayerFactType.FIRST_JOIN, player, null);
+        }
     }
 
     /**
@@ -54,6 +70,6 @@ public class SessionListener implements Listener
     {
         BigDecimal minutes = BigDecimal.valueOf(m_clock.millis() - _player.getLastLogin())
                 .divide(MILLISECONDS_PER_MINUTE, 2, RoundingMode.HALF_UP);
-        m_facts.record(PlayerFactType.SESSION, _player, null, minutes);
+        m_facts.record(PlayerFactType.SESSION, _player, _player.locale().toLanguageTag(), minutes);
     }
 }

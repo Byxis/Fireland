@@ -2,7 +2,6 @@ package fr.byxis.fireland;
 
 import fr.byxis.event.SaveEvent;
 import fr.byxis.player.primes.PrimeEvent;
-import fr.byxis.player.quest.QuestManager;
 
 public class Save
 {
@@ -24,10 +23,6 @@ public class Save
 
     public static void reloadAll(Fireland main)
     {
-        if (QuestManager.getConfig() != null)
-        {
-            QuestManager.getConfig().reload();
-        }
         if (main.getEssaimManager() != null)
         {
             main.getEssaimManager().getConfigService().reloadConfiguration();

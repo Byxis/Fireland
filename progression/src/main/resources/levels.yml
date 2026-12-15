@@ -1,0 +1,36 @@
+# What each level gives. A mistake here stops the start of the server, and the log names the wrong value.
+
+# Each level gives this amount multiplied by its number.
+money-per-level: 10
+
+# What some levels add. An item is an identifier of items.yml, and a pet is a permission.
+rewards:
+  5: { item: colt_1911 }
+  10: { item: sw_model_686 }
+  20: { item: glock_17, pet: fireland.pet.chien-tactique }
+  25: { tokens: 10 }
+  30: { item: uzi }
+  40: { item: mp9, pet: fireland.pet.dogbot }
+  50: { tokens: 15, item: thompson }
+  60: { item: mosin_nagant, pet: fireland.pet.drone }
+  70: { item: benelli_nova }
+  75: { tokens: 25 }
+  80: { item: hk416 }
+  90: { item: m60 }
+  100: { tokens: 50, item: aa12 }
+
+# The level that opens each shop. A shop that is not here is open to everybody.
+shops:
+  passb: 25
+  smg_nation: 25
+  smg_bannis: 25
+  passj: 50
+  fusil_nation: 50
+  fusil_bannis: 50
+  passr: 75
+  assaut_nation: 75
+  assaut_bannis: 75
+  anticaire: 75
+  lourd: 100
+  lourd_nation: 100
+  lourd_bannis: 100

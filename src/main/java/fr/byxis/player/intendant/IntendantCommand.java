@@ -1,9 +1,7 @@
 package fr.byxis.player.intendant;
 
-import static fr.byxis.player.intendant.menu.MenuChoixNation.openChoixNation;
-import static fr.byxis.player.level.LevelStorage.getPlayerLevel;
-
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.progression.nation.ChoiceRight;
 import fr.byxis.player.intendant.menu.MenuIntendant;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -46,9 +44,9 @@ public class IntendantCommand implements CommandExecutor
             }
             if (p != null)
             {
-                if (getPlayerLevel(p.getUniqueId()).canChange())
+                if (Fireland.getProgression().nations().allegianceOf(p).right() != ChoiceRight.NONE)
                 {
-                    openChoixNation(main, p);
+                    Fireland.getProgression().nationDialog().open(p);
                 }
                 else
                 {

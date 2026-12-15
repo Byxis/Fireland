@@ -4,7 +4,6 @@ import static fr.byxis.fireland.utilities.InGameUtilities.debugp;
 
 import fr.byxis.faction.bunker.BunkerClass;
 import fr.byxis.fireland.Fireland;
-import fr.byxis.player.level.LevelStorage;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.WorldSaveEvent;
@@ -30,8 +29,6 @@ public class SaveEvent implements Listener
     public static void saveAllPlayerDatas()
     {
         saveAllFactionStorages();
-        LevelStorage.saveLevels();
-        LevelStorage.savePlayerKillMap();
     }
 
     private static void saveAllFactionStorages()

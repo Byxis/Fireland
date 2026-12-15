@@ -31,6 +31,16 @@ public enum Language
     }
 
     /**
+     * Get the short name of the language, which ends the name of the files written in it.
+     *
+     * @return the code, such as fr
+     */
+    public String code()
+    {
+        return m_code;
+    }
+
+    /**
      * Get the name of the file that holds the texts of this language.
      *
      * @return the file name

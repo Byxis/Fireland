@@ -9,6 +9,10 @@ dependencies {
     compileOnly(libs.phatloots)
     compileOnly(libs.vault)
 
+    testFixturesImplementation(project(":common"))
+    testFixturesImplementation(project(":core"))
+    testFixturesImplementation(testFixtures(project(":core")))
+    testFixturesImplementation(libs.mockbukkit)
     testFixturesImplementation(libs.paper)
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.mockbukkit)

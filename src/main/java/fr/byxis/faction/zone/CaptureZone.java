@@ -1,14 +1,12 @@
 package fr.byxis.faction.zone;
 
-import static fr.byxis.player.level.LevelStorage.addPlayerXp;
-
 import fr.byxis.faction.faction.FactionFunctions;
 import fr.byxis.faction.zone.zoneclass.FactionCapturingClass;
 import fr.byxis.faction.zone.zoneclass.ZoneClass;
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.progression.level.ExperienceAction;
 import fr.byxis.fireland.utilities.BlockUtilities;
 import fr.byxis.fireland.utilities.InGameUtilities;
-import fr.byxis.player.level.LevelStorage;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -393,7 +391,7 @@ public class CaptureZone
             {
                 if (faction.getPlayerList().contains(p))
                 {
-                    addPlayerXp(p.getUniqueId(), 300, LevelStorage.Nation.Bannis);
+                    Fireland.getProgression().levels().addExperience(p, ExperienceAction.ZONE_CAPTURE);
                 }
                 InGameUtilities.playPlayerSound(p, Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.AMBIENT, 1, 1);
                 InGameUtilities.sendPlayerInformation(p,

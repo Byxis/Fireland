@@ -9,6 +9,7 @@ COPY common ./common
 COPY core ./core
 COPY economy ./economy
 COPY items ./items
+COPY progression ./progression
 COPY src ./src
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon assemble
 

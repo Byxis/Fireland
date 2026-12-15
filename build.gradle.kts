@@ -19,10 +19,10 @@ dependencies {
     implementation(project(":core"))
     implementation(project(":economy"))
     implementation(project(":items"))
+    implementation(project(":progression"))
     implementation(libs.commons.io)
     implementation(libs.jansi)
 
-    compileOnly(libs.beautyquests)
     compileOnly(libs.item.nbt.api)
     compileOnly(libs.json.simple)
     compileOnly(libs.luckperms)

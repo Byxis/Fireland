@@ -61,6 +61,19 @@ class SessionStoreTest
     }
 
     @Test
+    void savesAPaidChangeAtOnce()
+    {
+        enter();
+        m_store.update(PLAYER, value -> 7);
+
+        m_store.saveNow(PLAYER);
+        runSaves();
+
+        assertEquals(7, m_repository.row(PLAYER));
+        assertEquals(Optional.of(7), m_store.find(PLAYER));
+    }
+
+    @Test
     void savesTheChangesWhenThePlayerLeavesThenForgetsThem()
     {
         enter();

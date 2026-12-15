@@ -1,0 +1,32 @@
+# The experience of the players. A mistake here stops the start of the server, and the log names the wrong value.
+
+# The part of the points that a player receives, in percent. A neutral player always receives 100.
+nations:
+  favored: 150
+  other: 50
+
+# The points needed to leave each level. Each part starts at a level: the first price, then what each level adds.
+levels:
+  maximum: 100
+  curve:
+    0: { first: 20, step: 20 }
+    25: { first: 530, step: 25 }
+    50: { first: 1160, step: 30 }
+    75: { first: 1925, step: 40 }
+
+# The creatures, by their name in MythicMobs. The nation is the favored one: state or outcasts. Without a nation,
+# everybody receives the same points.
+creatures:
+  Infecte: { points: 3, nation: state }
+  Hurleur: { points: 5, nation: state }
+  Chieninfecte: { points: 5, nation: state }
+  Exploseur: { points: 10, nation: state }
+  Blinde: { points: 10, nation: state }
+  Vautour: { points: 20, nation: state }
+  Malabar: { points: 500, nation: state }
+  Chimere: { points: 1000, nation: state }
+
+actions:
+  quest: { points: 50 }
+  player-kill: { points: 180, nation: outcasts }
+  zone-capture: { points: 300, nation: outcasts }

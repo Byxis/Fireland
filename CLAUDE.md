@@ -1,7 +1,8 @@
 # Working on Fireland
 
-Fireland is a Paper plugin for a survival server. The versions of Paper and Java are in
-[gradle/libs.versions.toml](gradle/libs.versions.toml). The old code in `src` moves into Gradle modules, one step at a time. Read [README.md](README.md), [docs/README.md](docs/README.md) and [docs/architecture.md](docs/architecture.md) first,
+Fireland is a Paper plugin for a survival server. The version of Paper is in
+[gradle/libs.versions.toml](gradle/libs.versions.toml), and the one of Java in
+[buildSrc](buildSrc/src/main/kotlin/fireland.java-conventions.gradle.kts). The old code in `src` moves into Gradle modules, one step at a time. Read [README.md](README.md), [docs/README.md](docs/README.md) and [docs/architecture.md](docs/architecture.md) first,
 then the README, RFCs and ADRs of the module you touch.
 
 ## Workflow

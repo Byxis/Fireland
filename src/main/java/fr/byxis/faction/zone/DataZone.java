@@ -1,19 +1,21 @@
 package fr.byxis.faction.zone;
 
 import fr.byxis.db.DbConnection;
-import fr.byxis.faction.faction.FactionFunctions;
-import fr.byxis.faction.faction.FactionInformation;
-import fr.byxis.faction.faction.FactionPlayerInformation;
+import fr.byxis.faction.FactionLink;
 import fr.byxis.faction.zone.zoneclass.FactionCapturingClass;
 import fr.byxis.faction.zone.zoneclass.ZoneClass;
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.core.persistence.Sql;
 import fr.byxis.fireland.economy.Reason;
+import fr.byxis.fireland.faction.Faction;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -92,16 +94,7 @@ public class DataZone
                         setRewardNumber(zone, today);
                     }
                     saveClaiming(zone.getClaimer(), zone.getClaimedAt(), zone.getName());
-                    FactionFunctions ff = new FactionFunctions(main, null);
-                    FactionInformation info = ff.getFactionInfo(zone.getClaimer());
-                    if (info != null)
-                        CaptureZone.changeAnimationStep(-1, zone, ff.getFactionInfo(zone.getClaimer()).getColorcode());
-                    else
-                    {
-                        System.err.println("Erreur lors de la récupération de la faction " + zone.getClaimer());
-                        removeSavedClaiming(zone.getName(), null);
-                        CaptureZone.changeAnimationStep(-1, zone, "§r");
-                    }
+                    CaptureZone.changeAnimationStep(-1, zone, FactionLink.colorOf(zone.getClaimer()));
                 }
             }
             else
@@ -122,13 +115,13 @@ public class DataZone
         {
             // Préparation de la commande
             PreparedStatement isInDb = connection
-                    .prepareStatement("SELECT capture_zone.faction_name FROM capture_zone WHERE capture_zone.zone = ?");
+                    .prepareStatement("SELECT old_zone_owners.faction_name FROM old_zone_owners WHERE old_zone_owners.zone = ?");
             isInDb.setString(1, zone);
             ResultSet rs = isInDb.executeQuery();
             if (rs.next())
             {
                 final PreparedStatement ps = connection
-                        .prepareStatement("UPDATE capture_zone SET faction_name = ?, capture_time = ?, rewarded_at = ? WHERE zone = ?");
+                        .prepareStatement("UPDATE old_zone_owners SET faction_name = ?, capture_time = ?, rewarded_at = ? WHERE zone = ?");
                 ps.setString(1, factionName);
                 ps.setTimestamp(2, claimedAt);
                 ps.setTimestamp(3, new Timestamp(System.currentTimeMillis()));
@@ -138,7 +131,7 @@ public class DataZone
             else
             {
                 final PreparedStatement ps = connection
-                        .prepareStatement("INSERT INTO capture_zone(zone,faction_name,capture_time,rewarded_at) VALUES (?,?,?,?)");
+                        .prepareStatement("INSERT INTO old_zone_owners(zone,faction_name,capture_time,rewarded_at) VALUES (?,?,?,?)");
                 ps.setString(1, zone);
                 ps.setString(2, factionName);
                 ps.setTimestamp(3, claimedAt);
@@ -159,7 +152,7 @@ public class DataZone
         try (Connection connection = firelandConnection.getConnection())
         {
             PreparedStatement isInDb = connection.prepareStatement(
-                    "SELECT faction_zone.duration FROM faction_zone WHERE faction_zone.zone = ? AND faction_zone.faction_name =?");
+                    "SELECT old_zone_times.duration FROM old_zone_times WHERE old_zone_times.zone = ? AND old_zone_times.faction_name =?");
             isInDb.setString(1, zone);
             isInDb.setString(2, factionName);
             ResultSet rs = isInDb.executeQuery();
@@ -167,7 +160,7 @@ public class DataZone
             if (rs.next())
             {
                 final PreparedStatement ps = connection
-                        .prepareStatement("UPDATE faction_zone SET faction_zone.duration = ? WHERE zone = ? AND faction_name =?");
+                        .prepareStatement("UPDATE old_zone_times SET old_zone_times.duration = ? WHERE zone = ? AND faction_name =?");
                 ps.setLong(1, rs.getLong(1) + diff);
                 ps.setString(2, zone);
                 ps.setString(3, factionName);
@@ -176,7 +169,7 @@ public class DataZone
             else
             {
                 final PreparedStatement ps = connection
-                        .prepareStatement("INSERT INTO faction_zone(faction_name,zone,duration) VALUES (?,?,?)");
+                        .prepareStatement("INSERT INTO old_zone_times(faction_name,zone,duration) VALUES (?,?,?)");
                 ps.setString(2, zone);
                 ps.setString(1, factionName);
                 ps.setLong(3, diff);
@@ -197,7 +190,7 @@ public class DataZone
         {
             // Préparation de la commande
             final PreparedStatement isInDb = connection
-                    .prepareStatement("SELECT faction_name, capture_time FROM capture_zone WHERE zone = ?");
+                    .prepareStatement("SELECT faction_name, capture_time FROM old_zone_owners WHERE zone = ?");
             isInDb.setString(1, zone);
 
             ResultSet rs = isInDb.executeQuery();
@@ -206,22 +199,22 @@ public class DataZone
                 /*
                  * if (faction != null && !faction.equalsIgnoreCase("")) { final
                  * PreparedStatement hasEverClaimedThisZone = connection.
-                 * prepareStatement("SELECT duration FROM faction_zone WHERE zone = ? AND faction_name = ?"
+                 * prepareStatement("SELECT duration FROM old_zone_times WHERE zone = ? AND faction_name = ?"
                  * ); hasEverClaimedThisZone.setString(1, zone);
                  * hasEverClaimedThisZone.setString(2, faction); ResultSet result =
                  * hasEverClaimedThisZone.executeQuery(); if (rs.next()) { final
                  * PreparedStatement update = connection.
-                 * prepareStatement("UPDATE faction_zone SET duration = ? WHERE faction_name = ? AND zone = ?"
+                 * prepareStatement("UPDATE old_zone_times SET duration = ? WHERE faction_name = ? AND zone = ?"
                  * ); update.setInt(1, result.getInt(1) + (int) ((System.currentTimeMillis() -
                  * rs.getTimestamp(2).getTime()) + rs.getTimestamp(2).getTime()));
                  * update.setString(2, zone); update.setString(3, faction);
                  * update.executeUpdate(); } else { final PreparedStatement update =
-                 * connection.prepareStatement("INSERT INTO faction_zone VALUES (?,?,?)");
+                 * connection.prepareStatement("INSERT INTO old_zone_times VALUES (?,?,?)");
                  * update.setString(1, zone); update.setString(2, faction); update.setInt(3,
                  * (int) ((System.currentTimeMillis() - rs.getTimestamp(2).getTime()) +
                  * rs.getTimestamp(2).getTime())); update.executeUpdate(); } }
                  */
-                final PreparedStatement delete = connection.prepareStatement("DELETE FROM capture_zone WHERE zone = ?");
+                final PreparedStatement delete = connection.prepareStatement("DELETE FROM old_zone_owners WHERE zone = ?");
                 delete.setString(1, zone);
                 delete.executeUpdate();
             }
@@ -334,21 +327,66 @@ public class DataZone
 
     private void rewardFaction(ZoneClass zone, String factionName, boolean isFinal)
     {
-        FactionFunctions ff = new FactionFunctions(main, null);
+        Faction faction = Fireland.getFactions().factions().findByName(factionName).orElse(null);
+        if (faction == null)
+        {
+            return;
+        }
+        Fireland.getFactions().treasury().give(faction.id(), isFinal ? zone.getFinalDollarsGain() : zone.getDailyGain());
         if (isFinal)
         {
-            ff.deposit(factionName, zone.getFinalDollarsGain());
-            if (ff.getPlayersFromFaction(factionName) != null)
+            for (UUID member : faction.members().keySet())
             {
-                for (FactionPlayerInformation player : ff.getPlayersFromFaction(factionName))
-                {
-                    Fireland.getEconomy().tokens().give(player.getUuid(), zone.getFinalJetonsGain(), Reason.ZONE, zone.getName());
-                }
+                Fireland.getEconomy().tokens().give(member, zone.getFinalJetonsGain(), Reason.ZONE, zone.getName());
             }
         }
-        else
+    }
+
+    /**
+     * Free the zones of a faction that no longer exists.
+     *
+     * @param _faction the name of the faction
+     */
+    public void release(String _faction)
+    {
+        for (ZoneClass zone : zones)
         {
-            ff.deposit(factionName, zone.getDailyGain());
+            if (zone.isClaimed() && zone.getClaimer().equalsIgnoreCase(_faction))
+            {
+                zone.unclaim();
+                removeSavedClaiming(zone.getName(), null);
+                CaptureZone.changeAnimationStep(-1, zone, "§r");
+            }
+        }
+        zoneInCapture.values().forEach(factions -> factions.removeIf(faction -> faction.getName().equalsIgnoreCase(_faction)));
+        updateZones("DELETE FROM old_zone_times WHERE faction_name = ?", _faction);
+    }
+
+    /**
+     * Give the zones of a faction its new name.
+     *
+     * @param _before the old name
+     * @param _after  the new name
+     */
+    public void rename(String _before, String _after)
+    {
+        zones.stream().filter(zone -> zone.isClaimed() && zone.getClaimer().equalsIgnoreCase(_before))
+                .forEach(zone -> zone.setClaimer(_after));
+        zoneInCapture.values().stream().flatMap(List::stream).filter(faction -> faction.getName().equalsIgnoreCase(_before))
+                .forEach(faction -> faction.changeName(_after));
+        updateZones("UPDATE old_zone_owners SET faction_name = ? WHERE faction_name = ?", _after, _before);
+        updateZones("UPDATE old_zone_times SET faction_name = ? WHERE faction_name = ?", _after, _before);
+    }
+
+    private void updateZones(String _sql, String... _names)
+    {
+        try (Connection connection = main.getDatabaseManager().getFirelandConnection().getConnection())
+        {
+            Sql.update(connection, _sql, (Object[]) _names);
+        }
+        catch (SQLException error)
+        {
+            main.getLogger().log(Level.SEVERE, "Cannot save the zones of the faction " + _names[0], error);
         }
     }
 
@@ -361,7 +399,7 @@ public class DataZone
             for (ZoneClass zone : this.zones)
             {
                 final PreparedStatement isInDb = connection
-                        .prepareStatement("SELECT zone,faction_name,capture_time FROM capture_zone WHERE zone = ?");
+                        .prepareStatement("SELECT zone,faction_name,capture_time FROM old_zone_owners WHERE zone = ?");
                 isInDb.setString(1, zone.getName());
                 ResultSet rs = isInDb.executeQuery();
                 if (rs.next())
@@ -418,7 +456,7 @@ public class DataZone
         try (Connection connection = firelandConnection.getConnection())
         {
             // Préparation de la commande
-            final PreparedStatement isInDb = connection.prepareStatement("SELECT rewarded_at FROM capture_zone WHERE zone = ?");
+            final PreparedStatement isInDb = connection.prepareStatement("SELECT rewarded_at FROM old_zone_owners WHERE zone = ?");
             isInDb.setString(1, zone.getName());
             ResultSet rs = isInDb.executeQuery();
             if (rs.next())
@@ -441,7 +479,7 @@ public class DataZone
         {
             // Préparation de la commande
             final PreparedStatement insert = connection
-                    .prepareStatement("UPDATE capture_zone SET rewarded_at = ? WHERE zone = ? AND faction_name = ? ");
+                    .prepareStatement("UPDATE old_zone_owners SET rewarded_at = ? WHERE zone = ? AND faction_name = ? ");
             insert.setTimestamp(1, time);
             insert.setString(2, zone.getName());
             insert.setString(3, zone.getClaimer());

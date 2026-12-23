@@ -3,3 +3,426 @@ prefix: "<gold><bold>Fireland</bold></gold> <dark_gray><bold>>></bold></dark_gra
 discord:
   invitation: "<click:open_url:'https://discord.gg/GagAyGEbNF'>Want to share your experience and your thoughts? Need help from the staff? Click this message to join our Discord server.</click>"
 
+faction:
+  announce:
+    created: "<player> created the faction <faction>."
+    disbanded: "The faction <faction> no longer exists."
+  member:
+    joined: "<player> joined the faction <faction>."
+    left: "<player> left the faction."
+    kicked: "<player> was kicked from the faction."
+    role: "<player> is now <role> of the faction."
+  you:
+    left: "You are no longer in the faction <faction>."
+    kicked: "You were kicked from the faction <faction>."
+  invitation:
+    received: "<player> invites you into the faction <faction>. <join><green>[Join]</green></join>"
+    sent: "<player> is invited into the faction, for <minutes> minutes."
+  money:
+    deposited: "You deposited <amount> $. The faction has <money>/<maximum> $."
+    withdrawn: "You withdrew <amount> $. The faction has <money>/<maximum> $."
+  changed:
+    level: "The faction reached the level <level>."
+    perk: "The faction unlocked: <perk>."
+    name: "The faction is now called <faction>."
+    color: "The faction has a new color: <faction>."
+  friendly-fire:
+    enabled: "The members of the faction can hurt each other."
+    disabled: "The members of the faction can no longer hurt each other."
+  unknown: "The faction <name> does not exist."
+  unknown-perk: "The perk <name> does not exist."
+  staff:
+    done: "Done for the faction <faction>."
+  info:
+    title: "<dark_gray>------------- <faction> <dark_gray>- <light_purple>Lvl. <level> <dark_gray>-------------"
+    created: "<dark_gray>Created on: <gray><date>"
+    members: "<dark_gray>Number of members: <gray><members>/<maximum>"
+    money: "<dark_gray>Money: <gray><money>/<maximum> $"
+    role: "<dark_gray><role>: <gray><players>"
+  list:
+    title: "<dark_gray>------------- <gray>Factions, page <page>/<pages> <dark_gray>-------------"
+    line: "<dark_gray><rank>. <info><faction></info> <dark_gray>- <light_purple>Lvl. <level>"
+    previous: "<dark_green>[< Previous page]"
+    next: "<dark_green>[Next page >]"
+    empty: "There is no faction."
+  menu:
+    title: "<dark_gray>Your faction: <faction>"
+    leave: "<dark_red><bold>Leave the faction"
+    disband: "<dark_red><bold>Disband the faction"
+    role: "<gray>Your role: <role>"
+    members: "<gray>Members: <members>/<maximum>"
+    leader: "<dark_gray>Leader: <player>"
+    money: "<green>Money: <gold><money>/<maximum> $"
+    deposit: "<gray><green>Left</green> click: deposit <gold>100 $</gold> (1000 $ with Shift)"
+    withdraw: "<gray><red>Right</red> click: withdraw <gold>100 $</gold> (1000 $ with Shift), for the leader"
+    upgrades: "<green>Upgrades"
+    leader-only: "<red>For the leader only"
+  members:
+    title: "<dark_gray>Members of <faction>"
+    online: "<aqua>⏺ <white><player>"
+    offline: "<dark_gray>⭘ <gray><player>"
+    since: "<gray>Member since <date>"
+  upgrades:
+    title: "<dark_gray>Upgrades of <faction>"
+    level: "<green>Upgrade the faction to the level <light_purple><level>"
+    last: "<green>The faction has the last level"
+    price: "<gray>Price: <gold><money>/<price> $"
+    money: "<gray>Maximum money: <gold><before> → <after> $"
+    members: "<gray>Maximum members: <before> → <after>"
+    needs: "<gray>Faction level: <light_purple><level>"
+    owned: "<green>Unlocked"
+    toggle-off: "<yellow>Protection on, click to turn it off"
+    toggle-on: "<yellow>Protection off, click to turn it on"
+    color: "Change the color of <faction>"
+    color-needs: "<gray>For a leader who is Veteran or Strategist"
+  color:
+    title: "Color of <faction>"
+  confirm:
+    disband: "Disband the faction <faction>?"
+    disband-loss: "The <members> members will have no faction. The <money> $ of the faction, its level, its perks, its bunker with everything inside and its zones will be lost."
+    leader: "Give the faction <faction> to <player>?"
+    leader-loss: "You will become a moderator, and only <player> will be able to give the faction back."
+    accept: "<red>Confirm"
+    cancel: "<gray>Cancel"
+  role:
+    member: "member"
+    moderator: "moderator"
+    leader: "leader"
+  perk:
+    friendly-fire:
+      name: "Protection between members"
+      about: "The members can no longer hurt each other. The leader can turn it off."
+    zone-capture:
+      name: "Zone capture"
+      about: "The members can capture zones."
+    chat-prefix:
+      name: "Faction prefix"
+      about: "The name of the faction is shown in the chat."
+    skins:
+      name: "Faction skins"
+      about: "The members can use the faction skins."
+    names:
+      name: "Names of the members"
+      about: "The members see each other's names."
+    zone-teleport:
+      name: "Zone teleport"
+      about: "The members can teleport to the zones of the faction."
+  refused:
+    no-faction: "You have no faction. Create one with /faction create <name>, or ask for an invitation."
+    not-allowed: "Your role in the faction does not allow it."
+    has-faction: "You already have a faction."
+    level-too-low: "You need the level <level> to have a faction."
+    name-invalid: "The name of a faction has 3 to 16 characters: letters, digits, dashes and dots."
+    name-taken: "Another faction already has this name."
+    name-unchanged: "Your faction already has this name."
+    target-has-faction: "This player already has a faction."
+    faction-full: "The faction is full."
+    not-invited: "You have no valid invitation from this faction."
+    leader-stays: "A leader does not leave: name another leader first, or disband the faction."
+    not-a-member: "This player is not in the faction."
+    cannot-kick: "You cannot kick this player."
+    role-unchanged: "This player already has this role."
+    pocket-empty: "You do not have enough money on you."
+    pocket-full: "You cannot carry more money."
+    treasury-empty: "The faction does not have enough money."
+    treasury-full: "The faction cannot hold more money at its level."
+    last-level: "The faction already has the last level."
+    perk-owned: "The faction already owns this perk."
+    perk-missing: "The faction does not own this perk yet."
+    perk-level-too-low: "The level of the faction is too low for this perk."
+    color-locked: "Only a leader who is Veteran or Strategist can choose the color."
+
+items:
+  loots:
+    converted: "<items> items converted in <loots> PhatLoots."
+    unknown: "Names without a matching item, to check: <names>"
+
+menu:
+  back: "<yellow>Back"
+  close: "<red>Close"
+
+session:
+  unavailable: "<red>Your data could not be loaded. Try again in a few minutes."
+
+stats:
+  failed: "An error occurred. The details are in the console."
+  no-data: "No data."
+  period:
+    always: "since the beginning"
+    days: "over the last <days> days"
+  unknown:
+    world: "Unknown or unloaded world: <world>"
+    layer: "Invalid layer name: <layer>. Use letters, digits, - and _."
+    type: "Unknown type: <type>"
+  count:
+    title: "<gold>Statistics <period>:"
+    line: "<gray>- <yellow><type></yellow>: <white><count>"
+    pending: "Facts not saved yet: <count>"
+  top:
+    title: "<gold>Ranking of <type> <period>:"
+    line: "<gray><rank>. <yellow><subject></yellow>: <white><count></white> times, players: <white><players>"
+    line-amount: "<gray><rank>. <yellow><subject></yellow>: <white><count></white> times, players: <white><players></white>, total: <white><total></white>, average: <white><average>"
+    no-subject: "no subject"
+  flush:
+    done: "Facts saved: <count>"
+  map:
+    settings-invalid: "The analytics.map section of config.yml is invalid: <reason>"
+    missing: "The map <file> does not exist. Run /stats scan first."
+    outdated: "The map <file> was made with other settings. Run /stats scan again."
+  scan:
+    heights: "yMin must be lower than or equal to yMax."
+    too-large: "Image too large: <width> x <height> pixels, at most <maximum> per side."
+    busy: "A scan is already running."
+    started: "Scan started (<width> x <height> pixels). The result will be in <yellow><file></yellow>."
+    large: "<gold>This image is very large. The scan will be long and will use a lot of memory."
+    progress: "Scan of <file>: <percent>%"
+    done: "Scan finished in <minutes> min <seconds> s: <yellow><file>"
+    not-saved: "The scan is finished, but <file> could not be saved. The details are in the console."
+  upscale:
+    started: "Enlarging the map..."
+    too-large: "The enlarged map would be larger than <maximum> pixels per side."
+    done: "Enlarged map: <yellow><file>"
+  heatmap:
+    started: "Drawing the heatmap..."
+    done: "Heatmap drawn with <count> point(s): <yellow><file>"
+  test:
+    players-only: "Use this command in game, in the world <world>."
+    no-chest: "No chest within <radius> blocks in the loaded chunks."
+    found: "Chests found within <radius> blocks: <chests>. Invented openings: <count>."
+
+command:
+  unknown-player: "Unknown player: <player>"
+  not-connected: "<player> is not online."
+  players-only: "Use this command in game."
+
+economy:
+  unavailable: "The service is not available for now, and nothing was taken. Try again in a few minutes."
+  next-page: "<yellow>Next page"
+  previous-page: "<yellow>Previous page"
+  reason:
+    shop: "Shop purchase"
+    sale: "Shop sale"
+    skin: "Skin"
+    workshop: "Faster craft"
+    quest: "Quest"
+    level: "Level reward"
+    essaim: "Swarm"
+    zone: "Captured zone"
+    bunker: "Bunker upgrade"
+    faction: "Faction"
+    nation: "Change of nation"
+    travel: "Heliport"
+    bounty: "Bounty"
+    booster: "Booster"
+    kill: "Player killed"
+    death: "Death"
+    transfer: "Money sent between players"
+    bank-transfer: "Bank transfer"
+    bank-upgrade: "Bank upgrade"
+    staff: "Change by the staff"
+    refund: "Refund"
+    legacy: "Old invoice"
+
+money:
+  balance: "Your money: <gold><amount> $"
+  balance-other: "Money of <player>: <gold><amount> $"
+  sent: "You sent <gold><amount> $</gold> to <player>."
+  received: "<player> sent you <gold><amount> $</gold>."
+  given: "You received <gold><amount> $</gold>."
+  not-enough: "You do not have enough money on you."
+  self: "You cannot send money to yourself."
+  changed: "<player> now has <gold><amount> $</gold>."
+  refused: "The balance of <player> would be negative or too high."
+  top:
+    title: "Richest players, page <page>/<pages> <gray>(total of the server: <total> $)"
+    line: "<gray><rank>. <white><player></white>: <gold><total> $</gold> (pocket <pocket> $, bank <bank> $)"
+    hide: "<player> is now hidden from the ranking."
+    show: "<player> is in the ranking again."
+    unchanged: "Nothing to change for <player>."
+    hidden: "Players hidden from the ranking: <white><players>"
+    nobody: "No player is hidden from the ranking."
+
+tokens:
+  balance: "Your tokens: <aqua><amount></aqua> <white>⛁"
+  unavailable: "Your balance of tokens is not available for now."
+  paid: "You paid <aqua><amount></aqua> <white>⛁</white>. Invoice <number>."
+  not-enough: "You do not have enough tokens."
+  changed: "<player> now has <aqua><amount></aqua> <white>⛁</white>. Invoice <number>."
+  unchanged: "<player> already has this number of tokens."
+  confirm: "<gold>The balance of <player> would become negative. <confirm><yellow><underlined>Click here to confirm</underlined></yellow></confirm> or type <command>"
+
+invoices:
+  title: "<dark_gray>Invoices of <player>"
+  empty: "<gray>No invoice"
+  balance: "<yellow>Balance: <aqua><value></aqua> <white>⛁"
+  number: "<yellow>Invoice <value>"
+  given: "<green>+<value> <white>⛁"
+  taken: "<red><value> <white>⛁"
+  reason: "<gray>Reason: <white><value>"
+  detail: "<gray>Detail: <white><value>"
+  balance-after: "<gray>Balance after: <white><value>"
+  author: "<gray>By: <white><value>"
+  date: "<gray>Date: <white><value>"
+  pending: "<yellow>Being confirmed"
+  cancelled: "<red>Cancelled"
+
+bank:
+  unavailable: "The bank is not available for now. Try again in a few minutes."
+  title: "<dark_gray>Bank: <gold><money> / <maximum> $"
+  money:
+    name: "<gold>Your money"
+    deposit: "<gray>Left click: deposit <amount> $"
+    withdraw: "<gray>Right click: withdraw <amount> $"
+    all: "<gray>With Shift: as much as possible"
+    no-deposit: "You cannot deposit anything."
+    no-withdrawal: "You cannot withdraw anything."
+  upgrade:
+    name: "<yellow>Go to level <level>: <gold><price> $"
+    money: "<gray>Most money: <before> $ → <white><after> $"
+    slots: "<gray>Slots: <before> → <white><after>"
+    maximum: "<green>Your bank has the highest level"
+    done: "Your bank is now level <level>!"
+    too-expensive: "You do not carry enough money."
+  chest:
+    name: "<yellow>Locker <number>"
+    slots: "<gray><slots> slots"
+    rank: "<gray>Rank needed: <green><rank>"
+    level: "<gray>Bank level needed: <green><level>"
+    title: "<dark_gray>Bank: locker <number>"
+    locked: "This locker is locked."
+    slot-locked: "<red>Locked slot"
+  rank:
+    none: "Survivor"
+    mercenary: "Mercenary"
+    strategist: "Strategist"
+    veteran: "Veteran"
+  inspection:
+    title: "<dark_gray>Bank of <player>"
+    account: "<gold><money> $<gray>, level <level>"
+  changed: "Bank of <player>: <gold><money> $</gold>, level <level>."
+
+shop:
+  bought: "You bought <white><item></white> for <gold><price> $</gold>."
+  bought-skin: "The skin <white><item></white> is yours, thank you!"
+  owned: "You already have this skin."
+  sold: "You sold <white><count> × <item></white> for <gold><price> $</gold>."
+  not-enough: "You do not have enough money."
+  nothing-to-sell: "You do not carry this item."
+
+workshop:
+  faster: "Your rank makes your crafts <percent>% faster. Thank you for supporting Fireland!"
+  speed-up: "<gray>Click: <green>-<minutes> min</green> for <aqua><price></aqua> <white>⛁"
+  sped-up: "<white><item></white>: <green>-<minutes> min</green> for <aqua><price></aqua> <white>⛁</white>, <white><remaining> min</white> left."
+  ready: "<white><item></white> is ready, for <aqua><price></aqua> <white>⛁</white>."
+
+booster:
+  title: "<dark_gray>Boosters"
+  none: "<red>No active booster"
+  active: "<green>Level <level> booster active"
+  waiting: "<yellow>Waiting: level <level>, <hours> h"
+  buyer: "<gray>Offered by <white><player>"
+  remaining: "<gray>Ends in <white><hours> h <minutes> min"
+  cancel: "<gray>Shift + click: cancel, <aqua><price></aqua> <white>⛁</white> given back"
+  cancelled: "Booster cancelled, you get <aqua><price></aqua> <white>⛁</white> back."
+  too-late: "This booster already started."
+  level: "<yellow>Level <level>"
+  experience: "<gray>+<value>% experience"
+  money: "<gray>Up to <value> $ for each creature killed"
+  kills: "<gray>+<value>% money on the players you kill"
+  loots: "<gray>Better loots in the chests"
+  offer: "<yellow>Level <level>, <hours> h"
+  price: "<gray>Price: <aqua><price></aqua> <white>⛁"
+  bought: "Your booster is active, thank you!"
+  queued: "Your booster will start after the others, thank you!"
+  refunded: "The booster could not be created, you get your tokens back."
+  created: "Booster created."
+  stopped: "Booster stopped."
+  started: "<gold><player></gold> offers everyone a level <level> booster for <hours> h!"
+  ended: "The booster of <gold><player></gold> is over."
+  creature: "<gray>+<amount> $ from the booster"
+
+death:
+  loss: "You lost <amount> $!"
+  gain: "You won <gold><amount> $</gold> by killing <player>."
+
+progression:
+  level:
+    title: "Level <level>"
+    name: "<aqua>Level <level>"
+    experience: "<gray>Experience: <experience>/<next>"
+    maximum: "<gray>Highest level reached"
+    help: "<gray>Click a level you reached to take its reward."
+    money: "<gray>$<amount>"
+    tokens: "<aqua><amount> tokens"
+    item: "<gray>A weapon"
+    pet: "<gold>A pet"
+    take: "<green><bold>Click to take the reward"
+    taken: "<blue>Reward already taken"
+    previous: "<yellow>Previous page"
+    next: "<yellow>Next page"
+    reached: "<gray>You reached level <level>"
+    changed: "<player> is at level <level>, with <experience> points."
+  nation:
+    title: "Choose your nation"
+    state: "<green>the State"
+    outcasts: "<red>the Outcasts"
+    neutral: "<white>the Neutrals"
+    state-about: "More experience for killing infected. Lower prices in the State, higher ones in the Outcasts."
+    outcasts-about: "More experience for killing players and capturing zones. Lower prices in the Outcasts, higher ones in the State."
+    neutral-about: "No advantage, no drawback."
+    warning: "You can change later, but you will have to pay, and your rank will start again from zero."
+    buy-title: "Change your nation"
+    price: "A change costs <tokens> tokens and $<money>."
+    buy: "<green>Pay"
+    cancel: "<gray>Cancel"
+    current: "<gray>Nation: <nation>"
+    rank: "<gray>Rank: <rank>"
+    kills: "<gray>Kills: <kills>/<next>"
+    change: "<yellow>Click to change your nation"
+    not-enough-money: "You do not have enough money, and nothing was taken."
+    refused: "You cannot choose this nation."
+    joined: "<player> joined <nation>."
+  rank:
+    reached: "<gray>New rank: <rank>"
+    neutral-0: "Free"
+    state-0: "Wanderer"
+    state-1: "Survivor"
+    state-2: "Soldier"
+    state-3: "Colonel"
+    state-4: "Hero"
+    outcasts-0: "Wanderer"
+    outcasts-1: "Survivor"
+    outcasts-2: "Warrior"
+    outcasts-3: "Warlord"
+    outcasts-4: "Tyrant"
+  quest:
+    title: "Quests of the day"
+    progress: "<gray>Progress: <amount>/<target>"
+    finished: "<green>Finished"
+    reward: "<gray>Reward: $<money> and <tokens> tokens"
+    bonus: "<gold>Bonus of the four quests"
+    bonus-take: "<green><bold>Click to take it"
+    bonus-taken: "<blue>Already taken"
+    bonus-locked: "<red>Finish your four quests"
+    bonus-given: "You received the bonus of your four quests."
+    completed: "Quest finished: <quest>"
+    new: "New quests of the day are available."
+    reset: "<player> has new quests."
+  presence:
+    join: "<dark_gray>[<green>+<dark_gray>] <gray><player>"
+    quit: "<dark_gray>[<red>-<dark_gray>] <gray><player>"
+  grade:
+    changed: "The message <message> of the paid rank <grade> is changed: <text>"
+    unknown: "This paid rank or this message does not exist."
+  reward:
+    given: "You received the reward of level <level>."
+    too-low: "You did not reach this level."
+    already-taken: "You already took this reward."
+    no-space: "Make some space in your inventory, the reward stays available."
+    unavailable: "This reward is not available for now, try again later."
+
+thirst:
+  thirsty: "<dark_gray>You are thirsty!"
+  purified: "Your survival skills let you purify this bottle of water."
+  purification-ready: "You can purify a bottle of water again."
+  changed: "The thirst of <player> is now <amount>."

@@ -9,6 +9,7 @@ import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.core.player.PlayerDirectory;
 import fr.byxis.fireland.economy.wallet.Wallet;
 import fr.byxis.fireland.faction.command.FactionCommand;
+import fr.byxis.fireland.faction.listener.AllyProtection;
 import fr.byxis.fireland.faction.listener.FactionAnnouncer;
 import fr.byxis.fireland.faction.listener.FactionChatListener;
 import fr.byxis.fireland.faction.listener.FactionSaveListener;
@@ -77,7 +78,8 @@ public class FactionModule
         NameTags names = new NameTags(m_factions, m_plugin.getServer().getScoreboardManager().getMainScoreboard());
         names.clear();
         register(new FactionSaveListener(m_factions), new FactionAnnouncer(m_factions, m_texts),
-                new FactionChatListener(m_factions), new FactionSkins(m_plugin, m_factions), names);
+                new FactionChatListener(m_factions), new FactionSkins(m_plugin, m_factions), names,
+                new AllyProtection(m_factions));
         m_plugin.getServer().getScheduler().runTaskTimer(m_plugin, m_worker::runAnswers, 1, 1);
     }
 

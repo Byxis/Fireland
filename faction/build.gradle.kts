@@ -7,6 +7,8 @@ dependencies {
     implementation(project(":core"))
     implementation(project(":economy"))
     implementation(project(":progression"))
+    compileOnly(libs.mechanicscore)
+    compileOnly(libs.weaponmechanics)
 
     testImplementation(testFixtures(project(":core")))
     testImplementation(testFixtures(project(":economy")))

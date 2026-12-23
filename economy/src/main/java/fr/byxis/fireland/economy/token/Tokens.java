@@ -33,10 +33,10 @@ public class Tokens
     private final Background m_background;
     private final EventPublisher m_events;
     private final Logger m_logger;
+    private final Set<AtomicLong> m_undelivered = new HashSet<>();
     private final Map<UUID, Optional<Integer>> m_balances = new ConcurrentHashMap<>();
     private final Queue<TokenChange> m_waitingGifts = new ConcurrentLinkedQueue<>();
     private final Set<TokenChange> m_unsaved = new LinkedHashSet<>();
-    private final Set<AtomicLong> m_undelivered = new HashSet<>();
 
     /**
      * Create the service.

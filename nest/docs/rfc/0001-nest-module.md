@@ -25,6 +25,7 @@ Left out, for a later version:
 | Five seconds of protection after leaving a nest | `nest`. The `plugin` module gives the answer to the single rule of the fights |
 | Factions and their members | `faction`: `factionOf`, `membersOf`. It never knows a nest |
 | Safe zones, respawn point, night titles | `world`. The two modules do not know each other |
+| Is the blood moon up? | `world`. `nest` receives the answer as a function |
 | Countdown of ten seconds without moving | `common`, class `Travel`, written by the first module that needs it |
 | No broken leg and no parachute in a nest | `survival`, which receives "is this player in a nest?" as a function |
 | The menu of the steward | `plugin`. Its button opens the calendar of this module |
@@ -36,7 +37,7 @@ The functions are linked by the `plugin` module, like the infection given to `pr
 ### Entering
 
 1. A player right clicks the frame in front of the nest. They need a faction, the permission of this nest, and its conditions: a
-   level or an item.
+   level or an item. A player in combat is refused, an infected one is not.
 2. They wait ten seconds without moving, then arrive in the hall as the leader of a new group.
 3. The leader invites connected members of the faction. Each one checks the same rules, and also waits ten seconds.
 4. The leader chooses a difficulty, and the expedition starts. A group that has not started after 15 minutes is brought back to
@@ -52,10 +53,18 @@ One group at a time uses a nest. After a success, a player waits one hour before
 | Revival by a friend | Allowed | Impossible | Impossible |
 | Content of the PhatLoots chests | Normal | Better | The best |
 | Tokens | Normal | Normal | 5 more |
-| State | Open | Open | Closed today, see question 4 |
+| Points of chance added to the chests | 0 | 2 | 4 |
+| When | Always | Always | Only during a blood moon |
+| Leaving during the expedition | Allowed, without reward | Refused | Refused |
 
 The revival is a permission of ReviveMe. The module takes it away from the group during the expedition only, in memory, so a
 crash can never leave a player without it.
+
+Lune de Sang can only be started while the blood moon is up: one night out of eight, about nine minutes every two hours and
+forty minutes. The menu says so the rest of the time, and an expedition that has started continues after sunrise. The group can
+wait for the moon in the hall, within its 15 minutes.
+
+An expedition lasts two hours at most. The group is warned, then brought to the entrance without reward.
 
 ### Waves
 
@@ -75,6 +84,11 @@ A wave is a group of monsters of the same kind. A command block of the map start
 The doors and the decor are made of command blocks. The module speaks to them by placing a block of redstone at a position of
 the file: `reset`, `solo`, `difficulty` 1 to 3, then `start`, in this order, as today. The map does not change for version 6.
 
+### Keys
+
+A key opens a side room of its nest during the expedition, and also after the boss. It breaks when it opens the door. The map
+closes the door again when the nest is reset, as today.
+
 ### End
 
 1. The map runs `/essaim finish <nest>` when the boss dies. The members still alive receive the reward.
@@ -89,7 +103,7 @@ the file: `reset`, `solo`, `difficulty` 1 to 3, then `start`, in this order, as 
 |---|---|
 | Tokens | Once every seven days for each nest |
 | Trophy, an item of the catalog | The same |
-| Experience | The same, see question 7 |
+| Experience | The same |
 | Pet, a permission | Once |
 | PhatLoots chests | Each time |
 
@@ -129,10 +143,10 @@ stateDiagram-v2
     Hall --> InProgress: the leader starts
     Hall --> Closed: 15 minutes, or empty
     InProgress --> Won: finish
-    InProgress --> Closed: nobody left, or closed by the staff
+    InProgress --> Closed: nobody left, 2 hours, or closed by the staff
     Won --> SideMission: unfinish
     SideMission --> Won: finish, no second reward
-    SideMission --> Closed: nobody left
+    SideMission --> Closed: nobody left, or 2 hours
     Won --> Closed: 8 minutes, or empty
     Closed --> [*]: waves stopped, monsters removed, players out, reset
 ```
@@ -195,8 +209,8 @@ waves:
 ```
 
 `rating` is the difficulty from 1 to 12, shown as skulls. It also gives the order of the calendar, so the carrier hold comes
-just before the Latus bunker. `config.yml` holds the values common to all nests: the 15 and 8 minutes, the size factors, the
-bonus of each difficulty, and the world.
+just before the Latus bunker. `config.yml` holds the values common to all nests: the 15 and 8
+minutes, the two hours, the size factors, the bonus of each difficulty, and the world.
 
 ### Table
 
@@ -261,6 +275,7 @@ does it, **proposed** when it is new in this document.
 | A member of the faction is away | Shown as disconnected, cannot be invited | Decided |
 | Two leaders arrive at the same moment | The second one is refused and does not move | Today |
 | The conditions are lost during the ten seconds, for example the item is dropped | They are checked again on arrival | Proposed |
+| The player enters combat during the ten seconds | Refused on arrival | Proposed |
 | The player is already in another nest | Refused | Proposed |
 | The item of a condition | Checked, not taken. Any item of the catalog or any material | Today |
 | "Leave" in the hall | Brought to the entrance. The nest is free if nobody is left | Decided |
@@ -274,6 +289,10 @@ does it, **proposed** when it is new in this document.
 | The leader clicks "start" again during the expedition | Nothing, the button is not there any more | Proposed |
 | A member dies | They leave the group without reward and go to their respawn point | Today |
 | A death cancelled by another plugin, such as a revival | Does not count | Proposed |
+| The moon sets while the menu of the difficulties is open | Checked again at the click, and refused | Proposed |
+| "Leave" during the expedition | Allowed in Échappatoire without reward, refused in the two others | Decided |
+| The two hours are over | Brought to the entrance, inventory kept, no reward | Decided |
+| The two hours are over during a side mission | The same, but the reward was already given | Proposed |
 | Everybody is dead | Lost, and the nest is reset | Today |
 | Death after the end, in Échappatoire | The inventory is kept until the way out | Decided |
 | Half of the pocket money at death | Lost in every difficulty, this is the rule of `economy` | Today |
@@ -309,6 +328,7 @@ does it, **proposed** when it is new in this document.
 | Inventory full for the trophy | It falls at the feet of the player, and only they can take it | Proposed |
 | Leaving the nest | Five seconds without giving or receiving damage | Decided |
 | The nest is closed with a group inside | Brought to the entrance, inventory kept, no reward | Decided |
+| The key is used before the start | Nothing, and the key is kept | Proposed |
 | The key is used on another door, or in another world | Nothing, and the key is kept | Proposed |
 | The key of a nest that has no door | The nest says so in `info`, and works without it | Proposed |
 | The key is renamed | Recognized by its identifier | Decided |
@@ -360,6 +380,7 @@ Written before the code:
 - **Waves:** the number for one to four players, the factor of the delay, a stop before the last monster, and a last monster
   that cannot appear.
 - **Rewards:** the sixth and the seventh day, `finish` twice, a side mission, a pet already owned, with a fake clock.
+- **Lune de Sang:** just before and after the moon rises and sets, and an expedition that goes on after sunrise.
 - **Opening:** the minute before and after midnight, and the change of hour in March and October.
 - **Files:** each kind of mistake closes only its nest, the converted files are valid, and every item exists in the catalog.
 - **Table:** on a real MariaDB, what is read is what was written.
@@ -380,21 +401,20 @@ Two nests under construction, `abysses` and `territoire-du-yōkai`, are marked a
 has the difficulty signals of the nuclear power plant. The conversion closes both. The warehouse has no difficulty signal, and
 shares its `solo` signal with the infested building: to check on the map.
 
-## Open questions
+## Decided
 
-1. **Leaving during the expedition.** With the button bringing players out, anyone could flee with their inventory. Proposed:
-   allowed in Échappatoire, without reward, and refused in Étreinte Mortelle, as the texts of the menu already say.
-2. **Maximum duration of an expedition.** None today, so one group can block a nest all day. Proposed: two hours, with warnings,
-   then the group is brought out without reward.
-3. **Better chests.** Decided: the difficulty improves PhatLoots. Proposed: 2 more points of chance in Étreinte Mortelle and 4
-   in Lune de Sang, added to the boosters, which give 1, 2 or 3.
-4. **Lune de Sang.** Étreinte Mortelle now already takes the inventory and the revival, so only the reward makes them different.
-   Proposed: keep it closed in 6.0.0, and give it its own danger later.
-5. **Keys.** Proposed: a key opens its door only after the end, because it leads to the side room. This is wrong if a key is
-   needed to reach the boss of a nest.
-6. **Entering in combat.** Allowed today, so a nest is a way to escape a fight. Proposed: refused in combat, allowed when
-   infected.
-7. **Experience.** Today it is given after each success, every hour. Proposed: once a week, like the tokens.
-8. **The map without command blocks.** Two ideas of the task list, groups of waves and commands instead of the `start` signal,
-   need changes on the map. Proposed: in a 6.0.X, after the opening.
-9. **The English name in the game.** The code says "nest", and the invoices of tokens say "Swarm". Proposed: "Nest" everywhere.
+Answered on 2026-12-23:
+
+1. **Leaving during the expedition:** allowed in Échappatoire, without reward, and refused in the other difficulties. Otherwise
+   anyone could flee with their inventory.
+2. **Maximum duration:** two hours, so a group cannot block a nest all day.
+3. **Better chests:** 2 more points of chance in Étreinte Mortelle and 4 in Lune de Sang, added to the boosters, which give 1, 2
+   or 3.
+4. **Lune de Sang:** open, but only during a blood moon. This makes it different from Étreinte Mortelle, which already takes the
+   inventory and the revival.
+5. **Keys:** they work during the expedition, because the side rooms are often part of it.
+6. **Entering in combat:** refused, so a nest is not a way to escape a fight. Allowed when infected.
+7. **Experience:** once a week, like the tokens.
+8. **The map without command blocks:** groups of waves, and commands instead of the `start` signal, wait for a 6.0.X, because
+   they need changes on the map.
+9. **The English name in the game:** "Nest" everywhere. The invoices of tokens say "Swarm" today and change with the code.

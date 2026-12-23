@@ -10,7 +10,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 
 /**
- * The special objects of the players: the lamp, the parachute and the compass.
+ * The special objects of the players: the lamp, the parachute, the compass and the repair kit.
  */
 public class Equipment
 {
@@ -37,7 +37,19 @@ public class Equipment
         this.m_parachutes = new Parachutes(_items, _settings, _links.isInNest(), _messages);
         this.m_listeners = List.of(m_parachutes,
                 new LampListener(_items, _settings.rechargeable(), _messages),
-                new CompassListener(_items, _settings.compassDelay(), _links.teammatesOf(), _messages));
+                new CompassListener(_items, _settings.compassDelay(), _links.teammatesOf(), _messages),
+                new RepairKitListener(_items, this::repairWeapons));
+    }
+
+    /**
+     * Repair the weapons of a player. WeaponMechanics only offers a command for it.
+     *
+     * @param _player the player
+     */
+    private void repairWeapons(Player _player)
+    {
+        Server server = m_plugin.getServer();
+        server.dispatchCommand(server.getConsoleSender(), "wm repair " + _player.getName() + " INVENTORY");
     }
 
     /**

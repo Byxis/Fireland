@@ -2,8 +2,6 @@ package fr.byxis.fireland;
 
 //import com.sk89q.worldguard.bukkit.WorldGuardPlugin;
 
-import static fr.byxis.player.packet.PacketFunctions.sendWorldBorderWarningDistancePacket;
-
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
 import fr.byxis.db.DatabaseManager;
@@ -69,15 +67,12 @@ import fr.byxis.fireland.survival.SurvivalSchema;
 import fr.byxis.fireland.survival.SurvivalLinks;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
-import fr.byxis.fireland.utilities.WorldUtilities;
 import fr.byxis.fireland.trade.TradeModule;
 import fr.byxis.fireland.trade.TradePermission;
 import fr.byxis.fireland.trade.TradeSchema;
 import fr.byxis.fireland.world.WorldModule;
 import fr.byxis.fireland.world.WorldPermission;
 import fr.byxis.fireland.world.WorldSchema;
-import fr.byxis.player.items.RepairKit;
-import fr.byxis.player.packet.PacketFunctions;
 import fr.byxis.player.shop.ShopCommandManager;
 import fr.byxis.player.shop.ShopEventManager;
 import fr.byxis.player.workshop.WorkshopManager;
@@ -142,7 +137,6 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new UtilitaryMerchantHandler(this), this);
         getServer().getPluginManager().registerEvents(new VillagerInteraction(), this);
         getServer().getPluginManager().registerEvents(new TimeAlive(this), this);
-        getServer().getPluginManager().registerEvents(new PlayerManager(this), this);
         getServer().getPluginManager().registerEvents(new WorkshopManagerEvent(this), this);
         getServer().getPluginManager().registerEvents(new ShopEventManager(this), this);
         getServer().getPluginManager().registerEvents(new InGameUtilities(this), this);
@@ -189,7 +183,6 @@ public class Fireland extends JavaPlugin
         economy = new EconomyModule(this, database, messages, players, sessions, vaultEconomy,
                 PermissionUtilities::storePermission);
         economy.start(getDataPath().resolve("jetonsdb.yml"), getDataPath().resolveSibling(ESSENTIALS_PLAYERS));
-        registerCoreListeners(new RepairKit(items.catalog()));
         progression = new ProgressionModule(this, database, messages, players, sessions, economy, items.catalog(),
                 PermissionUtilities::addPermission,
                 player -> survival.infections().isKilling(player));
@@ -200,7 +193,7 @@ public class Fireland extends JavaPlugin
                         new PlayerFights(progression.levels()::levelOf,
                                 (attacker, victim) -> factions.factions().areAllies(attacker, victim),
                                 player -> world.isSheltered(player))));
-        survival.start(PacketFunctions::sendWorldBorderWarningDistancePacket);
+        survival.start();
         Protections protections = new Protections(messages, InstantSource.system());
         registerCoreListeners(protections);
         getServer().getScheduler().runTaskTimer(this, () -> protections.run(getServer().getOnlinePlayers()),
@@ -334,32 +327,6 @@ public class Fireland extends JavaPlugin
                     if (!(p.getGameMode() == GameMode.CREATIVE || p.getGameMode() == GameMode.SPECTATOR))
                     {
                         playTimePlayerAdd(p);
-                    }
-                    if (p.getGameMode().equals(GameMode.SURVIVAL) || p.getGameMode().equals(GameMode.ADVENTURE))
-                    {
-                        if (p.getHealth() < 7)
-                        {
-                            InGameUtilities.playPlayerSound(p, "entity.player.heartbeat", SoundCategory.MASTER,
-                                    (float) ((7 - p.getHealth()) / 7), 1);
-
-                            final double borderDistance = 10 * WorldUtilities.getWorldBorderDistance(p.getLocation(),
-                                    Bukkit.getWorld(p.getLocation().getWorld().getName()).getWorldBorder().getCenter());
-                            if (!isInfected(p))
-                            {
-                                sendWorldBorderWarningDistancePacket(p, (float) ((7 - p.getHealth()) / 7), borderDistance);
-                            }
-                        }
-                        else
-                        {
-                            if (!isInfected(p))
-                            {
-                                sendWorldBorderWarningDistancePacket(p, 0);
-                            }
-                        }
-                    }
-                    else
-                    {
-                        sendWorldBorderWarningDistancePacket(p, 0);
                     }
                 }
             }

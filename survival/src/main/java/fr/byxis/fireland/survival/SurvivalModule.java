@@ -81,6 +81,9 @@ import fr.byxis.fireland.survival.thirst.ThirstRepository;
 import fr.byxis.fireland.survival.thirst.ThirstRules;
 import fr.byxis.fireland.survival.thirst.ThirstSettings;
 import fr.byxis.fireland.survival.thirst.ThirstTask;
+import fr.byxis.fireland.survival.vitals.HealthListener;
+import fr.byxis.fireland.survival.vitals.LowHealthTask;
+import fr.byxis.fireland.survival.vitals.RedScreen;
 import java.time.Duration;
 import java.time.InstantSource;
 import java.util.Collection;
@@ -88,7 +91,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.function.ObjDoubleConsumer;
 import java.util.random.RandomGenerator;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -195,14 +197,12 @@ public class SurvivalModule
 
     /**
      * Start the listeners and the tasks.
-     *
-     * @param _redScreen reddens the border of the screen of an infected player, from 0 to 1
      */
-    public void start(ObjDoubleConsumer<Player> _redScreen)
+    public void start()
     {
         register(new BodyEffectListener());
         startThirst();
-        startInfection(_redScreen);
+        startInfection();
         startHallucinations();
         startMasksAndScreen();
         m_equipment.start();
@@ -210,6 +210,7 @@ public class SurvivalModule
         startInjuries();
         startStealth();
         startCombat();
+        startVitals();
     }
 
     private void startThirst()
@@ -219,7 +220,7 @@ public class SurvivalModule
         repeat(1, new SprintBlock(this::isThirsty)::run);
     }
 
-    private void startInfection(ObjDoubleConsumer<Player> _redScreen)
+    private void startInfection()
     {
         boolean hasCreatures = m_plugin.getServer().getPluginManager().isPluginEnabled(MYTHIC_MOBS);
         register(new InfectionListener(m_infections, m_infectionSettings,
@@ -227,7 +228,13 @@ public class SurvivalModule
         register(new RemedyListener(m_items, new Remedies(m_infections, m_infectionRules, m_messages),
                 player -> m_infected.find(player.getUniqueId()).isPresent(), m_messages));
         repeat(InfectionTask.PERIOD_TICKS, new InfectionTask(m_infections, m_infectionRules, m_infectionSettings,
-                m_messages, m_clock, _redScreen)::run);
+                m_messages, m_clock, RedScreen::show)::run);
+    }
+
+    private void startVitals()
+    {
+        register(new HealthListener(m_messages));
+        repeat(LowHealthTask.PERIOD_TICKS, new LowHealthTask(m_infections, RedScreen::show)::run);
     }
 
     private void startHallucinations()

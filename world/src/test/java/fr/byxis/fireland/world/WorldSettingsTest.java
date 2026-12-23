@@ -66,6 +66,15 @@ class WorldSettingsTest
     }
 
     @Test
+    void theShippedFileBlocksTheWorkstations()
+    {
+        Set<Material> blocks = WorldSettings.load(m_folder, getClass().getClassLoader()).protection().blocks();
+
+        assertTrue(blocks.containsAll(Set.of(Material.SMITHING_TABLE, Material.STONECUTTER, Material.LOOM,
+                Material.CARTOGRAPHY_TABLE)));
+    }
+
+    @Test
     void theShippedFileBlocksEveryFamily()
     {
         Set<Material> blocks = WorldSettings.load(m_folder, getClass().getClassLoader()).protection().blocks();

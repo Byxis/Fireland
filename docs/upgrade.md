@@ -91,7 +91,8 @@ booster that is still active is not copied.
 
 ## Items
 
-1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it.
+1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the
+   "Thirst" effect: without it, a thirsty player sees the vanilla "Unluck" effect.
 2. **PhatLoots:** convert the items made before version 6, such as the plans. The game does not recognize them otherwise.
    1. Copy the folder `plugins/PhatLoots/LootTables`, because the command writes the files.
    2. Wait one minute after the start, then run `/items convert-loots` with the permission `fireland.item.convert`.

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.core.permission.PermissionRegistrar;
+import fr.byxis.fireland.core.session.PlayerDataSaveEvent;
 import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.economy.token.TokenRepository;
 import fr.byxis.fireland.economy.wallet.PurseRepository;
@@ -34,14 +35,16 @@ class EconomyModuleTest
 
     private final VaultEconomy m_vault = new VaultEconomy();
     private EconomyServer m_server;
+    private Sessions m_sessions;
     private EconomyModule m_module;
 
     @BeforeEach
     void setUp() throws SQLException
     {
         m_server = new EconomyServer();
+        m_sessions = new Sessions(m_server.get().getPluginManager()::callEvent, EconomyServer.logger());
         m_module = new EconomyModule(m_server.plugin(), m_server.database().get(), m_server.messages(),
-                m_server.players(), new Sessions(EconomyServer.logger()), m_vault);
+                m_server.players(), m_sessions, m_vault);
     }
 
     @AfterEach
@@ -89,6 +92,34 @@ class EconomyModuleTest
         m_module.stop();
         assertEquals(Map.of(player.getUniqueId(), new BigDecimal("13.50")),
                 new PurseRepository(m_server.database().get()).load());
+    }
+
+    private void waitForStoredMoney(Map<UUID, BigDecimal> _expected) throws InterruptedException
+    {
+        PurseRepository repository = new PurseRepository(m_server.database().get());
+        for (int i = 0; i < MAXIMUM_TICKS && !repository.load().equals(_expected); i++)
+        {
+            Thread.sleep(10);
+        }
+        assertEquals(_expected, repository.load());
+    }
+
+    @Test
+    void savesWithTheWorldAndWhenAPlayerLeaves() throws InterruptedException
+    {
+        PlayerMock anna = m_server.join("Anna");
+        PlayerMock boris = m_server.join("Boris");
+        m_module.start(m_folder.resolve("jetonsdb.yml"), m_folder);
+        m_vault.depositPlayer(anna, 5);
+        m_vault.depositPlayer(boris, 7);
+
+        m_server.get().getPluginManager().callEvent(new PlayerDataSaveEvent(anna.getUniqueId()));
+        waitForStoredMoney(Map.of(anna.getUniqueId(), new BigDecimal("5.00")));
+
+        m_sessions.saveAll();
+        waitForStoredMoney(Map.of(anna.getUniqueId(), new BigDecimal("5.00"),
+                boris.getUniqueId(), new BigDecimal("7.00")));
+        m_module.stop();
     }
 
     @Test

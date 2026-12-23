@@ -62,14 +62,14 @@ public class ThirstRules
     }
 
     /**
-     * Tell if the health can come back.
+     * Tell if the player is thirsty: no sprint, and the health no longer comes back.
      *
      * @param _thirst the thirst
-     * @return false if the player is too thirsty
+     * @return true if the gauge is low
      */
-    public boolean canRegenerate(Thirst _thirst)
+    public boolean isThirsty(Thirst _thirst)
     {
-        return _thirst.level() > m_settings.noRegenerationAt();
+        return _thirst.level() <= m_settings.thirstyAt();
     }
 
     /**

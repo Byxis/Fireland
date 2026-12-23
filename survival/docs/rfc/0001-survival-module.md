@@ -45,6 +45,13 @@ flowchart LR
 The rules receive the dice and the clock from outside. A test can therefore check "33 % of chances" or "after five minutes"
 without waiting and without luck. See [ADR 0001](../adr/0001-rules-apart-from-the-game.md).
 
+### What the player sees
+
+A state of the body is shown as an effect of the player, with a name and an icon from the resource pack, see
+[ADR 0002](../adr/0002-states-shown-as-vanilla-effects.md).
+
+At 30 of thirst or less, the player cannot sprint and the health no longer comes back, as with the hunger.
+
 ### Time
 
 Every end is stored as a date, never as a number of ticks left. An infection continues while the player is away. When they come
@@ -125,7 +132,7 @@ The secret code sent by the weapons disappears: the module listens to the shots 
 Written before the code:
 
 - **Infection:** each chance at its exact limit with chosen dice, each remedy on each infection, and the minute of the return.
-- **Thirst:** each way of moving, and the limits at 10 and at 0.
+- **Thirst:** each way of moving, and the limits at 30 and at 0.
 - **Stealth:** each line of the score, alone and together, and the partial camouflage.
 - **Combat:** each reason for leaving, each kind of damage, and two members of the same faction.
 - **Backpacks:** on a real MariaDB, with an open bag that changes hand.

@@ -37,7 +37,7 @@ class SessionListenerTest
         m_player = server.addPlayer();
         Logger logger = Logger.getAnonymousLogger();
         logger.setUseParentHandlers(false);
-        Sessions sessions = new Sessions(logger);
+        Sessions sessions = new Sessions(server.getPluginManager()::callEvent, logger);
         m_store = sessions.add(m_repository);
         Messages messages = TestMessages.create();
         m_listener = new SessionListener(sessions, messages, logger);

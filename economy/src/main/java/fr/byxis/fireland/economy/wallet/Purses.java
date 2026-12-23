@@ -1,7 +1,6 @@
 package fr.byxis.fireland.economy.wallet;
 
 import fr.byxis.fireland.common.task.Background;
-import fr.byxis.fireland.core.session.SavedWithWorld;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Map;
@@ -15,7 +14,7 @@ import java.util.logging.Logger;
  * The pocket money of every player, connected or not, because the other plugins can pay a player who is away. It stays in
  * memory and is saved with the world. The balances can be read and changed from any thread.
  */
-public class Purses implements SavedWithWorld
+public class Purses
 {
     /** The highest balance, the same as in EssentialsX. */
     public static final BigDecimal MAXIMUM = new BigDecimal("10000000000000");
@@ -112,13 +111,19 @@ public class Purses implements SavedWithWorld
         return _balance.signum() >= 0 && _balance.compareTo(MAXIMUM) <= 0;
     }
 
-    @Override
+    /**
+     * Save every balance that changed. The work is done off the main thread.
+     */
     public void saveAll()
     {
         write(Map.copyOf(m_unsaved));
     }
 
-    @Override
+    /**
+     * Save the balance of one player. The work is done off the main thread.
+     *
+     * @param _uuid the player
+     */
     public void save(UUID _uuid)
     {
         Optional.ofNullable(m_unsaved.get(_uuid)).ifPresent(balance -> write(Map.of(_uuid, balance)));

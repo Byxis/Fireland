@@ -1,8 +1,12 @@
 # Resource pack
 
-The texts that the resource pack of the server needs. Copy the `assets` folder into the resource pack, then upload it.
+The texts and the icons that the resource pack of the server needs. Copy the `assets` folder into the resource pack, then upload it.
 
 - `assets/fireland/lang/fr_fr.json`: the texts in French. The tests check that they are the ones of `items.yml`.
 - `assets/fireland/lang/en_us.json`: the texts in English, also shown in every other language.
 
-A player without the resource pack sees the French names.
+- `assets/minecraft/lang/`: the names of the effects that the server uses for its own states, see
+  [ADR 0002](../survival/docs/adr/0002-states-shown-as-vanilla-effects.md).
+- `assets/minecraft/textures/mob_effect/`: their icons.
+
+A player without the resource pack sees the French names of the items, and the vanilla names and icons of the effects.

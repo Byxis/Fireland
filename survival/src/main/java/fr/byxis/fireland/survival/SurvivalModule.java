@@ -8,7 +8,9 @@ import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.core.player.PlayerDirectory;
 import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.core.session.Sessions;
+import fr.byxis.fireland.survival.effect.BodyEffectListener;
 import fr.byxis.fireland.survival.thirst.Contamination;
+import fr.byxis.fireland.survival.thirst.SprintBlock;
 import fr.byxis.fireland.survival.thirst.Thirst;
 import fr.byxis.fireland.survival.thirst.ThirstCommand;
 import fr.byxis.fireland.survival.thirst.ThirstListener;
@@ -65,22 +67,26 @@ public class SurvivalModule
      */
     public void start(Contamination _contamination)
     {
+        m_plugin.getServer().getPluginManager().registerEvents(new BodyEffectListener(), m_plugin);
         m_plugin.getServer().getPluginManager().registerEvents(
                 new ThirstListener(m_thirst, m_thirstRules, _contamination, m_messages, m_clock), m_plugin);
         ThirstTask task = new ThirstTask(m_thirst, m_thirstRules, m_messages, m_clock);
         m_plugin.getServer().getScheduler().runTaskTimer(m_plugin,
                 () -> task.run(m_plugin.getServer().getOnlinePlayers()), ThirstTask.PERIOD_TICKS, ThirstTask.PERIOD_TICKS);
+        SprintBlock sprintBlock = new SprintBlock(this::isThirsty);
+        m_plugin.getServer().getScheduler().runTaskTimer(m_plugin,
+                () -> sprintBlock.run(m_plugin.getServer().getOnlinePlayers()), 1, 1);
     }
 
     /**
-     * Tell if a connected player is so thirsty that the health no longer comes back.
+     * Tell if a connected player is thirsty: no sprint, and the health no longer comes back.
      *
      * @param _player the player
      * @return false if the player is not connected
      */
     public boolean isThirsty(UUID _player)
     {
-        return m_thirst.find(_player).filter(thirst -> !m_thirstRules.canRegenerate(thirst)).isPresent();
+        return m_thirst.find(_player).filter(m_thirstRules::isThirsty).isPresent();
     }
 
     /**

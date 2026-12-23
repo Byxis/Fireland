@@ -39,7 +39,7 @@ class AmbientSoundsTest
         m_database = TestDatabase.create();
         Logger logger = Logger.getLogger("test");
         WorldSchema.migrate(new MigrationRunner(m_database, logger));
-        m_sessions = new Sessions(logger);
+        m_sessions = new Sessions(event -> { }, logger);
         m_choices = m_sessions.add(new AmbientSoundRepository(m_database));
         m_server.getPluginManager().registerEvents(new SessionListener(m_sessions, TestMessages.create(), logger),
                 MockBukkit.createMockPlugin());

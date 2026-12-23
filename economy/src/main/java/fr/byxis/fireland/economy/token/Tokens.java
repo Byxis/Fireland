@@ -2,7 +2,6 @@ package fr.byxis.fireland.economy.token;
 
 import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.core.event.EventPublisher;
-import fr.byxis.fireland.core.session.SavedWithWorld;
 import fr.byxis.fireland.economy.Reason;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -25,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
  * wins in the game waits in memory and is saved with the world, like the quest that gave it.
  * Call every method on the main thread.
  */
-public class Tokens implements SavedWithWorld
+public class Tokens
 {
     private final TokenRepository m_repository;
     private final Background m_background;
@@ -96,14 +95,20 @@ public class Tokens implements SavedWithWorld
         }
     }
 
-    @Override
+    /**
+     * Save every gift that waits, and confirm the invoices. The work is done off the main thread.
+     */
     public void saveAll()
     {
         List.copyOf(m_unsaved).forEach(gift -> write(gift, m_repository::apply));
         confirm(m_repository::confirmAll);
     }
 
-    @Override
+    /**
+     * Save the gifts of one player, and confirm their invoices. The work is done off the main thread.
+     *
+     * @param _uuid the player
+     */
     public void save(UUID _uuid)
     {
         unsaved(_uuid).forEach(gift -> write(gift, m_repository::apply));

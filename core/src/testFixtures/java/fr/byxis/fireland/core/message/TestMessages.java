@@ -21,6 +21,6 @@ public final class TestMessages
     public static Messages create()
     {
         YamlConfiguration empty = new YamlConfiguration();
-        return new Messages(new Translations(Map.of(Language.FRENCH, empty, Language.ENGLISH, empty)));
+        return new Messages(new Translations(Map.of(Language.FRENCH, empty, Language.ENGLISH, empty)), new Languages());
     }
 }

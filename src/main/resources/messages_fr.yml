@@ -292,6 +292,10 @@ progression:
     no-space: "Faites de la place dans votre inventaire, la récompense reste disponible."
     unavailable: "Cette récompense n'est pas disponible pour le moment, réessayez plus tard."
 
+language:
+  changed: "Fireland vous parle maintenant en français. Le nom des objets suit la langue de votre jeu."
+  automatic: "Fireland suit de nouveau la langue de votre jeu."
+
 restart:
   announced: "<red>Le serveur redémarre dans <bold><time></bold>. Veuillez prendre vos dispositions !"
   bar: "<bold>Redémarrage du serveur dans <time>"

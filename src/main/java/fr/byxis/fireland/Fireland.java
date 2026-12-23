@@ -27,6 +27,7 @@ import fr.byxis.fireland.core.command.CommandCase;
 import fr.byxis.fireland.core.command.CommandCaseListener;
 import fr.byxis.fireland.core.command.CommandRegistrar;
 import fr.byxis.fireland.core.menu.MenuListener;
+import fr.byxis.fireland.core.message.Languages;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.message.Translations;
 import fr.byxis.fireland.core.permission.PermissionNode;
@@ -47,6 +48,7 @@ import fr.byxis.fireland.economy.EconomySchema;
 import fr.byxis.fireland.economy.wallet.VaultEconomy;
 import fr.byxis.fireland.hub.HubModule;
 import fr.byxis.fireland.hub.HubPermission;
+import fr.byxis.fireland.hub.HubSchema;
 import fr.byxis.fireland.items.ItemsModule;
 import fr.byxis.fireland.items.ItemsPermission;
 import fr.byxis.fireland.progression.ProgressionModule;
@@ -177,10 +179,12 @@ public class Fireland extends JavaPlugin
         EconomySchema.migrate(migrations);
         ProgressionSchema.migrate(migrations);
         SurvivalSchema.migrate(migrations);
+        HubSchema.migrate(migrations);
         databaseManager = new DatabaseManager(database);
 
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
-        messages = new Messages(Translations.load(getDataPath(), getClassLoader()));
+        Languages languages = new Languages();
+        messages = new Messages(Translations.load(getDataPath(), getClassLoader()), languages);
         sessions = new Sessions(getServer().getPluginManager()::callEvent, getLogger());
 
         registerCoreListeners(
@@ -201,7 +205,7 @@ public class Fireland extends JavaPlugin
         progression.start();
         survival = new SurvivalModule(this, database, messages, players, sessions);
         survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1));
-        HubModule hub = new HubModule(this, messages, players, items.catalog());
+        HubModule hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
         hub.start();
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());

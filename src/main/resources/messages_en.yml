@@ -292,6 +292,10 @@ progression:
     no-space: "Make some space in your inventory, the reward stays available."
     unavailable: "This reward is not available for now, try again later."
 
+language:
+  changed: "Fireland now speaks English to you. The names of the items follow the language of your game."
+  automatic: "Fireland follows the language of your game again."
+
 restart:
   announced: "<red>The server restarts in <bold><time></bold>. Please get ready!"
   bar: "<bold>Server restart in <time>"

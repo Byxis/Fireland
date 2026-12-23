@@ -9,6 +9,8 @@ flowchart TD
     staff(["<b>Staff</b><br/>[Person]"]):::person
     paper["<b>Paper</b><br/>[External system]<br/>Restarts with its own script"]:::outside
     subgraph hub ["hub [Container]"]
+        languageCommand["<b>LanguageCommand</b><br/>[Component: Brigadier]<br/>/language"]:::inside
+        players["<b>HubPlayerRepository</b><br/>[Component: JDBC, sessions]<br/>The choices of the players"]:::inside
         mentionListener["<b>MentionListener</b><br/>[Component: Paper]<br/>Colors the names, plays the note"]:::inside
         mentions["<b>Mentions</b><br/>[Component: Java]<br/>Finds the names, without Paper"]:::inside
         restartCommand["<b>RestartCommand</b><br/>[Component: Brigadier]<br/>/frestart"]:::inside
@@ -16,8 +18,14 @@ flowchart TD
         countdown["<b>Countdown</b><br/>[Component: Java]<br/>What to announce and when, without Paper"]:::inside
         staffCommands["<b>Commands of the staff and ElytraBoost</b><br/>[Component: Brigadier, Paper]<br/>/n, /speedfly, /rename, /stack"]:::inside
     end
+    languages["<b>Languages</b> in core<br/>[Component: Java]<br/>The language of each reader"]:::outside
+    database[("<b>MariaDB</b><br/>[External system]<br/>hub_players")]:::outside
     items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::outside
 
+    player -- Types --> languageCommand
+    languageCommand -- Changes --> players
+    languages -- Asks the choice --> players
+    players -- JDBC --> database
     player -- Writes in the chat --> mentionListener
     mentionListener -- Asks --> mentions
     staff -- Types --> restartCommand

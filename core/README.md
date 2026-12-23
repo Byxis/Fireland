@@ -27,6 +27,9 @@ know any other module.
 2. Add its key to the enum of the module that implements `MessageKey`.
 3. Send it: `messages.success(player, EconomyMessage.TOKENS_RECEIVED, Placeholder.unparsed("amount", "50"))`.
 
+For a text that is not in these files, `messages.languageOf(player)` gives the language of the player: the one they chose, or else the
+one of their game. Never read `player.locale()` for that.
+
 ### Change the tables
 
 1. Add a numbered script in `src/main/resources/db/<module>/`, for example `002_add_language.sql`.

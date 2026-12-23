@@ -1,5 +1,7 @@
 package fr.byxis.fireland.faction;
 
+import java.util.EnumMap;
+import java.util.Map;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
 
@@ -19,6 +21,16 @@ public enum DyedMaterial
     /** A block of wool. */
     WOOL;
 
+    private final Map<DyeColor, Material> m_blocks = new EnumMap<>(DyeColor.class);
+
+    DyedMaterial()
+    {
+        for (DyeColor color : DyeColor.values())
+        {
+            m_blocks.put(color, Material.valueOf(color.name() + "_" + name()));
+        }
+    }
+
     /**
      * Get the block of a color.
      *
@@ -27,7 +39,7 @@ public enum DyedMaterial
      */
     public Material of(DyeColor _color)
     {
-        return Material.valueOf(_color.name() + "_" + name());
+        return m_blocks.get(_color);
     }
 
     /**
@@ -38,13 +50,6 @@ public enum DyedMaterial
      */
     public boolean matches(Material _material)
     {
-        for (DyeColor color : DyeColor.values())
-        {
-            if (of(color) == _material)
-            {
-                return true;
-            }
-        }
-        return false;
+        return m_blocks.containsValue(_material);
     }
 }

@@ -9,6 +9,7 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.stream.IntStream;
 import org.bukkit.Material;
 import org.bukkit.damage.DamageSource;
@@ -28,6 +29,7 @@ import org.bukkit.inventory.meta.BundleMeta;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.entity.ItemMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class BackpackListenerTest
@@ -80,6 +82,12 @@ class BackpackListenerTest
                 Map.of(_slot, _cursor));
         m_server.get().getPluginManager().callEvent(event);
         return event.isCancelled();
+    }
+
+    private void damage(Item _dropped, double _amount)
+    {
+        m_server.get().getPluginManager().callEvent(new EntityDamageEvent(_dropped, EntityDamageEvent.DamageCause.LAVA,
+                DamageSource.builder(DamageType.LAVA).build(), _amount));
     }
 
     private void openChest()
@@ -196,15 +204,23 @@ class BackpackListenerTest
     }
 
     @Test
-    void neverDropsThePreviewWhenItIsDestroyed()
+    void hidesThePreviewOnlyWhenItIsDestroyed()
     {
         ItemStack backpack = filled();
         BackpackItem.close(backpack, List.of(ItemStack.of(Material.DIAMOND)), 9);
-        Item dropped = m_player.getWorld().dropItem(m_player.getLocation(), backpack);
+        Item dropped = new ItemMock(m_server.get(), UUID.randomUUID(), backpack)
+        {
+            @Override
+            public int getHealth()
+            {
+                return 5;
+            }
+        };
 
-        m_server.get().getPluginManager().callEvent(new EntityDamageEvent(dropped, EntityDamageEvent.DamageCause.LAVA,
-                DamageSource.builder(DamageType.LAVA).build(), 4));
+        damage(dropped, 4);
+        assertTrue(((BundleMeta) dropped.getItemStack().getItemMeta()).hasItems());
 
+        damage(dropped, 4.5);
         assertFalse(((BundleMeta) dropped.getItemStack().getItemMeta()).hasItems());
         assertTrue(BackpackItem.isFilled(dropped.getItemStack()));
     }

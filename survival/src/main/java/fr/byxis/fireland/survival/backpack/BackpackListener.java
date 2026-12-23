@@ -147,14 +147,16 @@ class BackpackListener implements Listener
     }
 
     /**
-     * Never drop the preview of a backpack that is destroyed on the ground: its items are only copies.
+     * Never drop the preview of a backpack that is destroyed on the ground: its items are only copies. The game rounds
+     * the health of an item down, so it is destroyed below one.
      *
      * @param _event the damage
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDestroy(EntityDamageEvent _event)
     {
-        if (_event.getEntity() instanceof Item dropped && m_backpacks.isBackpack(dropped.getItemStack()))
+        if (_event.getEntity() instanceof Item dropped && dropped.getHealth() - _event.getFinalDamage() < 1
+                && m_backpacks.isBackpack(dropped.getItemStack()))
         {
             ItemStack backpack = dropped.getItemStack();
             BackpackItem.hidePreview(backpack);

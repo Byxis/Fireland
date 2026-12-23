@@ -1,0 +1,120 @@
+name:
+  fr: Entrepôt militaire
+  en: Military Warehouse
+icon: END_STONE_BRICKS
+rating: 5
+open: true
+key:
+  item: warehouse_key
+  door: 263 1 -258
+rewards:
+  tokens: 8
+  experience: 0
+  item: growth
+  pet: fireland.pet.exploseuralpha
+places:
+  hall: 231 1 -213
+  entrance:
+    world: world
+    at: 758 64 171
+signals:
+  reset: 272 13 -235
+  start: 253 13 -235
+  solo: 246 17 -235
+waves:
+  entrepot1:
+    monster: Vautour
+    amount: 5
+    follows-group-size: true
+    at: 264 1 -237
+    first-delay: 0
+    delay: 3
+  entrepot1-1:
+    monster: Vautour
+    amount: 5
+    follows-group-size: true
+    at: 264 1 -251
+    first-delay: 0
+    delay: 3
+  entrepot1-2:
+    monster: Blinde
+    amount: 6
+    follows-group-size: true
+    at: 214 1 -288
+    first-delay: 0
+    delay: 0
+  entrepot1-3:
+    monster: Infecte
+    amount: 14
+    follows-group-size: true
+    at: 239 1 -288
+    first-delay: 0
+    delay: 4
+  entrepot2:
+    monster: Exploseur
+    amount: 14
+    follows-group-size: true
+    at: 232 1 -235
+    first-delay: 0
+    delay: 10
+  entrepot2-1:
+    monster: Exploseur
+    amount: 14
+    follows-group-size: true
+    at: 227 1 -290
+    first-delay: 0
+    delay: 10
+  entrepot4:
+    monster: Rejeton
+    amount: 6
+    follows-group-size: true
+    at: 339 -7 -256
+    first-delay: 0
+    delay: 1
+    actions:
+    - essaim setblock 355 10 -277 redstone_block
+  entrepot4-1:
+    monster: Rejeton
+    amount: 6
+    follows-group-size: true
+    at: 340 -7 -271
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock 354 10 -277 redstone_block
+  entrepot4-2:
+    monster: Rejeton
+    amount: 6
+    follows-group-size: true
+    at: 357 -7 -257
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock 353 10 -277 redstone_block
+  entrepot5:
+    monster: Chimere
+    amount: 1
+    follows-group-size: false
+    at: 321 -7 -262
+    first-delay: 2
+    delay: 0
+    actions:
+    - essaim setblock 350 10 -277 redstone_block
+  entrepot5-1:
+    monster: Mycoris
+    amount: 4
+    follows-group-size: true
+    at: 359 -7 -273
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock 349 10 -277 redstone_block
+  entrepot5-2:
+    monster: Rejeton
+    amount: 4
+    follows-group-size: true
+    at: 357 -7 -258
+    first-delay: 5
+    delay: 2
+    actions:
+    - essaim setblock 348 10 -277 redstone_block

@@ -1,0 +1,203 @@
+name:
+  fr: Laboratoire
+  en: Laboratory
+icon: SMOOTH_QUARTZ
+rating: 9
+open: true
+key:
+  item: laboratory_key
+  door: 430 140 -416
+rewards:
+  tokens: 26
+  experience: 0
+  pet: fireland.pet.effigie
+places:
+  hall: 431 180 -491
+  entrance:
+    world: world
+    at: -843 65 -35
+signals:
+  reset: 442 170 -482
+  start: 440 170 -482
+  solo: 444 170 -482
+  difficulty:
+  - 434 170 -482
+  - 436 170 -482
+  - 438 170 -482
+waves:
+  labo1:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: 461 140 -426
+    first-delay: 0
+    delay: 1
+    actions:
+    - essaim setblock 455 156 -412 redstone_block
+  labo1-1:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: 441 140 -418
+    first-delay: 0
+    delay: 1
+    actions:
+    - essaim setblock 455 156 -413 redstone_block
+  labo1-2:
+    monster: Blinde
+    amount: 4
+    follows-group-size: true
+    at: 457 144 -398
+    first-delay: 0
+    delay: 1
+    actions:
+    - essaim setblock 455 156 -414 redstone_block
+  labo1-3:
+    monster: Vautour
+    amount: 4
+    follows-group-size: true
+    at: 461 140 -426
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock 455 156 -418 redstone_block
+  labo1-4:
+    monster: Blinde
+    amount: 4
+    follows-group-size: true
+    at: 441 140 -418
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock 455 156 -419 redstone_block
+  labo1-5:
+    monster: Blinde
+    amount: 4
+    follows-group-size: true
+    at: 457 144 -398
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock 455 156 -420 redstone_block
+  labo1-6:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: 461 140 -426
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock 455 156 -424 redstone_block
+  labo1-7:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: 441 140 -418
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock 455 156 -425 redstone_block
+  labo1-8:
+    monster: Blinde
+    amount: 4
+    follows-group-size: true
+    at: 457 144 -398
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock 455 156 -426 redstone_block
+  labo1-9:
+    monster: Malabar
+    amount: 1
+    follows-group-size: true
+    at: 473 140 -407
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock 455 156 -427 redstone_block
+  labo2:
+    monster: Putrifieur
+    amount: 14
+    follows-group-size: true
+    at: 402 140 -427
+    first-delay: 5
+    delay: 5
+  labo2-1:
+    monster: Putrifieur
+    amount: 14
+    follows-group-size: true
+    at: 401 140 -486
+    first-delay: 5
+    delay: 5
+  labo3:
+    monster: Infecte
+    amount: 5
+    follows-group-size: true
+    at: 422 142 -403
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock 400 151 -403 redstone_block
+  labo3-1:
+    monster: Putrifieur
+    amount: 5
+    follows-group-size: true
+    at: 416 142 -403
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock 400 151 -404 redstone_block
+  labo3-2:
+    monster: Infecte
+    amount: 5
+    follows-group-size: true
+    at: 411 142 -403
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock 400 151 -405 redstone_block
+  labo3-3:
+    monster: Infecte
+    amount: 5
+    follows-group-size: true
+    at: 406 142 -403
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock 400 151 -406 redstone_block
+  labo3-4:
+    monster: Exploseur
+    amount: 4
+    follows-group-size: true
+    at: 401 142 -403
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock 400 151 -407 redstone_block
+  labo3-5:
+    monster: Malabar
+    amount: 2
+    follows-group-size: true
+    at: 434 140 -419
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock 400 151 -409 redstone_block
+  labo3-6:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: 434 140 -419
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock 400 151 -410 redstone_block
+  labo3-7:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: 454 144 -398
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock 400 151 -411 redstone_block

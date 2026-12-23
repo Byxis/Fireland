@@ -38,6 +38,7 @@ flowchart TD
         economy["<b>economy</b><br/>[Container: Java]<br/>Money, tokens, bank and boosters"]:::inside
         progression["<b>progression</b><br/>[Container: Java]<br/>Levels, nations, quests and paid ranks"]:::inside
         survival["<b>survival</b><br/>[Container: Java]<br/>Thirst, then the rest of the body"]:::inside
+        nest["<b>nest</b><br/>[Container: Java]<br/>The group expeditions, not linked yet"]:::inside
         common["<b>common</b><br/>[Container: Java]<br/>Helpers shared by the modules"]:::inside
         core["<b>core</b><br/>[Container: Java]<br/>Database, messages, commands, known players"]:::inside
     end
@@ -56,6 +57,7 @@ flowchart TD
     survival -- Uses --> common
     survival -- Uses --> core
     items -- Uses --> core
+    nest -- Uses --> core
     progression -- Uses --> common
     progression -- Uses --> core
     progression -- Uses --> economy

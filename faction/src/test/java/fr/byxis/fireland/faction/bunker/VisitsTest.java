@@ -95,6 +95,7 @@ class VisitsTest
     void theEntryIsRefusedWithItsReason()
     {
         assertEquals(refused(Refusal.NO_FACTION), visits().enter(m_visitor));
+        m_server.endanger(m_leader);
         assertEquals(refused(BunkerRefusal.ALREADY_INSIDE), visits().enter(m_leader));
         m_server.fight(m_member);
         assertEquals(refused(BunkerRefusal.IN_COMBAT), visits().enter(m_member));

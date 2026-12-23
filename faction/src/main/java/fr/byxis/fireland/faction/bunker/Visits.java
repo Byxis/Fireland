@@ -282,6 +282,11 @@ public class Visits
 
     private Optional<MessageKey> refuseEntry(Player _player, Faction _faction)
     {
+        Optional<MessageKey> refusal = refuseSite(_player, _faction);
+        if (refusal.isPresent())
+        {
+            return refusal;
+        }
         if (_faction.level() < m_rules.factionLevel())
         {
             return Optional.of(BunkerRefusal.FACTION_LEVEL_TOO_LOW);
@@ -290,11 +295,7 @@ public class Visits
         {
             return Optional.of(BunkerRefusal.NOT_SAFE);
         }
-        if (m_access.isFighting().test(_player))
-        {
-            return Optional.of(BunkerRefusal.IN_COMBAT);
-        }
-        return refuseSite(_player, _faction);
+        return m_access.isFighting().test(_player) ? Optional.of(BunkerRefusal.IN_COMBAT) : Optional.empty();
     }
 
     private Optional<MessageKey> refuseSite(Player _player, Faction _faction)

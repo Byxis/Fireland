@@ -18,7 +18,7 @@ public interface BunkerBuilder
     boolean has(String _skin, int _level);
 
     /**
-     * Build a bunker over what stands at its place. The default look replaces one that is missing.
+     * Build a bunker over what stands at its place, unless it is already there. The default look replaces one that is missing.
      *
      * @param _bunker the bunker
      * @return where the players arrive, or empty if nothing could be built

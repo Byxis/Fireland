@@ -25,7 +25,7 @@ import org.bukkit.util.BoundingBox;
 
 /**
  * Pastes the schematics of the folder {@code bunker} with WorldEdit. Each file is named after a look and a level, such as
- * {@code tropical3.schem}.
+ * {@code tropical3.schem}. A schematic that already stands at its place is not pasted again, because it stops the server for a moment.
  */
 public class SchematicBuilder implements BunkerBuilder
 {
@@ -99,20 +99,36 @@ public class SchematicBuilder implements BunkerBuilder
             return Optional.empty();
         }
         BunkerPlace place = BunkerPlace.of(_bunker.place());
-        try (ClipboardReader reader = format.getReader(Files.newInputStream(_file));
-                EditSession session = WorldEdit.getInstance().newEditSession(BukkitAdapter.adapt(world)))
+        Location corner = new Location(world, place.x(), 0, place.z());
+        try
         {
-            Clipboard clipboard = reader.read();
-            BlockVector3 corner = BlockVector3.at(place.x(), 0, place.z());
-            _cleaner.accept(world, siteOf(world, clipboard, corner));
-            Operations.complete(new ClipboardHolder(clipboard).createPaste(session).to(corner)
-                    .ignoreAirBlocks(false).build());
-            return Optional.of(new Location(world, place.x(), 0, place.z()));
+            if (!SiteMark.isBuilt(corner, _file))
+            {
+                SiteMark.remove(corner);
+                paste(format, _file, corner, _cleaner);
+                SiteMark.write(corner, _file);
+            }
+            return Optional.of(corner);
         }
         catch (IOException | WorldEditException e)
         {
             m_logger.log(Level.SEVERE, "The schematic " + _file + " cannot be pasted", e);
             return Optional.empty();
+        }
+    }
+
+    private static void paste(ClipboardFormat _format, Path _file, Location _corner,
+            BiConsumer<World, BoundingBox> _cleaner) throws IOException, WorldEditException
+    {
+        World world = _corner.getWorld();
+        try (ClipboardReader reader = _format.getReader(Files.newInputStream(_file));
+                EditSession session = WorldEdit.getInstance().newEditSession(BukkitAdapter.adapt(world)))
+        {
+            Clipboard clipboard = reader.read();
+            BlockVector3 corner = BukkitAdapter.asBlockVector(_corner);
+            _cleaner.accept(world, siteOf(world, clipboard, corner));
+            Operations.complete(new ClipboardHolder(clipboard).createPaste(session).to(corner)
+                    .ignoreAirBlocks(false).build());
         }
     }
 

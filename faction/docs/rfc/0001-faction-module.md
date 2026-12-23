@@ -299,6 +299,7 @@ With the perk, a member can go to an owned zone from the menu: 15 seconds withou
 | The killer was in the same faction less than 7 days ago | The same, whoever left: the killer or the target |
 | The target dies without a killer | The bounty stays |
 | The target is killed by a shot or an explosion of a player | It counts as a kill |
+| The target disconnects during a combat | The last attacker is paid during the 30 seconds of the combat, if they are still connected |
 | The bounty ends | The money is lost |
 | The target does not come back for 14 days | The same |
 | More than 45 bounties | The list has pages |

@@ -45,6 +45,8 @@ import fr.byxis.fireland.economy.EconomyModule;
 import fr.byxis.fireland.economy.EconomyPermission;
 import fr.byxis.fireland.economy.EconomySchema;
 import fr.byxis.fireland.economy.wallet.VaultEconomy;
+import fr.byxis.fireland.hub.HubModule;
+import fr.byxis.fireland.hub.HubPermission;
 import fr.byxis.fireland.items.ItemsModule;
 import fr.byxis.fireland.items.ItemsPermission;
 import fr.byxis.fireland.progression.ProgressionModule;
@@ -53,7 +55,6 @@ import fr.byxis.fireland.progression.ProgressionSchema;
 import fr.byxis.fireland.survival.SurvivalModule;
 import fr.byxis.fireland.survival.SurvivalPermission;
 import fr.byxis.fireland.survival.SurvivalSchema;
-import fr.byxis.fireland.restart.RestartManager;
 import fr.byxis.fireland.statistics.EconomyFactListener;
 import fr.byxis.fireland.statistics.EconomyFactType;
 import fr.byxis.fireland.utilities.InGameUtilities;
@@ -206,10 +207,13 @@ public class Fireland extends JavaPlugin
         progression.start();
         survival = new SurvivalModule(this, database, messages, players, sessions);
         survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1));
+        HubModule hub = new HubModule(this, messages);
+        hub.start();
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         permissions.register(Stream.<PermissionNode[]>of(AnalyticsPermission.values(), EconomyPermission.values(),
-                ItemsPermission.values(), ProgressionPermission.values(), SurvivalPermission.values())
+                HubPermission.values(), ItemsPermission.values(), ProgressionPermission.values(),
+                SurvivalPermission.values())
                 .flatMap(Stream::of).toList());
         CommandCase commandCase = new CommandCase();
         registerCoreListeners(new CommandCaseListener(commandCase));
@@ -220,6 +224,7 @@ public class Fireland extends JavaPlugin
         survival.commands().forEach(commands::register);
         items.commands().forEach(commands::register);
         progression.commands().forEach(commands::register);
+        hub.commands().forEach(commands::register);
     }
 
     private void registerCoreListeners(Listener... _listeners)
@@ -270,8 +275,6 @@ public class Fireland extends JavaPlugin
 
         enableCommand();
         enableEvent();
-
-        restartManager = new RestartManager(this);
 
         // changeItemsStackSize();
 
@@ -606,8 +609,6 @@ public class Fireland extends JavaPlugin
     {
         return playerAddonsEnabler;
     }
-
-    private RestartManager restartManager;
 
     public DiscretionManager getDiscretionManager()
     {

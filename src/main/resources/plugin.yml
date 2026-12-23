@@ -69,6 +69,3 @@ commands:
     permission: fireland.command.notes
   bunker:
     description: permet de rejoindre les bunkers
-  frestart:
-    description: commande pour redemarrer le serveur
-    aliases: [restart, frs, rs]

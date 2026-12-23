@@ -292,6 +292,13 @@ progression:
     no-space: "Make some space in your inventory, the reward stays available."
     unavailable: "This reward is not available for now, try again later."
 
+restart:
+  announced: "<red>The server restarts in <bold><time></bold>. Please get ready!"
+  bar: "<bold>Server restart in <time>"
+  cancelled: "The planned restart is cancelled."
+  not-planned: "No restart is planned."
+  kick: "<red>The server is restarting. Come back in a few minutes!"
+
 thirst:
   thirsty: "<dark_gray>You are thirsty!"
   purified: "Your survival skills let you purify this bottle of water."

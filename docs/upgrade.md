@@ -21,6 +21,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin.level` | `fireland.level.manage` |
 | `fireland.admin`, for `/rank` | `fireland.rank.manage` |
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
+| Operator, for `/frestart` | `fireland.restart.manage` |
 | `fireland.command.facture`, `fireland.command.booster` | Remove them |
 
 `fireland.bank.bonus.1`, `.2` and `.3` keep their names, and so do `fireland.thirst.1`, `.2` and `.3`. The moderators also have `fireland.command.jeton.admin`.
@@ -45,6 +46,11 @@ The commands that give tokens are set on the site of the shop. `jeton add <amoun
 
 In `config/paper-global.yml`, set `player-auto-save.rate` to `0`. Fireland saves the inventories with the world, at the same moment
 as the money. Keep `ticks-per.autosave` in `bukkit.yml`: it is the time between two saves.
+
+## Planned restart
+
+`/frestart` asks the server to restart. For that, `settings.restart-script` of `spigot.yml` must name a script that starts the server.
+Without it, the server only stops, and what hosts it must start it again. The alias `/restart` is now only the command of the server.
 
 ## Pocket money
 

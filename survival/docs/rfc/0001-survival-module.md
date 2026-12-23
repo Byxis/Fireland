@@ -121,12 +121,12 @@ The secret code sent by the weapons disappears: the module listens to the shots 
 | A partial camouflage | Each piece gives half of its value. The full set gives everything |
 | A shot from far away | Both players are in combat, also with an explosion |
 | A hit from a zombie | No combat |
-| Kicked or restarted during a combat | The player does not die |
+| Kicked or restarted during a combat | Decided: the player does not die, whatever the reason of the kick |
 | Kicked during a combat, then back before its end | The combat goes on. A second connection with the same account is a kick, so it is not a way out |
 | An explosion that also hurts who caused it | They are hurt, and it does not count as a fight |
 | An administrator in creative mode hits a player | Only the player is in combat |
 | Connection lost during a combat | The player dies, as today |
-| They leave more than five seconds after the last hit | The last attacker is still their killer, with the rewards, if they are connected |
+| They leave more than five seconds after the last hit | Decided: the last attacker is still their killer for the whole combat. If they are connected, they get the pocket money, the experience and the bounty |
 | A backpack changes hand while it is open | The content follows the number of the backpack |
 | Two backpacks with the same number, for example after a copy in creative mode | The second one gets a new number and is empty |
 | The lamp is not in the hand | It does not use its battery |

@@ -154,7 +154,8 @@ public class FightListener implements Listener
     }
 
     /**
-     * Kill a player who leaves during a combat, for the profit of the last one who hit them. A player who is kicked stays alive, but the combat waits for them.
+     * Kill a player who leaves during a combat, for the profit of the last one who hit them.
+     * A player who is kicked stays alive, but the combat waits for them.
      *
      * @param _event the player who leaves, before their data is saved
      */

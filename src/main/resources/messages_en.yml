@@ -297,3 +297,10 @@ thirst:
   purified: "Your survival skills let you purify this bottle of water."
   purification-ready: "You can purify a bottle of water again."
   changed: "The thirst of <player> is now <amount>."
+
+injury:
+  leg-broken: "You broke your leg! Use a morphine syringe to heal it."
+  not-broken: "There is no broken leg to heal, you keep the morphine."
+  healed: "You healed your leg!"
+  friend-healed: "You healed the leg of <player>!"
+  healed-by-friend: "<player> healed your leg!"

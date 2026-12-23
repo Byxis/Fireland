@@ -3,7 +3,6 @@ package fr.byxis.fireland;
 //import com.sk89q.worldguard.bukkit.WorldGuardPlugin;
 
 import static fr.byxis.fireland.Save.saveAll;
-import static fr.byxis.player.items.morphine.FallDamage.hasLegsBroken;
 import static fr.byxis.player.packet.PacketFunctions.sendWorldBorderWarningDistancePacket;
 
 import com.comphenix.protocol.ProtocolLibrary;
@@ -23,6 +22,7 @@ import fr.byxis.faction.zone.ZoneManager;
 import fr.byxis.fireland.analytics.AnalyticsModule;
 import fr.byxis.fireland.analytics.AnalyticsPermission;
 import fr.byxis.fireland.analytics.AnalyticsSchema;
+import fr.byxis.fireland.analytics.fact.FactType;
 import fr.byxis.fireland.core.command.CommandCase;
 import fr.byxis.fireland.core.command.CommandCaseListener;
 import fr.byxis.fireland.core.command.CommandRegistrar;
@@ -56,6 +56,8 @@ import fr.byxis.fireland.survival.SurvivalSchema;
 import fr.byxis.fireland.restart.RestartManager;
 import fr.byxis.fireland.statistics.EconomyFactListener;
 import fr.byxis.fireland.statistics.EconomyFactType;
+import fr.byxis.fireland.statistics.InjuryFactListener;
+import fr.byxis.fireland.statistics.InjuryFactType;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.fireland.utilities.WorldUtilities;
@@ -65,7 +67,6 @@ import fr.byxis.player.discretion.*;
 import fr.byxis.player.intendant.IntendantCommand;
 import fr.byxis.player.intendant.Manager;
 import fr.byxis.player.items.infection.Mask;
-import fr.byxis.player.items.morphine.FallDamage;
 import fr.byxis.player.shop.ShopCommandManager;
 import fr.byxis.player.shop.ShopEventManager;
 import fr.byxis.player.workshop.WorkshopManager;
@@ -78,8 +79,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.fusesource.jansi.Ansi;
@@ -149,7 +148,6 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new PreventCrafting(), this);
         getServer().getPluginManager().registerEvents(new VillagerInteraction(), this);
         getServer().getPluginManager().registerEvents(new PlayerRespawn(), this);
-        getServer().getPluginManager().registerEvents(new FallDamage(this), this);
         getServer().getPluginManager().registerEvents(new ZombieDetectionListener(discretionManager), this);
         getServer().getPluginManager().registerEvents(new DiscretionEventListener(this, discretionManager), this);
         getServer().getPluginManager().registerEvents(new AmbientSound(this), this);
@@ -199,13 +197,14 @@ public class Fireland extends JavaPlugin
         analytics.start();
         economy = new EconomyModule(this, database, messages, players, sessions, vaultEconomy);
         economy.start(getDataPath().resolve("jetonsdb.yml"), getDataPath().resolveSibling(ESSENTIALS_PLAYERS));
-        registerCoreListeners(new EconomyFactListener(analytics.facts()));
+        registerCoreListeners(new EconomyFactListener(analytics.facts()), new InjuryFactListener(analytics.facts()));
         progression = new ProgressionModule(this, database, messages, players, sessions, economy, items.catalog(),
                 PermissionUtilities::addPermission,
                 player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().isInfected(player));
         progression.start();
-        survival = new SurvivalModule(this, database, messages, players, sessions);
-        survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1));
+        survival = new SurvivalModule(this, database, messages, players, sessions, items.catalog());
+        survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1),
+                player -> "essaim".equals(player.getWorld().getName()));
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         permissions.register(Stream.<PermissionNode[]>of(AnalyticsPermission.values(), EconomyPermission.values(),
@@ -215,7 +214,8 @@ public class Fireland extends JavaPlugin
         registerCoreListeners(new CommandCaseListener(commandCase));
         CommandRegistrar commands = new CommandRegistrar(this, commandCase);
         commands.register(new DiscordCommand(messages));
-        commands.register(analytics.command(EconomyFactType.values()));
+        commands.register(analytics.command(Stream.<FactType[]>of(EconomyFactType.values(), InjuryFactType.values())
+                .flatMap(Stream::of).toArray(FactType[]::new)));
         economy.commands().forEach(commands::register);
         survival.commands().forEach(commands::register);
         items.commands().forEach(commands::register);
@@ -293,13 +293,6 @@ public class Fireland extends JavaPlugin
                 {
                     if (p.getGameMode().equals(GameMode.SURVIVAL) || p.getGameMode().equals(GameMode.ADVENTURE))
                     {
-
-                        if (hasLegsBroken(p))
-                        {
-                            p.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 30, 3, false, false));
-                            p.damage(0.00001f);
-                        }
-
                         Mask.addEffects(p);
                     }
 

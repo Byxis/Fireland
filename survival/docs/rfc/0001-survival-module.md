@@ -72,7 +72,8 @@ chance is therefore 33 % × 20 %, about 7 %.
 
 ### Configuration files
 
-`infections.yml` (duration, damage, effects, sources, zombie at death), `thirst.yml`, `stealth.yml` and `armor.yml`.
+`infections.yml` (duration, damage, effects, sources, zombie at death), `thirst.yml`, `injuries.yml`, `stealth.yml` and
+`armor.yml`.
 
 ### Tables
 
@@ -101,6 +102,17 @@ The rule "no fight before level 10" needs the level, and this module does not kn
 
 The secret code sent by the weapons disappears: the module listens to the shots of WeaponMechanics.
 
+### Decided with the code of the broken legs
+
+Choices that this document left open. Each one is easy to change.
+
+- **Pain:** the screen still shakes every second, but without the tiny damage of the old code. That damage made the player hard to
+  hit for half a second each time.
+- **Deadly fall:** it does not break the leg, so the player does not read about a leg before they die.
+- **Injured healer:** the same rule as for the infection. They come first, unless they sneak.
+- **Useless morphine:** it is kept, and a message says why.
+- **Statistics:** each broken leg is recorded with its place.
+
 ## Edge cases
 
 | Case | What happens |
@@ -113,6 +125,9 @@ The secret code sent by the weapons disappears: the module listens to the shots 
 | The normal syringe on a friend with the Mycélienne | Refused, the same rule as on oneself |
 | An infected healer | Allowed to heal a friend, see the open questions |
 | An infected player dies from a fall | The message says the fall |
+| A fall on wheat | Half of the damage, where the farmland is protected. Elsewhere, the fall destroys the wheat first |
+| A fall in a nest | The vanilla damage, and no broken leg |
+| A player leaves with a broken leg | It is still broken when they come back |
 | A click with an item in each hand | Counts once, for the main hand |
 | A mask put on with a full inventory, or from the left hand | The two items are exchanged |
 | An empty bottle with a full inventory | It falls on the ground |
@@ -133,6 +148,7 @@ Written before the code:
 
 - **Infection:** each chance at its exact limit with chosen dice, each remedy on each infection, and the minute of the return.
 - **Thirst:** each way of moving, and the limits at 30 and at 0.
+- **Injuries:** the chance at its exact limit, the soft landings, the nest, and who the morphine heals.
 - **Stealth:** each line of the score, alone and together, and the partial camouflage.
 - **Combat:** each reason for leaving, each kind of damage, and two members of the same faction.
 - **Backpacks:** on a real MariaDB, with an open bag that changes hand.

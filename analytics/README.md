@@ -21,6 +21,7 @@ and the health of the server. This module only uses `core`: the item catalog is 
 | `WEAPON_DAMAGE` | The weapon | Damage in the last five minutes |
 | `PRESENCE` | | One each minute, for a player in survival or adventure mode |
 | `FIRST_JOIN` | | |
+| `LEG_BROKEN` | | |
 | `SESSION` | The language of the game, such as `fr-FR` | Minutes connected |
 | `SERVER_PLAYERS`, `SERVER_TPS` | | Players connected and ticks per second, every five minutes, for the player `00000000-0000-0000-0000-000000000000` |
 

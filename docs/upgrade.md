@@ -79,10 +79,15 @@ booster that is still active is not copied.
 3. **Places of the quests:** the "Radio tower" and "Wandering" quests of `quests.yml` use the places of the old map. Change them
    before the opening.
 
+## Broken legs
+
+1. **Injured players:** they start with healthy legs. The part `legs` of `playerdb.yml` is no longer read and can be removed.
+2. **Values:** they are in `injuries.yml`, created at the first start.
+
 ## Items
 
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the
-   "Thirst" effect: without it, a thirsty player sees the vanilla "Unluck" effect.
+   "Thirst" and "Broken leg" effects: without it, the players see the vanilla "Unluck" and "Oozing" effects.
 2. **PhatLoots:** convert the items made before version 6, such as the plans. The game does not recognize them otherwise.
    1. Copy the folder `plugins/PhatLoots/LootTables`, because the command writes the files.
    2. Wait one minute after the start, then run `/items convert-loots` with the permission `fireland.item.convert`.

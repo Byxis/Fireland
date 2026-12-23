@@ -1,9 +1,9 @@
 # survival
 
 What keeps a player alive or kills them: infection, thirst, broken legs, discretion, combat and equipment. This module uses
-`core` and `common`.
+`core`, `common` and `items`.
 
-The parts move here one pull request at a time. The thirst is done. The rest is still in `src`, in the packages
+The parts move here one pull request at a time. The thirst and the broken legs are done. The rest is still in `src`, in the packages
 `player.items` and `player.discretion`.
 
 - Design: [RFC 0001, the survival module](docs/rfc/0001-survival-module.md)
@@ -38,11 +38,25 @@ Every value is in `thirst.yml`. The thirst is saved with the world, in `survival
 While a player cannot sprint, their hunger bar shows three drumsticks at most. Their real hunger does not change: this is how
 the game of the player is told to refuse the sprint, see [ADR 0002](docs/adr/0002-states-shown-as-vanilla-effects.md).
 
+## Broken legs
+
+A fall hurts 25 % more than in the vanilla game, and half of that on leaves or on wheat. Each point of damage gives 10 % of
+chances to break a leg, so ten points always break it. The armor lowers the damage, not this chance. A fall in a nest stays the
+vanilla one and breaks nothing.
+
+A broken leg slows the player a lot, shakes their screen every second and shows the "Broken leg" effect. It stays until a
+morphine syringe or a death. It is saved with the world, in `survival_players`.
+
+A right click with the morphine heals oneself, or the friend that is aimed at. A healer with a broken leg comes first, unless they
+sneak. The morphine is kept when there is nothing to heal.
+
+Every value is in `injuries.yml`. The module does not know the nests: the plugin tells it who is in one.
+
 ## States of the body
 
-The thirst is shown as an effect of the player, with its own name and icon from the
-[resource pack](../resource-pack/README.md). The infection and the broken leg have their effect ready in `BodyEffect`, and get
-their name and icon when they move here.
+The thirst and the broken leg are shown as effects of the player, with their own name and icon from the
+[resource pack](../resource-pack/README.md). The infection has its effect ready in `BodyEffect`, and gets its name and icon when it
+moves here.
 
 | State | Vanilla effect used | What the module stops |
 |---|---|---|
@@ -54,4 +68,7 @@ their name and icon when they move here.
 
 ```java
 boolean isThirsty = survival.isThirsty(player.getUniqueId());
+boolean isLegBroken = survival.injuries().isLegBroken(player.getUniqueId());
 ```
+
+`LegBrokenEvent` tells who breaks a leg.

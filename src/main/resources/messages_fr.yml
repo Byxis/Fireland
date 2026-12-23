@@ -297,3 +297,10 @@ thirst:
   purified: "Votre expérience de la survie vous a permis de purifier cette bouteille d'eau."
   purification-ready: "Vous pouvez de nouveau purifier une bouteille d'eau."
   changed: "La soif de <player> est maintenant de <amount>."
+
+injury:
+  leg-broken: "Vous vous êtes cassé la jambe ! Utilisez une seringue de morphine pour vous soigner."
+  not-broken: "Aucune jambe cassée à soigner, vous gardez la morphine."
+  healed: "Vous avez soigné votre jambe !"
+  friend-healed: "Vous avez soigné la jambe de <player> !"
+  healed-by-friend: "<player> a soigné votre jambe !"

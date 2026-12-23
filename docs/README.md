@@ -25,4 +25,5 @@ libraries are checked. The [upgrade](upgrade.md) page lists what to do on the se
 - [common](../common/README.md)
 - [economy](../economy/README.md)
 - [items](../items/README.md)
+- [progression](../progression/README.md)
 - [survival](../survival/README.md)

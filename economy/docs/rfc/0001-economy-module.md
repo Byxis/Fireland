@@ -51,8 +51,8 @@ memory, which never decides a payment. See [ADR 0001](../adr/0001-tokens-are-pai
 
 ### Bank
 
-The money and the level of the bank are a session of `core`. The items are loaded when the bank opens and saved as soon as it
-closes, without waiting for the five minutes.
+The money and the level of the bank are a session of `core`. The items are loaded when the bank opens and saved
+with the world, at the same moment as the inventory of the player.
 
 The buttons are never in the same inventory as the items. An arrow or a glass pane can therefore be stored like any other item.
 

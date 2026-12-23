@@ -40,8 +40,8 @@ import org.bukkit.plugin.Plugin;
 
 /**
  * What touches every module, or belongs to none of them. This is the only class that the plugin has to know: it creates
- * the others. For now it holds the windows of
- * the first connection, the choice of the language, the mentions of the chat, the planned restart and the commands of the staff. The other parts of the RFC follow, one at a time.
+ * the others. For now it holds the windows of the first connection, the choice of the language, the mentions of the chat,
+ * the planned restart and the commands of the staff. The other parts of the RFC follow, one at a time.
  */
 public class HubModule
 {

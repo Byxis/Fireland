@@ -6,6 +6,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 
 /**
@@ -29,6 +30,17 @@ public class BunkerChest implements InventoryHolder
         this.m_inventory = Bukkit.createInventory(this, SIZE,
                 Component.translatable("container.chest").append(Component.text(" " + _number)));
         _items.forEach((slot, item) -> m_inventory.setItem(slot, ItemStack.deserializeBytes(item)));
+    }
+
+    /**
+     * Tell whether a player looks at a chest of a bunker, where the backpacks are allowed.
+     *
+     * @param _view what the player has open
+     * @return true for a chest of a bunker
+     */
+    public static boolean isOpenIn(InventoryView _view)
+    {
+        return _view.getTopInventory().getHolder() instanceof BunkerChest;
     }
 
     /**

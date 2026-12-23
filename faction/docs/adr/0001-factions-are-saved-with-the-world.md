@@ -16,7 +16,7 @@ upgrade is kept, and the member gets the 15,000 $ back.
 ## Decision
 
 Everything a faction owns is in memory and saved with the world, through `SavedWithWorld`: members, treasury, level, perks, bunker,
-chests, zones and bounties. When a member leaves the server, their faction is saved at the same moment as their inventory.
+chests, zones and bounties. When a member leaves the server, everything is saved at the same moment as their inventory.
 
 The upgrade of a bunker also waits for the world, with its tokens. The invoice is `PENDING` until the save, and a crash cancels it
 and gives the tokens back. The economy module already has these states for the
@@ -31,7 +31,8 @@ and gives the tokens back. The economy module already has these states for the
 ## Consequences
 
 - After a crash, the members and their faction go back to the same moment, at most five minutes before.
-- `economy` must first accept a payment that waits for the world. The crafts need the same thing.
-- The guide of the contributors lists the bunker among the tokens written at once. The pull request of the bunkers removes it from this list.
+- `economy` accepts a payment that waits for the world, see
+  [its ADR 0005](../../../economy/docs/adr/0005-a-payment-can-wait-for-the-world.md).
+- The money of the treasury and the new level of the bunker change in the same tick, after the tokens. No save can fall between them.
 - One limit stays, the same as with a chest of the world: if a member leaves, their faction is saved with the recent deposits of the
   others, who are not saved yet. A crash in the next minutes gives these deposits twice.

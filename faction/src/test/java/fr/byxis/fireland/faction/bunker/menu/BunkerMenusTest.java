@@ -2,7 +2,6 @@ package fr.byxis.fireland.faction.bunker.menu;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.faction.bunker.BunkerServer;

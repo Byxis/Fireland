@@ -35,14 +35,13 @@ The number of classes is in brackets. "Not in its RFC" means that the rule has a
 | `fireland.restart` (3) | `hub` | |
 | `fireland.statistics` (2) | `hub` | Listeners that turn the events of the modules into facts |
 | `command.DiscordCommand`, `PluginMessage`, `NightVision` (3) | `hub` | |
-| `command.Stack` (1) | `hub` | Kept, instead of the one of WorldGuard |
-| `command.Rename`, `SpeedFly` (2) | Deleted, or `hub` | See the open questions |
+| `command.Rename`, `SpeedFly`, `Stack` (3) | `hub` | Kept. `/stack` stays the one of Fireland, not of WorldGuard |
 | `command.FirelandCommand`, `fireland.Save` (2) | Deleted | Each module saves with the world. `/fireland reload` only reloads the essaims and the bounties |
 | `event.WorldGuardEvent`, `DoorPass`, `Join`, `Menu`, `Stairs`, `AmbientSound` (6) | `world` | |
 | `event.InteractionManager`, `PreventCrafting`, `WorldGeneration`, `EntitySpawn`, `SilverfishSilent`, `CobwebDamage` (6) | `world` | |
 | `player.PlayerRespawn`, `player.items.notes` (3 in all) | `world` | |
 | `event.PlayerManager` | Split | Item frames and iron doors: `world`. Health of a player on a right click: `survival`, not in its RFC. Return from the essaim world: `nest` |
-| `event.VillagerInteraction`, `UtilitaryMerchantHandler` (2) | Deleted | See the open questions |
+| `event.VillagerInteraction`, `UtilitaryMerchantHandler` (2) | Deleted | Replaced by the NPCs of CommandNPC |
 | `event.TimeAlive` (1) | Deleted | Writes a play time that nothing reads. The statistics record the sessions |
 | `event.SaveEvent` (1) | Deleted | Saves the chests of the bunkers. `faction` saves them with the world |
 | `fireland.ConfigManager`, `HashMapManager`, `db` (4 in all) | Deleted | With the last class that uses them |
@@ -58,7 +57,7 @@ The files follow their code: `items.yml` goes to `items`, `essaim.yml` to `nest`
 `playerdb.yml`, `playerEnderchest.yml`, `jetonsdb.yml`, `notes.yml` and `factiondb.yml` are deleted from the sources. The last one is the
 configuration of a punishment plugin, copied there by mistake. `config.yml`, `plugin.yml` and the two files of messages stay.
 
-`hub` is a new module, the English name already chosen for the intendant. See the open questions. It needs its own short RFC, which also covers the windows of
+`hub` is a new module, the English name already chosen for the intendant. It may use all the other modules. It needs its own short RFC, which also covers the windows of
 the first connection (language, rules, age).
 
 ## Borders
@@ -126,7 +125,7 @@ This is true wherever the player dies, also in an essaim. Each safe zone has an 
 written in the code today disappear.
 
 The first join sends the player to the world of the tutorial with a compass, as today. The tutorial is only a place where the player is
-teleported. A real tutorial will be designed later, in its own RFC. See the open questions for how the player leaves it.
+teleported. A real tutorial will be designed later, in its own RFC. See the open questions for where the player goes next.
 
 ### Pass doors
 
@@ -327,20 +326,18 @@ The order of the pull requests, once the RFC is accepted. `faction`, `nest`, `su
 
 ## Decisions of the review
 
+- **`hub`:** a new module for the main menu, the scoreboard, the chat, the restart, the first connection and the commands of the staff. It
+  may use all the others, and only `Fireland` stays in `src`. This replaces the earlier choice of one package for each in `src`.
 - **Tutorial:** it stays as it is for now. A real one comes later, in its own RFC.
-- **`/stack`:** the command of Fireland stays, in `hub`. WorldGuard has a command with the same name, so the test server must show that
-  `/stack` runs the one of Fireland.
+- **Villagers:** the ones recognized by their name, such as "Banquier" or "Héliport", and the merchant that makes every villager invisible
+  are deleted. The server already uses the NPCs of CommandNPC for the shops, the bank and the heliport.
+- **`/stack`, `/rename` and `/speedfly`:** they stay, in `hub`. WorldGuard has a `/stack` too, so the test server must show that the
+  command runs the one of Fireland.
 - **Notes:** they have a French and an English text. The French one is shown when the English one is missing.
 
 ## Open questions
 
-1. **Where do the main menu, the scoreboard, the chat, the restart and the first connection go?** Some need every module, so they
-   cannot be in `world`. Proposed: a new module, `hub`, that may use all the others. Only `Fireland` stays in `src`. The other choice,
-   accepted before, is one package for each in `src`.
-2. **How does a new player leave the tutorial, and where do they arrive?** The code only sends them there. The exit is not in it, so it is
-   made on the map or by another plugin. Proposed: they arrive in a safe zone drawn at random, except those of a nation.
-3. **The villagers recognized by their name**, such as "Banquier" or "Héliport", and the merchant that makes every villager invisible.
-   The server already uses the NPCs of CommandNPC for the shops, the bank and the heliport. Proposed: delete both.
-4. **`/rename` and `/speedfly`.** Proposed: delete them if the staff does not use them. If they stay, they go to `hub`.
-5. **The new map.** The positions of the bases, the safe zones and the heliport, and the nation of each safe zone, will be needed before the
+1. **Where does a new player arrive after the tutorial?** The player is teleported out of it, but not by the code of Fireland. What does it
+   has to be found on the server. Proposed: they arrive in a safe zone drawn at random, except those of a nation.
+2. **The new map.** The positions of the bases, the safe zones and the heliport, and the nation of each safe zone, will be needed before the
    opening. They are only values in the files, so the code does not wait for them.

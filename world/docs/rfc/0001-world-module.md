@@ -35,7 +35,8 @@ The number of classes is in brackets. "Not in its RFC" means that the rule has a
 | `fireland.restart` (3) | `hub` | |
 | `fireland.statistics` (2) | `hub` | Listeners that turn the events of the modules into facts |
 | `command.DiscordCommand`, `PluginMessage`, `NightVision` (3) | `hub` | |
-| `command.Rename`, `SpeedFly`, `Stack` (3) | Deleted, or `hub` | See the open questions |
+| `command.Stack` (1) | `hub` | Kept, instead of the one of WorldGuard |
+| `command.Rename`, `SpeedFly` (2) | Deleted, or `hub` | See the open questions |
 | `command.FirelandCommand`, `fireland.Save` (2) | Deleted | Each module saves with the world. `/fireland reload` only reloads the essaims and the bounties |
 | `event.WorldGuardEvent`, `DoorPass`, `Join`, `Menu`, `Stairs`, `AmbientSound` (6) | `world` | |
 | `event.InteractionManager`, `PreventCrafting`, `WorldGeneration`, `EntitySpawn`, `SilverfishSilent`, `CobwebDamage` (6) | `world` | |
@@ -124,7 +125,8 @@ The permission of the auctions is given by Paper for the time of the visit, and 
 This is true wherever the player dies, also in an essaim. Each safe zone has an arrival point in `safe-zones.yml`. The four positions
 written in the code today disappear.
 
-The first join sends the player to the world of the tutorial with a compass, as today. See the open questions for what follows.
+The first join sends the player to the world of the tutorial with a compass, as today. The tutorial is only a place where the player is
+teleported. A real tutorial will be designed later, in its own RFC. See the open questions for how the player leaves it.
 
 ### Pass doors
 
@@ -323,17 +325,22 @@ The order of the pull requests, once the RFC is accepted. `faction`, `nest`, `su
 3. The doors and the heliport, after the combat and the infection of `survival`.
 4. The deletion of what the table above gives to nobody, after the last module.
 
+## Decisions of the review
+
+- **Tutorial:** it stays as it is for now. A real one comes later, in its own RFC.
+- **`/stack`:** the command of Fireland stays, in `hub`. WorldGuard has a command with the same name, so the test server must show that
+  `/stack` runs the one of Fireland.
+- **Notes:** they have a French and an English text. The French one is shown when the English one is missing.
+
 ## Open questions
 
 1. **Where do the main menu, the scoreboard, the chat, the restart and the first connection go?** Some need every module, so they
    cannot be in `world`. Proposed: a new module, `hub`, that may use all the others. Only `Fireland` stays in `src`. The other choice,
    accepted before, is one package for each in `src`.
-2. **After the tutorial, where does a new player arrive?** Proposed: the tutorial stays, then a safe zone drawn at random, except those of
-   a nation. How a player leaves the tutorial today is not in the code, so it has to be explained.
+2. **How does a new player leave the tutorial, and where do they arrive?** The code only sends them there. The exit is not in it, so it is
+   made on the map or by another plugin. Proposed: they arrive in a safe zone drawn at random, except those of a nation.
 3. **The villagers recognized by their name**, such as "Banquier" or "Héliport", and the merchant that makes every villager invisible.
    The server already uses the NPCs of CommandNPC for the shops, the bank and the heliport. Proposed: delete both.
-4. **`/stack`, `/rename` and `/speedfly`.** [WorldGuard](https://worldguard.enginehub.org/en/latest/permissions/) already has `/stack`.
-   Proposed: delete it, and also the other two if the staff does not use them. If they stay, they go to `hub`.
-5. **The notes in two languages.** Proposed: yes, with the French text shown when the English one is missing.
-6. **The new map.** The positions of the bases, the safe zones and the heliport, and the nation of each safe zone, will be needed before the
+4. **`/rename` and `/speedfly`.** Proposed: delete them if the staff does not use them. If they stay, they go to `hub`.
+5. **The new map.** The positions of the bases, the safe zones and the heliport, and the nation of each safe zone, will be needed before the
    opening. They are only values in the files, so the code does not wait for them.

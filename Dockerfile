@@ -10,6 +10,7 @@ COPY core ./core
 COPY economy ./economy
 COPY survival ./survival
 COPY items ./items
+COPY nest ./nest
 COPY progression ./progression
 COPY src ./src
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon assemble

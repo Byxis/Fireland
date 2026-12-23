@@ -38,7 +38,7 @@ record CapturePoints(Optional<Integer> faction, int seconds)
     static Optional<Integer> leaderOf(Map<Integer, Integer> _players)
     {
         int most = _players.values().stream().mapToInt(Integer::intValue).max().orElse(0);
-        List<Integer> first = _players.entrySet().stream().filter(faction -> faction.getValue() == most)
+        List<Integer> first = _players.entrySet().stream().filter(entry -> entry.getValue() == most)
                 .map(Map.Entry::getKey).toList();
         return first.size() == 1 ? Optional.of(first.getFirst()) : Optional.empty();
     }

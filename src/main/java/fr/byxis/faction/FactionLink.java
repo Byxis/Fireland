@@ -10,7 +10,6 @@ import fr.byxis.fireland.faction.event.FactionDisbandedEvent;
 import fr.byxis.fireland.faction.event.MemberLeftEvent;
 import fr.byxis.fireland.faction.menu.FactionMenu;
 import fr.byxis.fireland.utilities.InventoryUtilities;
-import fr.byxis.player.intendant.menu.MenuZone;
 import java.util.List;
 import java.util.Optional;
 import org.bukkit.Bukkit;
@@ -22,14 +21,12 @@ import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Links the bunkers and the zones that are not moved yet, which know a faction by its name, to the factions. It goes away with
- * them.
+ * Links the bunkers, which are not moved yet and know a faction by its name, to the factions. It goes away with them.
  */
 public class FactionLink implements Listener
 {
     private static final int BUNKER_LEVEL = 5;
     private static final int BUNKER_SLOT = 22;
-    private static final int ZONES_SLOT = 32;
     private static final String NO_COLOR = ChatColor.GRAY.toString();
 
     private final Fireland m_main;
@@ -37,7 +34,7 @@ public class FactionLink implements Listener
     /**
      * Create the link.
      *
-     * @param _main the plugin, with its bunkers and its zones
+     * @param _main the plugin, with its bunkers
      */
     public FactionLink(Fireland _main)
     {
@@ -45,13 +42,13 @@ public class FactionLink implements Listener
     }
 
     /**
-     * Create the tables of the bunkers and of the zones.
+     * Create the tables of the bunkers, and remove the ones of the old zones.
      *
      * @param _runner the runner of the database scripts
      */
     public static void migrate(MigrationRunner _runner)
     {
-        _runner.migrate("legacy", List.of("001_create_bunkers_and_zones.sql"));
+        _runner.migrate("legacy", List.of("001_create_bunkers_and_zones.sql", "002_drop_zones.sql"));
     }
 
     /**
@@ -93,16 +90,13 @@ public class FactionLink implements Listener
     }
 
     /**
-     * Add the bunker and the zones to the menu of the factions.
+     * Add the bunker to the menu of the factions.
      *
      * @param _menu the menu
      */
     public void addButtons(FactionMenu _menu)
     {
         _menu.addButton(BUNKER_SLOT, (player, faction) -> bunkerButton(faction));
-        _menu.addButton(ZONES_SLOT, (player, faction) -> new MenuButton(InventoryUtilities.setItemMetaLore(
-                Material.GRASS_BLOCK, "§aZones", (short) 0, List.of("§8Consulter vos zones et vous y téléporter.")),
-                click -> MenuZone.openZone(m_main, click.player())));
     }
 
     private MenuButton bunkerButton(Faction _faction)
@@ -141,7 +135,7 @@ public class FactionLink implements Listener
     }
 
     /**
-     * Remove the bunker and free the zones of a faction that no longer exists.
+     * Remove the bunker of a faction that no longer exists.
      *
      * @param _event the end of the faction
      */
@@ -153,7 +147,6 @@ public class FactionLink implements Listener
         {
             m_main.getBunkerManager().destroyBunker(faction.name());
         }
-        m_main.getZoneManager().getData().release(faction.name());
     }
 
     /**
@@ -169,7 +162,6 @@ public class FactionLink implements Listener
         if (!before.equals(after))
         {
             m_main.getBunkerManager().renameBunker(before, after);
-            m_main.getZoneManager().getData().rename(before, after);
         }
     }
 }

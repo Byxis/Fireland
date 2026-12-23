@@ -1,6 +1,7 @@
 package fr.byxis.fireland.faction;
 
 import fr.byxis.fireland.common.command.CommandSupport;
+import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.common.task.DatabaseWorker;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.event.EventPublisher;
@@ -36,6 +37,7 @@ public class FactionModule
     private final Factions m_factions;
     private final Treasury m_treasury;
     private final FactionTexts m_texts;
+    private final CommandSupport m_support;
     private final FactionMenu m_menu;
     private final List<CommandProvider> m_commands;
 
@@ -65,7 +67,8 @@ public class FactionModule
         FactionActions actions = new FactionActions(m_factions, memberships, m_treasury, rules, m_texts,
                 new ConfirmationDialog(_messages));
         this.m_menu = new FactionMenu(m_factions, rules, actions, m_texts);
-        this.m_commands = List.of(new FactionCommand(new CommandSupport(_messages, _players), m_factions, memberships,
+        this.m_support = new CommandSupport(_messages, _players);
+        this.m_commands = List.of(new FactionCommand(m_support, m_factions, memberships,
                 rules, actions, m_menu, m_texts));
     }
 
@@ -125,6 +128,36 @@ public class FactionModule
     public FactionMenu menu()
     {
         return m_menu;
+    }
+
+    /**
+     * Get the texts that the parts of the module share.
+     *
+     * @return the texts
+     */
+    public FactionTexts texts()
+    {
+        return m_texts;
+    }
+
+    /**
+     * Get what the commands of the parts of the module share.
+     *
+     * @return the support
+     */
+    public CommandSupport support()
+    {
+        return m_support;
+    }
+
+    /**
+     * Get what runs the tasks of the database, so everything is saved in the order of the changes.
+     *
+     * @return the runner
+     */
+    public Background background()
+    {
+        return m_worker.background();
     }
 
     /**

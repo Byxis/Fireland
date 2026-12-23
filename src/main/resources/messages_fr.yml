@@ -433,3 +433,48 @@ travel:
   cancelled: "Vous avez bougé, le départ est annulé."
   already-started: "Vous attendez déjà un départ."
   failed: "Le départ a échoué. Réessayez."
+
+zone:
+  enter:
+    free: "<gray>Vous entrez dans la zone <white><zone></white>."
+    owned: "<gray>Vous entrez dans la zone <white><zone></white>, contrôlée par <faction>."
+  leave: "<gray>Vous quittez la zone <white><zone></white>."
+  level:
+    too-low: "Il faut être niveau <level> pour capturer une zone."
+  bar:
+    available: "<zone> : zone à capturer"
+    points: "<zone> : <faction> <points> %"
+  attacked: "La faction <faction> capture la zone <zone> ! Allez vite l'en empêcher !"
+  losing: "La zone se décapture !"
+  captured: "La faction <faction> a capturé la zone <zone> !"
+  gain:
+    received: "La zone <zone> rapporte <gold><money> $</gold> à votre faction."
+    lost: "Le trésor est plein, <gold><money> $</gold> de la zone sont perdus."
+  released: "Votre faction a gardé la zone <zone> jusqu'au bout. Chaque participant à la capture reçoit <light_purple><tokens> jetons</light_purple>. La zone est de nouveau libre."
+  menu:
+    button: "<green>Zones"
+    about: "<gray>Consulter les zones et s'y téléporter."
+    title: "Zones"
+    name: "<green><zone>"
+    free: "<gray>Zone libre"
+    owner: "<gray>Contrôlée par <faction>"
+    contestable: "<gray>Contestable à partir du <white><date>"
+    end: "<gray>Libre à nouveau le <white><date>"
+    daily: "<gray>Rapporte <gold><money> $</gold> par jour."
+    held: "<gray>Temps total pour votre faction : <white><days> j <hours> h <minutes> min"
+    travel: "<gold>Cliquez pour vous y téléporter (<price> $)."
+  travel:
+    not-owned: "Votre faction ne contrôle pas cette zone."
+    no-arrival: "Le lieu d'arrivée de cette zone n'est pas encore choisi. Prévenez le staff."
+    busy: "Vous ne pouvez pas partir en combat ou infecté."
+    cooldown: "Vous pourrez vous téléporter à une zone dans <minutes> min."
+  staff:
+    created: "La zone <zone> est créée là où vous êtes. Choisissez l'arrivée de sa téléportation avec /zone set <zone> teleport."
+    deleted: "La zone <zone> est supprimée."
+    changed: "Zone <zone> : <value> vaut maintenant <number>."
+    arrival: "La téléportation à la zone <zone> arrive maintenant ici."
+    exists: "La zone <zone> existe déjà."
+    unknown: "La zone <zone> n'existe pas."
+    name-invalid: "Le nom d'une zone n'a que des minuscules, des chiffres et des tirets, 32 au maximum."
+    unknown-value: "La valeur <value> n'existe pas."
+    too-small: "La valeur <value> est au minimum de <minimum>."

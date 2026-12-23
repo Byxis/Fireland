@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 class Capture
 {
     private final Map<Integer, Participation> m_participations = new HashMap<>();
+    private Optional<Integer> m_owner;
     private CapturePoints m_points;
     private Optional<Integer> m_attacker = Optional.empty();
 
@@ -25,6 +26,7 @@ class Capture
      */
     Capture(Optional<Integer> _owner, int _total)
     {
+        this.m_owner = _owner;
         this.m_points = CapturePoints.start(_owner, _total);
     }
 
@@ -46,6 +48,7 @@ class Capture
      */
     void restart(Optional<Integer> _owner, int _total)
     {
+        m_owner = _owner;
         m_points = CapturePoints.start(_owner, _total);
         m_attacker = Optional.empty();
         m_participations.clear();
@@ -53,6 +56,7 @@ class Capture
 
     /**
      * Count one second. When the capture is closed, only the last attacker can go on, as long as it has players in the circle.
+     * Another owner makes everything start again.
      *
      * @param _inside the players of each faction in the circle, without the absent factions
      * @param _near   the players of each faction around the zone, with the ones in the circle
@@ -63,7 +67,11 @@ class Capture
     void advance(Map<Integer, Set<UUID>> _inside, Map<Integer, Set<UUID>> _near, boolean _isOpen,
             Optional<Integer> _owner, int _total)
     {
-        if (!_isOpen && m_attacker.filter(_inside::containsKey).isEmpty())
+        if (!_owner.equals(m_owner))
+        {
+            restart(_owner, _total);
+        }
+        if (!_isOpen && !isAttacked(_inside))
         {
             restart(_owner, _total);
             return;
@@ -92,6 +100,11 @@ class Capture
     Set<UUID> participants(int _faction)
     {
         return Optional.ofNullable(m_participations.get(_faction)).map(Participation::participants).orElse(Set.of());
+    }
+
+    private boolean isAttacked(Map<Integer, Set<UUID>> _inside)
+    {
+        return m_attacker.filter(_inside::containsKey).isPresent();
     }
 
     private void countParticipants(Map<Integer, Set<UUID>> _inside, Map<Integer, Set<UUID>> _near)

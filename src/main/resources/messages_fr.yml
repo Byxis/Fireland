@@ -334,3 +334,20 @@ travel:
   cancelled: "Vous avez bougé, le départ est annulé."
   already-started: "Vous attendez déjà un départ."
   failed: "Le départ a échoué. Réessayez."
+
+door:
+  level: "Vous devez être niveau <level> pour ouvrir cette porte."
+  pass-needed: "Cette porte nécessite : <pass>"
+  wrong-pass: "Pass invalide !"
+  hand-needed: "Veuillez placer votre main, sans rien tenir."
+  in-combat: "L'accès vous a été refusé, car vous êtes en combat."
+  infected: "L'accès vous a été refusé, car vous êtes infecté."
+
+heliport:
+  title: "<white>🎠"
+  price: "<yellow>Coût de la téléportation : <price> $"
+  paid: "Vous avez payé <price> $."
+  not-enough-money: "Vous n'avez pas assez d'argent !"
+  in-combat: "Vous ne pouvez pas partir, car vous êtes en combat."
+  infected: "Vous ne pouvez pas partir, car vous êtes infecté."
+  closed: "Cette destination est fermée pour le moment."

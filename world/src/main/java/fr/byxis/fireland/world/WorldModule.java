@@ -8,6 +8,8 @@ import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.core.player.PlayerDirectory;
 import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.core.session.Sessions;
+import fr.byxis.fireland.economy.wallet.Wallet;
+import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.world.ambience.AmbientSoundCommand;
 import fr.byxis.fireland.world.ambience.AmbientSoundRepository;
 import fr.byxis.fireland.world.ambience.AmbientSounds;
@@ -15,6 +17,12 @@ import fr.byxis.fireland.world.ambience.LootSoundListener;
 import fr.byxis.fireland.world.ambience.NightAnnouncer;
 import fr.byxis.fireland.world.ambience.Seats;
 import fr.byxis.fireland.world.ambience.Sky;
+import fr.byxis.fireland.world.door.DoorAccess;
+import fr.byxis.fireland.world.door.Doors;
+import fr.byxis.fireland.world.door.ReaderListener;
+import fr.byxis.fireland.world.heliport.Heliport;
+import fr.byxis.fireland.world.heliport.HeliportCommand;
+import fr.byxis.fireland.world.heliport.HeliportMenu;
 import fr.byxis.fireland.world.note.NoteCommand;
 import fr.byxis.fireland.world.note.NoteDialog;
 import fr.byxis.fireland.world.note.NoteListener;
@@ -46,8 +54,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 
 /**
- * The places of the map. This is the only class that the plugin has to know: it creates the others. The doors
- * and the heliport of the RFC are not here yet.
+ * The places of the map. This is the only class that the plugin has to know: it creates the others.
  */
 public class WorldModule
 {
@@ -67,6 +74,11 @@ public class WorldModule
     private final SafeZones m_safeZones;
     private final SessionStore<Journey> m_journeys;
     private final RespawnPoints m_respawnPoints;
+    private final ItemCatalog m_items;
+    private final DoorSettings m_doorSettings;
+    private final Doors m_doors;
+    private final HeliportSettings m_heliportSettings;
+    private final HeliportMenu m_heliportMenu;
 
     /**
      * Create the module. Call it before the first player joins.
@@ -76,11 +88,13 @@ public class WorldModule
      * @param _messages the texts
      * @param _players  every known player
      * @param _sessions the data of the connected players
+     * @param _wallet   the pocket money of the players
+     * @param _items    recognizes the passes
      * @param _links    the answers of the other modules
-     * @throws IllegalStateException if {@code world.yml} or {@code safe-zones.yml} has a mistake
+     * @throws IllegalStateException if a file of the module has a mistake
      */
     public WorldModule(Plugin _plugin, Database _database, Messages _messages, PlayerDirectory _players,
-                       Sessions _sessions, WorldLinks _links)
+                       Sessions _sessions, Wallet _wallet, ItemCatalog _items, WorldLinks _links)
     {
         this.m_plugin = _plugin;
         this.m_server = _plugin.getServer();
@@ -98,6 +112,12 @@ public class WorldModule
         this.m_journeys = _sessions.add(new JourneyRepository(_database));
         this.m_respawnPoints = new RespawnPoints(m_places, m_journeys, _links.side(),
                 RandomGenerator.getDefault()::nextInt);
+        this.m_items = _items;
+        this.m_doorSettings = DoorSettings.load(_plugin.getDataPath(), WorldModule.class.getClassLoader(), _items::contains);
+        this.m_doors = new Doors(_plugin);
+        this.m_heliportSettings = HeliportSettings.load(_plugin.getDataPath(), WorldModule.class.getClassLoader());
+        this.m_heliportMenu = new HeliportMenu(m_heliportSettings.destinations(),
+                new Heliport(m_heliportSettings.seconds(), _wallet, _links, _messages, _plugin.getLogger()), _messages);
     }
 
     /**
@@ -111,6 +131,8 @@ public class WorldModule
         startAmbience();
         startProtection();
         startSafeZones();
+        register(new ReaderListener(m_plugin, m_doorSettings, new DoorAccess(m_doorSettings, m_items, m_links, m_messages),
+                m_doors));
         m_server.getScheduler().runTask(m_plugin, this::reportMissingPlaces);
     }
 
@@ -158,6 +180,8 @@ public class WorldModule
     {
         reportMissingWorlds(WorldSettings.FILE, m_settings.worlds());
         reportMissingWorlds(SafeZoneSettings.FILE, m_places.allWorlds());
+        reportMissingWorlds(DoorSettings.FILE, m_doorSettings.worlds());
+        reportMissingWorlds(HeliportSettings.FILE, m_heliportSettings.worlds());
         m_places.arrivals().forEach(this::reportArrivalOutside);
     }
 
@@ -236,14 +260,15 @@ public class WorldModule
     public List<CommandProvider> commands()
     {
         return List.of(new NoteCommand(m_support, m_noteDialog::open), new AmbientSoundCommand(m_support, m_ambientSounds),
-                new SafeZoneCommand(m_support, m_respawnPoints));
+                new SafeZoneCommand(m_support, m_respawnPoints), new HeliportCommand(m_support, m_heliportMenu::open));
     }
 
     /**
-     * Finish the changes of the notes. Call it when the plugin stops, before the database closes.
+     * Close the doors, and finish the changes of the notes. Call it when the plugin stops, before the database closes.
      */
     public void stop()
     {
+        m_doors.closeAll();
         m_worker.close();
     }
 }

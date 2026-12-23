@@ -23,6 +23,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin`, for `/rank` | `fireland.rank.manage` |
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
 | `fireland.command.notes` | `fireland.note.edit` |
+| `fireland.command.heliport` | `fireland.heliport.open` |
 | `fireland.command.facture`, `fireland.command.booster`, `fireland.command.ambientsound` | Remove them |
 
 `fireland.bank.bonus.1`, `.2` and `.3` keep their names, and so do `fireland.thirst.1`, `.2` and `.3`. The moderators also have `fireland.command.jeton.admin`.
@@ -37,6 +38,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `CrazyEnvoys/tiers/Normal.yml` | `level add xp 300 %Player%` becomes `level add %Player% 300` |
 | `EliteLootbox/lootbox/test1.yml` | The same change, if this test box is kept |
 | `CommandNPC/commands.yml` | For the sixteen bankers, `bank` typed by the player as an operator becomes `bank open %name` typed by the console |
+| `CommandNPC/commands.yml` | For the nine heliports, `heliport` typed by the player as an operator becomes `heliport open %name` typed by the console |
 
 ## Shop of the website
 
@@ -99,6 +101,10 @@ booster that is still active is not copied.
 7. **Respawn:** if EssentialsSpawn is installed, set `respawn-listener-priority` to `none` in `plugins/Essentials/config.yml`. Otherwise
    it can replace the respawn point of Fireland.
 8. **First join:** every player goes to the tutorial once, because `playerdb.yml` is not copied.
+9. **Pass doors:** in `doors.yml`, write each world of the map in `worlds`. A pass made before version 6 is an ordinary music disc: it no
+   longer opens anything. When the players try the readers, the log gives the position of those that have no iron door next to them.
+10. **Heliport:** set the place and the price of each destination in `heliport.yml`. The shipped places are those of the old map.
+    `heliport`, `time.doorpass` and `time.handpass` of `config.yml` are no longer read.
 
 ## Items
 

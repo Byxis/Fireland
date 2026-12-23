@@ -1,9 +1,7 @@
 # world
 
-The places of the map: safe zones, respawn, pass doors, heliport, notes, ambience and protected blocks. This module uses `core`
-and `common`.
-
-The parts move here one pull request at a time. The doors and the heliport are still in `src`, in the package `event`.
+The places of the map: safe zones, respawn, pass doors, heliport, notes, ambience and protected blocks. This module uses `core`,
+`common`, `items` for the passes and `economy` for the price of the heliport.
 
 - Design: [RFC 0001, the world module](docs/rfc/0001-world-module.md)
 - Diagrams: [architecture](docs/architecture.md)
@@ -24,6 +22,21 @@ base of their nation. A zone has an arrival in `safe-zones.yml`: without it, the
 
 The first join sends the player to the tutorial with a compass. At its end, `/safezone send <player>` sends them to a safe zone drawn
 at random among those that belong to no nation.
+
+## Pass doors
+
+A reader is a block fixed to a wall, next to an iron door. `doors.yml` gives the readers, and the worlds where they work.
+
+- A reader opens with one exact pass, recognized by the item catalog and never used up, and with the level of the shop that sells it
+  in `levels.yml`. The reader without a pass accepts an empty hand, out of combat and not infected.
+- The door opens 2.5 seconds after the click, with its second leaf. A new use while it is open starts the time again.
+- A door that is open when the server stops is closed first. A reader without a door writes its position in the log.
+
+## Heliport
+
+The destinations, their prices and their places are in `heliport.yml`. The travel uses `Travels` of `common`: 15 seconds without moving.
+The money, the combat and the infection are checked at the click, each second and at the departure. The player pays in the same tick as
+the teleport, and only if the game accepted it. It is free and immediate in creative and spectator mode.
 
 ## Notes
 
@@ -56,7 +69,8 @@ They exist in the worlds listed in `world.yml`, except for the staff in creative
 
 ## Settings
 
-The places are in `safe-zones.yml`, and every other value is in `world.yml`. A mistake stops the start, with the name of the wrong value. A world that is not
+The safe zones are in `safe-zones.yml`, the readers in `doors.yml`, the destinations in `heliport.yml`, and every other value in
+`world.yml`. A mistake stops the start, with the name of the wrong value. A world that is not
 loaded, or an arrival outside its region, only writes a warning.
 
 ## Commands
@@ -66,6 +80,8 @@ loaded, or an arrival outside its region, only writes a warning.
 | `/fnote` | `fireland.note.edit` | Writes the note in front of the player |
 | `/ambientsound` | `fireland.ambience.sound`, given to everybody | Turns the ambient sounds on or off |
 | `/safezone send <player>` | `fireland.safezone.send` | Sends a player to a safe zone drawn at random |
+| `/heliport`, `/menu` | `fireland.heliport.open` | Opens the heliport anywhere |
+| `/heliport open <player>` | `fireland.heliport.open` | Opens it for a player. The NPCs use it |
 
 ## Use it from another module
 

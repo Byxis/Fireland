@@ -24,6 +24,7 @@ import fr.byxis.fireland.analytics.AnalyticsModule;
 import fr.byxis.fireland.analytics.AnalyticsPermission;
 import fr.byxis.fireland.analytics.AnalyticsSchema;
 import fr.byxis.fireland.common.protection.Protections;
+import fr.byxis.fireland.common.travel.Travels;
 import fr.byxis.fireland.core.command.CommandCase;
 import fr.byxis.fireland.core.command.CommandCaseListener;
 import fr.byxis.fireland.core.command.CommandRegistrar;
@@ -124,7 +125,6 @@ public class Fireland extends JavaPlugin
     {
         getCommand("fireland").setExecutor(new FirelandCommand(this));
         getCommand("speedfly").setExecutor(new SpeedFly());
-        getCommand("heliport").setExecutor(new Menu(this));
         getCommand("shop").setExecutor(new ShopCommandManager(this));
         getCommand("shop").setTabCompleter(new ShopCommandManager(this));
         getCommand("rename").setExecutor(new Rename());
@@ -143,8 +143,6 @@ public class Fireland extends JavaPlugin
 
     private void enableEvent()
     {
-        getServer().getPluginManager().registerEvents(new Menu(this), this);
-        getServer().getPluginManager().registerEvents(new DoorPass(this), this);
         getServer().getPluginManager().registerEvents(new UtilitaryMerchantHandler(this), this);
         getServer().getPluginManager().registerEvents(new VillagerInteraction(), this);
         getServer().getPluginManager().registerEvents(new FallDamage(this), this);
@@ -152,7 +150,6 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new DiscretionEventListener(this, discretionManager), this);
         getServer().getPluginManager().registerEvents(new ChatListener(), this);
         getServer().getPluginManager().registerEvents(new TimeAlive(this), this);
-        getServer().getPluginManager().registerEvents(new Join(this), this);
         getServer().getPluginManager().registerEvents(new FactionPvp(this), this);
         getServer().getPluginManager().registerEvents(new PlayerManager(this), this);
         getServer().getPluginManager().registerEvents(new WorkshopManagerEvent(this), this);
@@ -202,8 +199,9 @@ public class Fireland extends JavaPlugin
         registerCoreListeners(protections);
         getServer().getScheduler().runTaskTimer(this, () -> protections.run(getServer().getOnlinePlayers()),
                 Protections.PERIOD_TICKS, Protections.PERIOD_TICKS);
-        world = new WorldModule(this, database, messages, players, sessions,
-                WorldLinkFactory.create(protections, progression.nations(), items.catalog()));
+        world = new WorldModule(this, database, messages, players, sessions, economy.wallet(), items.catalog(),
+                WorldLinkFactory.create(protections, new Travels(this, messages), progression, items.catalog(),
+                        player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().isInfected(player)));
         world.start();
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());

@@ -334,3 +334,20 @@ travel:
   cancelled: "You moved, so the departure is cancelled."
   already-started: "You are already waiting to leave."
   failed: "The departure failed. Try again."
+
+door:
+  level: "You must be level <level> to open this door."
+  pass-needed: "This door needs: <pass>"
+  wrong-pass: "Wrong pass!"
+  hand-needed: "Place your hand, without holding anything."
+  in-combat: "Access denied, because you are in combat."
+  infected: "Access denied, because you are infected."
+
+heliport:
+  title: "<white>🎠"
+  price: "<yellow>Price of the travel: <price> $"
+  paid: "You paid <price> $."
+  not-enough-money: "You do not have enough money!"
+  in-combat: "You cannot leave, because you are in combat."
+  infected: "You cannot leave, because you are infected."
+  closed: "This destination is closed for the moment."

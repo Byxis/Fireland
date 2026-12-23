@@ -15,6 +15,7 @@ class Capture
 {
     private final Map<Integer, Participation> m_participations = new HashMap<>();
     private Optional<Integer> m_owner;
+    private int m_total;
     private CapturePoints m_points;
     private Optional<Integer> m_attacker = Optional.empty();
 
@@ -27,6 +28,7 @@ class Capture
     Capture(Optional<Integer> _owner, int _total)
     {
         this.m_owner = _owner;
+        this.m_total = _total;
         this.m_points = CapturePoints.start(_owner, _total);
     }
 
@@ -49,6 +51,7 @@ class Capture
     void restart(Optional<Integer> _owner, int _total)
     {
         m_owner = _owner;
+        m_total = _total;
         m_points = CapturePoints.start(_owner, _total);
         m_attacker = Optional.empty();
         m_participations.clear();
@@ -56,7 +59,7 @@ class Capture
 
     /**
      * Count one second. When the capture is closed, only the last attacker can go on, as long as it has players in the circle.
-     * Another owner makes everything start again.
+     * Another owner or another duration makes everything start again.
      *
      * @param _inside the players of each faction in the circle, without the absent factions
      * @param _near   the players of each faction around the zone, with the ones in the circle
@@ -67,7 +70,7 @@ class Capture
     void advance(Map<Integer, Set<UUID>> _inside, Map<Integer, Set<UUID>> _near, boolean _isOpen,
             Optional<Integer> _owner, int _total)
     {
-        if (!_owner.equals(m_owner))
+        if (!_owner.equals(m_owner) || _total != m_total)
         {
             restart(_owner, _total);
         }

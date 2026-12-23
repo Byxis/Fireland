@@ -565,6 +565,15 @@ These details are accepted too:
 - The warning before an upgrade or a new skin lasts 10 seconds.
 - The bunker cannot be entered in combat.
 
+Chosen while coding the zones, to be confirmed in the review:
+
+- A player more than 10 blocks above or below the center is not in the circle. Each zone has its own limit.
+- Only the members in the circle at the end receive the experience.
+- The bar at the top of the screen is shown only while a capture is possible or goes on.
+- The hour between two teleports is forgotten when the server restarts.
+- A zone deleted by the staff gives nothing to its owner.
+- The mast of a zone still opens the menu of the faction that owns it.
+
 ## Later
 
 - The permission of the faction skins, `csp.skin.Faction`, is written in the code, and `csp` is not installed any more. The first

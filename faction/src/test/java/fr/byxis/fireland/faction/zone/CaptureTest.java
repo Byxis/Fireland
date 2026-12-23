@@ -152,4 +152,12 @@ class CaptureTest
         advance(20, EMPTY, true, NOBODY);
         assertEquals(Set.of(), m_capture.participants(WOLVES));
     }
+
+    @Test
+    void anotherDurationStartsTheCaptureAgain()
+    {
+        advance(200, wolves(ANNA), true, NOBODY);
+        m_capture.advance(EMPTY, EMPTY, true, NOBODY, 60);
+        assertEquals(new CapturePoints(NOBODY, 0), m_capture.points());
+    }
 }

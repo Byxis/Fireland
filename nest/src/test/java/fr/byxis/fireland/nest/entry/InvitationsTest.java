@@ -23,18 +23,18 @@ class InvitationsTest
     {
         m_invitations.send(GUEST, m_group, NOW);
 
-        assertFalse(m_invitations.use(UUID.randomUUID(), m_group, NOW));
-        assertFalse(m_invitations.use(GUEST, TestExpeditions.inTheHall("crypte", NOW), NOW));
-        assertTrue(m_invitations.use(GUEST, m_group, NOW));
+        assertFalse(m_invitations.isValid(UUID.randomUUID(), m_group, NOW));
+        assertFalse(m_invitations.isValid(GUEST, TestExpeditions.inTheHall("crypte", NOW), NOW));
+        assertTrue(m_invitations.isValid(GUEST, m_group, NOW));
     }
 
     @Test
     void anInvitationWorksOnce()
     {
         m_invitations.send(GUEST, m_group, NOW);
-        m_invitations.use(GUEST, m_group, NOW);
+        m_invitations.use(GUEST, m_group);
 
-        assertFalse(m_invitations.use(GUEST, m_group, NOW));
+        assertFalse(m_invitations.isValid(GUEST, m_group, NOW));
     }
 
     @Test
@@ -42,7 +42,7 @@ class InvitationsTest
     {
         m_invitations.send(GUEST, m_group, NOW);
 
-        assertFalse(m_invitations.use(GUEST, m_group, NOW.plus(Duration.ofMinutes(2))));
+        assertFalse(m_invitations.isValid(GUEST, m_group, NOW.plus(Duration.ofMinutes(2))));
     }
 
     @Test

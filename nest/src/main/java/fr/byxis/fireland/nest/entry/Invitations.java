@@ -31,17 +31,28 @@ public class Invitations
     }
 
     /**
-     * Use an invitation.
+     * Tell if a player can still answer.
      *
      * @param _guest the player who answers
      * @param _group the group
      * @param _now   the current date
      * @return false if the player was not invited, or if the invitation is old or used
      */
-    public boolean use(UUID _guest, Expedition _group, Instant _now)
+    public boolean isValid(UUID _guest, Expedition _group, Instant _now)
     {
-        Instant end = m_ends.remove(new Invitation(_guest, _group));
+        Instant end = m_ends.get(new Invitation(_guest, _group));
         return end != null && end.isAfter(_now);
+    }
+
+    /**
+     * Use an invitation, when the player arrives.
+     *
+     * @param _guest the player
+     * @param _group the group
+     */
+    public void use(UUID _guest, Expedition _group)
+    {
+        m_ends.remove(new Invitation(_guest, _group));
     }
 
     private record Invitation(UUID guest, Expedition group)

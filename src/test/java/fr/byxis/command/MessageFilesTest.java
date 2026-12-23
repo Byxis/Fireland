@@ -12,6 +12,8 @@ import fr.byxis.fireland.economy.EconomyMessage;
 import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.items.ItemsMessage;
 import fr.byxis.fireland.nest.NestMessage;
+import fr.byxis.fireland.nest.definition.Difficulty;
+import fr.byxis.fireland.nest.entry.Refusal;
 import fr.byxis.fireland.progression.ProgressionMessage;
 import fr.byxis.fireland.progression.level.LevelRewards;
 import fr.byxis.fireland.progression.nation.Nation;
@@ -59,7 +61,8 @@ class MessageFilesTest
 
         Stream.<MessageKey[]>of(CoreMessage.values(), PluginMessage.values(), AnalyticsMessage.values(),
                         CommonMessage.values(), EconomyMessage.values(), Reason.values(), ShopMessage.values(),
-                        WorkshopMessage.values(), ItemsMessage.values(), NestMessage.values(),
+                        WorkshopMessage.values(), ItemsMessage.values(), NestMessage.values(), Refusal.Reason.values(),
+                        Difficulty.values(),
                         ProgressionMessage.values(), LevelRewards.Result.values(), rankNames(), SurvivalMessage.values())
                 .flatMap(Stream::of)
                 .forEach(key -> assertTrue(texts.isString(key.path()), key.path()));

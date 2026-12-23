@@ -1,7 +1,9 @@
 package fr.byxis.fireland.nest.entry;
 
+import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.nest.definition.EntryCondition;
 import java.time.Duration;
+import java.util.Locale;
 
 /**
  * Why a player cannot do something in a nest.
@@ -9,7 +11,7 @@ import java.time.Duration;
 public sealed interface Refusal
 {
     /** A refusal that needs no other information. */
-    enum Reason implements Refusal
+    enum Reason implements Refusal, MessageKey
     {
         /** The staff closed the nest. */
         CLOSED,
@@ -36,7 +38,13 @@ public sealed interface Refusal
         /** There is no blood moon now. */
         NO_BLOOD_MOON,
         /** This difficulty does not let anyone leave before the end. */
-        MUST_STAY
+        MUST_STAY;
+
+        @Override
+        public String path()
+        {
+            return "nest.refused." + name().toLowerCase(Locale.ROOT).replace('_', '-');
+        }
     }
 
     /**

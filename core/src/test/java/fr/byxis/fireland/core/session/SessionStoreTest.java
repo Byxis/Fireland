@@ -80,6 +80,7 @@ class SessionStoreTest
         assertEquals(5, m_store.update(PLAYER, value -> value + 5));
 
         m_store.leave(PLAYER);
+        m_store.saveAll();
         runSaves();
 
         assertEquals(5, m_repository.row(PLAYER));
@@ -92,6 +93,7 @@ class SessionStoreTest
         enter();
 
         m_store.leave(PLAYER);
+        m_store.saveAll();
         runSaves();
 
         assertEquals(0, m_repository.saveCount());
@@ -105,6 +107,7 @@ class SessionStoreTest
         m_store.update(PLAYER, value -> 5);
 
         m_store.leave(PLAYER);
+        m_store.saveAll();
 
         assertNull(m_repository.row(PLAYER));
     }
@@ -132,6 +135,7 @@ class SessionStoreTest
         m_store.update(PLAYER, value -> 5);
         m_repository.setBroken(true);
         m_store.leave(PLAYER);
+        m_store.saveAll();
         runSaves();
 
         m_repository.setBroken(false);
@@ -148,6 +152,7 @@ class SessionStoreTest
         enter();
         m_store.update(PLAYER, value -> 5);
         m_store.leave(PLAYER);
+        m_store.saveAll();
 
         enter();
         runSaves();
@@ -162,6 +167,7 @@ class SessionStoreTest
         enter();
         m_store.load(PLAYER);
         m_store.leave(PLAYER);
+        m_store.saveAll();
         runSaves();
 
         assertTrue(m_store.join(PLAYER));
@@ -180,6 +186,7 @@ class SessionStoreTest
         runSaves();
 
         m_store.leave(PLAYER);
+        m_store.saveAll();
         runSaves();
 
         assertEquals(6, m_repository.row(PLAYER));

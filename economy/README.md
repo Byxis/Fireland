@@ -39,16 +39,16 @@ economy.tokens().give(playerId, 5, Reason.QUEST, "");
 `tokens().give(...)` is for what is won in the game: it is shown at once and saved with the world. If it is spent before
 the save, its invoice is pending, and a crash cancels it.
 
+What cannot be delivered is given back with `tokens().refund(...)`. `tokens().balance(...)` is only there to be shown, and it is
+empty while the database does not answer.
+
+Payments that belong together go on one invoice with `groupedAs(...)`. The workshop does it: one craft, one invoice.
+
 A permission, such as a skin, is sold with `unlocks()`. A crash after the payment only delays it until the next start:
 
 ```java
 economy.unlocks().sell(player, Purchase.of(200, Reason.SKIN, "M4 winter"), "csp.skin.Winter", () -> thank(player));
 ```
-
-What cannot be delivered is given back with `tokens().refund(...)`. `tokens().balance(...)` is only there to be shown, and it is
-empty while the database does not answer.
-
-Payments that belong together go on one invoice with `groupedAs(...)`. The workshop does it: one craft, one invoice.
 
 ### Events
 

@@ -84,7 +84,7 @@ public class Factions
      */
     public boolean areAllies(UUID _first, UUID _second)
     {
-        return factionOf(_first)
+        return !_first.equals(_second) && factionOf(_first)
                 .filter(faction -> !faction.hasFriendlyFire() && faction.members().containsKey(_second))
                 .isPresent();
     }
@@ -119,6 +119,21 @@ public class Factions
     public Collection<Faction> all()
     {
         return List.copyOf(m_byId.values());
+    }
+
+    /**
+     * Check a name before it is given to a faction.
+     *
+     * @param _name the name
+     * @return why it is refused, or empty if it can be used
+     */
+    Optional<Refusal> refuseName(String _name)
+    {
+        if (FactionName.parse(_name).isEmpty())
+        {
+            return Optional.of(Refusal.NAME_INVALID);
+        }
+        return findByName(_name).map(faction -> Refusal.NAME_TAKEN);
     }
 
     /**

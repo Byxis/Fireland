@@ -11,14 +11,11 @@ import com.comphenix.protocol.ProtocolManager;
 import fr.byxis.command.*;
 import fr.byxis.db.DatabaseManager;
 import fr.byxis.event.*;
+import fr.byxis.faction.FactionLink;
 import fr.byxis.faction.bunker.BunkerManager;
 import fr.byxis.faction.essaim.EssaimManager;
 import fr.byxis.faction.essaim.commands.EssaimCommandCompleter;
 import fr.byxis.faction.essaim.commands.EssaimCommandManager;
-import fr.byxis.faction.faction.FactionEvent;
-import fr.byxis.faction.faction.FactionManager;
-import fr.byxis.faction.faction.FactionManagerTabCompleter;
-import fr.byxis.faction.faction.FactionPvp;
 import fr.byxis.faction.zone.ZoneManager;
 import fr.byxis.fireland.analytics.AnalyticsModule;
 import fr.byxis.fireland.analytics.AnalyticsPermission;
@@ -45,6 +42,9 @@ import fr.byxis.fireland.economy.EconomyModule;
 import fr.byxis.fireland.economy.EconomyPermission;
 import fr.byxis.fireland.economy.EconomySchema;
 import fr.byxis.fireland.economy.wallet.VaultEconomy;
+import fr.byxis.fireland.faction.FactionModule;
+import fr.byxis.fireland.faction.FactionPermission;
+import fr.byxis.fireland.faction.FactionSchema;
 import fr.byxis.fireland.items.ItemsModule;
 import fr.byxis.fireland.items.ItemsPermission;
 import fr.byxis.fireland.progression.ProgressionModule;
@@ -95,6 +95,7 @@ public class Fireland extends JavaPlugin
     private static EconomyModule economy;
     private static ProgressionModule progression;
     private static SurvivalModule survival;
+    private static FactionModule factions;
     private static Messages messages;
     private final VaultEconomy vaultEconomy = new VaultEconomy();
 
@@ -130,8 +131,6 @@ public class Fireland extends JavaPlugin
         getCommand("stack").setExecutor(new Stack());
         getCommand("ambientsound").setExecutor(new AmbientSound(this));
         getCommand("n").setExecutor(new NightVision());
-        getCommand("faction").setExecutor(new FactionManager(this));
-        getCommand("faction").setTabCompleter(new FactionManagerTabCompleter());
         getCommand("workshop").setExecutor(new WorkshopManager(this));
         getCommand("workshop").setTabCompleter(new WorkshopManagerTabCompleter(this));
         getCommand("intendant").setExecutor(new IntendantCommand(this));
@@ -161,16 +160,23 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new WorldGuardEvent(this), this);
         getServer().getPluginManager().registerEvents(new CobwebDamage(), this);
         getServer().getPluginManager().registerEvents(new Join(this), this);
-        getServer().getPluginManager().registerEvents(new FactionPvp(this), this);
         getServer().getPluginManager().registerEvents(new PlayerManager(this), this);
         getServer().getPluginManager().registerEvents(new WorkshopManagerEvent(this), this);
         getServer().getPluginManager().registerEvents(new EntitySpawn(), this);
         getServer().getPluginManager().registerEvents(new ShopEventManager(this), this);
-        getServer().getPluginManager().registerEvents(new FactionEvent(this), this);
+        FactionLink factionLink = new FactionLink(this);
+        factionLink.addButtons(factions.menu());
+        getServer().getPluginManager().registerEvents(factionLink, this);
         getServer().getPluginManager().registerEvents(new SaveEvent(this), this);
         getServer().getPluginManager().registerEvents(new Manager(this), this);
         getServer().getPluginManager().registerEvents(new InGameUtilities(this), this);
         zoneManager.registerEvents();
+    }
+
+    private void saveServer()
+    {
+        getServer().getWorlds().forEach(World::save);
+        getServer().savePlayers();
     }
 
     private void enableCore()
@@ -182,6 +188,8 @@ public class Fireland extends JavaPlugin
         EconomySchema.migrate(migrations);
         ProgressionSchema.migrate(migrations);
         SurvivalSchema.migrate(migrations);
+        FactionSchema.migrate(migrations);
+        FactionLink.migrate(migrations);
         databaseManager = new DatabaseManager(database);
 
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
@@ -191,7 +199,7 @@ public class Fireland extends JavaPlugin
         registerCoreListeners(
                 new PlayerDirectoryListener(players, getLogger()),
                 new SessionListener(sessions, messages, getLogger()),
-                new WorldSaveListener(sessions, getServer()::savePlayers),
+                new WorldSaveListener(sessions, this::saveServer),
                 new MenuListener(task -> getServer().getScheduler().runTask(this, task)));
         ItemsModule items = new ItemsModule(this, messages);
         items.start();
@@ -207,9 +215,13 @@ public class Fireland extends JavaPlugin
         survival = new SurvivalModule(this, database, messages, players, sessions);
         survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1));
 
+        factions = new FactionModule(this, database, messages, players, economy.wallet(), progression.levels());
+        factions.start();
+
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         permissions.register(Stream.<PermissionNode[]>of(AnalyticsPermission.values(), EconomyPermission.values(),
-                ItemsPermission.values(), ProgressionPermission.values(), SurvivalPermission.values())
+                ItemsPermission.values(), ProgressionPermission.values(), SurvivalPermission.values(),
+                FactionPermission.values())
                 .flatMap(Stream::of).toList());
         CommandCase commandCase = new CommandCase();
         registerCoreListeners(new CommandCaseListener(commandCase));
@@ -220,6 +232,7 @@ public class Fireland extends JavaPlugin
         survival.commands().forEach(commands::register);
         items.commands().forEach(commands::register);
         progression.commands().forEach(commands::register);
+        factions.commands().forEach(commands::register);
     }
 
     private void registerCoreListeners(Listener... _listeners)
@@ -466,6 +479,10 @@ public class Fireland extends JavaPlugin
             return;
         }
         economy.stop();
+        if (factions != null)
+        {
+            factions.stop();
+        }
         for (Player p : Bukkit.getOnlinePlayers())
         {
             p.closeInventory();
@@ -482,6 +499,7 @@ public class Fireland extends JavaPlugin
         getLogger().info(Ansi.ansi().fg(Ansi.Color.RED).toString() + "================================");
 
         permissions.unregister();
+        saveServer();
         sessions.close();
         analytics.stop();
         database.close();
@@ -600,6 +618,16 @@ public class Fireland extends JavaPlugin
     public static SurvivalModule getSurvival()
     {
         return survival;
+    }
+
+    /**
+     * Get the factions.
+     *
+     * @return the module
+     */
+    public static FactionModule getFactions()
+    {
+        return factions;
     }
 
     public PlayerAddonsEnabler getPlayerAddonsEnabler()

@@ -106,6 +106,16 @@ class TokenRepositoryTest
     }
 
     @Test
+    void refusesABalanceThatIsTooHigh()
+    {
+        m_repository.apply(change(ANNA, Integer.MAX_VALUE, null));
+
+        assertThrows(ArithmeticException.class, () -> m_repository.apply(change(ANNA, 1, null)));
+        assertEquals(Integer.MAX_VALUE, m_repository.findBalance(ANNA));
+        assertEquals(1, m_repository.findInvoices(ANNA, 0, 10).size());
+    }
+
+    @Test
     void keepsTheTokensWhenTheInvoiceCannotBeWritten() throws SQLException
     {
         m_repository.apply(change(ANNA, 50, null));

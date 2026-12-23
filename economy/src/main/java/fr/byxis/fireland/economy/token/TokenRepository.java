@@ -66,7 +66,7 @@ public class TokenRepository
     {
         return Sql.inTransaction(m_database, FAILURE + _change.player(), connection ->
         {
-            int balance = lock(connection, _change.player()) + _change.amount();
+            int balance = Math.addExact(lock(connection, _change.player()), _change.amount());
             if (balance < 0)
             {
                 return Optional.empty();
@@ -142,7 +142,7 @@ public class TokenRepository
     {
         return Sql.inTransaction(m_database, FAILURE + _change.player(), connection ->
         {
-            int balance = lock(connection, _change.player()) + _change.amount();
+            int balance = Math.addExact(lock(connection, _change.player()), _change.amount());
             return findByOperation(connection, _change).isPresent()
                     ? Optional.empty()
                     : Optional.of(write(connection, _change, balance, _state));

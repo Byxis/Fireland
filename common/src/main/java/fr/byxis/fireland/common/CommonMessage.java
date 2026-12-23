@@ -12,7 +12,17 @@ public enum CommonMessage implements MessageKey
     /** The player must be connected. */
     NOT_CONNECTED("command.not-connected"),
     /** The console cannot use this command. */
-    PLAYERS_ONLY("command.players-only");
+    PLAYERS_ONLY("command.players-only"),
+    /** The player leaves in some seconds. */
+    TRAVEL_COUNTDOWN("travel.countdown"),
+    /** The player leaves now. */
+    TRAVEL_DEPARTURE("travel.departure"),
+    /** The player moved or died. */
+    TRAVEL_CANCELLED("travel.cancelled"),
+    /** The player already waits for another travel. */
+    TRAVEL_ALREADY_STARTED("travel.already-started"),
+    /** The game refused the teleport. */
+    TRAVEL_FAILED("travel.failed");
 
     private final String m_path;
 

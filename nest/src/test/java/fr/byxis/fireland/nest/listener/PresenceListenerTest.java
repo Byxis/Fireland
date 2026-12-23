@@ -20,7 +20,9 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
+import org.bukkit.entity.Item;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerKickEvent;
@@ -165,6 +167,23 @@ class PresenceListenerTest
         dina.setGameMode(GameMode.SPECTATOR);
         m_listener.onJoin(new PlayerJoinEvent(dina, Component.empty()));
         assertEquals(m_server.world(), dina.getWorld());
+    }
+
+    @Test
+    void noItemOnTheGroundOfTheNestsIsSaved()
+    {
+        Item inside = m_server.world().dropItem(new Location(m_server.world(), 0, 20, 0),
+                new ItemStack(Material.DIRT));
+        Item outside = m_server.overworld().dropItem(new Location(m_server.overworld(), 0, 20, 0),
+                new ItemStack(Material.DIRT));
+        inside.setPersistent(true);
+        outside.setPersistent(true);
+
+        m_listener.onItem(new ItemSpawnEvent(inside));
+        m_listener.onItem(new ItemSpawnEvent(outside));
+
+        assertFalse(inside.isPersistent());
+        assertTrue(outside.isPersistent());
     }
 
     @Test

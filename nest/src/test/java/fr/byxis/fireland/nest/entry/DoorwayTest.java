@@ -221,7 +221,7 @@ class DoorwayTest
     }
 
     @Test
-    void theStaffSkipsTheRulesButNotTheStart()
+    void theStaffSkipsTheRulesAndTheStart()
     {
         m_server.faction().clear();
         assertEquals(Optional.empty(), m_doorway.force(m_anna, TestNests.nest("laboratoire")));
@@ -230,7 +230,9 @@ class DoorwayTest
 
         Expedition group = m_server.expeditions().in("laboratoire").orElseThrow();
         m_server.expeditions().start(group, Difficulty.ESCAPE);
-        assertEquals(Optional.of(Refusal.Reason.STARTED), m_doorway.force(m_ben, TestNests.nest("laboratoire")));
-        assertEquals(m_server.overworld(), m_ben.getWorld());
+        m_anna.teleport(new Location(m_server.world(), 40, 20, 40));
+        assertEquals(Optional.empty(), m_doorway.force(m_ben, TestNests.nest("laboratoire")));
+        assertEquals(m_anna.getLocation(), m_ben.getLocation());
+        assertTrue(group.members().contains(m_ben.getUniqueId()));
     }
 }

@@ -16,6 +16,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -144,6 +145,20 @@ public class PresenceListener implements Listener
         if (_event.getFrom().equals(m_world.get()))
         {
             m_expeditions.remove(_event.getPlayer());
+        }
+    }
+
+    /**
+     * Never save an item on the ground, so what a group left disappears with its rooms.
+     *
+     * @param _event the item
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onItem(ItemSpawnEvent _event)
+    {
+        if (_event.getEntity().getWorld().equals(m_world.get()))
+        {
+            _event.getEntity().setPersistent(false);
         }
     }
 

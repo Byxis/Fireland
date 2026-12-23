@@ -61,7 +61,7 @@ public final class EconomyServer implements AutoCloseable
     private final Tokens m_tokens;
     private final Background m_background = new Background(Runnable::run, Runnable::run, logger());
     private final MemoryWallet m_wallet = new MemoryWallet();
-    private final Sessions m_sessions = new Sessions(logger());
+    private final Sessions m_sessions = new Sessions(m_events, logger());
     private final SessionStore<BankAccount> m_accounts;
     private final SessionListener m_listener;
 

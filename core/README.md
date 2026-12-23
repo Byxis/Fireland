@@ -17,6 +17,7 @@ know any other module.
   - [ADR 0006, tests on a real MariaDB](docs/adr/0006-tests-on-a-real-mariadb.md)
   - [ADR 0007, events between modules](docs/adr/0007-events-between-modules.md)
   - [ADR 0008, save the players with the world](docs/adr/0008-save-the-players-with-the-world.md)
+  - [ADR 0009, announce the save with an event](docs/adr/0009-announce-the-save-with-an-event.md)
 
 ## How to
 
@@ -48,7 +49,8 @@ Write a class that implements `CommandProvider`, then pass it to `CommandRegistr
 3. Read with `wallets.find(uuid)`, and change with `wallets.update(uuid, wallet -> wallet.add(50))`.
 
 The store loads before the player enters, and saves with the world and when they leave. Other data joins the same
-save with `SavedWithWorld`.
+save by listening to `PlayerDataSaveEvent`: save everything, or only `getPlayerId()` when it is present. Paper sends no event to a
+plugin that stops, so save this data in the `stop` of the module too.
 
 ### Create a menu
 

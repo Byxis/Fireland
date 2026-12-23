@@ -327,3 +327,10 @@ note:
   saved: "The note is saved."
   not-saved: "The note could not be saved. Try again in a moment."
   not-found: "Look at a note less than 10 blocks away."
+
+travel:
+  countdown: "Leaving in <seconds> s, do not move."
+  departure: "Leaving!"
+  cancelled: "You moved, so the departure is cancelled."
+  already-started: "You are already waiting to leave."
+  failed: "The departure failed. Try again."

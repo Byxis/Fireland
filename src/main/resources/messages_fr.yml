@@ -327,3 +327,10 @@ note:
   saved: "La note est enregistrée."
   not-saved: "La note n'a pas pu être enregistrée. Réessayez dans un instant."
   not-found: "Regardez une note à moins de 10 blocs."
+
+travel:
+  countdown: "Départ dans <seconds> s, ne bougez pas."
+  departure: "Départ !"
+  cancelled: "Vous avez bougé, le départ est annulé."
+  already-started: "Vous attendez déjà un départ."
+  failed: "Le départ a échoué. Réessayez."

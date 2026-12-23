@@ -297,3 +297,24 @@ thirst:
   purified: "Your survival skills let you purify this bottle of water."
   purification-ready: "You can purify a bottle of water again."
   changed: "The thirst of <player> is now <amount>."
+
+night:
+  nightfall: "<red>Night is falling!"
+  blood-moon: "<dark_red><bold>The blood moon is rising!"
+  sunrise: "<gold>The sun is rising!"
+
+ambient-sounds:
+  "on": "The ambient sounds are on."
+  "off": "The ambient sounds are off."
+
+note:
+  title: "Note"
+  unreadable: "<dark_red>* The text cannot be read *"
+  edit-title: "Write a note"
+  french: "French text"
+  english: "English text (optional)"
+  save: "<green>Save"
+  cancel: "<gray>Cancel"
+  saved: "The note is saved."
+  not-saved: "The note could not be saved. Try again in a moment."
+  not-found: "Look at a note less than 10 blocks away."

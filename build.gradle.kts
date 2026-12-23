@@ -21,6 +21,7 @@ dependencies {
     implementation(project(":survival"))
     implementation(project(":items"))
     implementation(project(":progression"))
+    implementation(project(":world"))
     implementation(libs.commons.io)
     implementation(libs.jansi)
 

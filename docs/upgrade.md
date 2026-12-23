@@ -4,7 +4,8 @@ What to do by hand on the server, besides the jar. Each pull request that needs 
 
 ## Permissions
 
-Replace these names in LuckPerms. Nothing is needed for the players: they can use `/tokens`, `/invoices` and `/booster`.
+Replace these names in LuckPerms. Nothing is needed for the players: they can use `/tokens`, `/invoices`, `/booster` and
+`/ambientsound`.
 
 | Before | Now |
 |---|---|
@@ -21,7 +22,8 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin.level` | `fireland.level.manage` |
 | `fireland.admin`, for `/rank` | `fireland.rank.manage` |
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
-| `fireland.command.facture`, `fireland.command.booster` | Remove them |
+| `fireland.command.notes` | `fireland.note.edit` |
+| `fireland.command.facture`, `fireland.command.booster`, `fireland.command.ambientsound` | Remove them |
 
 `fireland.bank.bonus.1`, `.2` and `.3` keep their names, and so do `fireland.thirst.1`, `.2` and `.3`. The moderators also have `fireland.command.jeton.admin`.
 
@@ -78,6 +80,14 @@ booster that is still active is not copied.
    server, write them again there. `§` codes become tags such as `<red>`, and `{player}` becomes `<player>`.
 3. **Places of the quests:** the "Radio tower" and "Wandering" quests of `quests.yml` use the places of the old map. Change them
    before the opening.
+
+## World
+
+1. **Protected worlds:** write the name of each world of the map in `protection.worlds` of `world.yml`, and in `night.worlds` if the
+   night is announced there. In a world that is not listed, the players can craft, and open the furnaces and the barrels.
+2. **Notes:** they start empty, because the old ones are at the places of the old map. `note.yml` is no longer read. Write each note
+   again with `/fnote`, in French and in English.
+3. **Ambient sounds:** they are now on for everybody, until a player types `/ambientsound`.
 
 ## Items
 

@@ -42,9 +42,6 @@ commands:
   stack:
     description: Permet de stack les items
     permission: fireland.command.stack
-  ambientsound:
-    description: Permet de desactiver les sons d'ambiance
-    permission: fireland.command.ambientsound
   n:
     description: Active et desative la night vision pour les administrateurs
     permission: fireland.command.n
@@ -64,9 +61,6 @@ commands:
   essaim:
     description: commande pour l essaim
     permission: fireland.command.essaim
-  fnote:
-    description: permet de modifier les notes
-    permission: fireland.command.notes
   bunker:
     description: permet de rejoindre les bunkers
   frestart:

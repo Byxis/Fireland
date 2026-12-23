@@ -297,3 +297,24 @@ thirst:
   purified: "Votre expérience de la survie vous a permis de purifier cette bouteille d'eau."
   purification-ready: "Vous pouvez de nouveau purifier une bouteille d'eau."
   changed: "La soif de <player> est maintenant de <amount>."
+
+night:
+  nightfall: "<red>La nuit se lève !"
+  blood-moon: "<dark_red><bold>La lune de sang se lève !"
+  sunrise: "<gold>Le soleil se lève !"
+
+ambient-sounds:
+  "on": "Les sons d'ambiance sont activés."
+  "off": "Les sons d'ambiance sont désactivés."
+
+note:
+  title: "Note"
+  unreadable: "<dark_red>* Le texte n'est pas lisible *"
+  edit-title: "Écrire une note"
+  french: "Texte en français"
+  english: "Texte en anglais (facultatif)"
+  save: "<green>Enregistrer"
+  cancel: "<gray>Annuler"
+  saved: "La note est enregistrée."
+  not-saved: "La note n'a pas pu être enregistrée. Réessayez dans un instant."
+  not-found: "Regardez une note à moins de 10 blocs."

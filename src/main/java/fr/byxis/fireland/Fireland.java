@@ -59,6 +59,9 @@ import fr.byxis.fireland.statistics.EconomyFactType;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.fireland.utilities.WorldUtilities;
+import fr.byxis.fireland.world.WorldModule;
+import fr.byxis.fireland.world.WorldPermission;
+import fr.byxis.fireland.world.WorldSchema;
 import fr.byxis.player.PlayerAddonsEnabler;
 import fr.byxis.player.PlayerRespawn;
 import fr.byxis.player.discretion.*;
@@ -88,10 +91,6 @@ public class Fireland extends JavaPlugin
 {
     private static final String ESSENTIALS_PLAYERS = "Essentials/userdata";
 
-    private boolean night = false;
-    private boolean day = true;
-    private boolean moonPhase = true;
-
     private static EconomyModule economy;
     private static ProgressionModule progression;
     private static SurvivalModule survival;
@@ -115,6 +114,7 @@ public class Fireland extends JavaPlugin
 
     private DiscretionManager discretionManager;
     private AnalyticsModule analytics;
+    private WorldModule world;
     private PermissionRegistrar permissions;
 
     @SuppressWarnings("ConstantConditions")
@@ -128,7 +128,6 @@ public class Fireland extends JavaPlugin
         getCommand("rename").setExecutor(new Rename());
         getCommand("rally").setExecutor(new RallyCommand(this, discretionManager));
         getCommand("stack").setExecutor(new Stack());
-        getCommand("ambientsound").setExecutor(new AmbientSound(this));
         getCommand("n").setExecutor(new NightVision());
         getCommand("faction").setExecutor(new FactionManager(this));
         getCommand("faction").setTabCompleter(new FactionManagerTabCompleter());
@@ -142,29 +141,21 @@ public class Fireland extends JavaPlugin
 
     private void enableEvent()
     {
-        getServer().getPluginManager().registerEvents(new WorldGeneration(), this);
         getServer().getPluginManager().registerEvents(new Menu(this), this);
         getServer().getPluginManager().registerEvents(new DoorPass(this), this);
         getServer().getPluginManager().registerEvents(new UtilitaryMerchantHandler(this), this);
-        getServer().getPluginManager().registerEvents(new PreventCrafting(), this);
         getServer().getPluginManager().registerEvents(new VillagerInteraction(), this);
         getServer().getPluginManager().registerEvents(new PlayerRespawn(), this);
         getServer().getPluginManager().registerEvents(new FallDamage(this), this);
         getServer().getPluginManager().registerEvents(new ZombieDetectionListener(discretionManager), this);
         getServer().getPluginManager().registerEvents(new DiscretionEventListener(this, discretionManager), this);
-        getServer().getPluginManager().registerEvents(new AmbientSound(this), this);
-        getServer().getPluginManager().registerEvents(new SilverfishSilent(), this);
-        getServer().getPluginManager().registerEvents(new InteractionManager(), this);
-        getServer().getPluginManager().registerEvents(new Stairs(this), this);
         getServer().getPluginManager().registerEvents(new ChatListener(), this);
         getServer().getPluginManager().registerEvents(new TimeAlive(this), this);
         getServer().getPluginManager().registerEvents(new WorldGuardEvent(this), this);
-        getServer().getPluginManager().registerEvents(new CobwebDamage(), this);
         getServer().getPluginManager().registerEvents(new Join(this), this);
         getServer().getPluginManager().registerEvents(new FactionPvp(this), this);
         getServer().getPluginManager().registerEvents(new PlayerManager(this), this);
         getServer().getPluginManager().registerEvents(new WorkshopManagerEvent(this), this);
-        getServer().getPluginManager().registerEvents(new EntitySpawn(), this);
         getServer().getPluginManager().registerEvents(new ShopEventManager(this), this);
         getServer().getPluginManager().registerEvents(new FactionEvent(this), this);
         getServer().getPluginManager().registerEvents(new SaveEvent(this), this);
@@ -182,6 +173,7 @@ public class Fireland extends JavaPlugin
         EconomySchema.migrate(migrations);
         ProgressionSchema.migrate(migrations);
         SurvivalSchema.migrate(migrations);
+        WorldSchema.migrate(migrations);
         databaseManager = new DatabaseManager(database);
 
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
@@ -206,10 +198,13 @@ public class Fireland extends JavaPlugin
         progression.start();
         survival = new SurvivalModule(this, database, messages, players, sessions);
         survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1));
+        world = new WorldModule(this, database, messages, players, sessions);
+        world.start();
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         permissions.register(Stream.<PermissionNode[]>of(AnalyticsPermission.values(), EconomyPermission.values(),
-                ItemsPermission.values(), ProgressionPermission.values(), SurvivalPermission.values())
+                ItemsPermission.values(), ProgressionPermission.values(), SurvivalPermission.values(),
+                WorldPermission.values())
                 .flatMap(Stream::of).toList());
         CommandCase commandCase = new CommandCase();
         registerCoreListeners(new CommandCaseListener(commandCase));
@@ -218,6 +213,7 @@ public class Fireland extends JavaPlugin
         commands.register(analytics.command(EconomyFactType.values()));
         economy.commands().forEach(commands::register);
         survival.commands().forEach(commands::register);
+        world.commands().forEach(commands::register);
         items.commands().forEach(commands::register);
         progression.commands().forEach(commands::register);
     }
@@ -264,9 +260,6 @@ public class Fireland extends JavaPlugin
         bunkerManager = new BunkerManager(this);
         permissionUtilities = new PermissionUtilities(this);
         playerAddonsEnabler = new PlayerAddonsEnabler(this);
-        final AmbientSound ambientSoundClass;
-
-        ambientSoundClass = new AmbientSound(this);
 
         enableCommand();
         enableEvent();
@@ -274,15 +267,6 @@ public class Fireland extends JavaPlugin
         restartManager = new RestartManager(this);
 
         // changeItemsStackSize();
-
-        new BukkitRunnable()
-        {
-            @Override
-            public void run()
-            {
-                ambientSoundClass.playSound();
-            }
-        }.runTaskTimer(this, 0, 2000);
 
         new BukkitRunnable()
         {
@@ -304,62 +288,6 @@ public class Fireland extends JavaPlugin
                     }
 
                 }
-                Server server = getServer();
-                World world = server.getWorld("world");
-                long time = 0;
-                if (world != null)
-                {
-                    time = world.getTime();
-                }
-                long days = 0;
-                if (world != null)
-                {
-                    days = world.getFullTime() / 24000;
-                }
-                long phase = days % 8;
-
-                if (time > 12500 && time < 23000 && !day)
-                {
-                    if (phase == 0 && moonPhase)
-                    {
-                        moonPhase = false;
-                        if (!getServer().getOnlinePlayers().isEmpty())
-                        {
-                            InGameUtilities.playEveryoneTitleExcept("", "§4§lLa lune de sang se lève !", 20, 100, 20,
-                                    Bukkit.getWorld("essaim"));
-                            InGameUtilities.playEveryoneSoundExcept("gun.hud.bloodmoon", SoundCategory.WEATHER, 1, 1,
-                                    Bukkit.getWorld("essaim"));
-                            InGameUtilities.playEveryoneSoundExcept("gun.hud.cryofunheard", SoundCategory.WEATHER, 1, 1,
-                                    Bukkit.getWorld("essaim"));
-
-                        }
-
-                    }
-                    else if (phase != 0)
-                    {
-                        moonPhase = true;
-                        if (!getServer().getOnlinePlayers().isEmpty())
-                        {
-                            InGameUtilities.playEveryoneTitleExcept("", "§cLa nuit se lève !", 20, 100, 20, Bukkit.getWorld("essaim"));
-                            InGameUtilities.playEveryoneSoundExcept("gun.hud.inception", SoundCategory.WEATHER, 1, 1,
-                                    Bukkit.getWorld("essaim"));
-                        }
-                        night = false;
-                        day = true;
-                    }
-                }
-
-                if ((time > 23000 && day) || (time > 0 && time < 12500 && day))
-                {
-                    night = true;
-                    day = false;
-                    if (!getServer().getOnlinePlayers().isEmpty())
-                    {
-                        InGameUtilities.playEveryoneSoundExcept("gun.hud.night_passed", SoundCategory.WEATHER, 1, 1,
-                                Bukkit.getWorld("essaim"));
-                        InGameUtilities.playEveryoneTitleExcept("", "§6Le soleil se lève !", 20, 100, 20, Bukkit.getWorld("essaim"));
-                    }
-                }
             }
         }.runTaskTimer(this, 0, 40);
 
@@ -377,7 +305,6 @@ public class Fireland extends JavaPlugin
                     }
                     if (p.getGameMode().equals(GameMode.SURVIVAL) || p.getGameMode().equals(GameMode.ADVENTURE))
                     {
-                        CobwebDamage.damagePlayerInCobweb(p);
                         if (p.getHealth() < 7)
                         {
                             InGameUtilities.playPlayerSound(p, "entity.player.heartbeat", SoundCategory.MASTER,
@@ -481,6 +408,7 @@ public class Fireland extends JavaPlugin
         getLogger().info(" ");
         getLogger().info(Ansi.ansi().fg(Ansi.Color.RED).toString() + "================================");
 
+        world.stop();
         permissions.unregister();
         sessions.close();
         analytics.stop();

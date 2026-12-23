@@ -1,7 +1,7 @@
 package fr.byxis.fireland.economy.bank;
 
+import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.core.session.SavedWithWorld;
-import fr.byxis.fireland.economy.task.Background;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;

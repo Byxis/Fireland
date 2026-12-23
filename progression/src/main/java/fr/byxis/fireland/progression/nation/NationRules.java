@@ -1,6 +1,6 @@
 package fr.byxis.fireland.progression.nation;
 
-import fr.byxis.fireland.progression.config.FileSection;
+import fr.byxis.fireland.common.config.FileSection;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumMap;

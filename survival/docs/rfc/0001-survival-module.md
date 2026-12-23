@@ -126,6 +126,7 @@ The secret code sent by the weapons disappears: the module listens to the shots 
 | An explosion that also hurts who caused it | They are hurt, and it does not count as a fight |
 | An administrator in creative mode hits a player | Only the player is in combat |
 | Connection lost during a combat | The player dies, as today |
+| They leave more than five seconds after the last hit | The last attacker is still their killer, with the rewards, if they are connected |
 | A backpack changes hand while it is open | The content follows the number of the backpack |
 | Two backpacks with the same number, for example after a copy in creative mode | The second one gets a new number and is empty |
 | The lamp is not in the hand | It does not use its battery |

@@ -46,7 +46,7 @@ a player who hurts themselves.
 
 | Leaving the server during a combat | Result |
 |---|---|
-| The player disconnects, or loses the connection | They die |
+| The player disconnects, or loses the connection | They die, and the last player who hit them during this combat is their killer |
 | The player is kicked | They stay alive. The combat goes on, and still counts if they come back before its end |
 | The server stops or restarts | They stay alive, and the combat is forgotten |
 

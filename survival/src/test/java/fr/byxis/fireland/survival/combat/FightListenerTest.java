@@ -2,6 +2,7 @@ package fr.byxis.fireland.survival.combat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.core.event.RecordingEventPublisher;
@@ -237,6 +238,43 @@ class FightListenerTest
         assertTrue(m_victim.isDead());
         assertFalse(isFighting(m_victim));
         assertTrue(messages(m_attacker).contains("combat.fled"));
+    }
+
+    @Test
+    void theLastAttackerKillsWhoLeavesLongAfterTheHit()
+    {
+        hit();
+        m_victim.setKiller(null);
+        m_now = m_now.plusSeconds(20);
+
+        quit(m_victim, QuitReason.DISCONNECTED);
+
+        assertTrue(m_victim.isDead());
+        assertEquals(m_attacker, m_victim.getKiller());
+    }
+
+    @Test
+    void nobodyKillsWhoLeavesAfterTheAttacker()
+    {
+        hit();
+        m_victim.setKiller(null);
+        m_attacker.disconnect();
+
+        quit(m_victim, QuitReason.DISCONNECTED);
+
+        assertTrue(m_victim.isDead());
+        assertNull(m_victim.getKiller());
+    }
+
+    @Test
+    void anAttackerWhoLeavesUntouchedHasNoKiller()
+    {
+        hit();
+
+        quit(m_attacker, QuitReason.DISCONNECTED);
+
+        assertTrue(m_attacker.isDead());
+        assertNull(m_attacker.getKiller());
     }
 
     @Test

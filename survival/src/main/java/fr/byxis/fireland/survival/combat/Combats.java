@@ -6,8 +6,10 @@ import java.time.InstantSource;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Who is in combat, and until when. Nothing is saved, so a restart ends every combat. Call every method on the main thread.
@@ -16,7 +18,7 @@ public class Combats
 {
     private final Duration m_length;
     private final InstantSource m_clock;
-    private final Map<UUID, Instant> m_ends = new HashMap<>();
+    private final Map<UUID, Combat> m_combats = new HashMap<>();
 
     /**
      * Create the list.
@@ -38,9 +40,32 @@ public class Combats
      */
     public boolean enter(UUID _player)
     {
+        return enter(_player, attackerOf(_player).orElse(null));
+    }
+
+    /**
+     * Put a player in combat after a hit, or start the time again.
+     *
+     * @param _player   the player who was hit
+     * @param _attacker who hit them, or null if nobody did
+     * @return whether the player was not in combat before
+     */
+    public boolean enter(UUID _player, @Nullable UUID _attacker)
+    {
         boolean isNew = !isFighting(_player);
-        m_ends.put(_player, m_clock.instant().plus(m_length));
+        m_combats.put(_player, new Combat(m_clock.instant().plus(m_length), _attacker));
         return isNew;
+    }
+
+    /**
+     * Get the last one who hit a player during their combat. The game itself forgets it after five seconds.
+     *
+     * @param _player the player
+     * @return the attacker, or nothing if nobody hit the player or if the combat is over
+     */
+    public Optional<UUID> attackerOf(UUID _player)
+    {
+        return isFighting(_player) ? Optional.ofNullable(m_combats.get(_player).attacker()) : Optional.empty();
     }
 
     /**
@@ -62,9 +87,9 @@ public class Combats
      */
     public Duration remaining(UUID _player)
     {
-        Instant end = m_ends.get(_player);
+        Combat combat = m_combats.get(_player);
         Instant now = m_clock.instant();
-        return end == null || end.isBefore(now) ? Duration.ZERO : Duration.between(now, end);
+        return combat == null || combat.end().isBefore(now) ? Duration.ZERO : Duration.between(now, combat.end());
     }
 
     /**
@@ -74,7 +99,7 @@ public class Combats
      */
     public void leave(UUID _player)
     {
-        m_ends.remove(_player);
+        m_combats.remove(_player);
     }
 
     /**
@@ -84,9 +109,13 @@ public class Combats
      */
     public Set<UUID> removeEnded()
     {
-        Set<UUID> ended = new HashSet<>(m_ends.keySet());
+        Set<UUID> ended = new HashSet<>(m_combats.keySet());
         ended.removeIf(this::isFighting);
-        m_ends.keySet().removeAll(ended);
+        m_combats.keySet().removeAll(ended);
         return ended;
+    }
+
+    private record Combat(Instant end, @Nullable UUID attacker)
+    {
     }
 }

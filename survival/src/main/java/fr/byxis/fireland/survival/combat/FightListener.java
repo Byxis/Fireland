@@ -91,8 +91,14 @@ public class FightListener implements Listener
         {
             attackerOf(_event, victim).ifPresent(attacker ->
             {
-                enter(attacker);
-                enter(victim);
+                if (canFight(attacker))
+                {
+                    announce(attacker, m_combats.enter(attacker.getUniqueId()));
+                }
+                if (canFight(victim))
+                {
+                    announce(victim, m_combats.enter(victim.getUniqueId(), attacker.getUniqueId()));
+                }
             });
         }
     }
@@ -119,15 +125,15 @@ public class FightListener implements Listener
                 ? Optional.of(attacker) : Optional.empty();
     }
 
-    private void enter(Player _player)
+    private static boolean canFight(Player _player)
     {
-        if (_player.getGameMode().isInvulnerable())
-        {
-            return;
-        }
-        boolean isNew = m_combats.enter(_player.getUniqueId());
+        return !_player.getGameMode().isInvulnerable();
+    }
+
+    private void announce(Player _player, boolean _isNew)
+    {
         m_bars.show(_player, m_combats.remaining(_player.getUniqueId()));
-        if (isNew)
+        if (_isNew)
         {
             m_messages.error(_player, SurvivalMessage.COMBAT_STARTED, Placeholders.number("seconds",
                     m_combats.remaining(_player.getUniqueId()).toSeconds()));
@@ -148,7 +154,7 @@ public class FightListener implements Listener
     }
 
     /**
-     * Kill a player who leaves during a combat. A player who is kicked stays alive, but the combat waits for them.
+     * Kill a player who leaves during a combat, for the profit of the last one who hit them. A player who is kicked stays alive, but the combat waits for them.
      *
      * @param _event the player who leaves, before their data is saved
      */
@@ -160,6 +166,7 @@ public class FightListener implements Listener
         m_bars.hide(player);
         if (_event.getReason() != PlayerQuitEvent.QuitReason.KICKED && m_combats.isFighting(player.getUniqueId()))
         {
+            m_combats.attackerOf(player.getUniqueId()).map(player.getServer()::getPlayer).ifPresent(player::setKiller);
             player.setHealth(0);
             m_messages.error(Audience.audience(player.getServer().getOnlinePlayers()), SurvivalMessage.COMBAT_FLED,
                     Placeholder.unparsed("player", player.getName()));

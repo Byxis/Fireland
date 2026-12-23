@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -70,6 +71,23 @@ class CombatsTest
         assertEquals(Set.of(m_player), m_combats.removeEnded());
         assertEquals(Set.of(), m_combats.removeEnded());
         assertTrue(m_combats.isFighting(other));
+    }
+
+    @Test
+    void remembersTheLastAttackerUntilTheEnd()
+    {
+        UUID attacker = UUID.randomUUID();
+        m_combats.enter(m_player, UUID.randomUUID());
+        m_combats.enter(m_player, attacker);
+        m_combats.enter(m_player);
+
+        m_now = m_now.plus(LENGTH).minusMillis(1);
+        assertEquals(Optional.of(attacker), m_combats.attackerOf(m_player));
+
+        m_now = m_now.plusMillis(1);
+        assertEquals(Optional.empty(), m_combats.attackerOf(m_player));
+        m_combats.enter(m_player);
+        assertEquals(Optional.empty(), m_combats.attackerOf(m_player));
     }
 
     @Test

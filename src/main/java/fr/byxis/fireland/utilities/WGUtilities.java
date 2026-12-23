@@ -27,6 +27,8 @@ public class WGUtilities
     {
         BlockVector3 v = BlockVector3.at(loc.getX(), loc.getY(), loc.getZ());
         RegionManager manager = WorldGuard.getInstance().getPlatform().getRegionContainer().get(new BukkitWorld(loc.getWorld()));
+        if (manager == null)
+            return false;
         ApplicableRegionSet set = manager.getApplicableRegions(v);
         for (ProtectedRegion each : set)
             if (each.getId().contains(region))

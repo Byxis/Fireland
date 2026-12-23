@@ -3,7 +3,6 @@ package fr.byxis.event;
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.progression.level.Levels;
 import fr.byxis.fireland.utilities.InGameUtilities;
-import fr.byxis.player.pvpmanager.PvPManager;
 import java.util.ArrayList;
 import java.util.UUID;
 import org.bukkit.Location;
@@ -272,7 +271,7 @@ public class DoorPass implements Listener
                     Location door = getDoorLocation(e.getClickedBlock().getLocation());
                     if (door != null)
                     {
-                        if (PvPManager.isOnTimer(p))
+                        if (Fireland.getSurvival().isInCombat(p.getUniqueId()))
                         {
                             e.getPlayer().getWorld().playSound(p.getLocation(), "minecraft:gun.hud.carddeny", 0.1f, 1);
                             InGameUtilities.sendPlayerError(p, "L'accès à cette zone vous a été refusé car vous êtes en combat.");

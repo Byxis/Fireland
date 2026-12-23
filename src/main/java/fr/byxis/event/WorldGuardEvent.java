@@ -8,7 +8,6 @@ import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 public class WorldGuardEvent implements Listener
@@ -58,15 +57,6 @@ public class WorldGuardEvent implements Listener
                 main.getCfgm().savePlayerDB();
             }
             PermissionUtilities.addPermission(p, "crazyauctions.sell");
-        }
-    }
-
-    @EventHandler
-    public void playerPVP(EntityDamageByEntityEvent e)
-    {
-        if (e.getDamager() instanceof Player && e.getEntity() instanceof Player && e.getDamager().isInvulnerable())
-        {
-            e.setCancelled(true);
         }
     }
 

@@ -18,7 +18,6 @@ import fr.byxis.faction.essaim.commands.EssaimCommandManager;
 import fr.byxis.faction.faction.FactionEvent;
 import fr.byxis.faction.faction.FactionManager;
 import fr.byxis.faction.faction.FactionManagerTabCompleter;
-import fr.byxis.faction.faction.FactionPvp;
 import fr.byxis.faction.zone.ZoneManager;
 import fr.byxis.fireland.analytics.AnalyticsModule;
 import fr.byxis.fireland.analytics.AnalyticsPermission;
@@ -47,6 +46,7 @@ import fr.byxis.fireland.economy.EconomySchema;
 import fr.byxis.fireland.economy.wallet.VaultEconomy;
 import fr.byxis.fireland.items.ItemsModule;
 import fr.byxis.fireland.items.ItemsPermission;
+import fr.byxis.fireland.link.PlayerFights;
 import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.progression.ProgressionPermission;
 import fr.byxis.fireland.progression.ProgressionSchema;
@@ -161,7 +161,6 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new WorldGuardEvent(this), this);
         getServer().getPluginManager().registerEvents(new CobwebDamage(), this);
         getServer().getPluginManager().registerEvents(new Join(this), this);
-        getServer().getPluginManager().registerEvents(new FactionPvp(this), this);
         getServer().getPluginManager().registerEvents(new PlayerManager(this), this);
         getServer().getPluginManager().registerEvents(new WorkshopManagerEvent(this), this);
         getServer().getPluginManager().registerEvents(new EntitySpawn(), this);
@@ -205,7 +204,8 @@ public class Fireland extends JavaPlugin
                 player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().isInfected(player));
         progression.start();
         survival = new SurvivalModule(this, database, messages, players, sessions);
-        survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1));
+        survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1),
+                new PlayerFights(progression.levels(), hashMapManager));
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         permissions.register(Stream.<PermissionNode[]>of(AnalyticsPermission.values(), EconomyPermission.values(),
@@ -252,8 +252,8 @@ public class Fireland extends JavaPlugin
 
         loadConfigManager();
         saveDefaultConfig();
-        enableCore();
         hashMapManager = new HashMapManager(this);
+        enableCore();
 
         protocolManager = ProtocolLibrary.getProtocolManager();
 

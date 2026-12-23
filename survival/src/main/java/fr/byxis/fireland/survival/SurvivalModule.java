@@ -8,6 +8,16 @@ import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.core.player.PlayerDirectory;
 import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.core.session.Sessions;
+import fr.byxis.fireland.survival.combat.ArmorListener;
+import fr.byxis.fireland.survival.combat.CombatBars;
+import fr.byxis.fireland.survival.combat.CombatPermission;
+import fr.byxis.fireland.survival.combat.CombatSettings;
+import fr.byxis.fireland.survival.combat.CombatTask;
+import fr.byxis.fireland.survival.combat.Combats;
+import fr.byxis.fireland.survival.combat.DamageReduction;
+import fr.byxis.fireland.survival.combat.FightListener;
+import fr.byxis.fireland.survival.combat.FightRules;
+import fr.byxis.fireland.survival.combat.RefusalNotices;
 import fr.byxis.fireland.survival.effect.BodyEffectListener;
 import fr.byxis.fireland.survival.thirst.Contamination;
 import fr.byxis.fireland.survival.thirst.SprintBlock;
@@ -22,21 +32,27 @@ import java.time.InstantSource;
 import java.util.List;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.PluginManager;
 
 /**
  * What acts on the body of a player. This is the only class that the plugin has to know: it creates the others. For now
- * it holds the thirst. The other parts of the RFC follow, one at a time.
+ * it holds the thirst and the combat. The other parts of the RFC follow, one at a time.
  */
 public class SurvivalModule
 {
     private static final String THIRST_FILE = "thirst.yml";
+    private static final String COMBAT_FILE = "combat.yml";
+    private static final String ARMOR_FILE = "armor.yml";
 
     private final Plugin m_plugin;
     private final Messages m_messages;
     private final InstantSource m_clock = InstantSource.system();
     private final SessionStore<Thirst> m_thirst;
     private final ThirstRules m_thirstRules;
+    private final CombatSettings m_combatSettings;
+    private final Combats m_combats;
     private final CommandSupport m_support;
 
     /**
@@ -54,18 +70,25 @@ public class SurvivalModule
         this.m_plugin = _plugin;
         this.m_messages = _messages;
         this.m_thirst = _sessions.add(new ThirstRepository(_database));
-        ThirstSettings settings = ThirstSettings.from(
-                ConfigurationFile.load(_plugin.getDataPath(), THIRST_FILE, SurvivalModule.class.getClassLoader()));
+        ThirstSettings settings = ThirstSettings.from(load(THIRST_FILE));
         this.m_thirstRules = new ThirstRules(settings, RandomGenerator.getDefault()::nextDouble);
+        this.m_combatSettings = CombatSettings.from(load(COMBAT_FILE));
+        this.m_combats = new Combats(m_combatSettings.length(), m_clock);
         this.m_support = new CommandSupport(_messages, _players);
+    }
+
+    private YamlConfiguration load(String _file)
+    {
+        return ConfigurationFile.load(m_plugin.getDataPath(), _file, SurvivalModule.class.getClassLoader());
     }
 
     /**
      * Start the listeners and the tasks.
      *
      * @param _contamination infects a player who drank dirty water
+     * @param _permission    describes two players who fight
      */
-    public void start(Contamination _contamination)
+    public void start(Contamination _contamination, CombatPermission _permission)
     {
         m_plugin.getServer().getPluginManager().registerEvents(new BodyEffectListener(), m_plugin);
         m_plugin.getServer().getPluginManager().registerEvents(
@@ -76,6 +99,21 @@ public class SurvivalModule
         SprintBlock sprintBlock = new SprintBlock(this::isThirsty);
         m_plugin.getServer().getScheduler().runTaskTimer(m_plugin,
                 () -> sprintBlock.run(m_plugin.getServer().getOnlinePlayers()), 1, 1);
+        startCombat(_permission);
+    }
+
+    private void startCombat(CombatPermission _permission)
+    {
+        PluginManager plugins = m_plugin.getServer().getPluginManager();
+        CombatBars bars = new CombatBars(m_messages, m_combatSettings.length());
+        plugins.registerEvents(new FightListener(m_combats, new FightRules(m_combatSettings.minimumLevel()), _permission,
+                new RefusalNotices(m_messages, m_clock), bars, m_messages, plugins::callEvent), m_plugin);
+        CombatTask task = new CombatTask(m_combats, bars, m_messages);
+        m_plugin.getServer().getScheduler().runTaskTimer(m_plugin,
+                () -> task.run(m_plugin.getServer().getOnlinePlayers()), CombatTask.PERIOD_TICKS, CombatTask.PERIOD_TICKS);
+        YamlConfiguration armor = load(ARMOR_FILE);
+        plugins.registerEvents(new ArmorListener(DamageReduction.from(armor, "fire"),
+                DamageReduction.from(armor, "wither")), m_plugin);
     }
 
     /**
@@ -87,6 +125,17 @@ public class SurvivalModule
     public boolean isThirsty(UUID _player)
     {
         return m_thirst.find(_player).filter(m_thirstRules::isThirsty).isPresent();
+    }
+
+    /**
+     * Tell if a player is in combat: they cannot travel, and leaving the server kills them.
+     *
+     * @param _player the player
+     * @return whether a fight with another player is not over
+     */
+    public boolean isInCombat(UUID _player)
+    {
+        return m_combats.isFighting(_player);
     }
 
     /**

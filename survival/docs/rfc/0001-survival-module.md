@@ -72,7 +72,7 @@ chance is therefore 33 % × 20 %, about 7 %.
 
 ### Configuration files
 
-`infections.yml` (duration, damage, effects, sources, zombie at death), `thirst.yml`, `stealth.yml` and `armor.yml`.
+`infections.yml` (duration, damage, effects, sources, zombie at death), `thirst.yml`, `stealth.yml`, `combat.yml` and `armor.yml`.
 
 ### Tables
 
@@ -81,10 +81,11 @@ chance is therefore 33 % × 20 %, about 7 %.
 | `survival_players` | Infection, its end, immunity, thirst, broken leg, next purification |
 | `survival_backpacks` | The content of each backpack, by its own number |
 
-### The level of a player
+### Can two players fight?
 
-The rule "no fight before level 10" needs the level, and this module does not know `progression`. It asks a small interface,
-`CombatPermission`, and the `plugin` module answers with the level.
+One rule, in `combat`, answers for the whole game: no fight with a protected player, between allies, or before level 10. It needs
+answers from modules that this one does not know. It asks a small interface, `CombatPermission`, and the `plugin` module answers
+with the levels (`progression`), the alliance (`faction`), and the protection (`world` and `nest`).
 
 ### Events
 
@@ -121,6 +122,9 @@ The secret code sent by the weapons disappears: the module listens to the shots 
 | A shot from far away | Both players are in combat, also with an explosion |
 | A hit from a zombie | No combat |
 | Kicked or restarted during a combat | The player does not die |
+| Kicked during a combat, then back before its end | The combat goes on. A second connection with the same account is a kick, so it is not a way out |
+| An explosion that also hurts who caused it | They are hurt, and it does not count as a fight |
+| An administrator in creative mode hits a player | Only the player is in combat |
 | Connection lost during a combat | The player dies, as today |
 | A backpack changes hand while it is open | The content follows the number of the backpack |
 | Two backpacks with the same number, for example after a copy in creative mode | The second one gets a new number and is empty |

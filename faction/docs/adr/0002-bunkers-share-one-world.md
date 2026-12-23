@@ -17,7 +17,8 @@ bunkers can be used at the same time, and the chunks of an empty bunker are not 
 A place becomes free when its faction is disbanded, and the next bunker takes the lowest free place.
 
 The bunker is pasted again at the first visit after each start of the server. A crash can therefore never leave the blocks of one
-level with the data of another.
+level with the data of another. The frames, the armor stands and the displays are removed before, otherwise each paste would add
+them again. The items on the ground stay. When a faction is disbanded, everything is removed from its place.
 
 ## Other options
 

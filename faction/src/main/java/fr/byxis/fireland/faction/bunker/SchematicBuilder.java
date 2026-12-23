@@ -4,6 +4,7 @@ import com.sk89q.worldedit.EditSession;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.WorldEditException;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
+import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormat;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormats;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
@@ -14,11 +15,13 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.util.BoundingBox;
 
 /**
  * Pastes the schematics of the folder {@code bunker} with WorldEdit. Each file is named after a look and a level, such as
@@ -66,7 +69,7 @@ public class SchematicBuilder implements BunkerBuilder
             file = fileOf(BunkerSkin.DEFAULT, _bunker.level());
             m_logger.log(Level.WARNING, "The schematic {0} is missing, {1} replaces it", new Object[] {missing, file});
         }
-        return paste(file, _bunker).map(corner ->
+        return paste(file, _bunker, SiteCleaner::removeDecoration).map(corner ->
         {
             Location entrance = corner.add(ENTRANCE_X, ENTRANCE_Y, ENTRANCE_Z);
             entrance.setYaw(ENTRANCE_YAW);
@@ -77,7 +80,7 @@ public class SchematicBuilder implements BunkerBuilder
     @Override
     public void erase(Bunker _bunker)
     {
-        paste(m_folder.resolve(EMPTY), _bunker);
+        paste(m_folder.resolve(EMPTY), _bunker, SiteCleaner::removeEverything);
     }
 
     private Path fileOf(String _skin, int _level)
@@ -85,7 +88,7 @@ public class SchematicBuilder implements BunkerBuilder
         return m_folder.resolve(_skin + _level + ".schem");
     }
 
-    private Optional<Location> paste(Path _file, Bunker _bunker)
+    private Optional<Location> paste(Path _file, Bunker _bunker, BiConsumer<World, BoundingBox> _cleaner)
     {
         World world = Bukkit.getWorld(m_world);
         ClipboardFormat format = ClipboardFormats.findByFile(_file.toFile());
@@ -99,8 +102,11 @@ public class SchematicBuilder implements BunkerBuilder
         try (ClipboardReader reader = format.getReader(Files.newInputStream(_file));
                 EditSession session = WorldEdit.getInstance().newEditSession(BukkitAdapter.adapt(world)))
         {
-            Operations.complete(new ClipboardHolder(reader.read()).createPaste(session)
-                    .to(BlockVector3.at(place.x(), 0, place.z())).ignoreAirBlocks(false).build());
+            Clipboard clipboard = reader.read();
+            BlockVector3 corner = BlockVector3.at(place.x(), 0, place.z());
+            _cleaner.accept(world, siteOf(world, clipboard, corner));
+            Operations.complete(new ClipboardHolder(clipboard).createPaste(session).to(corner)
+                    .ignoreAirBlocks(false).build());
             return Optional.of(new Location(world, place.x(), 0, place.z()));
         }
         catch (IOException | WorldEditException e)
@@ -108,5 +114,12 @@ public class SchematicBuilder implements BunkerBuilder
             m_logger.log(Level.SEVERE, "The schematic " + _file + " cannot be pasted", e);
             return Optional.empty();
         }
+    }
+
+    private static BoundingBox siteOf(World _world, Clipboard _clipboard, BlockVector3 _corner)
+    {
+        BlockVector3 first = _clipboard.getMinimumPoint().subtract(_clipboard.getOrigin()).add(_corner);
+        return BoundingBox.of(BukkitAdapter.adapt(_world, first),
+                BukkitAdapter.adapt(_world, first.add(_clipboard.getDimensions())));
     }
 }

@@ -51,7 +51,7 @@ class FactionRulesTest
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
-            creation-price: -1                                | factions.yml: creation-price must be at least 0
+            creation-price: -1                                | factions.yml: creation-price must be at least 1
             invitation-minutes: 0                             | factions.yml: invitation-minutes must be at least 1
             price: 5                                          | factions.yml: price is unknown
             levels: { 1: { members: 3, money: 5000 } }        | factions.yml: levels.1.members must be at least 4

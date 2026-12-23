@@ -36,7 +36,7 @@ public final class FactionRules
     private FactionRules(FileSection _file)
     {
         _file.allowOnly(CREATION_PRICE, PLAYER_LEVEL, INVITATION, LEVELS, PERKS);
-        this.m_creationPrice = _file.number(CREATION_PRICE, 0);
+        this.m_creationPrice = _file.number(CREATION_PRICE, 1);
         this.m_playerLevel = _file.number(PLAYER_LEVEL, 0);
         this.m_invitation = Duration.ofMinutes(_file.number(INVITATION, 1));
         this.m_levels = readLevels(_file.section(LEVELS));

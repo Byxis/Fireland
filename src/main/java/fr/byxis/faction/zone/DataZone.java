@@ -332,7 +332,11 @@ public class DataZone
         {
             return;
         }
-        Fireland.getFactions().treasury().give(faction.id(), isFinal ? zone.getFinalDollarsGain() : zone.getDailyGain());
+        int gain = isFinal ? zone.getFinalDollarsGain() : zone.getDailyGain();
+        if (gain > 0)
+        {
+            Fireland.getFactions().treasury().give(faction.id(), gain);
+        }
         if (isFinal)
         {
             for (UUID member : faction.members().keySet())

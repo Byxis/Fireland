@@ -106,7 +106,11 @@ public class BunkerEvent implements Listener
                 if (bk != null && FactionLink.isLeader(p))
                 {
                     Faction faction = FactionLink.factionOf(p).orElseThrow();
-                    if (bk.getAmeliorationFactionLevel() <= faction.level())
+                    if (bk.getAmeliorationPriceMoney() < 0)
+                    {
+                        InGameUtilities.sendPlayerError(p, "Le bunker est déjà au dernier niveau.");
+                    }
+                    else if (bk.getAmeliorationFactionLevel() <= faction.level())
                     {
                         if (faction.money() >= bk.getAmeliorationPriceMoney())
                         {

@@ -3,6 +3,7 @@ package fr.byxis.fireland.faction;
 import fr.byxis.fireland.common.task.Background;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -11,6 +12,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Stream;
 
 /**
  * Every faction, in memory and saved with the world. The factions can be read from any thread, but they change only on the
@@ -202,19 +204,30 @@ public class Factions
     }
 
     /**
-     * Save the faction of a player who leaves the server, and the ones this player left. The work is done off the main
-     * thread.
+     * Save the faction of a player who leaves the server, and the ones its members come from. Without them, a player could be
+     * stored in the new faction, and the old one would have no leader. The work is done off the main thread.
      *
      * @param _player the player
      */
     public void save(UUID _player)
     {
-        List<Departure> departures = m_departures.unsaved().stream()
-                .filter(departure -> departure.player().equals(_player)).toList();
+        Set<UUID> players = new HashSet<>(membersOf(_player));
+        players.add(_player);
+        List<Departure> departures = departuresOf(players);
         Map<Integer, Optional<Faction>> factions = new HashMap<>();
-        Optional.ofNullable(m_byPlayer.get(_player)).ifPresent(id -> addUnsaved(factions, id));
-        departures.forEach(departure -> addUnsaved(factions, departure.faction()));
+        Stream.concat(Stream.ofNullable(m_byPlayer.get(_player)), departures.stream().map(Departure::faction))
+                .forEach(id -> Optional.ofNullable(m_unsaved.get(id)).ifPresent(faction -> factions.put(id, faction)));
         write(new FactionChanges(factions, departures));
+    }
+
+    private List<Departure> departuresOf(Set<UUID> _players)
+    {
+        List<Departure> departures = m_departures.unsaved().stream()
+                .filter(departure -> _players.contains(departure.player())).toList();
+        Set<UUID> players = new HashSet<>(_players);
+        departures.forEach(departure -> find(departure.faction())
+                .ifPresent(faction -> players.addAll(faction.members().keySet())));
+        return players.size() == _players.size() ? departures : departuresOf(players);
     }
 
     /**
@@ -225,11 +238,6 @@ public class Factions
     public int countUnsaved()
     {
         return m_unsaved.size();
-    }
-
-    private void addUnsaved(Map<Integer, Optional<Faction>> _factions, int _id)
-    {
-        Optional.ofNullable(m_unsaved.get(_id)).ifPresent(faction -> _factions.put(_id, faction));
     }
 
     private void write(FactionChanges _changes)

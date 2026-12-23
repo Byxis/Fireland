@@ -38,9 +38,9 @@ public class Mask implements Listener
                 _player.addPotionEffect(new PotionEffect(PotionEffectType.NIGHT_VISION, 800, 2, false, false));
                 remLoreDurability(helmet, 0.1f);
             }
-            else if (!isCreative && !_player.hasPermission("fireland.command.n"))
+            else if (!isCreative)
             {
-                _player.removePotionEffect(PotionEffectType.NIGHT_VISION);
+                removeGogglesVision(_player);
             }
 
             if (hasGazMask(_player))
@@ -53,8 +53,17 @@ public class Mask implements Listener
         {
             if (!isCreative)
             {
-                _player.removePotionEffect(PotionEffectType.NIGHT_VISION);
+                removeGogglesVision(_player);
             }
+        }
+    }
+
+    private static void removeGogglesVision(Player _player)
+    {
+        PotionEffect vision = _player.getPotionEffect(PotionEffectType.NIGHT_VISION);
+        if (vision != null && !vision.isInfinite())
+        {
+            _player.removePotionEffect(PotionEffectType.NIGHT_VISION);
         }
     }
 

@@ -17,10 +17,6 @@ commands:
   fireland:
     description: Permet de gerer le plugin
     permission: fireland.admin
-  speedfly:
-    description: Permet de changer la vitesse de vol
-    permission: fireland.command.flyspeed
-    aliases: [sf,fs,flyspeed]
   heliport:
     description: Permet de voir la map et se teleporter
     permission: fireland.command.heliport
@@ -36,19 +32,9 @@ commands:
   shop:
     description: Permet d'ouvrir les differents shops disponible
     permission: fireland.command.shop
-  rename:
-    description: Permet de renommer les items dans la main
-    permission: fireland.command.Rename
-  stack:
-    description: Permet de stack les items
-    permission: fireland.command.stack
   ambientsound:
     description: Permet de desactiver les sons d'ambiance
     permission: fireland.command.ambientsound
-  n:
-    description: Active et desative la night vision pour les administrateurs
-    permission: fireland.command.n
-    aliases: [nv,nightv,nightvision,vision,vis]
   faction:
     description: commandes destinees aux actions des factions
     aliases: [f,fac]

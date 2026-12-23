@@ -299,6 +299,21 @@ restart:
   not-planned: "No restart is planned."
   kick: "<red>The server is restarting. Come back in a few minutes!"
 
+staff:
+  vision:
+    enabled: "Night vision on."
+    disabled: "Night vision off."
+  fly:
+    changed: "Your flight speed is <speed>."
+    not-allowed: "You cannot fly for now."
+  rename:
+    done: "This item is now called <name>."
+    reset: "This item has its original name again."
+    empty-hand: "Hold an item to rename it."
+  stack:
+    done: "Items grouped, free slots gained: <slots>."
+    nothing: "There is nothing to group."
+
 thirst:
   thirsty: "<dark_gray>You are thirsty!"
   purified: "Your survival skills let you purify this bottle of water."

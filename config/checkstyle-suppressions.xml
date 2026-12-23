@@ -4,6 +4,6 @@
         "https://checkstyle.org/dtds/suppressions_1_2.dtd">
 
 <suppressions>
-    <!-- Add a module to this list when it is created -->
-    <suppress id="strict" files="fr[\\/]byxis[\\/](?!fireland[\\/](analytics|common|core|economy|faction|hub|items|nest|notebook|progression|servertests|statistics|survival|trade|world)[\\/])"/>
+    <!-- The old code of the shops and the workshop. Remove this file when they are in the trade module -->
+    <suppress id="strict" files="fr[\\/]byxis[\\/](db|player|fireland[\\/]utilities)[\\/]"/>
 </suppressions>

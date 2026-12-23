@@ -1,4 +1,4 @@
-package fr.byxis.command;
+package fr.byxis.fireland;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;

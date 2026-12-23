@@ -6,7 +6,7 @@ The C4 component diagram. The context and the other modules are in the [general 
 flowchart TD
     player(["<b>Player</b><br/>[Person]"]):::person
     staff(["<b>Staff</b><br/>[Person]"]):::person
-    legacy["<b>src</b><br/>[Container: Java]<br/>Sidebar, red screen, other parts. Links the nests, the levels,<br/>the factions, the bunkers and the safe zones"]:::outside
+    legacy["<b>src</b><br/>[Container: Java]<br/>The plugin. Links the nests, the levels,<br/>the factions, the bunkers and the safe zones"]:::outside
     subgraph survival ["survival [Container]"]
         listener["<b>ThirstListener and ThirstTask</b><br/>[Component: Paper]<br/>Bottles, drinks, health, gauge"]:::inside
         rules["<b>ThirstRules</b><br/>[Component: Java]<br/>The rules, without Paper"]:::inside

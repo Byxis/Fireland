@@ -1,0 +1,6 @@
+ALTER TABLE survival_players
+    MODIFY COLUMN thirst DECIMAL(5, 2) NOT NULL DEFAULT 100,
+    ADD COLUMN infection VARCHAR(16) NULL,
+    ADD COLUMN infection_end DATETIME NULL,
+    ADD COLUMN is_minute_given BOOLEAN NOT NULL DEFAULT FALSE,
+    ADD COLUMN immune_until DATETIME NULL;

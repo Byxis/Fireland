@@ -37,7 +37,7 @@ flowchart TD
         items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::inside
         economy["<b>economy</b><br/>[Container: Java]<br/>Money, tokens, bank and boosters"]:::inside
         progression["<b>progression</b><br/>[Container: Java]<br/>Levels, nations, quests and paid ranks"]:::inside
-        survival["<b>survival</b><br/>[Container: Java]<br/>Thirst, then the rest of the body"]:::inside
+        survival["<b>survival</b><br/>[Container: Java]<br/>Thirst and infection, then the rest of the body"]:::inside
         common["<b>common</b><br/>[Container: Java]<br/>Helpers shared by the modules"]:::inside
         core["<b>core</b><br/>[Container: Java]<br/>Database, messages, commands, known players"]:::inside
     end
@@ -55,6 +55,7 @@ flowchart TD
     economy -- Uses --> core
     survival -- Uses --> common
     survival -- Uses --> core
+    survival -- Uses --> items
     items -- Uses --> core
     progression -- Uses --> common
     progression -- Uses --> core

@@ -277,7 +277,7 @@ public class DoorPass implements Listener
                             e.getPlayer().getWorld().playSound(p.getLocation(), "minecraft:gun.hud.carddeny", 0.1f, 1);
                             InGameUtilities.sendPlayerError(p, "L'accès à cette zone vous a été refusé car vous êtes en combat.");
                         }
-                        else if (main.getCfgm().getPlayerDB().getBoolean("infected." + p.getUniqueId() + ".state"))
+                        else if (Fireland.getSurvival().infections().isInfected(p.getUniqueId()))
                         {
                             e.getPlayer().getWorld().playSound(p.getLocation(), "minecraft:gun.hud.carddeny", 0.1f, 1);
                             InGameUtilities.sendPlayerError(p, "L'accès à cette zone vous a été refusé car vous êtes infecté.");

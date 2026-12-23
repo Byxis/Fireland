@@ -30,7 +30,7 @@ public class GradeMessages
     public static final String QUIT = "quit";
     /** Another player killed the player. */
     public static final String PLAYER_KILL = "player-kill";
-    /** The player died while infected. */
+    /** The player died from an infection. */
     public static final String INFECTION = "infection";
 
     private static final String NAME = "rank-messages.yml";

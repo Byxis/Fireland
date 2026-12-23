@@ -327,7 +327,7 @@ booster:
   too-late: "This booster already started."
   level: "<yellow>Level <level>"
   experience: "<gray>+<value>% experience"
-  money: "<gray>Up to <value> $ for each creature killed"
+  money: "<gray>Up to <value> $ for each zombie killed"
   kills: "<gray>+<value>% money on the players you kill"
   loots: "<gray>Better loots in the chests"
   offer: "<yellow>Level <level>, <hours> h"

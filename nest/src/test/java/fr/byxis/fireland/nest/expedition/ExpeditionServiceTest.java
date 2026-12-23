@@ -24,7 +24,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.entity.Item;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -133,6 +135,42 @@ class ExpeditionServiceTest
         assertEquals(Optional.of(Refusal.Reason.STARTED), m_service.join(carl, group));
         m_service.close("crypte");
         assertEquals(Optional.of(Refusal.Reason.INVITATION_OVER), m_service.join(carl, group));
+    }
+
+    @Test
+    void theStaffAddsAPlayerAfterTheStartWithTheSameRules()
+    {
+        Expedition group = start(Difficulty.DEADLY_EMBRACE);
+        PlayerMock carl = m_server.joinInside("Carl");
+
+        assertEquals(Optional.empty(), m_service.forceJoin(carl, group));
+        assertFalse(carl.hasPermission("reviveme.revive"));
+        assertTrue(group.participants().contains(carl.getUniqueId()));
+        m_service.forceJoin(m_server.joinInside("Dina"), group);
+        assertEquals(Optional.of(Refusal.Reason.FULL), m_service.forceJoin(m_server.joinInside("Emma"), group));
+
+        m_service.finish("crypte");
+        assertTrue(m_server.given().toString().contains("Carl"));
+    }
+
+    @Test
+    void whatAFinishedGroupLeftIsErasedExceptBesideAnotherGroup()
+    {
+        m_service.open(m_anna, CRYPT);
+        m_service.open(m_ben, LABORATORY);
+        m_ben.teleport(new Location(m_server.world(), 1000, 20, 0));
+        Item left = m_server.world().dropItem(new Location(m_server.world(), 5, 20, 0),
+                new ItemStack(Material.DIRT));
+        Item near = m_server.world().dropItem(new Location(m_server.world(), 1010, 20, 0),
+                new ItemStack(Material.DIRT));
+
+        m_service.tick();
+        assertTrue(left.isValid());
+        m_service.remove(m_anna);
+        m_service.tick();
+
+        assertFalse(left.isValid());
+        assertTrue(near.isValid());
     }
 
     @Test

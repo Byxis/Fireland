@@ -77,7 +77,7 @@ class TokensTest
 
         runBackground();
         assertEquals(40, paidInvoice(m_results.getFirst()).balanceAfter());
-        assertEquals(List.of("100 100 QUEST", "-60 40 SKIN"), events());
+        assertEquals(List.of("-60 40 SKIN"), events());
     }
 
     @Test
@@ -89,7 +89,7 @@ class TokensTest
         m_tokens.pay(ANNA, speedUp, m_results::add);
         runBackground();
 
-        assertEquals(List.of("10 10 QUEST", "-1 9 WORKSHOP", "-1 8 WORKSHOP"), events());
+        assertEquals(List.of("-1 9 WORKSHOP", "-1 8 WORKSHOP"), events());
         assertEquals(-2, paidInvoice(m_results.getLast()).amount());
     }
 
@@ -131,6 +131,56 @@ class TokensTest
         assertEquals(Optional.of(7), m_tokens.balance(ANNA));
         assertEquals(0, m_tokens.countUnsaved());
         assertEquals(2, events().size());
+    }
+
+    @Test
+    void savesWithTheWorldWhatAPlayerWinsBeforeTheBalanceIsKnown()
+    {
+        m_repository.apply(new TokenChange(ANNA, 8, Reason.QUEST, "", null, null));
+        m_tokens.connect(ANNA);
+        m_tokens.give(ANNA, 5, Reason.QUEST, "bonus");
+        assertEquals(List.of(), events());
+        runBackground();
+
+        assertEquals(8, m_repository.findBalance(ANNA));
+        assertEquals(Optional.of(13), m_tokens.balance(ANNA));
+        assertEquals(List.of("5 13 QUEST"), events());
+
+        m_tokens.saveAll();
+        runBackground();
+        assertEquals(13, m_repository.findBalance(ANNA));
+        assertEquals(1, events().size());
+    }
+
+    @Test
+    void announcesOnceAGiftThatWasSavedBeforeTheBalanceIsKnown() throws SQLException
+    {
+        m_database.hide("economy_tokens");
+        m_tokens.connect(ANNA);
+        m_tokens.give(ANNA, 5, Reason.QUEST, "");
+        m_tokens.give(ANNA, 2, Reason.LEVEL, "");
+        runBackground();
+        assertEquals(List.of(), events());
+
+        m_database.show("economy_tokens");
+        m_tokens.saveAll();
+        m_tokens.retryReads();
+        runBackground();
+        assertEquals(List.of("5 7 QUEST", "2 7 LEVEL"), events());
+        assertEquals(Optional.of(7), m_tokens.balance(ANNA));
+    }
+
+    @Test
+    void keepsTheGiftOfAnAbsentPlayerForTheWorld()
+    {
+        m_tokens.give(ANNA, 5, Reason.ZONE, "");
+        runBackground();
+        assertEquals(0, m_repository.findBalance(ANNA));
+
+        m_tokens.saveAll();
+        runBackground();
+        assertEquals(5, m_repository.findBalance(ANNA));
+        assertEquals(List.of(), events());
     }
 
     @Test
@@ -264,10 +314,10 @@ class TokensTest
     }
 
     @Test
-    void triesAGiftAgainUntilTheDatabaseAnswers() throws SQLException
+    void triesARefundAgainUntilTheDatabaseAnswers() throws SQLException
     {
         m_database.hide("economy_invoices");
-        m_tokens.give(ANNA, 5, Reason.QUEST, "");
+        m_tokens.refund(ANNA, 5, 1);
         runBackground();
         m_tokens.retryGifts();
         runBackground();
@@ -280,7 +330,7 @@ class TokensTest
         runBackground();
         assertEquals(0, m_tokens.waitingGifts());
         assertEquals(5, m_repository.findBalance(ANNA));
-        assertEquals(List.of("5 5 QUEST"), events());
+        assertEquals(List.of("5 5 REFUND"), events());
     }
 
     @Test
@@ -295,7 +345,7 @@ class TokensTest
         m_tokens.refund(ANNA, 10, number);
         runBackground();
         assertEquals(10, m_repository.findBalance(ANNA));
-        assertEquals(List.of("10 10 QUEST", "-10 0 BOOSTER", "10 10 REFUND"), events());
+        assertEquals(List.of("-10 0 BOOSTER", "10 10 REFUND"), events());
     }
 
     @Test

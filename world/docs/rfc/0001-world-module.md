@@ -69,6 +69,7 @@ needed, as it already does for `progression` and the infection.
 |---|---|---|
 | Is this player in a safe zone? | `SafeZones` | `faction`, to enter a bunker. `survival`, because a shot in a safe zone attracts nobody |
 | Where does this player come back to? | `RespawnPoints` | `faction` and `nest`, when the place where the player came from is unknown |
+| Is it a blood moon in the main world? | `isBloodMoon()`, in the ambience part | `nest`, because its difficulty "Lune de Sang" only starts during one |
 | Is this player infected, or in combat? | `survival` | `world`, directly |
 | Can these two players fight? | One rule, linked by the main class | `survival`. `world` only answers "not if one of them is in a safe zone or protected" |
 
@@ -171,6 +172,8 @@ looks at. A page is cut between two words.
 
 - **Night:** from 12500 to 23000 ticks. The nightfall and the sunrise are announced with a title and a sound. When the moon is full, one
   night out of eight, the blood moon is announced instead. MythicMobs already makes the infected stronger on that night.
+  `isBloodMoon()` is true from the nightfall to the sunrise of that night. It reads the time of the main world, on the main thread, so it
+  is also right after a restart or a change of the time.
 - **Ambient sounds:** every 100 seconds, one chance in ten by day and three in ten by night, the same draw for everybody. `/ambientsound`
   turns them on or off, and they are on by default.
 - **Seats:** a right click with an empty hand on the lower half of a staircase, less than 1.5 blocks away. The seat disappears when the
@@ -311,7 +314,7 @@ Written before the code. The rules receive the clock, the dice and the position,
 - **Doors:** each pass on each reader, one level before and at the level, both halves of a simple and of a double door, and the timer that
   starts again.
 - **Heliport:** each refusal leaves the money unchanged, and a refused teleport gives it back.
-- **Night:** a full cycle of eight nights, a change of the time, and a start at each moment.
+- **Night:** a full cycle of eight nights, a change of the time, and a start at each moment. `isBloodMoon()` at each limit of the night.
 - **Ambient sounds and notes:** each draw at its limit, and a page cut in the middle of a word.
 - **Files:** each kind of mistake, and the shipped files are valid.
 - **Storage:** on a real MariaDB, what is read is what was written.

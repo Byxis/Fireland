@@ -181,7 +181,7 @@ public class Fireland extends JavaPlugin
 
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
         messages = new Messages(Translations.load(getDataPath(), getClassLoader()));
-        sessions = new Sessions(getLogger());
+        sessions = new Sessions(getServer().getPluginManager()::callEvent, getLogger());
 
         registerCoreListeners(
                 new PlayerDirectoryListener(players, getLogger()),

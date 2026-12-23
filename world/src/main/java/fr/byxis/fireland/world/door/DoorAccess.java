@@ -109,6 +109,8 @@ public class DoorAccess
 
     private Component nameOf(Pass _pass)
     {
-        return m_items.create(_pass.item(), 1).map(ItemStack::effectiveName).orElseGet(() -> Component.text(_pass.item()));
+        return m_items.create(_pass.item(), 1)
+                .map(item -> item.getItemMeta().displayName())
+                .orElseGet(() -> Component.text(_pass.item()));
     }
 }

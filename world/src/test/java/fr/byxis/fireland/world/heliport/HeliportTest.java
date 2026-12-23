@@ -24,6 +24,7 @@ import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -242,10 +243,11 @@ class HeliportTest
     {
         Location start = m_player.getLocation();
         m_menu.open(m_player);
+        Inventory shown = m_player.getOpenInventory().getTopInventory();
 
         m_player.simulateInventoryClick(m_player.getOpenInventory(), 49);
 
-        assertFalse(m_player.getOpenInventory().getTopInventory().getHolder() instanceof Menu);
+        assertEquals(List.of(), shown.getViewers());
         assertEquals(start, m_player.getLocation());
         waitFor(SECONDS + 1);
         assertTrue(hasArrived());

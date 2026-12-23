@@ -20,7 +20,8 @@ inventory of every connected player and the data of every module. It runs:
 
 - when the server saves its main world, every five minutes by default;
 - at the end of the tick when any player leaves, because Paper writes the inventory of this player at that moment and it cannot be
-  delayed. The departures of one tick, such as those of a planned restart, share one save.
+  delayed. The departures of one tick, such as those of a planned restart, share one save;
+- when the server stops, before the database closes.
 
 `PlayerDataSaveEvent` therefore always means "save everything". Its player is deprecated and never present.
 

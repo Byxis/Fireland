@@ -488,6 +488,7 @@ public class Fireland extends JavaPlugin
         getLogger().info(Ansi.ansi().fg(Ansi.Color.RED).toString() + "================================");
 
         permissions.unregister();
+        saveServer();
         sessions.close();
         analytics.stop();
         database.close();

@@ -1,6 +1,5 @@
 package fr.byxis.fireland.economy.bank;
 
-import fr.byxis.fireland.core.session.SavedWithWorld;
 import fr.byxis.fireland.economy.task.Background;
 import java.util.Map;
 import java.util.TreeMap;
@@ -15,7 +14,7 @@ import org.bukkit.inventory.ItemStack;
  * The items of the banks. A chest that closes is saved with the world. Until the database confirms it, the chest stays in
  * memory, so an item is never lost nor copied when the bank opens again too soon. Call every method on the main thread.
  */
-public class BankItems implements SavedWithWorld
+public class BankItems
 {
     private final BankItemRepository m_repository;
     private final Background m_background;
@@ -76,13 +75,19 @@ public class BankItems implements SavedWithWorld
         m_unsaved.put(new ChestKey(_owner, _chest), written);
     }
 
-    @Override
+    /**
+     * Save every chest that changed. The work is done off the main thread.
+     */
     public void saveAll()
     {
         Map.copyOf(m_unsaved).forEach(this::write);
     }
 
-    @Override
+    /**
+     * Save the chests of one player. The work is done off the main thread.
+     *
+     * @param _uuid the player
+     */
     public void save(UUID _uuid)
     {
         m_unsaved.forEach((chest, items) ->

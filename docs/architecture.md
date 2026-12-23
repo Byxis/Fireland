@@ -57,7 +57,10 @@ flowchart TD
     survival -- Uses --> common
     survival -- Uses --> core
     items -- Uses --> core
+    nest -- Uses --> common
     nest -- Uses --> core
+    nest -- Uses --> economy
+    nest -- Uses --> items
     progression -- Uses --> common
     progression -- Uses --> core
     progression -- Uses --> economy

@@ -238,7 +238,7 @@ class Backpacks
         findSlot(_player, _backpack.number()).ifPresent(slot ->
         {
             ItemStack item = _player.getInventory().getItem(slot);
-            BackpackItem.close(item, _backpack.countItems(), _backpack.places());
+            BackpackItem.close(item, _backpack.content(), _backpack.places());
             _player.getInventory().setItem(slot, item);
             BackpackSound.CLOSE.play(_player);
         });

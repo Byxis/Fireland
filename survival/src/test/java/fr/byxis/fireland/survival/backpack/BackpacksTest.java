@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import fr.byxis.fireland.core.persistence.Sql;
 import fr.byxis.fireland.core.session.PlayerDataSaveEvent;
 import java.sql.SQLException;
+import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.Material;
@@ -17,6 +18,7 @@ import org.bukkit.event.Event;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.BundleMeta;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,6 +47,11 @@ class BackpacksTest
     void tearDown()
     {
         m_server.close();
+    }
+
+    private static List<ItemStack> preview(ItemStack _backpack)
+    {
+        return ((BundleMeta) _backpack.getItemMeta()).getItems();
     }
 
     private void execute(String _sql)
@@ -130,6 +137,27 @@ class BackpacksTest
         m_player.closeInventory();
         assertFalse(BackpackItem.isFilled(hand(m_player)));
         assertEquals(2, hand(m_player).lore().size());
+    }
+
+    @Test
+    void previewsItsContentOnlyWhileItIsClosed()
+    {
+        fill(m_player);
+        assertEquals(List.of(m_scrap), preview(hand(m_player)));
+
+        m_server.open(m_player);
+        assertEquals(List.of(), preview(hand(m_player)));
+    }
+
+    @Test
+    void aCopyLosesThePreview()
+    {
+        fill(m_player);
+        ItemStack copy = hand(m_player).clone();
+
+        BackpackItem.forget(copy);
+
+        assertEquals(List.of(), preview(copy));
     }
 
     @Test

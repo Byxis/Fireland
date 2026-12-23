@@ -8,11 +8,13 @@ import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -141,6 +143,22 @@ class BackpackListener implements Listener
         if (_event.getInventory().getHolder() instanceof Backpack backpack && _event.getPlayer() instanceof Player player)
         {
             m_backpacks.close(player, backpack);
+        }
+    }
+
+    /**
+     * Never drop the preview of a backpack that is destroyed on the ground: its items are only copies.
+     *
+     * @param _event the damage
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onDestroy(EntityDamageEvent _event)
+    {
+        if (_event.getEntity() instanceof Item dropped && m_backpacks.isBackpack(dropped.getItemStack()))
+        {
+            ItemStack backpack = dropped.getItemStack();
+            BackpackItem.hidePreview(backpack);
+            dropped.setItemStack(backpack);
         }
     }
 

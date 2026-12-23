@@ -49,7 +49,9 @@ A right click with the main hand opens a backpack. How many places each one has 
 - A copy, for example made in creative mode, becomes a new and empty backpack when it opens.
 - Fewer places in `backpacks.yml` never delete what is already inside.
 
-An open backpack counts as filled until it closes. Its description then shows how many places are used.
+An open backpack counts as filled until it closes. Its description then shows how many places are
+used, and its preview shows the items as a vanilla bundle does. The preview only holds copies: they never leave the bundle, even
+when it burns, and the real items are lost with it.
 
 | Command | Permission | What it does |
 |---|---|---|

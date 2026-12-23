@@ -6,11 +6,16 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.IntStream;
 import org.bukkit.Material;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.damage.DamageType;
+import org.bukkit.entity.Item;
 import org.bukkit.event.Event;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -19,6 +24,7 @@ import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.BundleMeta;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -187,6 +193,20 @@ class BackpackListenerTest
 
         assertTrue(isRefused(0, ClickType.LEFT, InventoryAction.PICKUP_ALL_INTO_BUNDLE, -1));
         assertEquals(Event.Result.DENY, m_server.click(m_player, EquipmentSlot.HAND).useItemInHand());
+    }
+
+    @Test
+    void neverDropsThePreviewWhenItIsDestroyed()
+    {
+        ItemStack backpack = filled();
+        BackpackItem.close(backpack, List.of(ItemStack.of(Material.DIAMOND)), 9);
+        Item dropped = m_player.getWorld().dropItem(m_player.getLocation(), backpack);
+
+        m_server.get().getPluginManager().callEvent(new EntityDamageEvent(dropped, EntityDamageEvent.DamageCause.LAVA,
+                DamageSource.builder(DamageType.LAVA).build(), 4));
+
+        assertFalse(((BundleMeta) dropped.getItemStack().getItemMeta()).hasItems());
+        assertTrue(BackpackItem.isFilled(dropped.getItemStack()));
     }
 
     @Test

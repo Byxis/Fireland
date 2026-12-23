@@ -1,6 +1,7 @@
 package fr.byxis.fireland.survival.backpack;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import net.kyori.adventure.text.Component;
@@ -93,9 +94,9 @@ final class Backpack implements InventoryHolder
         return _slot < m_firstSlot || _slot >= m_firstSlot + m_places;
     }
 
-    int countItems()
+    List<ItemStack> content()
     {
-        return (int) Arrays.stream(items()).filter(item -> !item.isEmpty()).count();
+        return Arrays.stream(items()).filter(item -> !item.isEmpty()).toList();
     }
 
     /**

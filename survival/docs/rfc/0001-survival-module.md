@@ -128,6 +128,7 @@ The secret code sent by the weapons disappears: the module listens to the shots 
 | A player carries two backpacks | None opens, and a message says why |
 | A filled backpack goes in a chest | Refused, except in a chest of a bunker |
 | `backpacks.yml` gives fewer places than before | The items already inside keep their places |
+| A filled backpack is destroyed, for example in lava | Its content is lost with it |
 | The staff looks at a backpack that is in use | They see it live and cannot take anything |
 | The database does not answer | The backpack does not open, and nothing already in memory is lost before the server stops |
 | The lamp is not in the hand | It does not use its battery |

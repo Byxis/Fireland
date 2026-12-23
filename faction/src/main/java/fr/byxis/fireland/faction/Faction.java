@@ -1,8 +1,10 @@
 package fr.byxis.fireland.faction;
 
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -64,6 +66,17 @@ public record Faction(int id, String name, FactionColor color, int level, int mo
     {
         return members.entrySet().stream().filter(member -> member.getValue().role() == Role.LEADER)
                 .map(Map.Entry::getKey).findFirst().orElseThrow();
+    }
+
+    /**
+     * Get the players from the leader to the simple members, and from the oldest to the newest.
+     *
+     * @return the players
+     */
+    public List<UUID> sortedMembers()
+    {
+        Comparator<Member> order = Comparator.comparing(Member::role).reversed().thenComparing(Member::since);
+        return members.entrySet().stream().sorted(Map.Entry.comparingByValue(order)).map(Map.Entry::getKey).toList();
     }
 
     /**

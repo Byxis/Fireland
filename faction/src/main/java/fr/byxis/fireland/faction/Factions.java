@@ -173,13 +173,24 @@ public class Factions
     }
 
     /**
-     * Get the players who are no longer in a faction.
+     * Remember that a player is no longer in a faction.
      *
-     * @return the departures
+     * @param _departure the departure
      */
-    Departures departures()
+    void addDeparture(Departure _departure)
     {
-        return m_departures;
+        m_departures.add(_departure);
+    }
+
+    /**
+     * Get the factions that a player lost while they were away, only once.
+     *
+     * @param _player the player
+     * @return the departures that the player does not know yet
+     */
+    public List<Departure> takeUnreadDepartures(UUID _player)
+    {
+        return m_departures.takeUnread(_player);
     }
 
     /**

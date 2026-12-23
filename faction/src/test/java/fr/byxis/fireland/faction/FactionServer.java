@@ -31,6 +31,9 @@ public final class FactionServer implements AutoCloseable
     private final Factions m_factions;
     private final Memberships m_memberships;
     private final Treasury m_treasury;
+    private final FactionTexts m_texts;
+    private final FactionActions m_actions;
+    private Runnable m_question;
 
     /**
      * Start the server.
@@ -47,6 +50,9 @@ public final class FactionServer implements AutoCloseable
         this.m_memberships = new Memberships(m_factions, m_rules, m_economy.wallet(),
                 player -> m_levels.getOrDefault(player.getUniqueId(), LEVEL), m_economy.events(), m_clock);
         this.m_treasury = new Treasury(m_factions, m_rules, m_economy.wallet(), m_economy.events());
+        this.m_texts = new FactionTexts(m_economy.messages(), m_economy.players());
+        this.m_actions = new FactionActions(m_factions, m_memberships, m_treasury, m_rules, m_texts,
+                (player, question, warning, action) -> m_question = action);
     }
 
     /**
@@ -97,6 +103,46 @@ public final class FactionServer implements AutoCloseable
     public Treasury treasury()
     {
         return m_treasury;
+    }
+
+    /**
+     * Get what the players can do.
+     *
+     * @return the actions
+     */
+    public FactionActions actions()
+    {
+        return m_actions;
+    }
+
+    /**
+     * Get the texts.
+     *
+     * @return the texts
+     */
+    public FactionTexts texts()
+    {
+        return m_texts;
+    }
+
+    /**
+     * Tell whether a player has to confirm something.
+     *
+     * @return true if a question waits for its answer
+     */
+    public boolean isAsking()
+    {
+        return m_question != null;
+    }
+
+    /**
+     * Accept the last question.
+     */
+    public void accept()
+    {
+        Runnable action = m_question;
+        m_question = null;
+        action.run();
     }
 
     /**

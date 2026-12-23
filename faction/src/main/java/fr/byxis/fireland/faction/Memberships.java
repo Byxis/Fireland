@@ -257,6 +257,17 @@ public class Memberships
     }
 
     /**
+     * Tell whether a player can end their faction.
+     *
+     * @param _player the player
+     * @return why it is refused, or empty if the player is the leader
+     */
+    public Optional<Refusal> refuseDisband(Player _player)
+    {
+        return m_rights.run(_player.getUniqueId(), Role.LEADER, faction -> Optional.empty());
+    }
+
+    /**
      * End the faction of the leader. Its money is lost.
      *
      * @param _player the leader
@@ -339,7 +350,7 @@ public class Memberships
 
     private void recordDeparture(Faction _faction, UUID _player, boolean _isToTell)
     {
-        m_factions.departures().add(new Departure(_player, _faction.id(), _faction.name(), now(),
+        m_factions.addDeparture(new Departure(_player, _faction.id(), _faction.name(), now(),
                 _isToTell && Bukkit.getPlayer(_player) == null));
     }
 

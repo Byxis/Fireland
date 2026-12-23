@@ -130,9 +130,9 @@ class FactionsTest
         m_factions.saveAll();
 
         Factions restarted = m_server.reload();
-        assertEquals("Éclaireurs", restarted.departures().takeUnread(m_member.getUniqueId()).getFirst().name());
+        assertEquals("Éclaireurs", restarted.takeUnreadDepartures(m_member.getUniqueId()).getFirst().name());
         restarted.saveAll();
-        assertEquals(List.of(), m_server.reload().departures().takeUnread(m_member.getUniqueId()));
+        assertEquals(List.of(), m_server.reload().takeUnreadDepartures(m_member.getUniqueId()));
     }
 
     @Test

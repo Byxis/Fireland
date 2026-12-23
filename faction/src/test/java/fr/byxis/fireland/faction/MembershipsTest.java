@@ -181,10 +181,10 @@ class MembershipsTest
         m_memberships.kick(m_leader, m_member.getUniqueId());
         m_memberships.kick(m_leader, m_moderator.getUniqueId());
 
-        Departures departures = m_server.factions().departures();
-        assertEquals("Loups", departures.takeUnread(m_member.getUniqueId()).getFirst().name());
-        assertEquals(List.of(), departures.takeUnread(m_member.getUniqueId()));
-        assertEquals(List.of(), departures.takeUnread(m_moderator.getUniqueId()));
+        Factions factions = m_server.factions();
+        assertEquals("Loups", factions.takeUnreadDepartures(m_member.getUniqueId()).getFirst().name());
+        assertEquals(List.of(), factions.takeUnreadDepartures(m_member.getUniqueId()));
+        assertEquals(List.of(), factions.takeUnreadDepartures(m_moderator.getUniqueId()));
     }
 
     @Test

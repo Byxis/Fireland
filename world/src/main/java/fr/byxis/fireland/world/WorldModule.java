@@ -43,6 +43,7 @@ import fr.byxis.fireland.world.safezone.RegionListener;
 import fr.byxis.fireland.world.safezone.SafeZoneListener;
 import fr.byxis.fireland.world.safezone.SafeZones;
 import fr.byxis.fireland.world.safezone.WorldGuardZones;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -133,6 +134,9 @@ public class WorldModule
         startSafeZones();
         register(new ReaderListener(m_plugin, m_doorSettings, new DoorAccess(m_doorSettings, m_items, m_links, m_messages),
                 m_doors));
+        m_server.getWorlds().stream()
+                .flatMap(world -> Arrays.stream(world.getLoadedChunks()))
+                .forEach(m_doors::closeForgotten);
         m_server.getScheduler().runTask(m_plugin, this::reportMissingPlaces);
     }
 

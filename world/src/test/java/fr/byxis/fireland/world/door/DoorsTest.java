@@ -9,6 +9,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.type.Door;
+import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,7 @@ class DoorsTest
     private static final long OPEN_TICKS = SECONDS * Doors.TICKS_PER_SECOND;
 
     private ServerMock m_server;
+    private Plugin m_plugin;
     private Block m_left;
     private Block m_right;
     private Block m_reader;
@@ -35,7 +37,8 @@ class DoorsTest
         m_left = TestDoors.build(m_reader.getRelative(1, 0, -1), BlockFace.NORTH, Door.Hinge.LEFT);
         m_right = TestDoors.build(m_reader.getRelative(2, 0, -1), BlockFace.NORTH, Door.Hinge.RIGHT);
         m_door = new IronDoor(Set.of(m_left, m_right));
-        m_doors = new Doors(MockBukkit.createMockPlugin());
+        m_plugin = MockBukkit.createMockPlugin();
+        m_doors = new Doors(m_plugin);
     }
 
     @AfterEach
@@ -138,5 +141,37 @@ class DoorsTest
         m_doors.closeAll();
 
         assertFalse(isOpen());
+    }
+
+    @Test
+    void closesADoorSavedOpenBeforeACrash()
+    {
+        open(SECONDS);
+        waitFor(Doors.OPENING_TICKS);
+        m_server.getScheduler().cancelTasks(m_plugin);
+
+        new Doors(m_plugin).closeForgotten(m_left.getChunk());
+
+        assertFalse(isOpen());
+    }
+
+    @Test
+    void aChunkThatLoadsAgainKeepsItsOpenDoors()
+    {
+        open(SECONDS);
+        waitFor(Doors.OPENING_TICKS);
+
+        m_doors.closeForgotten(m_left.getChunk());
+
+        assertTrue(isOpen());
+    }
+
+    @Test
+    void forgetsADoorOnceItIsClosed()
+    {
+        open(SECONDS);
+        waitFor(Doors.OPENING_TICKS + OPEN_TICKS);
+
+        assertTrue(m_left.getChunk().getPersistentDataContainer().isEmpty());
     }
 }

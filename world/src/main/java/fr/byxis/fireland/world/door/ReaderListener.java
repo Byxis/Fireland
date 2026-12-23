@@ -12,12 +12,13 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
 /**
- * Opens the doors when the players use the readers.
+ * Opens the doors when the players use the readers, and closes those that a crash left open.
  */
 public class ReaderListener implements Listener
 {
@@ -61,6 +62,17 @@ public class ReaderListener implements Listener
             Optional<Reader> reader = m_settings.readerAt(block);
             reader.ifPresent(found -> use(_event.getPlayer(), found, block, _event.getItem()));
         }
+    }
+
+    /**
+     * Close the doors that a crash left open in a chunk.
+     *
+     * @param _event the loaded chunk
+     */
+    @EventHandler
+    public void onChunkLoad(ChunkLoadEvent _event)
+    {
+        m_doors.closeForgotten(_event.getChunk());
     }
 
     private void use(Player _player, Reader _reader, Block _block, ItemStack _held)

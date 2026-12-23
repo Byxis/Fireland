@@ -285,7 +285,7 @@ Found by reading the code. None was tried in the game.
 | The pass is thrown away, or the player leaves, during the 2.5 seconds | The door opens anyway |
 | The door is broken while it is open | Nothing is put back |
 | The server stops while a door is open | It is closed before the stop |
-| The server crashes while a door is open | It can stay open. It closes after the next use of its reader |
+| The server crashes while a door is open | It is closed when its chunk loads, because the chunk remembers its open doors |
 | **Heliport** | |
 | The player moves, dies, disconnects, is infected, or enters combat | The travel stops, and nothing is paid |
 | The player only turns the head | The travel continues |

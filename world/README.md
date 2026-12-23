@@ -30,7 +30,8 @@ A reader is a block fixed to a wall, next to an iron door. `doors.yml` gives the
 - A reader opens with one exact pass, recognized by the item catalog and never used up, and with the level of the shop that sells it
   in `levels.yml`. The reader without a pass accepts an empty hand, out of combat and not infected.
 - The door opens 2.5 seconds after the click, with its second leaf. A new use while it is open starts the time again.
-- A door that is open when the server stops is closed first. A reader without a door writes its position in the log.
+- A door that is open when the server stops is closed first, and one that a crash left
+  open is closed when its chunk loads. A reader without a door writes its position in the log.
 
 ## Heliport
 

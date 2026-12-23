@@ -9,7 +9,7 @@ import java.util.List;
 public final class FactionSchema
 {
     private static final String MODULE = "faction";
-    private static final List<String> SCRIPTS = List.of("001_create_factions.sql");
+    private static final List<String> SCRIPTS = List.of("001_create_factions.sql", "003_create_zones.sql");
 
     private FactionSchema()
     {

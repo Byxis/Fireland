@@ -47,7 +47,7 @@ The board on the right shows the money and the tokens, the bank, the state (infe
 "(Recherché)" for a player who has a bounty, and the level. It is read twice a second, and only a line that changed is sent. Money is
 rounded down. Tokens that the database did not give yet are shown as `?`.
 
-`/sidebar`, with the permission `fireland.sidebar.toggle`, which everyone has, hides it or shows it. The choice is kept in `hub_players`.
+`/sidebar`, with the permission `fireland.sidebar.toggle`, which everyone has, hides it or shows it. The choice is kept in `hub_players`, saved with the world.
 
 Each player has their own board, so it also receives a copy of the teams of the main one, which decide the names above the heads.
 The infection, the stealth and the bounties still come from `src`, through `PlayerStatus`.

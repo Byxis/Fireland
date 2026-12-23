@@ -1,4 +1,4 @@
-package fr.byxis.fireland.progression.config;
+package fr.byxis.fireland.core.config;
 
 import java.io.IOException;
 import java.net.URL;
@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import java.util.function.BiFunction;
 
 /**
- * Reads a configuration file with a given content, as if the plugin shipped it.
+ * Reads a configuration file with a given content, as if the plugin shipped it. This class contains no test.
  */
 public final class ShippedFiles
 {

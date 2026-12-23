@@ -1,4 +1,4 @@
-package fr.byxis.fireland.economy.task;
+package fr.byxis.fireland.common.task;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

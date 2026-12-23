@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.economy.EconomyPermission;
 import fr.byxis.fireland.economy.EconomyServer;
-import fr.byxis.fireland.economy.task.Background;
 import java.sql.SQLException;
 import java.util.ArrayDeque;
 import java.util.Deque;

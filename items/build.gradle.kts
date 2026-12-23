@@ -9,4 +9,5 @@ dependencies {
     compileOnly(libs.weaponmechanics)
 
     testImplementation(libs.mockbukkit)
+    testImplementation(libs.phatloots)
 }

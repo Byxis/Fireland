@@ -26,3 +26,4 @@ libraries are checked. The [upgrade](upgrade.md) page lists what to do on the se
 - [economy](../economy/README.md)
 - [items](../items/README.md)
 - [survival](../survival/README.md)
+- [server-tests](../server-tests/README.md), which is not in the jar

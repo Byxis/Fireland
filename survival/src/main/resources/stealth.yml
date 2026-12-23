@@ -16,22 +16,21 @@ costs:
 sneaking: 20
 
 camouflage:
-  # The items that hide, from items.yml.
-  items:
-    - ghillie_helmet
-    - ghillie_chestplate
-    - ghillie_leggings
-    - ghillie_boots
-    - snow_ghillie_helmet
-    - snow_ghillie_chestplate
-    - snow_ghillie_leggings
-    - snow_ghillie_boots
-  # What each piece gives back when the four are worn.
+  # Each suit, with the seasons when it hides: spring, summer, autumn, winter. Out of season, it is an ordinary armor. The items
+  # come from items.yml. The staff changes the season with /season.
+  suits:
+    ghillie:
+      seasons: [spring, summer, autumn]
+      items: [ghillie_helmet, ghillie_chestplate, ghillie_leggings, ghillie_boots]
+    snow-ghillie:
+      seasons: [winter]
+      items: [snow_ghillie_helmet, snow_ghillie_chestplate, snow_ghillie_leggings, snow_ghillie_boots]
+  # What each piece gives back when the four are worn and in season.
   helmet: 10
   chestplate: 20
   leggings: 15
   boots: 5
-  # The part of these values that remains when a piece is missing.
+  # The part of these values that remains when a piece is missing or out of season.
   incomplete-set: 0.5
 
 # A monster notices a player closer than this number × (100 − stealth)², in blocks: 51 when sprinting, 7 when walking, 1 when
@@ -49,7 +48,7 @@ shot:
   # How far a shot brings the monsters, in blocks.
   noise: 100
   silenced-noise: 20
-  # The titles in WeaponMechanics of the silencers, and of the weapons that have one built in.
+  # The titles in WeaponMechanics of the silencers, and of the weapons that are silent without one.
   silencers:
     - Silencieux_Revolver
     - Silencieux_SMG
@@ -58,3 +57,4 @@ shot:
     - Silencieux_Fusil_Precision
     - Silencieux_Mitrailleuse
     - ASVAL
+    - TACCrossbow

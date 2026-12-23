@@ -11,6 +11,8 @@ import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.survival.effect.BodyEffectListener;
 import fr.byxis.fireland.survival.stealth.Monsters;
+import fr.byxis.fireland.survival.stealth.SeasonCalendar;
+import fr.byxis.fireland.survival.stealth.SeasonCommand;
 import fr.byxis.fireland.survival.stealth.ShotListener;
 import fr.byxis.fireland.survival.stealth.ShotNoise;
 import fr.byxis.fireland.survival.stealth.Stealth;
@@ -56,11 +58,12 @@ public class SurvivalModule
     private final StealthSettings m_stealthSettings;
     private final StealthRules m_stealthRules;
     private final Traces m_traces;
+    private final SeasonCalendar m_seasons;
     private final StealthReader m_stealth;
     private final CommandSupport m_support;
 
     /**
-     * Create the module. Call it before the first player joins.
+     * Create the module. Call it when the main world is loaded, before the first player joins.
      *
      * @param _plugin   the plugin that owns the listeners and the tasks
      * @param _database the database, with the tables of {@link SurvivalSchema}
@@ -81,7 +84,9 @@ public class SurvivalModule
         this.m_stealthSettings = StealthSettings.from(load(STEALTH_FILE));
         this.m_stealthRules = new StealthRules(m_stealthSettings);
         this.m_traces = new Traces(m_stealthSettings.traceDurations(), m_clock);
-        this.m_stealth = new StealthReader(m_stealthRules, m_stealthSettings.camouflage(), m_traces, _items);
+        this.m_seasons = new SeasonCalendar(_plugin.getServer().getWorlds().getFirst());
+        this.m_stealth = new StealthReader(m_stealthRules, m_stealthSettings.camouflage(), m_traces, _items,
+                m_seasons::current);
         this.m_support = new CommandSupport(_messages, _players);
     }
 
@@ -154,6 +159,6 @@ public class SurvivalModule
      */
     public List<CommandProvider> commands()
     {
-        return List.of(new ThirstCommand(m_support, m_thirst));
+        return List.of(new ThirstCommand(m_support, m_thirst), new SeasonCommand(m_messages, m_seasons));
     }
 }

@@ -14,7 +14,11 @@ public enum SurvivalMessage implements MessageKey
     /** The next free purification is ready. */
     PURIFICATION_READY("thirst.purification-ready"),
     /** The staff changed the thirst of a player. */
-    THIRST_CHANGED("thirst.changed");
+    THIRST_CHANGED("thirst.changed"),
+    /** The staff asked for the season. */
+    SEASON_CURRENT("season.current"),
+    /** The staff changed the season. */
+    SEASON_CHANGED("season.changed");
 
     private final String m_path;
 

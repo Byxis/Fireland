@@ -87,7 +87,8 @@ class ShippedItemsTest
                 .map(MechanicsItem::title)
                 .collect(Collectors.toSet());
 
-        assertTrue(m_items.categories().keySet().containsAll(stealth.camouflage().items()));
+        stealth.camouflage().items().values()
+                .forEach(items -> assertTrue(m_items.categories().keySet().containsAll(items)));
         assertTrue(titles.containsAll(stealth.shot().silencers()));
     }
 

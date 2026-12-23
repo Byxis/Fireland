@@ -29,6 +29,7 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 class StealthListenerTest
 {
     private Instant m_now = Instant.parse("2027-01-01T12:00:00Z");
+    private Season m_season = Season.SUMMER;
     private PlayerMock m_player;
     private ItemCatalog m_items;
     private Traces m_traces;
@@ -44,7 +45,8 @@ class StealthListenerTest
         m_items = StealthFixture.catalog();
         StealthRules rules = new StealthRules(StealthFixture.SETTINGS);
         m_traces = new Traces(StealthFixture.SETTINGS.traceDurations(), () -> m_now);
-        m_reader = new StealthReader(rules, StealthFixture.SETTINGS.camouflage(), m_traces, m_items);
+        m_reader = new StealthReader(rules, StealthFixture.SETTINGS.camouflage(), m_traces, m_items,
+                () -> m_season);
         m_listener = new StealthListener(m_traces, m_reader, rules, new Monsters(StealthFixture.SETTINGS.otherMonsters()));
     }
 
@@ -150,10 +152,48 @@ class StealthListenerTest
     void readsTheCamouflageThatIsWorn()
     {
         m_player.setSprinting(true);
-        m_player.getInventory().setChestplate(m_items.create("ghillie_chestplate", 1).orElseThrow());
+        m_player.getInventory().setChestplate(item("ghillie_chestplate"));
 
         assertEquals(60, score());
         assertTrue(m_reader.read(m_player).isCamouflaged());
+    }
+
+    private void wear(String _suit)
+    {
+        m_player.getInventory().setHelmet(item(_suit + "_helmet"));
+        m_player.getInventory().setChestplate(item(_suit + "_chestplate"));
+        m_player.getInventory().setLeggings(item(_suit + "_leggings"));
+        m_player.getInventory().setBoots(item(_suit + "_boots"));
+    }
+
+    private ItemStack item(String _id)
+    {
+        return m_items.create(_id, 1).orElseThrow();
+    }
+
+    @Test
+    void aSuitOnlyHidesInItsSeasons()
+    {
+        m_player.setSprinting(true);
+        wear("ghillie");
+        assertEquals(100, score());
+
+        m_season = Season.WINTER;
+        assertEquals(50, score());
+        assertFalse(m_reader.read(m_player).isCamouflaged());
+
+        wear("snow_ghillie");
+        assertEquals(100, score());
+    }
+
+    @Test
+    void aPieceOutOfSeasonMakesTheSetIncomplete()
+    {
+        m_player.setSprinting(true);
+        wear("ghillie");
+        m_player.getInventory().setHelmet(item("snow_ghillie_helmet"));
+
+        assertEquals(70, score());
     }
 
     @Test

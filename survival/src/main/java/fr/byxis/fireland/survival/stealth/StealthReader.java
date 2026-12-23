@@ -3,6 +3,7 @@ package fr.byxis.fireland.survival.stealth;
 import fr.byxis.fireland.items.ItemCatalog;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -20,6 +21,7 @@ public class StealthReader
     private final StealthSettings.Camouflage m_camouflage;
     private final Traces m_traces;
     private final ItemCatalog m_items;
+    private final Supplier<Season> m_season;
 
     /**
      * Create the reader.
@@ -28,13 +30,16 @@ public class StealthReader
      * @param _camouflage what hides
      * @param _traces     the last actions of the players
      * @param _items      recognizes the camouflage
+     * @param _season     gives the current season
      */
-    public StealthReader(StealthRules _rules, StealthSettings.Camouflage _camouflage, Traces _traces, ItemCatalog _items)
+    public StealthReader(StealthRules _rules, StealthSettings.Camouflage _camouflage, Traces _traces, ItemCatalog _items,
+                         Supplier<Season> _season)
     {
         this.m_rules = _rules;
         this.m_camouflage = _camouflage;
         this.m_traces = _traces;
         this.m_items = _items;
+        this.m_season = _season;
     }
 
     /**
@@ -65,8 +70,10 @@ public class StealthReader
 
     private Set<EquipmentSlot> camouflageOf(PlayerInventory _inventory)
     {
+        Season season = m_season.get();
         return m_camouflage.values().keySet().stream()
-                .filter(slot -> m_items.identify(_inventory.getItem(slot)).filter(m_camouflage.items()::contains).isPresent())
+                .filter(slot -> m_items.identify(_inventory.getItem(slot))
+                        .filter(item -> m_camouflage.hides(item, season)).isPresent())
                 .collect(Collectors.toSet());
     }
 }

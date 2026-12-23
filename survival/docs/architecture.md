@@ -19,6 +19,7 @@ flowchart TD
         shots["<b>ShotListener and ShotNoise</b><br/>[Component: Paper, WeaponMechanics]<br/>Shots that bring the monsters"]:::inside
         traces["<b>Traces</b><br/>[Component: Java]<br/>The last actions, in memory"]:::inside
         reader["<b>StealthReader</b><br/>[Component: Paper]<br/>The stealth of a player now"]:::inside
+        seasons["<b>SeasonCommand and SeasonCalendar</b><br/>[Component: Brigadier, Paper]<br/>/season, saved in the main world"]:::inside
         stealthRules["<b>StealthRules</b><br/>[Component: Java]<br/>The rules, without a server"]:::inside
     end
     items["<b>items</b><br/>[Container: Java]<br/>Recognizes the camouflage and the firearms"]:::outside
@@ -47,6 +48,8 @@ flowchart TD
     shots -- Recognizes --> items
     stealthListener -- Asks --> reader
     reader -- Reads --> traces
+    reader -- "Which season" --> seasons
+    staff -- Types --> seasons
     reader -- Asks --> stealthRules
     reader -- Recognizes --> items
 

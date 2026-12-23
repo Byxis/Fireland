@@ -1,6 +1,8 @@
 package fr.byxis.fireland.survival.stealth;
 
 import java.time.Duration;
+import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -37,7 +39,7 @@ public record StealthSettings(Costs costs, double sneaking, Camouflage camouflag
      *
      * @param _file the content of the file
      * @return the settings
-     * @throws IllegalArgumentException if a monster does not exist
+     * @throws IllegalArgumentException if a monster or a season does not exist
      */
     public static StealthSettings from(ConfigurationSection _file)
     {
@@ -45,7 +47,7 @@ public record StealthSettings(Costs costs, double sneaking, Camouflage camouflag
                 new Costs(_file.getDouble("costs.moving"), _file.getDouble("costs.running"), _file.getDouble("costs.in-air"),
                         _file.getDouble("costs.eating"), _file.getDouble("costs.lamp")),
                 _file.getDouble("sneaking"),
-                new Camouflage(Set.copyOf(_file.getStringList("camouflage.items")),
+                new Camouflage(itemsBySeason(_file.getConfigurationSection("camouflage.suits")),
                         Map.of(EquipmentSlot.HEAD, _file.getDouble("camouflage.helmet"),
                                 EquipmentSlot.CHEST, _file.getDouble("camouflage.chestplate"),
                                 EquipmentSlot.LEGS, _file.getDouble("camouflage.leggings"),
@@ -55,6 +57,20 @@ public record StealthSettings(Costs costs, double sneaking, Camouflage camouflag
                 _file.getStringList("other-monsters").stream().map(EntityType::valueOf).collect(Collectors.toSet()),
                 new Shot(Duration.ofSeconds(_file.getLong("shot.noticed-seconds")), _file.getDouble("shot.noise"),
                         _file.getDouble("shot.silenced-noise"), Set.copyOf(_file.getStringList("shot.silencers"))));
+    }
+
+    private static Map<Season, Set<String>> itemsBySeason(ConfigurationSection _suits)
+    {
+        Map<Season, Set<String>> items = new EnumMap<>(Season.class);
+        for (String suit : _suits.getKeys(false))
+        {
+            for (String season : _suits.getStringList(suit + ".seasons"))
+            {
+                items.computeIfAbsent(Season.of(season), key -> new HashSet<>())
+                        .addAll(_suits.getStringList(suit + ".items"));
+            }
+        }
+        return items;
     }
 
     /**
@@ -83,19 +99,31 @@ public record StealthSettings(Costs costs, double sneaking, Camouflage camouflag
     /**
      * What hides a player.
      *
-     * @param items         the identifiers of the pieces, in the catalog of the items
-     * @param values        what each place gives back when the four pieces are worn
-     * @param incompleteSet the part of the values that remains when a piece is missing, between 0 and 1
+     * @param items         the identifiers of the pieces that hide in each season, in the catalog of the items
+     * @param values        what each place gives back when the four pieces are worn and in season
+     * @param incompleteSet the part of the values that remains when a piece is missing or out of season, between 0 and 1
      */
-    public record Camouflage(Set<String> items, Map<EquipmentSlot, Double> values, double incompleteSet)
+    public record Camouflage(Map<Season, Set<String>> items, Map<EquipmentSlot, Double> values, double incompleteSet)
     {
         /**
          * Copy the collections.
          */
         public Camouflage
         {
-            items = Set.copyOf(items);
+            items = Map.copyOf(items);
             values = Map.copyOf(values);
+        }
+
+        /**
+         * Tell if an item hides a player.
+         *
+         * @param _item   the identifier of the item
+         * @param _season the current season
+         * @return false if it is not camouflage, or out of season
+         */
+        public boolean hides(String _item, Season _season)
+        {
+            return items.getOrDefault(_season, Set.of()).contains(_item);
         }
     }
 
@@ -105,7 +133,7 @@ public record StealthSettings(Costs costs, double sneaking, Camouflage camouflag
      * @param noticed       how long every monster notices the shooter
      * @param noise         how far a shot is heard, in blocks
      * @param silencedNoise how far a shot with a silencer is heard, in blocks
-     * @param silencers     the titles in WeaponMechanics of the silencers, and of the weapons that have one built in
+     * @param silencers     the titles in WeaponMechanics of the silencers, and of the weapons that are silent without one
      */
     public record Shot(Duration noticed, double noise, double silencedNoise, Set<String> silencers)
     {

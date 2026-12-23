@@ -50,14 +50,22 @@ the player: 51 blocks when they sprint, 7 when they walk, 1 when they sneak, nev
 | Not on the ground, also in water | −20 |
 | Eating or drinking | −15 for 1.5 seconds |
 | Holding a lamp that is on | −20 |
-| Ghillie suit, with or without snow | Helmet +10, chestplate +20, leggings +15, boots +5. Half of it when a piece is missing |
+| Camouflage in season | Helmet +10, chestplate +20, leggings +15, boots +5. Half of it when a piece is missing or out of season |
 
 - **Monsters:** the hostile creatures of vanilla, the iron golems and the wild wolves. A creature of MythicMobs follows the vanilla
   creature that it is made from. A monster always answers the player who hits it.
-- **Shots:** a firearm brings the monsters from 100 blocks, or from 20 with a silencer. For 10 seconds, every monster notices the
+- **Seasons:** the ghillie suit hides in spring, summer and autumn, and the snow one in winter. Out of season, a suit hides nothing.
+  The staff chooses the season with `/season`, and `stealth.yml` holds the seasons of each suit. The season is saved with the main
+  world, and is summer at first.
+- **Shots:** a firearm brings the monsters from 100 blocks. With a silencer, with the AS VAL and with the crossbow, from 20. For 10 seconds, every monster notices the
   shooter, whatever they do. A monster that hunts a closer player keeps its prey.
 
-Every value is in `stealth.yml`. The score is calculated when it is needed, so nothing is saved.
+| Command | Permission | What it does |
+|---|---|---|
+| `/season` | `fireland.season.set` | Shows the season |
+| `/season <spring, summer, autumn or winter>` | `fireland.season.set` | Changes it |
+
+Every value is in `stealth.yml`. The score is calculated when it is needed, never saved.
 
 ## States of the body
 

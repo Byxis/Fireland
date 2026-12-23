@@ -15,7 +15,7 @@ import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 /**
- * The shipped settings, and a catalog with one set of camouflage.
+ * The shipped settings, and a catalog with the two suits.
  */
 final class StealthFixture
 {
@@ -26,7 +26,11 @@ final class StealthFixture
             "ghillie_helmet", Material.GOLDEN_HELMET,
             "ghillie_chestplate", Material.GOLDEN_CHESTPLATE,
             "ghillie_leggings", Material.GOLDEN_LEGGINGS,
-            "ghillie_boots", Material.GOLDEN_BOOTS);
+            "ghillie_boots", Material.GOLDEN_BOOTS,
+            "snow_ghillie_helmet", Material.GOLDEN_HELMET,
+            "snow_ghillie_chestplate", Material.GOLDEN_CHESTPLATE,
+            "snow_ghillie_leggings", Material.GOLDEN_LEGGINGS,
+            "snow_ghillie_boots", Material.GOLDEN_BOOTS);
 
     private StealthFixture()
     {

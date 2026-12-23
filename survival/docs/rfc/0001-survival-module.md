@@ -98,6 +98,7 @@ The rule "no fight before level 10" needs the level, and this module does not kn
 | `/infection give <player> <kind>` | Administrators | Infects |
 | `/infection cure <player>` | Administrators | Heals |
 | `/thirst <player> <amount>` | Administrators | Changes the gauge |
+| `/season <season>` | Administrators | Changes the season, which tells what camouflage hides |
 | `/backpack <player>` | Staff | Shows the backpacks of a player |
 
 The secret code sent by the weapons disappears: the module listens to the shots of WeaponMechanics.
@@ -119,6 +120,7 @@ The secret code sent by the weapons disappears: the module listens to the shots 
 | An empty bottle with a full inventory | It falls on the ground |
 | The server restarts | The purification delay, the infection and the thirst are kept |
 | A partial camouflage | Each piece gives half of its value. The full set gives everything |
+| A camouflage out of season | It hides nothing. The staff chooses the season, and the file holds the seasons of each suit |
 | A shot from far away | Both players are in combat, also with an explosion |
 | A hit from a zombie | No combat |
 | Kicked or restarted during a combat | The player does not die |

@@ -297,3 +297,11 @@ thirst:
   purified: "Votre expérience de la survie vous a permis de purifier cette bouteille d'eau."
   purification-ready: "Vous pouvez de nouveau purifier une bouteille d'eau."
   changed: "La soif de <player> est maintenant de <amount>."
+
+season:
+  current: "La saison est : <season>."
+  changed: "La saison est maintenant : <season>."
+  spring: "printemps"
+  summer: "été"
+  autumn: "automne"
+  winter: "hiver"

@@ -105,6 +105,12 @@ class StealthRulesTest
     {
         assertEquals(100, m_rules.noise("ACR", List.of("Poignee_Tactique")));
         assertEquals(20, m_rules.noise("ACR", List.of("Poignee_Tactique", "Silencieux_Fusil_Assaut")));
+    }
+
+    @Test
+    void someWeaponsAreSilentWithoutASilencer()
+    {
         assertEquals(20, m_rules.noise("ASVAL", List.of()));
+        assertEquals(20, m_rules.noise("TACCrossbow", List.of()));
     }
 }

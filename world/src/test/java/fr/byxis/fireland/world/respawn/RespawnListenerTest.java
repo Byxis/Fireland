@@ -56,7 +56,9 @@ class RespawnListenerTest
         Logger logger = Logger.getAnonymousLogger();
         logger.setUseParentHandlers(false);
         logger.addHandler(m_logs);
-        m_sessions = new Sessions(event -> { }, logger);
+        m_sessions = new Sessions(event ->
+        {
+        }, logger);
         m_journeys = m_sessions.add(new Stored());
         PluginMock plugin = MockBukkit.createMockPlugin();
         m_server.getPluginManager().registerEvents(new SessionListener(m_sessions, TestMessages.create(), logger), plugin);

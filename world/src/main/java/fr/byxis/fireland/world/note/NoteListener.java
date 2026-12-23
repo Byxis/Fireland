@@ -121,7 +121,8 @@ public class NoteListener implements Listener
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBroken(BlockBreakEvent _event)
     {
-        NotePlace.of(_event.getBlock()).ifPresent(place -> m_notes.write(place, Note.EMPTY, () -> { },
-                () -> m_messages.error(_event.getPlayer(), WorldMessage.NOTE_NOT_SAVED)));
+        NotePlace.of(_event.getBlock()).ifPresent(place -> m_notes.write(place, Note.EMPTY, () ->
+        {
+        }, () -> m_messages.error(_event.getPlayer(), WorldMessage.NOTE_NOT_SAVED)));
     }
 }

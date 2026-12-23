@@ -34,6 +34,7 @@ public class FactionModule
 {
     private final Plugin m_plugin;
     private final DatabaseWorker m_worker;
+    private final FactionRules m_rules;
     private final Factions m_factions;
     private final Treasury m_treasury;
     private final FactionTexts m_texts;
@@ -58,18 +59,18 @@ public class FactionModule
         this.m_plugin = _plugin;
         this.m_worker = new DatabaseWorker("faction", _plugin.getLogger());
         EventPublisher events = _plugin.getServer().getPluginManager()::callEvent;
-        FactionRules rules = FactionRules.load(_plugin.getDataPath(), _plugin.getClass().getClassLoader());
+        this.m_rules = FactionRules.load(_plugin.getDataPath(), _plugin.getClass().getClassLoader());
         this.m_factions = new Factions(new FactionRepository(_database), m_worker.background(), _plugin.getLogger());
-        Memberships memberships = new Memberships(m_factions, rules, _wallet, _levels::levelOf, events,
+        Memberships memberships = new Memberships(m_factions, m_rules, _wallet, _levels::levelOf, events,
                 Clock.systemUTC());
-        this.m_treasury = new Treasury(m_factions, rules, _wallet, events);
+        this.m_treasury = new Treasury(m_factions, m_rules, _wallet, events);
         this.m_texts = new FactionTexts(_messages, _players);
-        FactionActions actions = new FactionActions(m_factions, memberships, m_treasury, rules, m_texts,
+        FactionActions actions = new FactionActions(m_factions, memberships, m_treasury, m_rules, m_texts,
                 new ConfirmationDialog(_messages));
-        this.m_menu = new FactionMenu(m_factions, rules, actions, m_texts);
+        this.m_menu = new FactionMenu(m_factions, m_rules, actions, m_texts);
         this.m_support = new CommandSupport(_messages, _players);
         this.m_commands = List.of(new FactionCommand(m_support, m_factions, memberships,
-                rules, actions, m_menu, m_texts));
+                m_rules, actions, m_menu, m_texts));
     }
 
     /**
@@ -128,6 +129,16 @@ public class FactionModule
     public FactionMenu menu()
     {
         return m_menu;
+    }
+
+    /**
+     * Get the prices, the limits and the durations.
+     *
+     * @return the rules
+     */
+    public FactionRules rules()
+    {
+        return m_rules;
     }
 
     /**

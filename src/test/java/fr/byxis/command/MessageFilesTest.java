@@ -16,6 +16,7 @@ import fr.byxis.fireland.faction.PerkText;
 import fr.byxis.fireland.faction.Refusal;
 import fr.byxis.fireland.faction.Role;
 import fr.byxis.fireland.faction.RoleName;
+import fr.byxis.fireland.faction.bounty.BountyMessage;
 import fr.byxis.fireland.faction.zone.ZoneMessage;
 import fr.byxis.fireland.items.ItemsMessage;
 import fr.byxis.fireland.progression.ProgressionMessage;
@@ -80,7 +81,8 @@ class MessageFilesTest
                         CommonMessage.values(), EconomyMessage.values(), Reason.values(), ShopMessage.values(),
                         WorkshopMessage.values(), ItemsMessage.values(),
                         ProgressionMessage.values(), LevelRewards.Result.values(), rankNames(), SurvivalMessage.values(),
-                        FactionMessage.values(), Refusal.values(), roleNames(), perkTexts(), ZoneMessage.values())
+                        FactionMessage.values(), Refusal.values(), roleNames(), perkTexts(), ZoneMessage.values(),
+                        BountyMessage.values())
                 .flatMap(Stream::of)
                 .forEach(key -> assertTrue(texts.isString(key.path()), key.path()));
     }

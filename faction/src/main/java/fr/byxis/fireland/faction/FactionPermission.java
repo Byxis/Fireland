@@ -15,7 +15,9 @@ public enum FactionPermission implements PermissionNode
     /** Help a faction without its leader. */
     MANAGE("fireland.faction.manage", PermissionDefault.OP, "Change the members of a faction, or disband it"),
     /** Place the capture zones. */
-    ZONE("fireland.zone.manage", PermissionDefault.OP, "Create, change and delete the capture zones");
+    ZONE("fireland.zone.manage", PermissionDefault.OP, "Create, change and delete the capture zones"),
+    /** Test the bounties alone. */
+    BOUNTY_SELF("fireland.bounty.self", PermissionDefault.FALSE, "Put a bounty on yourself, for the tests");
 
     private final String m_path;
     private final PermissionDefault m_defaultValue;

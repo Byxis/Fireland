@@ -574,6 +574,12 @@ Chosen while coding the zones, to be confirmed in the review:
 - A zone deleted by the staff gives nothing to its owner.
 - The mast of a zone still opens the menu of the faction that owns it.
 
+Chosen while coding the bounties, to be confirmed in the review:
+
+- The amount is chosen by steps, up to the pocket money of the player.
+- The list to choose a target hides the reader and the members of their faction.
+- When two former allies both left the faction in the last 7 days, the bounty is not paid.
+
 ## Later
 
 - The permission of the faction skins, `csp.skin.Faction`, is written in the code, and `csp` is not installed any more. The first

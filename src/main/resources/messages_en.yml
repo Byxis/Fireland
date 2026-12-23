@@ -478,3 +478,27 @@ zone:
     name-invalid: "The name of a zone only has small letters, digits and dashes, 32 at most."
     unknown-value: "The value <value> does not exist."
     too-small: "The value <value> is at least <minimum>."
+
+bounty:
+  offer:
+    done: "You offer <gold>$<money></gold> for the head of <player>."
+    received: "A bounty of <gold>$<money></gold> was put on your head."
+  paid:
+    killer: "You receive a bounty of <gold>$<money></gold> for killing <target>."
+    target: "<killer> receives a bounty of <gold>$<money></gold> for killing you."
+    everyone: "<killer> receives a bounty of <gold>$<money></gold> for killing <target>."
+  refused:
+    yourself: "You cannot put a bounty on yourself."
+    same-faction: "You cannot put a bounty on a member of your faction."
+    away: "This player is not connected any more."
+  menu:
+    title: "<dark_red>Bounties"
+    add: "<red>Add a bounty"
+    list: "<yellow>See the bounties"
+    player: "<yellow><player>"
+    amount: "<gray>Amount: <gold>$<money>"
+    end: "<gray>Until <white><date>"
+    empty: "<gray>There is nobody here"
+    more: "<yellow>Add $<money>"
+    less: "<red>Remove $<money>"
+    confirm: "<green>Offer $<money>"

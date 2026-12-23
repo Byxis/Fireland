@@ -14,8 +14,9 @@ flowchart TD
         listeners["<b>Listeners</b><br/>[Component]<br/>Announcements, chat, names, skins, allies"]:::inside
         zoneTask["<b>ZoneTask</b><br/>[Component]<br/>Each second: gains, captures, what the players see"]:::inside
         zones["<b>Zones</b><br/>[Component]<br/>Who holds the zones, in memory"]:::inside
+        bounties["<b>Bounties</b><br/>[Component]<br/>The money offered for the players, in memory"]:::inside
         factions["<b>Factions</b><br/>[Component]<br/>Every faction, in memory"]:::inside
-        repository["<b>FactionRepository, ZoneRepository</b><br/>[Component]<br/>Reads and writes the tables"]:::inside
+        repository["<b>FactionRepository, ZoneRepository, BountyRepository</b><br/>[Component]<br/>Reads and writes the tables"]:::inside
     end
     file[("<b>factions.yml, zones.yml</b>")]:::outside
     progression["<b>progression</b><br/>[Container]<br/>Levels of the players"]:::outside
@@ -37,11 +38,16 @@ flowchart TD
     zoneTask -- Finds the players who can capture --> factions
     listeners -- Free and save --> zones
     zones --> repository
+    commands -- Offer money --> bounties
+    listeners -- Pay the killer, save --> bounties
+    bounties -- Find the allies --> factions
+    bounties --> repository
     factions --> repository
     memberships -- Ask the level --> progression
     memberships -- Take the price of a creation --> economy
     treasury -- Takes and gives money --> economy
     zoneTask -- Gives the tokens --> economy
+    bounties -- Takes and gives money --> economy
     zoneTask -- Asks the level, gives experience --> progression
     repository --> core
     file -- Is read at the start by --> module

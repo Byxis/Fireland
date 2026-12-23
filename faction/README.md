@@ -1,6 +1,6 @@
 # faction
 
-The factions: members, roles, treasury, levels, perks and the zones they capture. The bunkers and the bounties will come next. This
+The factions: members, roles, treasury, levels, perks, the zones they capture and the bounties. The bunkers will come next. This
 module uses `progression`, `economy`, `common` and `core`.
 
 - Design: [RFC 0001, the faction module](docs/rfc/0001-faction-module.md)
@@ -9,8 +9,8 @@ module uses `progression`, `economy`, `common` and `core`.
   - [ADR 0001, the factions are saved with the world](docs/adr/0001-factions-are-saved-with-the-world.md)
   - [ADR 0002, the bunkers share one world](docs/adr/0002-bunkers-share-one-world.md)
 
-The code of the bunkers and the bounties is still in `src`, in the packages `faction.bunker` and `player.primes`. `FactionLink`
-connects the bunkers to this module, with temporary tables named `old_...`. It goes away with them.
+The code of the bunkers is still in `src`, in the package `faction.bunker`. `FactionLink` connects it to this module, with temporary
+tables named `old_...`. It goes away with them.
 
 ## Use it
 
@@ -27,13 +27,17 @@ boolean isProtected = module.factions().areAllies(victimId, attackerId);
 | `Factions` | Finds the factions. They are all in memory |
 | `Treasury.give(factionId, amount)` | Adds what fits in the treasury, for the gains of the zones |
 | `Treasury.spend(leader, price)` | Pays with the treasury, for the bunker |
+| `Factions.wereTogether(first, second, date)` | Tells whether two players share a faction, or shared one after a date |
 | `FactionMenu.addButton(slot, button)` | Adds the button of another part to the menu |
+| `Bounties.amountOn(playerId)` | The money offered for a player, for the sidebar |
+| `BountyMenu.open(player, back)` | The menu of the bounties, for the hub |
 
-The zones are in the package `faction.zone`. The plugin only creates `ZoneModule`, after the factions.
+The zones are in the package `faction.zone`. The bounties are in `faction.bounty`. The plugin only creates `ZoneModule` and
+`BountyModule`, after the factions.
 
 Every action answers with a `Refusal`, or with nothing when it is done. The caller shows the refusal.
 
-A faction and its zones are saved with the event `PlayerDataSaveEvent`, at the same moment as the inventory and the money of its members.
+A faction, its zones and the bounties are saved with the event `PlayerDataSaveEvent`, at the same moment as the inventory and the money of its members.
 
 ### Add a perk
 
@@ -52,7 +56,7 @@ Add it to `ZoneValue` with its minimum, and to `new-zone` and each zone of `zone
 
 ### Events
 
-`ZoneCapturedEvent`, `FactionCreatedEvent`, `FactionDisbandedEvent`, `FactionChangedEvent`, `MemberJoinedEvent`, `MemberLeftEvent` and `PerkBoughtEvent`.
+`ZoneCapturedEvent`, `BountyPaidEvent`, `FactionCreatedEvent`, `FactionDisbandedEvent`, `FactionChangedEvent`, `MemberJoinedEvent`, `MemberLeftEvent` and `PerkBoughtEvent`.
 
 ## Commands
 
@@ -74,7 +78,7 @@ Add it to `ZoneValue` with its minimum, and to `new-zone` and each zone of `zone
 
 ## Configuration
 
-`factions.yml` has the price of a creation, the level a player needs, the duration of an invitation, the limits of each level, and the
+`factions.yml` has the price of a creation, the level a player needs, the duration of an invitation and of a bounty, the limits of each level, and the
 price of each perk. A mistake stops the start of the server, and the log names the wrong value.
 
 `zones.yml` has the hours of the captures, the values of a new zone and every zone. The commands write in it and keep its comments, and

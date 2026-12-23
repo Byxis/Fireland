@@ -93,8 +93,9 @@ booster that is still active is not copied.
    old map.
 5. **End of the tutorial:** find what teleports the player out of it, which is not in the code of Fireland. Replace it with
    `safezone send <player>` typed by the console, with the name of the player in the syntax of that plugin.
-6. **Auctions:** remove the permissions that version 5 left to the players, with `lp bulkupdate users delete "permission ==
-   crazyauctions.sell"`. The permission now exists only during the visit of a safe zone. No group may have it.
+6. **Auctions:** remove the permissions that version 5 left to the players, with
+   `lp bulkupdate users delete "permission == crazyauctions.sell"`. The permission now exists only during the visit of a safe zone.
+   No group may have it.
 7. **Respawn:** if EssentialsSpawn is installed, set `respawn-listener-priority` to `none` in `plugins/Essentials/config.yml`. Otherwise
    it can replace the respawn point of Fireland.
 8. **First join:** every player goes to the tutorial once, because `playerdb.yml` is not copied.

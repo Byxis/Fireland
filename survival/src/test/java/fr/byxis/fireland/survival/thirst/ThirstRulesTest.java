@@ -19,7 +19,7 @@ class ThirstRulesTest
     private static final Instant NOW = Instant.parse("2027-01-01T12:00:00Z");
     private static final ThirstSettings SETTINGS = new ThirstSettings(
             Map.of(Movement.STILL, 0.0, Movement.WALKING, 0.05, Movement.RUNNING, 0.2, Movement.RUNNING_IN_AIR, 0.4),
-            10, 35, 10, 0.5, 0.05,
+            30, 35, 10, 0.5, 0.05,
             List.of(Duration.ofMinutes(45), Duration.ofMinutes(30), Duration.ofMinutes(15)));
 
     private final ThirstRules m_rules = new ThirstRules(SETTINGS, () -> 0.5);
@@ -58,10 +58,10 @@ class ThirstRulesTest
     }
 
     @Test
-    void stopsTheHealthAtTenAndBelow()
+    void isThirstyAtThirtyAndBelow()
     {
-        assertFalse(m_rules.canRegenerate(at(10)));
-        assertTrue(m_rules.canRegenerate(at(10.01)));
+        assertTrue(m_rules.isThirsty(at(30)));
+        assertFalse(m_rules.isThirsty(at(30.01)));
     }
 
     @Test

@@ -8,7 +8,8 @@ The parts move here one pull request at a time. The thirst is done. The rest is 
 
 - Design: [RFC 0001, the survival module](docs/rfc/0001-survival-module.md)
 - Diagrams: [architecture](docs/architecture.md)
-- Decisions: [ADR 0001, rules apart from the game](docs/adr/0001-rules-apart-from-the-game.md)
+- Decisions: [ADR 0001, rules apart from the game](docs/adr/0001-rules-apart-from-the-game.md),
+  [ADR 0002, states shown as vanilla effects](docs/adr/0002-states-shown-as-vanilla-effects.md)
 
 ## Thirst
 
@@ -17,7 +18,7 @@ loses 0.05 when walking, 0.2 when running, swimming or climbing, and 0.4 when do
 
 | Level | Effect |
 |---|---|
-| 10 or less | The health no longer comes back |
+| 30 or less | No sprint, the health no longer comes back, and the "Thirst" effect is shown |
 | 0 | Slowness and one damage every two seconds, never the last one, and a reminder every twenty seconds |
 
 | Water | Thirst | Effects |
@@ -33,6 +34,21 @@ Every value is in `thirst.yml`. The thirst is saved with the world, in `survival
 | Command | Permission | What it does |
 |---|---|---|
 | `/thirst <player> <amount>` | `fireland.thirst.set` | Changes the thirst of a connected player |
+
+While a player cannot sprint, their hunger bar shows three drumsticks at most. Their real hunger does not change: this is how
+the game of the player is told to refuse the sprint, see [ADR 0002](docs/adr/0002-states-shown-as-vanilla-effects.md).
+
+## States of the body
+
+The thirst is shown as an effect of the player, with its own name and icon from the
+[resource pack](../resource-pack/README.md). The infection and the broken leg have their effect ready in `BodyEffect`, and get
+their name and icon when they move here.
+
+| State | Vanilla effect used | What the module stops |
+|---|---|---|
+| Thirst | Unluck | |
+| Infection | Infested | Its silverfish |
+| Broken leg | Oozing | Its slimes |
 
 ## Use it from another module
 

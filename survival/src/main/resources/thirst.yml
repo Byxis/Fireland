@@ -7,8 +7,8 @@ loss:
   running: 0.2
   running-in-air: 0.4
 
-# At this level or below, the health no longer comes back.
-no-regeneration-at: 10
+# At this level or below, the player cannot sprint and the health no longer comes back.
+thirsty-at: 30
 
 # What a bottle gives back.
 clean-water: 35

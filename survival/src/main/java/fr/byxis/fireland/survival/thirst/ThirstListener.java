@@ -4,6 +4,7 @@ import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.survival.SurvivalMessage;
 import fr.byxis.fireland.survival.SurvivalPermission;
+import fr.byxis.fireland.survival.effect.BodyEffect;
 import java.time.InstantSource;
 import java.util.Optional;
 import org.bukkit.FluidCollisionMode;
@@ -83,7 +84,10 @@ public class ThirstListener implements Listener
         {
             return;
         }
-        m_store.update(player.getUniqueId(), current -> m_rules.drink(current, isClean));
+        if (!m_rules.isThirsty(m_store.update(player.getUniqueId(), current -> m_rules.drink(current, isClean))))
+        {
+            BodyEffect.THIRST.display(player, false);
+        }
         if (!isClean)
         {
             sicken(player);
@@ -115,7 +119,7 @@ public class ThirstListener implements Listener
     {
         if (_event.getRegainReason() == EntityRegainHealthEvent.RegainReason.SATIATED
                 && _event.getEntity() instanceof Player player
-                && m_store.find(player.getUniqueId()).filter(thirst -> !m_rules.canRegenerate(thirst)).isPresent())
+                && m_store.find(player.getUniqueId()).filter(m_rules::isThirsty).isPresent())
         {
             _event.setCancelled(true);
         }

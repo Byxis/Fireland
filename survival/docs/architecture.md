@@ -11,6 +11,8 @@ flowchart TD
     subgraph survival ["survival [Container]"]
         listener["<b>ThirstListener and ThirstTask</b><br/>[Component: Paper]<br/>Bottles, drinks, health, gauge"]:::inside
         rules["<b>ThirstRules</b><br/>[Component: Java]<br/>The rules, without Paper"]:::inside
+        sprint["<b>SprintBlock</b><br/>[Component: Paper]<br/>No sprint when thirsty"]:::inside
+        effects["<b>BodyEffect and BodyEffectListener</b><br/>[Component: Paper]<br/>Vanilla effects used as states"]:::inside
         command["<b>ThirstCommand</b><br/>[Component: Brigadier]<br/>/thirst"]:::inside
         repository["<b>ThirstRepository</b><br/>[Component: JDBC, sessions]<br/>Saved with the world"]:::inside
     end
@@ -19,6 +21,9 @@ flowchart TD
     player -- Drinks, fills, runs --> listener
     staff -- Types --> command
     listener -- Asks --> rules
+    listener -- Shows the state --> effects
+    sprint -- "Who is thirsty" --> repository
+    sprint -- Shows a low hunger --> player
     listener -- Dirty water infects --> legacy
     legacy -- Reads the thirst --> survival
     command -- Changes --> repository

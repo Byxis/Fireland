@@ -173,6 +173,12 @@ public class Fireland extends JavaPlugin
         zoneManager.registerEvents();
     }
 
+    private void saveServer()
+    {
+        getServer().getWorlds().forEach(World::save);
+        getServer().savePlayers();
+    }
+
     private void enableCore()
     {
         database = Database.connect(DatabaseConfig.from(getConfig().getConfigurationSection("databases.fireland")));
@@ -193,7 +199,7 @@ public class Fireland extends JavaPlugin
         registerCoreListeners(
                 new PlayerDirectoryListener(players, getLogger()),
                 new SessionListener(sessions, messages, getLogger()),
-                new WorldSaveListener(sessions, getServer()::savePlayers),
+                new WorldSaveListener(sessions, this::saveServer),
                 new MenuListener(task -> getServer().getScheduler().runTask(this, task)));
         ItemsModule items = new ItemsModule(this, messages);
         items.start();
@@ -494,6 +500,7 @@ public class Fireland extends JavaPlugin
         getLogger().info(Ansi.ansi().fg(Ansi.Color.RED).toString() + "================================");
 
         permissions.unregister();
+        saveServer();
         sessions.close();
         analytics.stop();
         database.close();

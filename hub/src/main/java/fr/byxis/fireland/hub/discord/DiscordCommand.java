@@ -1,9 +1,10 @@
-package fr.byxis.command;
+package fr.byxis.fireland.hub.discord;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.message.Messages;
+import fr.byxis.fireland.hub.HubMessage;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 
@@ -30,7 +31,7 @@ public class DiscordCommand implements CommandProvider
         return Commands.literal("discord")
                 .executes(context ->
                 {
-                    m_messages.success(context.getSource().getSender(), PluginMessage.DISCORD_INVITATION);
+                    m_messages.success(context.getSource().getSender(), HubMessage.DISCORD_INVITATION);
                     return Command.SINGLE_SUCCESS;
                 })
                 .build();

@@ -8,7 +8,7 @@ import static fr.byxis.player.packet.PacketFunctions.sendWorldBorderWarningDista
 
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
-import fr.byxis.command.*;
+import fr.byxis.command.FirelandCommand;
 import fr.byxis.db.DatabaseManager;
 import fr.byxis.event.*;
 import fr.byxis.faction.bunker.BunkerManager;
@@ -217,7 +217,6 @@ public class Fireland extends JavaPlugin
         CommandCase commandCase = new CommandCase();
         registerCoreListeners(new CommandCaseListener(commandCase));
         CommandRegistrar commands = new CommandRegistrar(this, commandCase);
-        commands.register(new DiscordCommand(messages));
         commands.register(analytics.command(EconomyFactType.values()));
         economy.commands().forEach(commands::register);
         survival.commands().forEach(commands::register);

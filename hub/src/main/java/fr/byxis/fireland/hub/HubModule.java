@@ -10,6 +10,7 @@ import fr.byxis.fireland.core.player.PlayerDirectory;
 import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.hub.chat.MentionListener;
+import fr.byxis.fireland.hub.discord.DiscordCommand;
 import fr.byxis.fireland.hub.language.LanguageCommand;
 import fr.byxis.fireland.hub.player.HubPlayer;
 import fr.byxis.fireland.hub.player.HubPlayerRepository;
@@ -124,6 +125,7 @@ public class HubModule
         return List.of(new RestartCommand(m_restart, m_support.messages()), new VisionCommand(m_support),
                 new FlySpeedCommand(m_support), new RenameCommand(m_support, m_items), new StackCommand(m_support),
                 new LanguageCommand(m_support, m_choices), new RulesCommand(m_support, m_dialogs),
-                new AgeCommand(m_support, m_players, background, m_plugin.getLogger()));
+                new AgeCommand(m_support, m_players, background, m_plugin.getLogger()),
+                new DiscordCommand(m_support.messages()));
     }
 }

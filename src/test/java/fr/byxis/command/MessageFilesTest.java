@@ -28,8 +28,13 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 class MessageFilesTest
 {
@@ -60,12 +65,21 @@ class MessageFilesTest
                 .toArray(MessageKey[]::new);
     }
 
+    @ParameterizedTest
+    @EnumSource
+    void theInvitationOpensTheDiscord(Language _language) throws IOException
+    {
+        Component invitation = MiniMessage.miniMessage().deserialize(read(_language).getString("discord.invitation"));
+
+        assertEquals(ClickEvent.openUrl("https://discord.gg/GagAyGEbNF"), invitation.clickEvent());
+    }
+
     @Test
     void everyKeyHasAText() throws IOException
     {
         YamlConfiguration texts = read(Language.FRENCH);
 
-        Stream.<MessageKey[]>of(CoreMessage.values(), PluginMessage.values(), AnalyticsMessage.values(),
+        Stream.<MessageKey[]>of(CoreMessage.values(), AnalyticsMessage.values(),
                         CommonMessage.values(), EconomyMessage.values(), Reason.values(), ShopMessage.values(),
                         WorkshopMessage.values(), HubMessage.values(), ItemsMessage.values(),
                         ProgressionMessage.values(), LevelRewards.Result.values(), rankNames(), SurvivalMessage.values(),

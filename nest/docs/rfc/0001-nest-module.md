@@ -423,3 +423,5 @@ Answered on 2026-12-23:
 8. **The map without command blocks:** groups of waves, and commands instead of the `start` signal, wait for a 6.0.X, because
    they need changes on the map.
 9. **The English name in the game:** "Nest" everywhere. The invoices of tokens say "Swarm" today and change with the code.
+10. **The diamond sword of the Latus bunker:** each member still needs one. The condition comes from version 5 and its reason is
+    forgotten, so it stays until the staff decides otherwise. It is in `nests/bunker-de-latus.yml`.

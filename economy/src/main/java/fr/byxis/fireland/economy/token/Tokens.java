@@ -67,7 +67,7 @@ public class Tokens
 
     /**
      * Give tokens won in the game. They are written with the next save of the world, or before the next change that the
-     * database must accept, and then a crash cancels their invoice. Those of a player who is away are written at once.
+     * database must accept, and then a crash cancels their invoice.
      *
      * @param _player the player, connected or not
      * @param _amount the tokens, zero or more
@@ -85,15 +85,11 @@ public class Tokens
             return;
         }
         TokenChange gift = new TokenChange(_player, _amount, _reason, _detail, null, "gift:" + UUID.randomUUID());
+        m_unsaved.add(gift);
         if (m_balances.containsKey(_player))
         {
-            m_unsaved.add(gift);
             m_unannounced.add(gift);
             announceGifts(_player);
-        }
-        else
-        {
-            deliver(gift);
         }
     }
 

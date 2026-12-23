@@ -267,7 +267,8 @@ A mistake or a missing file stops the start, with the name of the file. Nobody c
 
 `hub_players`: player, language chosen, version of the rules accepted and its date, answer about the age and its date, sidebar hidden.
 
-It is written at once, not with the world: nothing in it can be lost or duplicated with an item. Nothing is copied from version 5.
+The answers of the first connection are written at once, because nobody enters without a recorded answer. The language and the sidebar
+are saved with the world, like the rest. Nothing is copied from version 5.
 
 ### On the server
 

@@ -16,7 +16,7 @@ The parts move here one pull request at a time. The choice of the language, the 
 the language of the game, as for a player who never chose.
 
 The choice changes the messages, the menus and the texts of the quests at once. It does not change the names of the items, because the
-resource pack translates them. It is stored in `hub_players` and written at once, not with the world.
+resource pack translates them. It is stored in `hub_players` and saved with the world.
 
 ## Mentions in the chat
 

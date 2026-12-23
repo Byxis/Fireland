@@ -86,8 +86,8 @@ public class SessionStore<T>
     }
 
     /**
-     * Save a player now instead of at the next common save. Use it only for what does not depend on the world,
-     * such as a payment in tokens or a language. The work is done off the main thread.
+     * Save a player now instead of at the next common save. Use it only after a payment in tokens, which is never lost.
+     * The work is done off the main thread.
      *
      * @param _uuid the player
      */

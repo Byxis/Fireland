@@ -18,7 +18,17 @@ public enum CommonMessage implements MessageKey
     /** The protection ends soon. */
     PROTECTION_REMINDER("protection.reminder"),
     /** The player can be hurt again. */
-    PROTECTION_ENDED("protection.ended");
+    PROTECTION_ENDED("protection.ended"),
+    /** The player leaves in some seconds. */
+    TRAVEL_COUNTDOWN("travel.countdown"),
+    /** The player leaves now. */
+    TRAVEL_DEPARTURE("travel.departure"),
+    /** The player moved or died. */
+    TRAVEL_CANCELLED("travel.cancelled"),
+    /** The player already waits for another travel. */
+    TRAVEL_ALREADY_STARTED("travel.already-started"),
+    /** The game refused the teleport. */
+    TRAVEL_FAILED("travel.failed");
 
     private final String m_path;
 

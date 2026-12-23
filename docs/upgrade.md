@@ -23,6 +23,9 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin`, for `/rank` | `fireland.rank.manage` |
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
 | `fireland.command.notes` | `fireland.note.edit` |
+| `fireland.command.faction.color` | `fireland.faction.color`, for the ranks Strategist and Veteran |
+| `fireland.admin.faction` | `fireland.faction.manage` |
+| `fireland.command.faction.create`, `.join`, `.invite`... | Remove them: everyone has `fireland.faction.use` |
 | `fireland.command.facture`, `fireland.command.booster`, `fireland.command.ambientsound` | Remove them |
 
 `fireland.bank.bonus.1`, `.2` and `.3` keep their names, and so do `fireland.thirst.1`, `.2` and `.3`. The moderators also have `fireland.command.jeton.admin`.
@@ -99,6 +102,14 @@ booster that is still active is not copied.
 7. **Respawn:** if EssentialsSpawn is installed, set `respawn-listener-priority` to `none` in `plugins/Essentials/config.yml`. Otherwise
    it can replace the respawn point of Fireland.
 8. **First join:** every player goes to the tutorial once, because `playerdb.yml` is not copied.
+
+## Factions
+
+1. **Start:** the factions, their bunkers and their zones start from nothing. The old tables stay in the database, but nothing reads them.
+2. **Skins:** version 5 wrote `csp.skin.Faction` in LuckPerms for each member. Now a player has it only while their faction owns the perk,
+   so remove what is left: `lp bulkupdate users delete "permission ~~ csp.skin.Faction"`, then the confirmation that LuckPerms asks for.
+3. **Prices and limits:** they are in `factions.yml`, created at the first start.
+4. **File:** delete `plugins/Fireland/factiondb.yml`, which is not used any more.
 
 ## Items
 

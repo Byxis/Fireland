@@ -58,7 +58,6 @@ public class LanguageCommand implements CommandProvider
     private void choose(Player _player, LanguageChoice _choice)
     {
         m_players.update(_player.getUniqueId(), player -> player.withLanguage(_choice));
-        m_players.saveNow(_player.getUniqueId());
         m_support.messages().success(_player, _choice == LanguageChoice.AUTOMATIC
                 ? HubMessage.LANGUAGE_AUTOMATIC : HubMessage.LANGUAGE_CHANGED);
     }

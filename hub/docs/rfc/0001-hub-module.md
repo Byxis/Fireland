@@ -1,6 +1,6 @@
 # RFC 0001: the hub module
 
-- Status: draft, accepted when its pull request is merged
+- Status: accepted
 - Date: 2026-12-23
 
 ## Goal
@@ -20,8 +20,7 @@ With it, only the class that starts and links the modules stays in `src`, as dec
 Left out, for a later version: the new design of the sidebar and the status icons (6.3.0), the achievements (6.5.0), the names
 visible at less than 4 blocks, and custom textures for the menu.
 
-The choices that Alexis still has to make are in [Open questions](#open-questions). Each one has a proposal, and the rest of this
-document is written as if the proposals were accepted.
+The choices of Alexis are in [Decisions of the review](#decisions-of-the-review).
 
 ## Borders
 
@@ -268,7 +267,8 @@ A mistake or a missing file stops the start, with the name of the file. Nobody c
 
 `hub_players`: player, language chosen, version of the rules accepted and its date, answer about the age and its date, sidebar hidden.
 
-It is written at once, not with the world: nothing in it can be lost or duplicated with an item. Nothing is copied from version 5.
+The answers of the first connection are written at once, because nobody enters without a recorded answer. The language and the sidebar
+are saved with the world, like the rest. Nothing is copied from version 5.
 
 ### On the server
 
@@ -406,15 +406,10 @@ Answered by Alexis on 2026-12-23:
 - **The rules:** the ones of the Discord, adapted to the game. The text is in [Rules](#rules).
 - **Cheating:** it has its own rule, which also names the mods such as a minimap or fullbright.
 - **Mentions:** a name without `@` still warns the player, and is replaced by `@name`.
-
-## Open questions
-
-Each proposal is what the document describes, and the code can start with it.
-
-1. **A player who clicks "under 16" by mistake.** Proposed: a second window warns them before the block, with a button to go back.
-2. **The language of the items.** `/language` cannot change it. Proposed: keep `/language`, and say it in the window.
-3. **The nation at the first visit.** Proposed: a button "Later" opens the main menu, and the choice comes back at the next visit.
-4. **The button of the achievements.** Proposed: hidden until version 6.5.0.
-5. **The auctions.** Proposed: only through the steward, as today. The other choice is `/ah` everywhere for everyone.
-6. **`/stack`.** Proposed: for the staff, and never above the size of a stack.
-7. **The announcements of a restart.** Proposed: 10 minutes, 5 minutes, 1 minute and 15 seconds.
+- **A player who clicks "under 16" by mistake:** a second window warns them before the block, with a button to go back.
+- **The language of the items:** `/language` does not change it, and the window says it.
+- **The nation at the first visit:** a button "Later" opens the main menu, and the choice comes back at the next visit.
+- **The button of the achievements:** hidden until version 6.5.0.
+- **The auctions:** only through the steward.
+- **`/stack`:** for the staff, and never above the size of a stack.
+- **The announcements of a restart:** 10 minutes, 5 minutes, 1 minute and 15 seconds.

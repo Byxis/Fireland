@@ -304,6 +304,7 @@ does it, **proposed** when it is new in this document.
 | The connection drops during the expedition | The player dies, with the rule of the difficulty for the inventory | Decided |
 | The connection drops in the hall or after the end | No death. They leave the group, and are at the entrance when they come back | Proposed |
 | A planned restart, or a kick by the staff | No death. The group is lost, without reward | Decided for a restart, a kick proposed |
+| Any other kick, such as a second connection with the same account | The same as a connection that drops | Proposed |
 | A crash | The group is lost. Players and rewards go back to the last save, and players return to their respawn point | Decided |
 | A player reconnects in the world of the nests, without a group | Sent to their respawn point. A member of the staff in creative or spectator mode stays | Decided, staff proposed |
 | A member leaves the world in another way | They leave the group without reward | Today |

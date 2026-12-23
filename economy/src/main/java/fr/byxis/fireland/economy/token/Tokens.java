@@ -3,6 +3,7 @@ package fr.byxis.fireland.economy.token;
 import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.core.event.EventPublisher;
 import fr.byxis.fireland.economy.Reason;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -12,6 +13,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -31,6 +33,7 @@ public class Tokens
     private final Background m_background;
     private final EventPublisher m_events;
     private final Logger m_logger;
+    private final Set<AtomicLong> m_undelivered = new HashSet<>();
     private final Map<UUID, Optional<Integer>> m_balances = new ConcurrentHashMap<>();
     private final Queue<TokenChange> m_waitingGifts = new ConcurrentLinkedQueue<>();
     private final Set<TokenChange> m_unsaved = new LinkedHashSet<>();
@@ -63,7 +66,18 @@ public class Tokens
         TokenChange change = new TokenChange(_player, -_purchase.price(), _purchase.reason(), _purchase.detail(), null,
                 _purchase.operation());
         InvoiceState state = _purchase.isPending() ? InvoiceState.PENDING : InvoiceState.CONFIRMED;
-        change(change, () -> m_repository.pay(change, state), PaymentResult.Refused.NOT_ENOUGH, _answer);
+        AtomicLong number = new AtomicLong();
+        m_undelivered.add(number);
+        change(change, () ->
+        {
+            Optional<Invoice> invoice = m_repository.pay(change, state);
+            invoice.ifPresent(written -> number.set(written.number()));
+            return invoice;
+        }, PaymentResult.Refused.NOT_ENOUGH, result ->
+        {
+            m_undelivered.remove(number);
+            _answer.accept(result);
+        });
     }
 
     /**
@@ -98,12 +112,14 @@ public class Tokens
     }
 
     /**
-     * Save every gift that waits, and confirm the invoices. The work is done off the main thread.
+     * Save every gift that waits, and confirm the invoices. A payment whose purchase is not delivered yet waits for the next
+     * save. The work is done off the main thread.
      */
     public void saveAll()
     {
         List.copyOf(m_unsaved).forEach(gift -> write(gift, m_repository::apply));
-        confirm(m_repository::confirmAll);
+        List<AtomicLong> undelivered = List.copyOf(m_undelivered);
+        confirm(() -> m_repository.confirmAllExcept(undelivered.stream().map(AtomicLong::get).toList()));
     }
 
     /**

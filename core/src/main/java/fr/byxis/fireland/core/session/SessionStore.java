@@ -86,17 +86,6 @@ public class SessionStore<T>
     }
 
     /**
-     * Save a player now instead of at the next common save. Use it only after a payment in tokens, which is never lost.
-     * The work is done off the main thread.
-     *
-     * @param _uuid the player
-     */
-    public void saveNow(UUID _uuid)
-    {
-        find(_uuid).ifPresent(data -> m_saver.execute(() -> save(_uuid, data)));
-    }
-
-    /**
      * Prepare the data of a player who is connecting. This may read the database, so call it off the main thread.
      * Data that is still in memory is kept, because it is newer than the database.
      *

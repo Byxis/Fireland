@@ -106,11 +106,15 @@ public class TokenRepository
     }
 
     /**
-     * Make every pending invoice final.
+     * Make the pending invoices final.
+     *
+     * @param _numbers the invoices that must still wait
      */
-    public void confirmAll()
+    public void confirmAllExcept(List<Long> _numbers)
     {
-        Sql.inTransaction(m_database, "Could not confirm the invoices", connection -> Sql.update(connection, CONFIRM));
+        String sql = CONFIRM + " AND number <> ?".repeat(_numbers.size());
+        Sql.inTransaction(m_database, "Could not confirm the invoices",
+                connection -> Sql.update(connection, sql, _numbers.toArray()));
     }
 
     /**

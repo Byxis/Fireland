@@ -80,12 +80,13 @@ The text is in `rules_fr.yml` and `rules_en.yml`. It comes from the rules of the
 | 4 | Pas de publicité sans l'accord d'un administrateur. | No advertising without the agreement of an administrator. |
 | 5 | Un lien pornographique, gore ou choquant entraîne un bannissement direct. | A pornographic, gory or shocking link means an immediate ban. |
 | 6 | Le TP-kill, les arnaques et l'exploitation de bugs sont interdits. Signalez les bugs sur le Discord. | TP-killing, scams and bug abuse are forbidden. Report bugs on the Discord. |
-| 7 | L'AFK farm est interdit. | AFK farming is forbidden. |
-| 8 | Le staff est là pour aider, pas pour servir. Respectez-le. Pour tout problème, passez par le support du Discord. | The staff is here to help, not to serve. Respect them. For any problem, use the support on the Discord. |
-| 9 | N'insistez pas auprès des administrateurs ou des joueurs après un refus. | Do not keep pressing administrators or players after a refusal. |
-| 10 | Les remboursements se font uniquement avec une preuve. | Refunds are only made with proof. |
-| 11 | Les règles sont les mêmes pour tous. Acheter un grade ne protège pas d'un bannissement. | The rules are the same for everyone. Buying a rank does not protect you from a ban. |
-| 12 | Le serveur est en bêta : des bugs et des pertes peuvent arriver, et l'équipe ne peut pas en être tenue responsable. | The server is in beta: bugs and losses can happen, and the team cannot be held responsible for them. |
+| 7 | La triche est interdite : clients modifiés, X-ray, macros, et mods qui donnent un avantage, comme une minimap ou un fullbright. | Cheating is forbidden: modified clients, X-ray, macros, and mods that give an advantage, such as a minimap or fullbright. |
+| 8 | L'AFK farm est interdit. | AFK farming is forbidden. |
+| 9 | Le staff est là pour aider, pas pour servir. Respectez-le. Pour tout problème, passez par le support du Discord. | The staff is here to help, not to serve. Respect them. For any problem, use the support on the Discord. |
+| 10 | N'insistez pas auprès des administrateurs ou des joueurs après un refus. | Do not keep pressing administrators or players after a refusal. |
+| 11 | Les remboursements se font uniquement avec une preuve. | Refunds are only made with proof. |
+| 12 | Les règles sont les mêmes pour tous. Acheter un grade ne protège pas d'un bannissement. | The rules are the same for everyone. Buying a rank does not protect you from a ban. |
+| 13 | Le serveur est en bêta : des bugs et des pertes peuvent arriver, et l'équipe ne peut pas en être tenue responsable. | The server is in beta: bugs and losses can happen, and the team cannot be held responsible for them. |
 
 The rules that only concern the Discord stay there: the wrong channels, the pings and private messages to the administrators, the private
 channels, the YouTuber rank and the name to use. The age of 16 has its own window.
@@ -403,17 +404,17 @@ One pull request for each step. The first two only need what is already merged.
 Answered by Alexis on 2026-12-23:
 
 - **The rules:** the ones of the Discord, adapted to the game. The text is in [Rules](#rules).
+- **Cheating:** it has its own rule, which also names the mods such as a minimap or fullbright.
 - **Mentions:** a name without `@` still warns the player, and is replaced by `@name`.
 
 ## Open questions
 
-Except the first one, each proposal is what the document describes, and the code can start with it.
+Each proposal is what the document describes, and the code can start with it.
 
-1. **Cheating.** The rules of the Discord do not name modified clients, X-ray or macros. Proposed: add them to rule 6.
-2. **A player who clicks "under 16" by mistake.** Proposed: a second window warns them before the block, with a button to go back.
-3. **The language of the items.** `/language` cannot change it. Proposed: keep `/language`, and say it in the window.
-4. **The nation at the first visit.** Proposed: a button "Later" opens the main menu, and the choice comes back at the next visit.
-5. **The button of the achievements.** Proposed: hidden until version 6.5.0.
-6. **The auctions.** Proposed: only through the steward, as today. The other choice is `/ah` everywhere for everyone.
-7. **`/stack`.** Proposed: for the staff, and never above the size of a stack.
-8. **The announcements of a restart.** Proposed: 10 minutes, 5 minutes, 1 minute and 15 seconds.
+1. **A player who clicks "under 16" by mistake.** Proposed: a second window warns them before the block, with a button to go back.
+2. **The language of the items.** `/language` cannot change it. Proposed: keep `/language`, and say it in the window.
+3. **The nation at the first visit.** Proposed: a button "Later" opens the main menu, and the choice comes back at the next visit.
+4. **The button of the achievements.** Proposed: hidden until version 6.5.0.
+5. **The auctions.** Proposed: only through the steward, as today. The other choice is `/ah` everywhere for everyone.
+6. **`/stack`.** Proposed: for the staff, and never above the size of a stack.
+7. **The announcements of a restart.** Proposed: 10 minutes, 5 minutes, 1 minute and 15 seconds.

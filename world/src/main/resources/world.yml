@@ -62,6 +62,10 @@ protection:
     - DROPPER
     - DISPENSER
     - BARREL
+    - SMITHING_TABLE
+    - STONECUTTER
+    - LOOM
+    - CARTOGRAPHY_TABLE
     - "#beds"
     - "#cave_vines"
     - "#flower_pots"

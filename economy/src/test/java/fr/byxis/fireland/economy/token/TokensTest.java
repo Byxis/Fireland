@@ -134,6 +134,43 @@ class TokensTest
     }
 
     @Test
+    void savesWithTheWorldWhatAPlayerWinsBeforeTheBalanceIsKnown()
+    {
+        m_repository.apply(new TokenChange(ANNA, 8, Reason.QUEST, "", null, null));
+        m_tokens.connect(ANNA);
+        m_tokens.give(ANNA, 5, Reason.QUEST, "bonus");
+        assertEquals(List.of(), events());
+        runBackground();
+
+        assertEquals(8, m_repository.findBalance(ANNA));
+        assertEquals(Optional.of(13), m_tokens.balance(ANNA));
+        assertEquals(List.of("5 13 QUEST"), events());
+
+        m_tokens.saveAll();
+        runBackground();
+        assertEquals(13, m_repository.findBalance(ANNA));
+        assertEquals(1, events().size());
+    }
+
+    @Test
+    void announcesOnceAGiftThatWasSavedBeforeTheBalanceIsKnown() throws SQLException
+    {
+        m_database.hide("economy_tokens");
+        m_tokens.connect(ANNA);
+        m_tokens.give(ANNA, 5, Reason.QUEST, "");
+        m_tokens.give(ANNA, 2, Reason.LEVEL, "");
+        runBackground();
+        assertEquals(List.of(), events());
+
+        m_database.show("economy_tokens");
+        m_tokens.saveAll();
+        m_tokens.retryReads();
+        runBackground();
+        assertEquals(List.of("5 7 QUEST", "2 7 LEVEL"), events());
+        assertEquals(Optional.of(7), m_tokens.balance(ANNA));
+    }
+
+    @Test
     void savesWhatAPlayerWonWhenTheyLeave()
     {
         connect();

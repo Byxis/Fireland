@@ -40,5 +40,4 @@ saved one by one, and a chunk stays in memory longer than the time between two s
 - Each departure costs a complete save. Only what changed is written, but its duration must be measured on the real map.
 - The files of Paper and the database are still two systems. A crash during the few milliseconds of a save can separate them.
 - The kept chunks use more memory.
-- What is paid with tokens and saved at once, such as a skin, is kept after a crash with its payment. A nation still mixes both: its
-  money waits for the save, its tokens and its right do not. A payment in tokens that waits for the save will fix it.
+- What is paid with tokens and saved at once, such as a skin, is kept after a crash with its payment.

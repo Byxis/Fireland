@@ -50,7 +50,8 @@ Write a class that implements `CommandProvider`, then pass it to `CommandRegistr
 3. Read with `wallets.find(uuid)`, and change with `wallets.update(uuid, wallet -> wallet.add(50))`.
 
 The store loads before the player enters, and saves with the world and when they leave. Other data joins the same
-save by listening to `PlayerDataSaveEvent`: always save everything, never a part. Paper sends no event to a plugin that stops, so save this data in the `stop` of the module too.
+save by listening to `PlayerDataSaveEvent`: always save everything, never a part. Paper sends no event to a plugin that stops,
+so save this data in the `stop` of the module too.
 
 ### Create a menu
 

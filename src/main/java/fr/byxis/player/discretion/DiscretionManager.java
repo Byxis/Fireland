@@ -65,25 +65,6 @@ public class DiscretionManager
         return DETECTION_COEFFICIENT * Math.pow((MAX_SCORE - score), 2);
     }
 
-    public String getDiscretionColor(UUID uuid)
-    {
-        DiscretionClass discretion = getDiscretion(uuid);
-
-        if (discretion.isShooting())
-        {
-            return "§4";
-        }
-        if (discretion.isUsingCamo())
-        {
-            return "§2";
-        }
-        if (discretion.isUsingLights())
-        {
-            return "§e";
-        }
-        return "§7";
-    }
-
     public void recordShot(UUID uuid)
     {
         getDiscretion(uuid).setShooting(10);

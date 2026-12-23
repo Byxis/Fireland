@@ -20,7 +20,17 @@ public final class TestMessages
      */
     public static Messages create()
     {
-        YamlConfiguration empty = new YamlConfiguration();
-        return new Messages(new Translations(Map.of(Language.FRENCH, empty, Language.ENGLISH, empty)), new Languages());
+        return create(new YamlConfiguration());
+    }
+
+    /**
+     * Create messages with texts, to test what the placeholders give.
+     *
+     * @param _texts the texts of both languages. A missing one is the path of its key
+     * @return the messages
+     */
+    public static Messages create(YamlConfiguration _texts)
+    {
+        return new Messages(new Translations(Map.of(Language.FRENCH, _texts, Language.ENGLISH, _texts)), new Languages());
     }
 }

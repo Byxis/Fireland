@@ -4,9 +4,9 @@ What a player meets everywhere: the windows of the first connection, the main me
 above the heads and the mentions of the chat. It also holds the planned restart and the commands of the staff. This module may use all
 the others, and none of them uses it.
 
-The parts move here one pull request at a time. The first connection, the choice of the language, the mentions of the chat, the planned
-restart and the commands of the staff are done. The rest is still in `src`, in the packages `player.intendant`, `player.scoreboard`,
-`fireland.statistics` and `command`.
+The parts move here one pull request at a time. The first connection, the choice of the language, `/discord`, the sidebar, the
+mentions of the chat, the planned restart and the commands of the staff are done. The rest is still in `src`, in the packages
+`player.intendant`, `player.scoreboard` and `fireland.statistics`.
 
 - Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md)
 - Diagrams: [architecture](docs/architecture.md)
@@ -40,6 +40,17 @@ the language of the game, as for a player who never chose.
 
 The choice changes the messages, the menus and the texts of the quests at once. It does not change the names of the items, because the
 resource pack translates them. It is stored in `hub_players` and written at once, not with the world.
+
+## Sidebar
+
+The board on the right shows the money and the tokens, the bank, the state (infected, thirsty, hungry or healthy), the stealth with
+"(Recherché)" for a player who has a bounty, and the level. It is read twice a second, and only a line that changed is sent. Money is
+rounded down. Tokens that the database did not give yet are shown as `?`.
+
+`/sidebar`, with the permission `fireland.sidebar.toggle`, which everyone has, hides it or shows it. The choice is kept in `hub_players`.
+
+Each player has their own board, so it also receives a copy of the teams of the main one, which decide the names above the heads.
+The infection, the stealth and the bounties still come from `src`, through `PlayerStatus`.
 
 ## Discord
 

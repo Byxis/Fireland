@@ -5,7 +5,10 @@ plugins {
 dependencies {
     implementation(project(":common"))
     implementation(project(":core"))
+    implementation(project(":economy"))
     implementation(project(":items"))
+    implementation(project(":progression"))
+    implementation(project(":survival"))
 
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.mockbukkit)

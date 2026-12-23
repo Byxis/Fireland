@@ -37,7 +37,7 @@ flowchart TD
         items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::inside
         economy["<b>economy</b><br/>[Container: Java]<br/>Money, tokens, bank and boosters"]:::inside
         progression["<b>progression</b><br/>[Container: Java]<br/>Levels, nations, quests and paid ranks"]:::inside
-        hub["<b>hub</b><br/>[Container: Java]<br/>What touches every module: restart, chat, menu"]:::inside
+        hub["<b>hub</b><br/>[Container: Java]<br/>What touches every module: restart, chat, sidebar, menu"]:::inside
         survival["<b>survival</b><br/>[Container: Java]<br/>Thirst, then the rest of the body"]:::inside
         common["<b>common</b><br/>[Container: Java]<br/>Helpers shared by the modules"]:::inside
         core["<b>core</b><br/>[Container: Java]<br/>Database, messages, commands, known players"]:::inside
@@ -57,7 +57,10 @@ flowchart TD
     economy -- Uses --> core
     hub -- Uses --> common
     hub -- Uses --> core
+    hub -- Uses --> economy
     hub -- Uses --> items
+    hub -- Uses --> progression
+    hub -- Uses --> survival
     survival -- Uses --> common
     survival -- Uses --> core
     items -- Uses --> core

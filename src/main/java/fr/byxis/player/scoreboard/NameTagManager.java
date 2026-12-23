@@ -1,7 +1,6 @@
 package fr.byxis.player.scoreboard;
 
 import static fr.byxis.fireland.utilities.InGameUtilities.getStringColor;
-import static fr.byxis.player.scoreboard.PlayerScoreboardManager.getMainScoreboard;
 
 import fr.byxis.faction.faction.FactionFunctions;
 import fr.byxis.faction.faction.events.FactionBuyPerkEvent;
@@ -14,6 +13,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
 public class NameTagManager implements Listener
@@ -52,7 +52,11 @@ public class NameTagManager implements Listener
             m_factionTeams.put(factionName, createFactionTeam(factionName));
         }
         m_factionTeams.get(factionName).addPlayer(p);
-        p.setScoreboard(getMainScoreboard());
+    }
+
+    private static Scoreboard getMainScoreboard()
+    {
+        return Bukkit.getScoreboardManager().getMainScoreboard();
     }
 
     private Team createFactionTeam(String name)

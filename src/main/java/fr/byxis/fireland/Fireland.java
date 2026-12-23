@@ -69,6 +69,7 @@ import fr.byxis.player.intendant.IntendantCommand;
 import fr.byxis.player.intendant.Manager;
 import fr.byxis.player.items.infection.Mask;
 import fr.byxis.player.items.morphine.FallDamage;
+import fr.byxis.player.scoreboard.LegacyStatus;
 import fr.byxis.player.shop.ShopCommandManager;
 import fr.byxis.player.shop.ShopEventManager;
 import fr.byxis.player.workshop.WorkshopManager;
@@ -207,7 +208,8 @@ public class Fireland extends JavaPlugin
         survival = new SurvivalModule(this, database, messages, players, sessions);
         survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1));
         hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
-        hub.start();
+        hub.start(economy, progression, survival, new LegacyStatus(
+                () -> playerAddonsEnabler.getItemEnabler().getInfectionManager(), () -> discretionManager));
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         permissions.register(Stream.<PermissionNode[]>of(AnalyticsPermission.values(), EconomyPermission.values(),

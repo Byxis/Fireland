@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":analytics"))
     implementation(project(":common"))
     implementation(project(":core"))
     implementation(project(":economy"))

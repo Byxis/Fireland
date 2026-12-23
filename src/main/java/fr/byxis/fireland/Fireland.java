@@ -57,8 +57,6 @@ import fr.byxis.fireland.progression.ProgressionSchema;
 import fr.byxis.fireland.survival.SurvivalModule;
 import fr.byxis.fireland.survival.SurvivalPermission;
 import fr.byxis.fireland.survival.SurvivalSchema;
-import fr.byxis.fireland.statistics.EconomyFactListener;
-import fr.byxis.fireland.statistics.EconomyFactType;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.fireland.utilities.WorldUtilities;
@@ -199,7 +197,6 @@ public class Fireland extends JavaPlugin
         analytics.start();
         economy = new EconomyModule(this, database, messages, players, sessions, vaultEconomy);
         economy.start(getDataPath().resolve("jetonsdb.yml"), getDataPath().resolveSibling(ESSENTIALS_PLAYERS));
-        registerCoreListeners(new EconomyFactListener(analytics.facts()));
         progression = new ProgressionModule(this, database, messages, players, sessions, economy, items.catalog(),
                 PermissionUtilities::addPermission,
                 player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().isInfected(player));
@@ -207,7 +204,7 @@ public class Fireland extends JavaPlugin
         survival = new SurvivalModule(this, database, messages, players, sessions);
         survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1));
         hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
-        hub.start(economy, progression, survival, new LegacyStatus(
+        hub.start(analytics.facts(), economy, progression, survival, new LegacyStatus(
                 () -> playerAddonsEnabler.getItemEnabler().getInfectionManager(), () -> discretionManager), new OldMenus(this));
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
@@ -218,7 +215,7 @@ public class Fireland extends JavaPlugin
         CommandCase commandCase = new CommandCase();
         registerCoreListeners(new CommandCaseListener(commandCase));
         CommandRegistrar commands = new CommandRegistrar(this, commandCase);
-        commands.register(analytics.command(EconomyFactType.values()));
+        commands.register(analytics.command(HubModule.factTypes()));
         economy.commands().forEach(commands::register);
         survival.commands().forEach(commands::register);
         items.commands().forEach(commands::register);

@@ -24,7 +24,9 @@ flowchart TD
         restart["<b>PlannedRestart</b><br/>[Component: Paper]<br/>Announcements, bars, restart"]:::inside
         countdown["<b>Countdown</b><br/>[Component: Java]<br/>What to announce and when, without Paper"]:::inside
         staffCommands["<b>Commands of the staff and ElytraBoost</b><br/>[Component: Brigadier, Paper]<br/>/n, /speedfly, /rename, /stack"]:::inside
+        statistics["<b>EconomyFactListener, ProgressionFactListener</b><br/>[Components: Paper]<br/>Turn events into facts"]:::inside
     end
+    analytics["<b>analytics</b><br/>[Container: Java]<br/>Keeps the facts"]:::outside
     modules["<b>economy, progression, survival</b><br/>[Containers: Java]<br/>Money, rank and level, thirst, menus"]:::outside
     oldMenus["<b>OldMenus</b> in src<br/>[Component: Java]<br/>Nests, bounties, faction"]:::outside
     auctions["<b>CrazyAuctions</b><br/>[External system]<br/>The auctions"]:::outside
@@ -51,6 +53,8 @@ flowchart TD
     mainMenu -- Opens the menus --> modules
     mainMenu -- Opens the menus --> oldMenus
     mainMenu -- Types /ah for the player --> auctions
+    modules -- Send events --> statistics
+    statistics -- Record --> analytics
     sidebars -- Shows the lines that changed --> player
     sidebars -- Asks if it is hidden --> players
     sidebars -- Asks twice a second --> reader

@@ -55,6 +55,7 @@ flowchart TD
     analytics -- Uses --> core
     economy -- Uses --> common
     economy -- Uses --> core
+    hub -- Uses --> analytics
     hub -- Uses --> common
     hub -- Uses --> core
     hub -- Uses --> economy

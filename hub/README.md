@@ -4,8 +4,7 @@ What a player meets everywhere: the windows of the first connection, the main me
 above the heads and the mentions of the chat. It also holds the planned restart and the commands of the staff. This module may use all
 the others, and none of them uses it.
 
-The parts move here one pull request at a time. Two are left: the names above the heads, still in `player.scoreboard` of `src`, and the
-facts sent to the statistics, in `fireland.statistics`.
+The parts move here one pull request at a time. The names above the heads are left, in `player.scoreboard` of `src`.
 
 - Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md)
 - Diagrams: [architecture](docs/architecture.md)
@@ -98,3 +97,17 @@ The server needs a `restart-script` to start again, see [Upgrade to version 6](.
 | `/rename <name>` | `fireland.staff.rename` | Renames the item in the hand, with the colors `&`. Without a name, gives back the original one |
 | `/stack` | `fireland.staff.stack` | Groups the same items of the inventory, up to the size of their stack |
 | Elytra | `fireland.staff.boost` | Gliding with an empty hand accelerates, and more when sneaking |
+
+## Statistics
+
+`hub` turns the events of the modules into facts for `analytics`, so these modules do not know each other. `/stats top` and
+`/stats heatmap` accept these types:
+
+| Type | Subject | Amount |
+|---|---|---|
+| `MONEY_EARNED`, `MONEY_SPENT` | The reason, such as `SHOP` | Money, always positive |
+| `TOKENS_EARNED`, `TOKENS_SPENT` | The reason | Tokens, always positive |
+| `LEVEL_REACHED` | | The level |
+| `NATION_CHOSEN` | The nation, such as `STATE` | |
+| `RANK_REACHED` | The nation | The rank |
+| `QUEST_COMPLETED` | The quest, by its identifier | |

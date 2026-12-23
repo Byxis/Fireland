@@ -8,7 +8,9 @@ import fr.byxis.fireland.core.persistence.TestDatabase;
 import fr.byxis.fireland.survival.SurvivalSchema;
 import fr.byxis.fireland.survival.thirst.Thirst;
 import fr.byxis.fireland.survival.thirst.ThirstRepository;
+import java.sql.Connection;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.logging.Logger;
@@ -36,6 +38,21 @@ class InfectionRepositoryTest
     void tearDown()
     {
         m_database.close();
+    }
+
+    @Test
+    void theTablesCanBeUpdatedAgainAfterACrash() throws SQLException
+    {
+        InfectionStatus status = new InfectionStatus(new Infection(InfectionKind.PRIMARY, NOON, false), null);
+        m_repository.save(ANNA, status);
+        try (Connection connection = m_database.connection(); Statement statement = connection.createStatement())
+        {
+            statement.execute("DELETE FROM schema_migrations");
+        }
+
+        SurvivalSchema.migrate(new MigrationRunner(m_database, Logger.getLogger("test")));
+
+        assertEquals(status, m_repository.load(ANNA));
     }
 
     @Test

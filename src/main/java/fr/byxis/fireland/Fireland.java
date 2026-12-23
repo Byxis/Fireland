@@ -219,11 +219,10 @@ public class Fireland extends JavaPlugin
         bunkers.start();
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
-        permissions.register(Stream.<PermissionNode[]>of(AnalyticsPermission.values(), EconomyPermission.values(),
-                ItemsPermission.values(), ProgressionPermission.values(), SurvivalPermission.values(),
-                FactionPermission.values())
-                .flatMap(Stream::of).toList());
-        permissions.register(bunkers.permissions());
+        Stream<PermissionNode> nodes = Stream.<PermissionNode[]>of(AnalyticsPermission.values(),
+                EconomyPermission.values(), ItemsPermission.values(), ProgressionPermission.values(),
+                SurvivalPermission.values(), FactionPermission.values()).flatMap(Stream::of);
+        permissions.register(Stream.concat(nodes, bunkers.permissions().stream()).toList());
         CommandCase commandCase = new CommandCase();
         registerCoreListeners(new CommandCaseListener(commandCase));
         CommandRegistrar commands = new CommandRegistrar(this, commandCase);

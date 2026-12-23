@@ -18,6 +18,7 @@ dependencies {
     implementation(project(":common"))
     implementation(project(":core"))
     implementation(project(":economy"))
+    implementation(project(":faction"))
     implementation(project(":survival"))
     implementation(project(":items"))
     implementation(project(":progression"))

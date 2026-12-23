@@ -1,8 +1,8 @@
 package fr.byxis.fireland.economy.token;
 
+import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.core.event.EventPublisher;
 import fr.byxis.fireland.economy.Reason;
-import fr.byxis.fireland.economy.task.Background;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;

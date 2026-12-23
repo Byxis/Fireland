@@ -202,7 +202,7 @@ class TokenRepositoryTest
     {
         m_repository.applyPending(change(ANNA, 5, "won"));
         m_repository.applyPending(change(BEN, 3, "other"));
-        m_repository.confirmAll();
+        m_repository.confirmAllExcept(List.of());
 
         assertEquals(List.of(), m_repository.cancelPending());
         assertEquals(List.of(InvoiceState.CONFIRMED), states(ANNA));

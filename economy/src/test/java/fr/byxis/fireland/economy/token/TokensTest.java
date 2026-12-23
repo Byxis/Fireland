@@ -284,6 +284,17 @@ class TokensTest
     }
 
     @Test
+    void waitsForTheNextSaveWhenThePaymentIsNotDeliveredYet()
+    {
+        m_repository.apply(new TokenChange(ANNA, 300, Reason.STAFF, "", null, null));
+        m_tokens.pay(ANNA, Purchase.of(250, Reason.NATION, "").savedWithWorld(), m_results::add);
+        m_tokens.saveAll();
+        runBackground();
+        m_tokens.cancelPending();
+        assertEquals(300, m_repository.findBalance(ANNA));
+    }
+
+    @Test
     void neverGivesBackTwiceAPaymentThatWasRefunded()
     {
         long invoice = payPending();

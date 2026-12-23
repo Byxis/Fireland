@@ -88,6 +88,16 @@ booster that is still active is not copied.
 2. **Notes:** they start empty, because the old ones are at the places of the old map. `note.yml` is no longer read. Write each note
    again with `/fnote`, in French and in English.
 3. **Ambient sounds:** they are now on for everybody, until a player types `/ambientsound`.
+4. **Safe zones:** in `safe-zones.yml`, write each world of the map in `worlds`, then the arrival and the nation of each region
+   whose name starts with `safe-zone_`. Set the base of each nation, and the place of the tutorial. The shipped bases are those of the
+   old map.
+5. **End of the tutorial:** find what teleports the player out of it, which is not in the code of Fireland. Replace it with
+   `safezone send <player>` typed by the console, with the name of the player in the syntax of that plugin.
+6. **Auctions:** remove the permissions that version 5 left to the players, with `lp bulkupdate users delete "permission ==
+   crazyauctions.sell"`. The permission now exists only during the visit of a safe zone. No group may have it.
+7. **Respawn:** if EssentialsSpawn is installed, set `respawn-listener-priority` to `none` in `plugins/Essentials/config.yml`. Otherwise
+   it can replace the respawn point of Fireland.
+8. **First join:** every player goes to the tutorial once, because `playerdb.yml` is not copied.
 
 ## Items
 

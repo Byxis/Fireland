@@ -307,6 +307,15 @@ ambient-sounds:
   "on": "The ambient sounds are on."
   "off": "The ambient sounds are off."
 
+protection:
+  started: "<red>Nothing can hurt you for <seconds> seconds"
+  reminder: "<red>You are protected for <seconds> more seconds"
+  ended: "You are no longer protected!"
+
+safe-zone:
+  sent: "<player> is now in a safe zone."
+  not-sent: "<player> could not be teleported."
+
 note:
   title: "Note"
   unreadable: "<dark_red>* The text cannot be read *"

@@ -24,15 +24,30 @@ import fr.byxis.fireland.world.protection.CobwebTask;
 import fr.byxis.fireland.world.protection.ItemFrameListener;
 import fr.byxis.fireland.world.protection.NatureListener;
 import fr.byxis.fireland.world.protection.PlayerActionListener;
+import fr.byxis.fireland.world.respawn.Arrival;
+import fr.byxis.fireland.world.respawn.Journey;
+import fr.byxis.fireland.world.respawn.JourneyRepository;
+import fr.byxis.fireland.world.respawn.RespawnListener;
+import fr.byxis.fireland.world.respawn.RespawnPoints;
+import fr.byxis.fireland.world.respawn.SafeZoneCommand;
+import fr.byxis.fireland.world.safezone.AuctionAccess;
+import fr.byxis.fireland.world.safezone.RegionListener;
+import fr.byxis.fireland.world.safezone.SafeZoneListener;
+import fr.byxis.fireland.world.safezone.SafeZones;
+import fr.byxis.fireland.world.safezone.WorldGuardZones;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.random.RandomGenerator;
+import org.bukkit.Location;
 import org.bukkit.Server;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 
 /**
- * The places of the map. This is the only class that the plugin has to know: it creates the others. For now it holds the
- * notes, the ambience and the protected blocks. The other parts of the RFC follow, one at a time.
+ * The places of the map. This is the only class that the plugin has to know: it creates the others. The doors
+ * and the heliport of the RFC are not here yet.
  */
 public class WorldModule
 {
@@ -47,6 +62,11 @@ public class WorldModule
     private final Notes m_notes;
     private final NoteDialog m_noteDialog;
     private final SessionStore<Boolean> m_ambientSounds;
+    private final WorldLinks m_links;
+    private final SafeZoneSettings m_places;
+    private final SafeZones m_safeZones;
+    private final SessionStore<Journey> m_journeys;
+    private final RespawnPoints m_respawnPoints;
 
     /**
      * Create the module. Call it before the first player joins.
@@ -56,10 +76,11 @@ public class WorldModule
      * @param _messages the texts
      * @param _players  every known player
      * @param _sessions the data of the connected players
-     * @throws IllegalStateException if {@code world.yml} has a mistake
+     * @param _links    the answers of the other modules
+     * @throws IllegalStateException if {@code world.yml} or {@code safe-zones.yml} has a mistake
      */
     public WorldModule(Plugin _plugin, Database _database, Messages _messages, PlayerDirectory _players,
-                       Sessions _sessions)
+                       Sessions _sessions, WorldLinks _links)
     {
         this.m_plugin = _plugin;
         this.m_server = _plugin.getServer();
@@ -70,6 +91,13 @@ public class WorldModule
         this.m_notes = new Notes(new NoteRepository(_database), m_worker.background());
         this.m_noteDialog = new NoteDialog(m_notes, _messages);
         this.m_ambientSounds = _sessions.add(new AmbientSoundRepository(_database));
+        this.m_links = _links;
+        this.m_places = SafeZoneSettings.load(_plugin.getDataPath(), WorldModule.class.getClassLoader());
+        this.m_safeZones = new SafeZones(WorldGuardZones::at, m_places.worlds(), m_places.protection(),
+                _links.protections(), new AuctionAccess(_plugin), m_server.getPluginManager()::callEvent);
+        this.m_journeys = _sessions.add(new JourneyRepository(_database));
+        this.m_respawnPoints = new RespawnPoints(m_places, m_journeys, _links.side(),
+                RandomGenerator.getDefault()::nextInt);
     }
 
     /**
@@ -82,7 +110,8 @@ public class WorldModule
         register(new NoteListener(m_notes, m_noteDialog::open, m_messages));
         startAmbience();
         startProtection();
-        m_server.getScheduler().runTask(m_plugin, this::reportMissingWorlds);
+        startSafeZones();
+        m_server.getScheduler().runTask(m_plugin, this::reportMissingPlaces);
     }
 
     private void startAmbience()
@@ -108,6 +137,13 @@ public class WorldModule
         every(CobwebTask.PERIOD_TICKS, () -> cobwebs.run(m_server.getOnlinePlayers()));
     }
 
+    private void startSafeZones()
+    {
+        register(new RespawnListener(m_places, m_journeys, m_respawnPoints, m_links.welcomeGift(), m_plugin.getLogger()));
+        register(new SafeZoneListener(m_safeZones));
+        register(new RegionListener(m_safeZones));
+    }
+
     private void register(Listener _listener)
     {
         m_server.getPluginManager().registerEvents(_listener, m_plugin);
@@ -118,12 +154,30 @@ public class WorldModule
         m_server.getScheduler().runTaskTimer(m_plugin, _task, _ticks, _ticks);
     }
 
-    private void reportMissingWorlds()
+    private void reportMissingPlaces()
     {
-        m_settings.worlds().stream()
+        reportMissingWorlds(WorldSettings.FILE, m_settings.worlds());
+        reportMissingWorlds(SafeZoneSettings.FILE, m_places.allWorlds());
+        m_places.arrivals().forEach(this::reportArrivalOutside);
+    }
+
+    private void reportMissingWorlds(String _file, Set<String> _worlds)
+    {
+        _worlds.stream()
                 .filter(name -> m_server.getWorld(name) == null)
                 .forEach(name -> m_plugin.getLogger().warning(
-                        WorldSettings.FILE + ": the world " + name + " is not loaded, so its rules wait for it"));
+                        _file + ": the world " + name + " is not loaded, so its rules wait for it"));
+    }
+
+    private void reportArrivalOutside(String _zone, Arrival _arrival)
+    {
+        boolean isOutside = _arrival.place().find()
+                .filter(location -> !WorldGuardZones.at(location).equals(Optional.of(_zone)))
+                .isPresent();
+        if (isOutside)
+        {
+            m_plugin.getLogger().warning(SafeZoneSettings.FILE + ": the arrival of " + _zone + " is not inside this region");
+        }
     }
 
     private Sky sky()
@@ -142,13 +196,47 @@ public class WorldModule
     }
 
     /**
+     * Tell if a player is in a safe zone. Call it on the main thread.
+     *
+     * @param _player the player
+     * @return whether they are inside now
+     */
+    public boolean isInSafeZone(Player _player)
+    {
+        return m_safeZones.contains(_player);
+    }
+
+    /**
+     * Tell if a player can neither hurt another one nor be hurt by them. Call it on the main thread.
+     *
+     * @param _player the player
+     * @return whether they are in a safe zone, or protected for a moment
+     */
+    public boolean isSheltered(Player _player)
+    {
+        return m_links.protections().isProtected(_player) || isInSafeZone(_player);
+    }
+
+    /**
+     * Get the place where a player comes back to when they have no other one. Call it on the main thread.
+     *
+     * @param _player the player
+     * @return their last safe zone, or the base of their nation
+     */
+    public Location respawnPointOf(Player _player)
+    {
+        return m_respawnPoints.of(_player);
+    }
+
+    /**
      * Get the commands of the module.
      *
      * @return the commands, to register
      */
     public List<CommandProvider> commands()
     {
-        return List.of(new NoteCommand(m_support, m_noteDialog::open), new AmbientSoundCommand(m_support, m_ambientSounds));
+        return List.of(new NoteCommand(m_support, m_noteDialog::open), new AmbientSoundCommand(m_support, m_ambientSounds),
+                new SafeZoneCommand(m_support, m_respawnPoints));
     }
 
     /**

@@ -23,6 +23,7 @@ import fr.byxis.faction.zone.ZoneManager;
 import fr.byxis.fireland.analytics.AnalyticsModule;
 import fr.byxis.fireland.analytics.AnalyticsPermission;
 import fr.byxis.fireland.analytics.AnalyticsSchema;
+import fr.byxis.fireland.common.protection.Protections;
 import fr.byxis.fireland.core.command.CommandCase;
 import fr.byxis.fireland.core.command.CommandCaseListener;
 import fr.byxis.fireland.core.command.CommandRegistrar;
@@ -47,6 +48,7 @@ import fr.byxis.fireland.economy.EconomySchema;
 import fr.byxis.fireland.economy.wallet.VaultEconomy;
 import fr.byxis.fireland.items.ItemsModule;
 import fr.byxis.fireland.items.ItemsPermission;
+import fr.byxis.fireland.link.WorldLinkFactory;
 import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.progression.ProgressionPermission;
 import fr.byxis.fireland.progression.ProgressionSchema;
@@ -63,7 +65,6 @@ import fr.byxis.fireland.world.WorldModule;
 import fr.byxis.fireland.world.WorldPermission;
 import fr.byxis.fireland.world.WorldSchema;
 import fr.byxis.player.PlayerAddonsEnabler;
-import fr.byxis.player.PlayerRespawn;
 import fr.byxis.player.discretion.*;
 import fr.byxis.player.intendant.IntendantCommand;
 import fr.byxis.player.intendant.Manager;
@@ -74,6 +75,7 @@ import fr.byxis.player.shop.ShopEventManager;
 import fr.byxis.player.workshop.WorkshopManager;
 import fr.byxis.player.workshop.WorkshopManagerEvent;
 import fr.byxis.player.workshop.WorkshopManagerTabCompleter;
+import java.time.InstantSource;
 import java.util.stream.Stream;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.*;
@@ -94,6 +96,7 @@ public class Fireland extends JavaPlugin
     private static EconomyModule economy;
     private static ProgressionModule progression;
     private static SurvivalModule survival;
+    private static WorldModule world;
     private static Messages messages;
     private final VaultEconomy vaultEconomy = new VaultEconomy();
 
@@ -114,7 +117,6 @@ public class Fireland extends JavaPlugin
 
     private DiscretionManager discretionManager;
     private AnalyticsModule analytics;
-    private WorldModule world;
     private PermissionRegistrar permissions;
 
     @SuppressWarnings("ConstantConditions")
@@ -145,13 +147,11 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new DoorPass(this), this);
         getServer().getPluginManager().registerEvents(new UtilitaryMerchantHandler(this), this);
         getServer().getPluginManager().registerEvents(new VillagerInteraction(), this);
-        getServer().getPluginManager().registerEvents(new PlayerRespawn(), this);
         getServer().getPluginManager().registerEvents(new FallDamage(this), this);
         getServer().getPluginManager().registerEvents(new ZombieDetectionListener(discretionManager), this);
         getServer().getPluginManager().registerEvents(new DiscretionEventListener(this, discretionManager), this);
         getServer().getPluginManager().registerEvents(new ChatListener(), this);
         getServer().getPluginManager().registerEvents(new TimeAlive(this), this);
-        getServer().getPluginManager().registerEvents(new WorldGuardEvent(this), this);
         getServer().getPluginManager().registerEvents(new Join(this), this);
         getServer().getPluginManager().registerEvents(new FactionPvp(this), this);
         getServer().getPluginManager().registerEvents(new PlayerManager(this), this);
@@ -198,7 +198,12 @@ public class Fireland extends JavaPlugin
         progression.start();
         survival = new SurvivalModule(this, database, messages, players, sessions);
         survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1));
-        world = new WorldModule(this, database, messages, players, sessions);
+        Protections protections = new Protections(messages, InstantSource.system());
+        registerCoreListeners(protections);
+        getServer().getScheduler().runTaskTimer(this, () -> protections.run(getServer().getOnlinePlayers()),
+                Protections.PERIOD_TICKS, Protections.PERIOD_TICKS);
+        world = new WorldModule(this, database, messages, players, sessions,
+                WorldLinkFactory.create(protections, progression.nations(), items.catalog()));
         world.start();
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
@@ -322,28 +327,6 @@ public class Fireland extends JavaPlugin
                             if (!playerAddonsEnabler.getItemEnabler().getInfectionManager().isInfected(p))
                             {
                                 sendWorldBorderWarningDistancePacket(p, 0);
-                            }
-                        }
-
-                        int safezone = cfgm.getPlayerDB().getInt("safezone." + p.getUniqueId() + ".time");
-
-                        if (safezone > 0)
-                        {
-                            cfgm.getPlayerDB().set("safezone." + p.getUniqueId() + ".time", (safezone - 1));
-                            cfgm.savePlayerDB();
-                            if (safezone % 15 == 0 && safezone != 30)
-                            {
-                                p.sendTitle("", "§cIl vous reste " + safezone + " secondes d'invincibilité");
-                            }
-                        }
-                        else
-                        {
-                            if (safezone == 0)
-                            {
-                                p.sendMessage("§4Vous n'êtes plus invincible !");
-                                cfgm.getPlayerDB().set("safezone." + p.getUniqueId() + ".time", -1);
-                                p.setInvulnerable(false);
-                                cfgm.savePlayerDB();
                             }
                         }
                     }
@@ -528,6 +511,16 @@ public class Fireland extends JavaPlugin
     public static SurvivalModule getSurvival()
     {
         return survival;
+    }
+
+    /**
+     * Get the places of the map.
+     *
+     * @return the module
+     */
+    public static WorldModule getWorld()
+    {
+        return world;
     }
 
     public PlayerAddonsEnabler getPlayerAddonsEnabler()

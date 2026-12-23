@@ -18,7 +18,6 @@ import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import fr.byxis.db.DbConnection;
 import fr.byxis.fireland.Fireland;
-import fr.byxis.fireland.progression.nation.Nation;
 import fr.byxis.fireland.utilities.BasicUtilities;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import java.io.IOException;
@@ -168,10 +167,7 @@ public class BunkerClass
         else if (doTpBackSpawn)
         {
             debugp(6, "TpBackSpawn");
-            if (Fireland.getProgression().nations().nationOf(p) == Nation.OUTCASTS)
-                p.teleport(new Location(Bukkit.getWorld("world"), 341.5, 72, -209.5));
-            else
-                p.teleport(new Location(Bukkit.getWorld("world"), -448.5, 65, -448.5));
+            p.teleport(Fireland.getWorld().respawnPointOf(p));
         }
         for (Player players : m_playerInsideOldLocation.keySet())
         {

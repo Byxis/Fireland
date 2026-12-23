@@ -225,6 +225,7 @@ from the old files: the players start from zero, and the positions of the notes 
 |---|---|---|---|
 | `/heliport` | `fireland.heliport.open` | Administrators | Opens the heliport anywhere |
 | `/heliport open <player>` | `fireland.heliport.open` | The console, for the NPCs | Opens it for a player |
+| `/safezone send <player>` | `fireland.safezone.send` | The console, at the end of the tutorial | Sends a player to a safe zone drawn at random |
 | `/fnote` | `fireland.note.edit` | Staff | Writes the note in front of the player |
 | `/ambientsound` | `fireland.ambience.sound` | Players | Turns the ambient sounds on or off |
 

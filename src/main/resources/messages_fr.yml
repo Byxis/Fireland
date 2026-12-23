@@ -307,6 +307,15 @@ ambient-sounds:
   "on": "Les sons d'ambiance sont activés."
   "off": "Les sons d'ambiance sont désactivés."
 
+protection:
+  started: "<red>Vous êtes invincible pendant <seconds> secondes"
+  reminder: "<red>Il vous reste <seconds> secondes d'invincibilité"
+  ended: "Vous n'êtes plus invincible !"
+
+safe-zone:
+  sent: "<player> est maintenant dans une zone sûre."
+  not-sent: "<player> n'a pas pu être téléporté."
+
 note:
   title: "Note"
   unreadable: "<dark_red>* Le texte n'est pas lisible *"

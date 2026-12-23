@@ -3,11 +3,27 @@
 The places of the map: safe zones, respawn, pass doors, heliport, notes, ambience and protected blocks. This module uses `core`
 and `common`.
 
-The parts move here one pull request at a time. The notes, the ambience and the protected blocks are done. The safe zones, the
-respawn, the doors and the heliport are still in `src`, in the packages `event` and `player`.
+The parts move here one pull request at a time. The doors and the heliport are still in `src`, in the package `event`.
 
 - Design: [RFC 0001, the world module](docs/rfc/0001-world-module.md)
 - Diagrams: [architecture](docs/architecture.md)
+
+## Safe zones
+
+A region of WorldGuard whose name starts with `safe-zone_` is a safe zone.
+
+- Nobody hurts a player who is inside, and a player inside hurts nobody. The auctions (`crazyauctions.sell`) are open only there.
+- Leaving gives 30 seconds of protection, in the worlds of `safe-zones.yml`. Coming back ends it.
+- WGRegionEvents only asks for a check: the real position of the player decides. Two zones that touch each other are therefore one
+  place, and a disconnection is not an exit.
+
+## Respawn
+
+A dead player comes back to the last safe zone they visited, except if it belongs to the enemy nation. Otherwise, they come back to the
+base of their nation. A zone has an arrival in `safe-zones.yml`: without it, the zone protects, but nobody comes back to life there.
+
+The first join sends the player to the tutorial with a compass. At its end, `/safezone send <player>` sends them to a safe zone drawn
+at random among those that belong to no nation.
 
 ## Notes
 
@@ -40,8 +56,8 @@ They exist in the worlds listed in `world.yml`, except for the staff in creative
 
 ## Settings
 
-Every value is in `world.yml`. A mistake stops the start, with the name of the wrong value. A world that is not loaded only writes a
-warning.
+The places are in `safe-zones.yml`, and every other value is in `world.yml`. A mistake stops the start, with the name of the wrong value. A world that is not
+loaded, or an arrival outside its region, only writes a warning.
 
 ## Commands
 
@@ -49,11 +65,15 @@ warning.
 |---|---|---|
 | `/fnote` | `fireland.note.edit` | Writes the note in front of the player |
 | `/ambientsound` | `fireland.ambience.sound`, given to everybody | Turns the ambient sounds on or off |
+| `/safezone send <player>` | `fireland.safezone.send` | Sends a player to a safe zone drawn at random |
 
 ## Use it from another module
 
 ```java
 boolean isBloodMoon = world.isBloodMoon();
+boolean canEnterBunker = world.isInSafeZone(player);
+boolean canFight = !world.isSheltered(attacker) && !world.isSheltered(victim);
+player.teleport(world.respawnPointOf(player));
 ```
 
 ## Tests
@@ -62,4 +82,5 @@ boolean isBloodMoon = world.isBloodMoon();
 ./gradlew :world:test
 ```
 
-The ones of the database need Docker. The window of the notes and the look of the seats are checked on the test server.
+The ones of the database need Docker. The window of the notes, the look of the seats and
+the regions of WorldGuard are checked on the test server.

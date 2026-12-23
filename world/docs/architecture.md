@@ -8,7 +8,12 @@ flowchart TD
     player(["<b>Player</b><br/>[Person]"]):::person
     staff(["<b>Staff</b><br/>[Person]"]):::person
     paper["<b>Paper</b><br/>[External system]<br/>Blocks, creatures and time"]:::outside
+    worldguard["<b>WorldGuard, WGRegionEvents</b><br/>[External systems]<br/>Regions, and the players who cross them"]:::outside
+    plugin["<b>src</b><br/>[Container: Java]<br/>Links the modules"]:::outside
     subgraph world ["world [Container]"]
+        safezone["<b>safezone</b><br/>[Component: Paper, WorldGuard]<br/>Who is inside, the exit and the auctions"]:::inside
+        respawn["<b>respawn</b><br/>[Component: Paper, sessions]<br/>Last safe zone, bases, first join, /safezone"]:::inside
+        places["<b>SafeZoneSettings</b><br/>[Component: Java]<br/>Reads and checks safe-zones.yml"]:::inside
         note["<b>note</b><br/>[Component: Paper, JDBC]<br/>The notes, their book and their window, /fnote"]:::inside
         ambience["<b>ambience</b><br/>[Component: Paper, sessions]<br/>Night, blood moon, sounds and seats, /ambientsound"]:::inside
         protection["<b>protection</b><br/>[Component: Paper]<br/>Blocked blocks, crafts and creatures"]:::inside
@@ -21,6 +26,13 @@ flowchart TD
     player -- Sits, listens --> ambience
     paper -- Asks before each action --> protection
     paper -- Gives the time --> ambience
+    worldguard -- Announces the borders --> safezone
+    safezone -- SafeZoneEnteredEvent --> respawn
+    plugin -- Asks who is sheltered --> safezone
+    plugin -- Gives the nation of a player --> respawn
+    places -- Configures --> safezone
+    places -- Configures --> respawn
+    respawn -- JDBC --> database
     settings -- Configures --> ambience
     settings -- Configures --> protection
     note -- JDBC --> database

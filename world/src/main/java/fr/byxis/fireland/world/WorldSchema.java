@@ -9,7 +9,8 @@ import java.util.List;
 public final class WorldSchema
 {
     private static final String MODULE = "world";
-    private static final List<String> SCRIPTS = List.of("001_create_players_and_notes.sql");
+    private static final List<String> SCRIPTS = List.of("001_create_players_and_notes.sql",
+            "002_add_the_last_safe_zone.sql");
 
     private WorldSchema()
     {

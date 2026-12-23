@@ -11,7 +11,9 @@ public enum WorldPermission implements PermissionNode
     /** Write the notes placed on the map. */
     NOTE_EDIT("fireland.note.edit", PermissionDefault.OP, "Write the notes of the map, with /fnote or by placing one"),
     /** Turn the ambient sounds on or off. */
-    AMBIENT_SOUNDS("fireland.ambience.sound", PermissionDefault.TRUE, "Turn the ambient sounds on or off with /ambientsound");
+    AMBIENT_SOUNDS("fireland.ambience.sound", PermissionDefault.TRUE, "Turn the ambient sounds on or off with /ambientsound"),
+    /** Send a player to a safe zone. */
+    SAFE_ZONE_SEND("fireland.safezone.send", PermissionDefault.OP, "Send a player to a safe zone with /safezone send");
 
     private final String m_path;
     private final PermissionDefault m_default;

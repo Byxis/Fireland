@@ -1,11 +1,8 @@
 package fr.byxis.event;
 
 import fr.byxis.fireland.Fireland;
-import fr.byxis.fireland.progression.nation.Nation;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -46,14 +43,7 @@ public class PlayerManager implements Listener
     {
         if (e.getPlayer().getLocation().getWorld().getName().equals("essaim"))
         {
-            if (Fireland.getProgression().nations().nationOf(e.getPlayer()) == Nation.OUTCASTS)
-            {
-                e.getPlayer().teleport(new Location(Bukkit.getWorld("world"), 341.5, 72, -209.5));
-            }
-            else
-            {
-                e.getPlayer().teleport(new Location(Bukkit.getWorld("world"), -447.5, 65, -447.5));
-            }
+            e.getPlayer().teleport(Fireland.getWorld().respawnPointOf(e.getPlayer()));
         }
     }
 }

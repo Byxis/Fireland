@@ -17,6 +17,10 @@ public enum WorldMessage implements MessageKey
     AMBIENT_SOUNDS_ON("ambient-sounds.on"),
     /** The player no longer hears the ambient sounds. */
     AMBIENT_SOUNDS_OFF("ambient-sounds.off"),
+    /** A player was sent to a safe zone by the command. */
+    SAFE_ZONE_SENT("safe-zone.sent"),
+    /** The game refused to move the player. */
+    SAFE_ZONE_NOT_SENT("safe-zone.not-sent"),
     /** The title of the book that shows a note. */
     NOTE_TITLE("note.title"),
     /** What a note without a text says. */

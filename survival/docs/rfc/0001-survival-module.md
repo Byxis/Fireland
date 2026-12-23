@@ -106,8 +106,8 @@ The secret code sent by the weapons disappears: the module listens to the shots 
 
 Choices that this document left open. Each one is easy to change.
 
-- **Pain:** the screen still shakes every second, but without the tiny damage of the old code. That damage made the player hard to
-  hit for half a second each time.
+- **Pain:** the screen still shakes every second, but without the tiny damage of the old code. The hits received just after that damage
+  did not push the player back.
 - **Deadly fall:** it does not break the leg, so the player does not read about a leg before they die.
 - **Injured healer:** the same rule as for the infection. They come first, unless they sneak.
 - **Useless morphine:** it is kept, and a message says why.

@@ -1,4 +1,4 @@
-package fr.byxis.fireland.progression.config;
+package fr.byxis.fireland.common.config;
 
 import fr.byxis.fireland.core.config.ConfigurationFile;
 import java.nio.file.Path;

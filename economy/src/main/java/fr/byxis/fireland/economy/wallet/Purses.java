@@ -1,7 +1,7 @@
 package fr.byxis.fireland.economy.wallet;
 
+import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.core.session.SavedWithWorld;
-import fr.byxis.fireland.economy.task.Background;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Map;

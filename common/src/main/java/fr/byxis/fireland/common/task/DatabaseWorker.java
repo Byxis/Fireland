@@ -1,4 +1,4 @@
-package fr.byxis.fireland.economy.task;
+package fr.byxis.fireland.common.task;
 
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -9,14 +9,14 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * The thread that uses the database for this module, and the answers that wait for the main thread.
+ * The thread that uses the database for one module, and the answers that wait for the main thread.
  */
 public class DatabaseWorker implements AutoCloseable
 {
     private static final int CLOSE_LIMIT_SECONDS = 30;
 
-    private final ExecutorService m_worker = Executors.newSingleThreadExecutor(
-            task -> new Thread(task, "fireland-economy"));
+    private final String m_name;
+    private final ExecutorService m_worker;
     private final MainThreadQueue m_answers;
     private final Background m_background;
     private final Logger m_logger;
@@ -24,10 +24,13 @@ public class DatabaseWorker implements AutoCloseable
     /**
      * Start the thread.
      *
+     * @param _name   the name of the module, for the thread and the log
      * @param _logger where the failures are written
      */
-    public DatabaseWorker(Logger _logger)
+    public DatabaseWorker(String _name, Logger _logger)
     {
+        this.m_name = _name;
+        this.m_worker = Executors.newSingleThreadExecutor(task -> new Thread(task, "fireland-" + _name));
         this.m_answers = new MainThreadQueue(_logger);
         this.m_background = new Background(m_worker, m_answers, _logger);
         this.m_logger = _logger;
@@ -70,7 +73,7 @@ public class DatabaseWorker implements AutoCloseable
         }
         catch (TimeoutException | ExecutionException e)
         {
-            m_logger.log(Level.SEVERE, "The economy took too long to save", e);
+            m_logger.log(Level.SEVERE, m_name + " took too long to save", e);
         }
         catch (InterruptedException e)
         {

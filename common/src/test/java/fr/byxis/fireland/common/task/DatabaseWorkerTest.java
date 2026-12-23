@@ -1,4 +1,4 @@
-package fr.byxis.fireland.economy.task;
+package fr.byxis.fireland.common.task;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -14,7 +14,7 @@ class DatabaseWorkerTest
     @Test
     void finishesWhatWasPaidBeforeItStops()
     {
-        DatabaseWorker worker = new DatabaseWorker(Logger.getLogger("test"));
+        DatabaseWorker worker = new DatabaseWorker("test", Logger.getLogger("test"));
         worker.background().run(() -> "paid", result ->
         {
             m_done.add(result);
@@ -27,7 +27,7 @@ class DatabaseWorkerTest
     @Test
     void answersAFailureOnTheMainThread()
     {
-        DatabaseWorker worker = new DatabaseWorker(Logger.getLogger("test"));
+        DatabaseWorker worker = new DatabaseWorker("test", Logger.getLogger("test"));
         worker.background().run(() ->
         {
             throw new IllegalStateException("expected by the test");

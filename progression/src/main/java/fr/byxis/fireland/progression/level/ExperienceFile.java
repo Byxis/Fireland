@@ -1,6 +1,6 @@
 package fr.byxis.fireland.progression.level;
 
-import fr.byxis.fireland.progression.config.FileSection;
+import fr.byxis.fireland.common.config.FileSection;
 import fr.byxis.fireland.progression.nation.Nation;
 import java.nio.file.Path;
 import java.util.Arrays;

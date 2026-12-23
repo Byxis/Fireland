@@ -426,3 +426,10 @@ thirst:
   purified: "Your survival skills let you purify this bottle of water."
   purification-ready: "You can purify a bottle of water again."
   changed: "The thirst of <player> is now <amount>."
+
+travel:
+  countdown: "Leaving in <seconds> s, do not move."
+  departure: "Leaving!"
+  cancelled: "You moved, so the departure is cancelled."
+  already-started: "You are already waiting to leave."
+  failed: "The departure failed. Try again."

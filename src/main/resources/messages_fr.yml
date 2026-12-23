@@ -426,3 +426,10 @@ thirst:
   purified: "Votre expérience de la survie vous a permis de purifier cette bouteille d'eau."
   purification-ready: "Vous pouvez de nouveau purifier une bouteille d'eau."
   changed: "La soif de <player> est maintenant de <amount>."
+
+travel:
+  countdown: "Départ dans <seconds> s, ne bougez pas."
+  departure: "Départ !"
+  cancelled: "Vous avez bougé, le départ est annulé."
+  already-started: "Vous attendez déjà un départ."
+  failed: "Le départ a échoué. Réessayez."

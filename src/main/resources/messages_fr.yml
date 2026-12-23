@@ -319,3 +319,10 @@ nest:
     item: "Vous recevez le trophée de cet essaim."
     pet: "Vous débloquez le familier de cet essaim !"
     later: "Seuls les coffres vous récompensent cette fois."
+
+travel:
+  countdown: "Départ dans <seconds> s, ne bougez pas."
+  departure: "Départ !"
+  cancelled: "Vous avez bougé, le départ est annulé."
+  already-started: "Vous attendez déjà un départ."
+  failed: "Le départ a échoué. Réessayez."

@@ -319,3 +319,10 @@ nest:
     item: "You receive the trophy of this nest."
     pet: "You unlock the pet of this nest!"
     later: "Only the chests reward you this time."
+
+travel:
+  countdown: "Leaving in <seconds> s, do not move."
+  departure: "Leaving!"
+  cancelled: "You moved, so the departure is cancelled."
+  already-started: "You are already waiting to leave."
+  failed: "The departure failed. Try again."

@@ -55,7 +55,6 @@ public class SidebarCommand implements CommandProvider
     {
         boolean isHidden = m_players.update(_player.getUniqueId(),
                 player -> player.withSidebarHidden(!player.isSidebarHidden())).isSidebarHidden();
-        m_players.saveNow(_player.getUniqueId());
         m_support.messages().success(_player, isHidden ? HubMessage.SIDEBAR_HIDDEN : HubMessage.SIDEBAR_SHOWN);
     }
 }

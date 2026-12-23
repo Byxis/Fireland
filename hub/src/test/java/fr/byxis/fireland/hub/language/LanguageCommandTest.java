@@ -58,7 +58,7 @@ class LanguageCommandTest
     }
 
     @Test
-    void savesTheChoiceWithoutWaitingForTheWorld() throws CommandSyntaxException
+    void keepsTheChoiceInTheDatabase() throws CommandSyntaxException
     {
         m_commands.run(m_player, "language en");
 

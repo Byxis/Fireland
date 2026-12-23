@@ -87,7 +87,8 @@ each difficulty adds.
 | `Rewards` | The tokens, the experience and the trophy once a week, the pet once |
 
 The success and its rewards are saved with the world, in the table `nest_completions` and with the tokens. After a crash, either
-all of them stay or none.
+all of them stay or none. The pet too: `Pets` gives its permission from this table while the player is connected, and LuckPerms never
+stores it.
 
 `ExpeditionStartedEvent`, `ExpeditionWonEvent` and `ExpeditionLostEvent` tell the other modules what happened. A group that never
 left the hall publishes nothing.

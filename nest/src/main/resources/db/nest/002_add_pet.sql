@@ -1,0 +1,1 @@
+ALTER TABLE nest_completions ADD COLUMN pet VARCHAR(100) NULL;

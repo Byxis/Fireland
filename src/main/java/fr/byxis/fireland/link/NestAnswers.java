@@ -5,7 +5,6 @@ import fr.byxis.fireland.nest.NestLinks;
 import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.progression.nation.Nation;
 import fr.byxis.fireland.progression.nation.Nations;
-import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.player.pvpmanager.PvPManager;
 import io.papermc.paper.world.MoonPhase;
 import org.bukkit.Bukkit;
@@ -38,7 +37,7 @@ public final class NestAnswers
     {
         return new NestLinks(_factions::membersOf, _progression.levels()::levelOf, PvPManager::isOnTimer,
                 () -> isBloodMoon(mainWorld()), player -> respawnOf(player, _progression.nations()),
-                _progression.levels()::addExperience, PermissionUtilities::addPermission);
+                _progression.levels()::addExperience);
     }
 
     /**

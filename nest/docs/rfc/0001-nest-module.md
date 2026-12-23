@@ -220,13 +220,13 @@ minutes, the two hours, the size factors, the bonus of each difficulty, and the 
 
 | Table | Content |
 |---|---|
-| `nest_completions` | Player, nest, last success, last reward, number of successes. One row for each player and nest |
+| `nest_completions` | Player, nest, last success, last reward, number of successes, pet won. One row for each player and nest |
 
 It is a session of `core`, so a menu never waits for the database. The success, the tokens, the experience and the trophy are
 all saved with the world: after a crash, either all of them stay or none.
 
-The pet is a permission of LuckPerms and is written at once. It is given only when the player does not have it, so nothing else
-remembers it.
+The pet follows the same rule. Its permission is never written in LuckPerms: a connected player has it because the table says so. A
+player who already has the pet, for example bought, does not win it again.
 
 Nothing is copied from `player_essaim_log` and `player_essaim_rewards`, because the reset before the opening clears them.
 

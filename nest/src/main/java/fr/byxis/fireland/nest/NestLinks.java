@@ -2,7 +2,6 @@ package fr.byxis.fireland.nest;
 
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.ObjIntConsumer;
@@ -20,10 +19,9 @@ import org.bukkit.entity.Player;
  * @param isBloodMoon    tells if the blood moon is up
  * @param respawnOf      gives the respawn point of a player
  * @param giveExperience gives points of experience
- * @param givePermission gives a permission for ever, such as the one of a pet
  */
 public record NestLinks(Function<UUID, Set<UUID>> factionOf, ToIntFunction<Player> levelOf, Predicate<Player> isFighting,
                         BooleanSupplier isBloodMoon, Function<Player, Location> respawnOf,
-                        ObjIntConsumer<Player> giveExperience, BiConsumer<Player, String> givePermission)
+                        ObjIntConsumer<Player> giveExperience)
 {
 }

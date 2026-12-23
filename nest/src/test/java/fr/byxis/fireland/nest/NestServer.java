@@ -19,6 +19,7 @@ import fr.byxis.fireland.nest.expedition.NestWorld;
 import fr.byxis.fireland.nest.expedition.Revivals;
 import fr.byxis.fireland.nest.reward.CompletionRepository;
 import fr.byxis.fireland.nest.reward.Completions;
+import fr.byxis.fireland.nest.reward.Pets;
 import fr.byxis.fireland.nest.reward.Rewards;
 import fr.byxis.fireland.nest.wave.Monsters;
 import fr.byxis.fireland.nest.wave.WaveSpawner;
@@ -91,12 +92,12 @@ public final class NestServer implements AutoCloseable
                 "latus_bunker_key", ItemCategory.values()[0]), List.of(new FakeItems()));
         this.m_links = new NestLinks(uuid -> m_faction.contains(uuid) ? m_faction : Set.of(), player -> 10,
                 m_fighters::contains, () -> m_isBloodMoon, player -> new Location(m_overworld, 0, 70, 0),
-                (player, points) -> m_given.add(player.getName() + " " + points), this::allow);
+                (player, points) -> m_given.add(player.getName() + " " + points));
         this.m_waves = new WaveSpawner(TestNests.SETTINGS.sizes(), new FakeMonsters(), line ->
         {
         }, EconomyServer.logger());
         NestWorld world = new NestWorld("essaim");
-        this.m_rewards = new Rewards(m_completions, m_server.tokens(), m_items, m_links, TestNests.SETTINGS,
+        this.m_rewards = new Rewards(m_completions, new Pets(m_server.plugin(), m_completions), m_server.tokens(), m_items, m_links, TestNests.SETTINGS,
                 EconomyServer.logger());
         this.m_exits = new Exits(m_links.respawnOf(), m_clock, EconomyServer.logger());
         this.m_expeditions = new ExpeditionService(TestNests.SETTINGS, world, m_waves, m_rewards, m_exits,
@@ -119,7 +120,6 @@ public final class NestServer implements AutoCloseable
         player.teleport(new Location(m_overworld, 10, 64, 10));
         allow(player, NestPermission.accessTo("crypte"));
         allow(player, TestNests.SETTINGS.revivalPermission());
-        m_given.clear();
         m_faction.add(player.getUniqueId());
         EconomyServer.read(player);
         return player;
@@ -176,7 +176,6 @@ public final class NestServer implements AutoCloseable
      */
     public void allow(Player _player, String _permission)
     {
-        m_given.add(_player.getName() + " " + _permission);
         _player.addAttachment(m_server.plugin(), _permission, true);
     }
 
@@ -223,9 +222,9 @@ public final class NestServer implements AutoCloseable
     }
 
     /**
-     * Get the experience and the permissions that were given.
+     * Get the experience that was given.
      *
-     * @return the experience and the permissions that were given
+     * @return the experience that was given
      */
     public List<String> given()
     {

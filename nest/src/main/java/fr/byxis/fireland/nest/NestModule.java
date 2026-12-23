@@ -36,6 +36,7 @@ import fr.byxis.fireland.nest.menu.InviteMenu;
 import fr.byxis.fireland.nest.menu.NestMenu;
 import fr.byxis.fireland.nest.reward.CompletionRepository;
 import fr.byxis.fireland.nest.reward.Completions;
+import fr.byxis.fireland.nest.reward.Pets;
 import fr.byxis.fireland.nest.reward.Rewards;
 import fr.byxis.fireland.nest.wave.MissingMonsters;
 import fr.byxis.fireland.nest.wave.Monsters;
@@ -107,7 +108,8 @@ public class NestModule
                 line -> server.dispatchCommand(server.getConsoleSender(), line), logger);
 
         SessionStore<Completions> completions = _sessions.add(new CompletionRepository(_database));
-        Rewards rewards = new Rewards(completions, _tokens, _items, _links, m_settings, logger);
+        Pets pets = new Pets(_plugin, completions);
+        Rewards rewards = new Rewards(completions, pets, _tokens, _items, _links, m_settings, logger);
         Exits exits = new Exits(_links.respawnOf(), m_clock, logger);
         this.m_expeditions = new ExpeditionService(m_settings, m_world, m_waves, rewards, exits,
                 new Revivals(_plugin, m_settings.revivalPermission()), new GroupMessages(_messages),
@@ -125,7 +127,7 @@ public class NestModule
                 m_expeditions, m_waves, m_world, doorway, refusals, frames, logger);
         this.m_listeners = List.of(new PresenceListener(m_expeditions, exits, m_world, _links),
                 new FrameListener(frames, nests, m_expeditions, doorway, menu, refusals),
-                new KeyListener(m_expeditions, m_world, _items), new WaveListener(m_waves));
+                new KeyListener(m_expeditions, m_world, _items), new WaveListener(m_waves), pets);
     }
 
     private static Path installFiles(Plugin _plugin)

@@ -23,11 +23,14 @@ import org.bukkit.damage.DamageType;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class PresenceListenerTest
@@ -69,6 +72,12 @@ class PresenceListenerTest
         m_listener.onQuit(new PlayerQuitEvent(m_anna, Component.empty(), _reason));
     }
 
+    private void kick(PlayerKickEvent.Cause _cause)
+    {
+        m_listener.onKick(new PlayerKickEvent(m_anna, Component.empty(), Component.empty(), _cause));
+        quit(PlayerQuitEvent.QuitReason.KICKED);
+    }
+
     @Test
     void aForgivenDeathKeepsTheInventory()
     {
@@ -106,11 +115,22 @@ class PresenceListenerTest
         assertEquals(List.of(m_ben.getUniqueId()), m_group.members());
     }
 
-    @Test
-    void aKickOrAMemberOfTheStaffOnlyLeaves()
+    @ParameterizedTest
+    @EnumSource(value = PlayerKickEvent.Cause.class, names = {"DUPLICATE_LOGIN", "SPAM", "FLYING_PLAYER", "IDLING"})
+    void aKickThatThePlayerCausesKills(PlayerKickEvent.Cause _cause)
     {
         m_server.expeditions().start(m_group, Difficulty.DEADLY_EMBRACE);
-        quit(PlayerQuitEvent.QuitReason.KICKED);
+
+        kick(_cause);
+
+        assertTrue(m_anna.isDead());
+    }
+
+    @Test
+    void aKickByTheStaffOrAMemberOfTheStaffOnlyLeaves()
+    {
+        m_server.expeditions().start(m_group, Difficulty.DEADLY_EMBRACE);
+        kick(PlayerKickEvent.Cause.KICK_COMMAND);
         assertFalse(m_anna.isDead());
         assertEquals(m_server.overworld(), m_anna.getWorld());
 

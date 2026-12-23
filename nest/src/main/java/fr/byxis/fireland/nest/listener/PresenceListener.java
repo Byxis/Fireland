@@ -5,7 +5,10 @@ import fr.byxis.fireland.nest.expedition.Exits;
 import fr.byxis.fireland.nest.expedition.Expedition;
 import fr.byxis.fireland.nest.expedition.ExpeditionService;
 import fr.byxis.fireland.nest.expedition.NestWorld;
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -16,6 +19,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 /**
@@ -23,6 +27,11 @@ import org.bukkit.event.player.PlayerQuitEvent;
  */
 public class PresenceListener implements Listener
 {
+    private static final Set<PlayerKickEvent.Cause> SENT_AWAY = Set.of(PlayerKickEvent.Cause.KICK_COMMAND,
+            PlayerKickEvent.Cause.PLUGIN, PlayerKickEvent.Cause.BANNED, PlayerKickEvent.Cause.IP_BANNED,
+            PlayerKickEvent.Cause.WHITELIST, PlayerKickEvent.Cause.RESTART_COMMAND);
+
+    private final Set<UUID> m_sentAway = new HashSet<>();
     private final ExpeditionService m_expeditions;
     private final Exits m_exits;
     private final NestWorld m_world;
@@ -72,8 +81,23 @@ public class PresenceListener implements Listener
     }
 
     /**
-     * Kill a member who disconnects during the expedition, so nobody flees with their inventory. A member who is kicked, who is
-     * not fighting or who works for the staff is only brought back to the entrance.
+     * Remember a player sent away by the staff or by a restart. A player can cause every other kick, for example with a second
+     * connection to the same account.
+     *
+     * @param _event the kick
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onKick(PlayerKickEvent _event)
+    {
+        if (SENT_AWAY.contains(_event.getCause()))
+        {
+            m_sentAway.add(_event.getPlayer().getUniqueId());
+        }
+    }
+
+    /**
+     * Kill a member who disconnects during the expedition, so nobody flees with their inventory. A member sent away
+     * by the staff, who is not fighting or who works for the staff is only brought back to the entrance.
      *
      * @param _event the player who leaves
      */
@@ -82,8 +106,8 @@ public class PresenceListener implements Listener
     {
         Player player = _event.getPlayer();
         boolean isInProgress = m_expeditions.of(player.getUniqueId()).filter(Expedition::isInProgress).isPresent();
-        boolean isKicked = _event.getReason() == PlayerQuitEvent.QuitReason.KICKED;
-        if (isInProgress && !isKicked && !player.getGameMode().isInvulnerable())
+        boolean isSentAway = m_sentAway.remove(player.getUniqueId());
+        if (isInProgress && !isSentAway && !player.getGameMode().isInvulnerable())
         {
             player.setHealth(0);
             m_expeditions.remove(player);

@@ -26,9 +26,9 @@ The number of classes is in brackets. "Not in its RFC" means that the rule has a
 | `player.items.ItemDurability` | `survival` | Not in its RFC. The durability is read from the description of the item |
 | `player.packet` (1) | `survival` | The red border of the screen. Only the infection and the low health use it. `openDoor` is never called |
 | `faction.faction` (10), `faction.bunker` (5), `faction.zone` (10), `player.primes` (2) | `faction` | Capture zones and bounties included |
-| `faction.essaim` (27) | `essaim` | |
+| `faction.essaim` (27) | `nest` | The English name of the essaims in the code |
 | `player.intendant`: bunker, color, faction, perks, bounty, players and zones menus (7) | `faction` | Each module owns its menus, like `LevelMenu` in `progression` |
-| `player.intendant.menu.MenuEssaim` | `essaim` | |
+| `player.intendant.menu.MenuEssaim` | `nest` | |
 | `player.intendant`: command, `Manager`, `MenuIntendant` (3) | `hub` | Only the main menu, which opens the ones of the modules |
 | `player.scoreboard` (3) | `hub` | The faction gives the color and the visibility of a name |
 | `event.ChatListener` | `hub` | The mentions `@name` and `@everyone` |
@@ -40,7 +40,7 @@ The number of classes is in brackets. "Not in its RFC" means that the rule has a
 | `event.WorldGuardEvent`, `DoorPass`, `Join`, `Menu`, `Stairs`, `AmbientSound` (6) | `world` | |
 | `event.InteractionManager`, `PreventCrafting`, `WorldGeneration`, `EntitySpawn`, `SilverfishSilent`, `CobwebDamage` (6) | `world` | |
 | `player.PlayerRespawn`, `player.items.notes` (3 in all) | `world` | |
-| `event.PlayerManager` | Split | Item frames and iron doors: `world`. Health of a player on a right click: `survival`, not in its RFC. Return from the essaim world: `essaim` |
+| `event.PlayerManager` | Split | Item frames and iron doors: `world`. Health of a player on a right click: `survival`, not in its RFC. Return from the essaim world: `nest` |
 | `event.VillagerInteraction`, `UtilitaryMerchantHandler` (2) | Deleted | See the open questions |
 | `event.TimeAlive` (1) | Deleted | Writes a play time that nothing reads. The statistics record the sessions |
 | `event.SaveEvent` (1) | Deleted | Saves the chests of the bunkers. `faction` saves them with the world |
@@ -53,22 +53,22 @@ The number of classes is in brackets. "Not in its RFC" means that the rule has a
 the red border under 7 points of health go to `survival`, where the last two are not in the RFC. The elytra boost, written for two
 names, goes to `hub` with the permission `fireland.staff.boost`.
 
-The files follow their code: `items.yml` goes to `items`, `essaim.yml` to `essaim` and `zone-capture.yml` to `faction`.
+The files follow their code: `items.yml` goes to `items`, `essaim.yml` to `nest` and `zone-capture.yml` to `faction`.
 `playerdb.yml`, `playerEnderchest.yml`, `jetonsdb.yml`, `notes.yml` and `factiondb.yml` are deleted from the sources. The last one is the
 configuration of a punishment plugin, copied there by mistake. `config.yml`, `plugin.yml` and the two files of messages stay.
 
-`hub` is a new module, named after the intendant. See the open questions. It needs its own short RFC, which also covers the windows of
+`hub` is a new module, the English name already chosen for the intendant. See the open questions. It needs its own short RFC, which also covers the windows of
 the first connection (language, rules, age).
 
 ## Borders
 
-`world` never uses `faction`, `essaim` or `trade`, and they never use it. The main class links them with a function when an answer is
+`world` never uses `faction`, `nest` or `trade`, and they never use it. The main class links them with a function when an answer is
 needed, as it already does for `progression` and the infection.
 
 | Question | Who answers | Who asks |
 |---|---|---|
 | Is this player in a safe zone? | `SafeZones` | `faction`, to enter a bunker. `survival`, because a shot in a safe zone attracts nobody |
-| Where does this player come back to? | `RespawnPoints` | `faction` and `essaim`, when the place where the player came from is unknown |
+| Where does this player come back to? | `RespawnPoints` | `faction` and `nest`, when the place where the player came from is unknown |
 | Is this player infected, or in combat? | `survival` | `world`, directly |
 | Can these two players fight? | One rule, linked by the main class | `survival`. `world` only answers "not if one of them is in a safe zone or protected" |
 
@@ -316,7 +316,7 @@ What only a real player can show: WGRegionEvents and WorldGuard together, the NP
 
 ## Order of the work
 
-The order of the pull requests, once the RFC is accepted. `faction`, `essaim`, `survival` and `trade` do not wait for this module.
+The order of the pull requests, once the RFC is accepted. `faction`, `nest`, `survival` and `trade` do not wait for this module.
 
 1. The module, with the notes, the ambience and the protected blocks. They need nobody.
 2. The safe zones and the respawn.

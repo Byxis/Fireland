@@ -1,5 +1,6 @@
 package fr.byxis.fireland.core.session;
 
+import com.destroystokyo.paper.event.server.ServerTickEndEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -17,6 +18,7 @@ public class WorldSaveListener implements Listener
     private final Sessions m_sessions;
     private final Runnable m_saveServer;
     private boolean m_isSaving;
+    private boolean m_hasDeparture;
 
     /**
      * Create the listener.
@@ -45,7 +47,7 @@ public class WorldSaveListener implements Listener
     }
 
     /**
-     * Save everything when a player leaves, after every other listener, then forget this player.
+     * Remember that a player left, after every other listener. The server writes their inventory right after this event.
      *
      * @param _event the player who leaves the world
      */
@@ -53,12 +55,27 @@ public class WorldSaveListener implements Listener
     public void onQuit(PlayerQuitEvent _event)
     {
         m_sessions.leave(_event.getPlayer().getUniqueId());
-        saveEverything();
+        m_hasDeparture = true;
+    }
+
+    /**
+     * Save everything once for all the players who left during the tick, for example before a planned restart.
+     *
+     * @param _event the end of the tick
+     */
+    @EventHandler
+    public void onTickEnd(ServerTickEndEvent _event)
+    {
+        if (m_hasDeparture)
+        {
+            saveEverything();
+        }
     }
 
     private void saveEverything()
     {
         m_isSaving = true;
+        m_hasDeparture = false;
         try
         {
             m_saveServer.run();

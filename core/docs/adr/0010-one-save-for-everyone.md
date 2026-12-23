@@ -19,7 +19,8 @@ There is only one save, and it is always complete. In the same tick, `WorldSaveL
 inventory of every connected player and the data of every module. It runs:
 
 - when the server saves its main world, every five minutes by default;
-- when any player leaves, because Paper writes the inventory of this player at that moment and it cannot be delayed.
+- at the end of the tick when any player leaves, because Paper writes the inventory of this player at that moment and it cannot be
+  delayed. The departures of one tick, such as those of a planned restart, share one save.
 
 `PlayerDataSaveEvent` therefore always means "save everything". Its player is deprecated and never present.
 
@@ -38,6 +39,6 @@ saved one by one, and a chunk stays in memory longer than the time between two s
 
 - After a crash, the money, the bank, the quests, the inventories and the chests go back to the same moment.
 - Each departure costs a complete save. Only what changed is written, but its duration must be measured on the real map.
-- The files of Paper and the database are still two systems. A crash during the few milliseconds of a save can separate them.
+- The files of Paper and the database are still two systems. A crash during the few milliseconds of a save, or between a departure and the end of its tick, can separate them.
 - The kept chunks use more memory.
 - What is paid with tokens and saved at once, such as a skin, is kept after a crash with its payment.

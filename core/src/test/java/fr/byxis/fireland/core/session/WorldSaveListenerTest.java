@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.destroystokyo.paper.event.server.ServerTickEndEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -70,6 +71,11 @@ class WorldSaveListenerTest
                 PlayerQuitEvent.QuitReason.DISCONNECTED));
     }
 
+    private void endTick()
+    {
+        m_listener.onTickEnd(new ServerTickEndEvent(1, 1, 1));
+    }
+
     @Test
     void savesEverythingOnceForAllTheWorlds()
     {
@@ -87,6 +93,7 @@ class WorldSaveListenerTest
         UUID receiver = enter("Receiver", 7);
 
         quit(receiver);
+        endTick();
         for (int i = 0; i < 100 && (m_store.countUnsaved() > 0 || m_store.find(receiver).isPresent()); i++)
         {
             Thread.sleep(20);
@@ -96,6 +103,18 @@ class WorldSaveListenerTest
         assertEquals(3, m_repository.row(payer));
         assertEquals(7, m_repository.row(receiver));
         assertTrue(m_store.find(receiver).isEmpty());
+    }
+
+    @Test
+    void savesOnceForAllTheDeparturesOfATick()
+    {
+        quit(enter("Anna", 1));
+        quit(enter("Boris", 2));
+        assertEquals(List.of(), m_saves);
+
+        endTick();
+        endTick();
+        assertEquals(List.of("server", "PlayerDataSaveEvent"), m_saves);
     }
 
     @Test

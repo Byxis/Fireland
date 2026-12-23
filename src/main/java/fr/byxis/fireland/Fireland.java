@@ -61,7 +61,6 @@ import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.fireland.utilities.WorldUtilities;
 import fr.byxis.player.PlayerAddonsEnabler;
 import fr.byxis.player.PlayerRespawn;
-import fr.byxis.player.discretion.*;
 import fr.byxis.player.intendant.IntendantCommand;
 import fr.byxis.player.intendant.Manager;
 import fr.byxis.player.items.infection.Mask;
@@ -113,7 +112,6 @@ public class Fireland extends JavaPlugin
     private PermissionUtilities permissionUtilities;
     private PlayerAddonsEnabler playerAddonsEnabler;
 
-    private DiscretionManager discretionManager;
     private AnalyticsModule analytics;
     private PermissionRegistrar permissions;
 
@@ -126,7 +124,6 @@ public class Fireland extends JavaPlugin
         getCommand("shop").setExecutor(new ShopCommandManager(this));
         getCommand("shop").setTabCompleter(new ShopCommandManager(this));
         getCommand("rename").setExecutor(new Rename());
-        getCommand("rally").setExecutor(new RallyCommand(this, discretionManager));
         getCommand("stack").setExecutor(new Stack());
         getCommand("ambientsound").setExecutor(new AmbientSound(this));
         getCommand("n").setExecutor(new NightVision());
@@ -150,8 +147,6 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new VillagerInteraction(), this);
         getServer().getPluginManager().registerEvents(new PlayerRespawn(), this);
         getServer().getPluginManager().registerEvents(new FallDamage(this), this);
-        getServer().getPluginManager().registerEvents(new ZombieDetectionListener(discretionManager), this);
-        getServer().getPluginManager().registerEvents(new DiscretionEventListener(this, discretionManager), this);
         getServer().getPluginManager().registerEvents(new AmbientSound(this), this);
         getServer().getPluginManager().registerEvents(new SilverfishSilent(), this);
         getServer().getPluginManager().registerEvents(new InteractionManager(), this);
@@ -204,7 +199,7 @@ public class Fireland extends JavaPlugin
                 PermissionUtilities::addPermission,
                 player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().isInfected(player));
         progression.start();
-        survival = new SurvivalModule(this, database, messages, players, sessions);
+        survival = new SurvivalModule(this, database, messages, players, sessions, items.catalog());
         survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1));
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
@@ -256,8 +251,6 @@ public class Fireland extends JavaPlugin
         hashMapManager = new HashMapManager(this);
 
         protocolManager = ProtocolLibrary.getProtocolManager();
-
-        discretionManager = new DiscretionManager(this);
 
         zoneManager = new ZoneManager(this);
         this.essaimManager = new EssaimManager(this);
@@ -608,10 +601,5 @@ public class Fireland extends JavaPlugin
     }
 
     private RestartManager restartManager;
-
-    public DiscretionManager getDiscretionManager()
-    {
-        return discretionManager;
-    }
 
 }

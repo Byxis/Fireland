@@ -16,7 +16,7 @@ This module needs the [item catalog](../../../items/README.md) to recognize a re
 
 ### Parts
 
-Each part is a package with its own rules and its own listener. They do not call each other, except through the two lines below.
+Each part is a package with its own rules and its own listener. They do not call each other, except through the line below.
 
 | Part | Content |
 |---|---|
@@ -28,7 +28,8 @@ Each part is a package with its own rules and its own listener. They do not call
 | `equipment` | Backpacks, lamp, parachute, compass |
 
 - `thirst` asks `infection` to infect the player, when the water is dirty.
-- `stealth` is told by `combat` that a player fired.
+
+`stealth` listens to the shots of WeaponMechanics itself, because `combat` only needs the hits.
 
 ### A part, from the rule to the game
 

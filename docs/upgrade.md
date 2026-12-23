@@ -21,7 +21,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin.level` | `fireland.level.manage` |
 | `fireland.admin`, for `/rank` | `fireland.rank.manage` |
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
-| `fireland.command.facture`, `fireland.command.booster` | Remove them |
+| `fireland.command.facture`, `fireland.command.booster`, `fireland.command.rally.admin`, `fireland.admin.rally` | Remove them |
 
 `fireland.bank.bonus.1`, `.2` and `.3` keep their names, and so do `fireland.thirst.1`, `.2` and `.3`. The moderators also have `fireland.command.jeton.admin`.
 
@@ -35,6 +35,12 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `CrazyEnvoys/tiers/Normal.yml` | `level add xp 300 %Player%` becomes `level add %Player% 300` |
 | `EliteLootbox/lootbox/test1.yml` | The same change, if this test box is kept |
 | `CommandNPC/commands.yml` | For the sixteen bankers, `bank` typed by the player as an operator becomes `bank open %name` typed by the console |
+
+## Noise of the shots
+
+`/rally` does not exist any more: the plugin listens to the shots itself. In the files of `plugins/WeaponMechanics/weapons`, remove
+every line that runs `rally`, otherwise each shot sends an unknown command. In `plugins/Fireland/config.yml`, the section
+`discretion` is not read any more: the values are in `stealth.yml`.
 
 ## Shop of the website
 

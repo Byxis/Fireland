@@ -27,10 +27,6 @@ time:
   doorpass: 10
   handpass: 2
 
-discretion:
-  camo:
-    model-data: 0
-
 analytics:
   map:
     min-x: -3000

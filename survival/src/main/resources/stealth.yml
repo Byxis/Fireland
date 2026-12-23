@@ -1,0 +1,60 @@
+# The stealth of the players, from 0 to 100. The higher it is, the closer a monster must be to notice them.
+
+# What each situation takes from 100. They add up.
+costs:
+  moving: 30
+  # Sprinting, swimming or climbing.
+  running: 50
+  # Not on the ground, also in water.
+  in-air: 20
+  # From the end of a meal or a drink, for 1.5 seconds.
+  eating: 15
+  # A lamp that is on, in one of the two hands.
+  lamp: 20
+
+# What sneaking gives back to a player who moves.
+sneaking: 20
+
+camouflage:
+  # The items that hide, from items.yml.
+  items:
+    - ghillie_helmet
+    - ghillie_chestplate
+    - ghillie_leggings
+    - ghillie_boots
+    - snow_ghillie_helmet
+    - snow_ghillie_chestplate
+    - snow_ghillie_leggings
+    - snow_ghillie_boots
+  # What each piece gives back when the four are worn.
+  helmet: 10
+  chestplate: 20
+  leggings: 15
+  boots: 5
+  # The part of these values that remains when a piece is missing.
+  incomplete-set: 0.5
+
+# A monster notices a player closer than this number × (100 − stealth)², in blocks: 51 when sprinting, 7 when walking, 1 when
+# sneaking.
+notice-factor: 0.008
+
+# The monsters of the server that are not hostile in vanilla. The tamed ones are never monsters.
+other-monsters:
+  - IRON_GOLEM
+  - WOLF
+
+shot:
+  # How long every monster notices a player who fired, whatever they do.
+  noticed-seconds: 10
+  # How far a shot brings the monsters, in blocks.
+  noise: 100
+  silenced-noise: 20
+  # The titles in WeaponMechanics of the silencers, and of the weapons that have one built in.
+  silencers:
+    - Silencieux_Revolver
+    - Silencieux_SMG
+    - Silencieux_Fusil_Assaut
+    - Silencieux_Fusil_Pompe
+    - Silencieux_Fusil_Precision
+    - Silencieux_Mitrailleuse
+    - ASVAL

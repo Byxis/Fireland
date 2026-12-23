@@ -1,0 +1,120 @@
+package fr.byxis.fireland.survival.stealth;
+
+import java.time.Duration;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.EntityType;
+import org.bukkit.inventory.EquipmentSlot;
+
+/**
+ * The values of {@code stealth.yml}.
+ *
+ * @param costs         what each situation takes from the score
+ * @param sneaking      what sneaking gives back to a player who moves
+ * @param camouflage    what hides
+ * @param noticeFactor  multiplied by the square of the missing score, the distance at which a monster notices a player
+ * @param otherMonsters the monsters that are not hostile in vanilla
+ * @param shot          what a shot does
+ */
+public record StealthSettings(Costs costs, double sneaking, Camouflage camouflage, double noticeFactor,
+                              Set<EntityType> otherMonsters, Shot shot)
+{
+    private static final Duration MOVE = Duration.ofMillis(500);
+    private static final Duration MEAL = Duration.ofMillis(1500);
+
+    /**
+     * Copy the set.
+     */
+    public StealthSettings
+    {
+        otherMonsters = Set.copyOf(otherMonsters);
+    }
+
+    /**
+     * Read the settings.
+     *
+     * @param _file the content of the file
+     * @return the settings
+     * @throws IllegalArgumentException if a monster does not exist
+     */
+    public static StealthSettings from(ConfigurationSection _file)
+    {
+        return new StealthSettings(
+                new Costs(_file.getDouble("costs.moving"), _file.getDouble("costs.running"), _file.getDouble("costs.in-air"),
+                        _file.getDouble("costs.eating"), _file.getDouble("costs.lamp")),
+                _file.getDouble("sneaking"),
+                new Camouflage(Set.copyOf(_file.getStringList("camouflage.items")),
+                        Map.of(EquipmentSlot.HEAD, _file.getDouble("camouflage.helmet"),
+                                EquipmentSlot.CHEST, _file.getDouble("camouflage.chestplate"),
+                                EquipmentSlot.LEGS, _file.getDouble("camouflage.leggings"),
+                                EquipmentSlot.FEET, _file.getDouble("camouflage.boots")),
+                        _file.getDouble("camouflage.incomplete-set")),
+                _file.getDouble("notice-factor"),
+                _file.getStringList("other-monsters").stream().map(EntityType::valueOf).collect(Collectors.toSet()),
+                new Shot(Duration.ofSeconds(_file.getLong("shot.noticed-seconds")), _file.getDouble("shot.noise"),
+                        _file.getDouble("shot.silenced-noise"), Set.copyOf(_file.getStringList("shot.silencers"))));
+    }
+
+    /**
+     * Tell how long each action keeps a player visible.
+     *
+     * @return the duration of each trace
+     */
+    public Map<Trace, Duration> traceDurations()
+    {
+        return Map.of(Trace.MOVE, MOVE, Trace.MEAL, MEAL, Trace.SHOT, shot.noticed());
+    }
+
+    /**
+     * What each situation takes from the score.
+     *
+     * @param moving  changing place
+     * @param running sprinting, swimming or climbing
+     * @param inAir   being off the ground
+     * @param eating  having just eaten or drunk
+     * @param lamp    holding a lamp that is on
+     */
+    public record Costs(double moving, double running, double inAir, double eating, double lamp)
+    {
+    }
+
+    /**
+     * What hides a player.
+     *
+     * @param items         the identifiers of the pieces, in the catalog of the items
+     * @param values        what each place gives back when the four pieces are worn
+     * @param incompleteSet the part of the values that remains when a piece is missing, between 0 and 1
+     */
+    public record Camouflage(Set<String> items, Map<EquipmentSlot, Double> values, double incompleteSet)
+    {
+        /**
+         * Copy the collections.
+         */
+        public Camouflage
+        {
+            items = Set.copyOf(items);
+            values = Map.copyOf(values);
+        }
+    }
+
+    /**
+     * What a shot does.
+     *
+     * @param noticed       how long every monster notices the shooter
+     * @param noise         how far a shot is heard, in blocks
+     * @param silencedNoise how far a shot with a silencer is heard, in blocks
+     * @param silencers     the titles in WeaponMechanics of the silencers, and of the weapons that have one built in
+     */
+    public record Shot(Duration noticed, double noise, double silencedNoise, Set<String> silencers)
+    {
+        /**
+         * Copy the set.
+         */
+        public Shot
+        {
+            silencers = Set.copyOf(silencers);
+        }
+    }
+}

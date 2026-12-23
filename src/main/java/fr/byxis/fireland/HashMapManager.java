@@ -1,6 +1,5 @@
 package fr.byxis.fireland;
 
-import fr.byxis.player.discretion.DiscretionClass;
 import java.util.HashMap;
 import java.util.UUID;
 import org.bukkit.inventory.Inventory;
@@ -8,7 +7,6 @@ import org.bukkit.inventory.Inventory;
 public class HashMapManager
 {
     private HashMap<UUID, String> factionMap;
-    private static HashMap<UUID, DiscretionClass> discretionMap;
     private HashMap<String, Inventory> storageFactionMap;
     private HashMap<UUID, String> factionPrefixMap;
     private HashMap<UUID, Boolean> isTeleporting;
@@ -27,9 +25,6 @@ public class HashMapManager
         this.storageFactionMap = new HashMap<>();
         this.factionPrefixMap = new HashMap<>();
         this.isTeleporting = new HashMap<>();
-
-        if (HashMapManager.discretionMap == null)
-            HashMapManager.discretionMap = new HashMap<>();
     }
 
     public HashMap<UUID, String> getFactionMap()
@@ -48,26 +43,6 @@ public class HashMapManager
     public void removeFactionMap(UUID uuid)
     {
         this.factionMap.remove(uuid);
-    }
-
-    public static HashMap<UUID, DiscretionClass> getDiscretionMap()
-    {
-        return discretionMap;
-    }
-
-    public static void addDiscretionMap(UUID uuid)
-    {
-        discretionMap.put(uuid, new DiscretionClass());
-    }
-
-    public void removeDiscretionMap(UUID uuid)
-    {
-        this.discretionMap.remove(uuid, new DiscretionClass());
-    }
-
-    public void replaceDiscretionMap(UUID uuid, DiscretionClass discretion)
-    {
-        this.discretionMap.replace(uuid, discretion);
     }
 
     public HashMap<String, Inventory> getStorageFactionMap()

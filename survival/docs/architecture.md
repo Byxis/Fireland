@@ -15,7 +15,15 @@ flowchart TD
         effects["<b>BodyEffect and BodyEffectListener</b><br/>[Component: Paper]<br/>Vanilla effects used as states"]:::inside
         command["<b>ThirstCommand</b><br/>[Component: Brigadier]<br/>/thirst"]:::inside
         repository["<b>ThirstRepository</b><br/>[Component: JDBC, sessions]<br/>Saved with the world"]:::inside
+        stealthListener["<b>StealthListener</b><br/>[Component: Paper]<br/>Movements, meals, targets"]:::inside
+        shots["<b>ShotListener and ShotNoise</b><br/>[Component: Paper, WeaponMechanics]<br/>Shots that bring the monsters"]:::inside
+        traces["<b>Traces</b><br/>[Component: Java]<br/>The last actions, in memory"]:::inside
+        reader["<b>StealthReader</b><br/>[Component: Paper]<br/>The stealth of a player now"]:::inside
+        stealthRules["<b>StealthRules</b><br/>[Component: Java]<br/>The rules, without a server"]:::inside
     end
+    items["<b>items</b><br/>[Container: Java]<br/>Recognizes the camouflage and the firearms"]:::outside
+    weapons["<b>WeaponMechanics</b><br/>[External system]"]:::outside
+    monsters["<b>Monsters</b><br/>[External system]<br/>Paper and MythicMobs"]:::outside
     database[("<b>MariaDB</b><br/>[External system]<br/>survival_players")]:::outside
 
     player -- Drinks, fills, runs --> listener
@@ -25,10 +33,22 @@ flowchart TD
     sprint -- "Who is thirsty" --> repository
     sprint -- Shows a low hunger --> player
     listener -- Dirty water infects --> legacy
-    legacy -- Reads the thirst --> survival
+    legacy -- Reads the thirst and the stealth --> survival
     command -- Changes --> repository
     listener -- Reads and changes --> repository
     repository -- JDBC --> database
+    player -- Moves, eats --> stealthListener
+    monsters -- Choose a target --> stealthListener
+    weapons -- A shot --> shots
+    stealthListener -- Leaves --> traces
+    shots -- Leaves --> traces
+    shots -- Brings --> monsters
+    shots -- Asks the noise --> stealthRules
+    shots -- Recognizes --> items
+    stealthListener -- Asks --> reader
+    reader -- Reads --> traces
+    reader -- Asks --> stealthRules
+    reader -- Recognizes --> items
 
     classDef person fill:#08427b,stroke:#052e56,color:#fff
     classDef inside fill:#1168bd,stroke:#0b4884,color:#fff

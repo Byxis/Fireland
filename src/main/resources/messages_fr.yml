@@ -246,6 +246,7 @@ progression:
     price: "Un changement coûte <tokens> jetons et <money> $."
     buy: "<green>Payer"
     cancel: "<gray>Annuler"
+    later: "<gray>Plus tard"
     current: "<gray>Nation : <nation>"
     rank: "<gray>Rang : <rank>"
     kills: "<gray>Victimes : <kills>/<next>"
@@ -320,6 +321,17 @@ age:
   unblocked: "<player> n'est plus bloqué. La question de l'âge lui sera posée de nouveau."
   not-blocked: "<player> n'est pas bloqué à cause de son âge."
   unavailable: "La base de données n'est pas disponible, rien n'a changé. Réessayez dans quelques minutes."
+
+main-menu:
+  title: "<dark_gray>Intendant"
+  quests: "<yellow>Missions quotidiennes"
+  boosters: "<yellow>Boosters"
+  auctions: "<green>Hôtel des ventes"
+  nests: "<red>Essaims"
+  bounties: "<dark_red>Primes"
+  faction: "<green>Faction"
+  level: "<white>Votre niveau"
+  no-faction: "Vous n'avez pas de faction. Créez-en une avec /faction create, ou rejoignez celle qui vous invite avec /faction join."
 
 sidebar:
   title: "<white><bold>Statistiques"

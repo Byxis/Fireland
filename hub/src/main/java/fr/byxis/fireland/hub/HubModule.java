@@ -13,6 +13,11 @@ import fr.byxis.fireland.economy.EconomyModule;
 import fr.byxis.fireland.hub.chat.MentionListener;
 import fr.byxis.fireland.hub.discord.DiscordCommand;
 import fr.byxis.fireland.hub.language.LanguageCommand;
+import fr.byxis.fireland.hub.menu.Auctions;
+import fr.byxis.fireland.hub.menu.HubCommand;
+import fr.byxis.fireland.hub.menu.LegacyMenus;
+import fr.byxis.fireland.hub.menu.MainMenu;
+import fr.byxis.fireland.hub.menu.MainMenuEntries;
 import fr.byxis.fireland.hub.player.HubPlayer;
 import fr.byxis.fireland.hub.player.HubPlayerRepository;
 import fr.byxis.fireland.hub.player.HubPlayers;
@@ -41,15 +46,19 @@ import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.survival.SurvivalModule;
 import java.time.InstantSource;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.Executor;
+import java.util.function.BiPredicate;
 import org.bukkit.Server;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 /**
  * What touches every module, or belongs to none of them. This is the only class that the plugin has to know: it creates
  * the others. For now it holds the windows of the first connection, the choice of the language, the mentions of the chat,
- * the sidebar, the planned restart and the commands of the staff. The other parts of the RFC follow, one at a time.
+ * the main menu, the sidebar, the planned restart and the commands of the staff. The names above the heads and the
+ * statistics follow.
  */
 public class HubModule
 {
@@ -66,6 +75,8 @@ public class HubModule
     private final PendingAnswers m_answers = new PendingAnswers();
     private final PlannedRestart m_restart;
     private final InstantSource m_clock = InstantSource.system();
+    private MainMenu m_menu;
+    private BiPredicate<Player, Runnable> m_nationChoice;
 
     /**
      * Create the module. Call it before the first player joins.
@@ -101,13 +112,16 @@ public class HubModule
     /**
      * Start the listeners and the tasks.
      *
-     * @param _economy     the money, for the sidebar
-     * @param _progression the ranks and the levels, for the sidebar
-     * @param _survival    the thirst, for the sidebar
+     * @param _economy     the money and the boosters
+     * @param _progression the ranks, the levels and the quests
+     * @param _survival    the thirst
      * @param _status      what the sidebar shows but no module owns yet
+     * @param _menus       the menus that no module owns yet
      */
-    public void start(EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival, PlayerStatus _status)
+    public void start(EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival, PlayerStatus _status,
+                      LegacyMenus _menus)
     {
+        createMenu(_economy, _progression, _menus);
         startSidebars(new SidebarReader(_economy, _progression, _survival, _status));
         Server server = m_plugin.getServer();
         Welcome welcome = new Welcome(m_players, m_welcomeSettings.rulesVersion(), m_clock);
@@ -117,6 +131,29 @@ public class HubModule
         server.getScheduler().runTaskTimer(m_plugin, m_restart::run, TICKS_PER_SECOND, TICKS_PER_SECOND);
         ElytraBoost boost = new ElytraBoost();
         server.getScheduler().runTaskTimer(m_plugin, () -> boost.run(server.getOnlinePlayers()), 1, 1);
+    }
+
+    private void createMenu(EconomyModule _economy, ProgressionModule _progression, LegacyMenus _menus)
+    {
+        Optional<Auctions> auctions = Optional.of(new Auctions(m_plugin))
+                .filter(access -> m_plugin.getServer().getPluginManager().getPlugin(Auctions.PLUGIN) != null);
+        if (auctions.isEmpty())
+        {
+            m_plugin.getLogger().warning(Auctions.PLUGIN + " is missing, so the main menu does not show the auctions");
+        }
+        m_menu = new MainMenu(m_support.messages(),
+                new MainMenuEntries(_economy, _progression, _menus, auctions, m_support.messages()).list(this::openMenu));
+        m_nationChoice = _progression.nationDialog()::openPending;
+    }
+
+    /**
+     * Open the main menu, for the button that goes back to it.
+     *
+     * @param _player who reads it
+     */
+    public void openMenu(Player _player)
+    {
+        m_menu.open(_player);
     }
 
     private void startSidebars(SidebarReader _reader)
@@ -137,7 +174,7 @@ public class HubModule
     }
 
     /**
-     * Get the commands of the module.
+     * Get the commands of the module. Call it after the start.
      *
      * @return the commands, to register
      */
@@ -148,6 +185,7 @@ public class HubModule
                 new FlySpeedCommand(m_support), new RenameCommand(m_support, m_items), new StackCommand(m_support),
                 new LanguageCommand(m_support, m_choices), new RulesCommand(m_support, m_dialogs),
                 new AgeCommand(m_support, m_players, background, m_plugin.getLogger()),
-                new DiscordCommand(m_support.messages()), new SidebarCommand(m_support, m_choices));
+                new DiscordCommand(m_support.messages()), new SidebarCommand(m_support, m_choices),
+                new HubCommand(m_support, m_menu, m_nationChoice));
     }
 }

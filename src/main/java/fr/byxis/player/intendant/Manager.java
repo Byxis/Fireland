@@ -1,7 +1,5 @@
 package fr.byxis.player.intendant;
 
-import static fr.byxis.player.intendant.menu.MenuEssaim.openEssaimMenu;
-import static fr.byxis.player.intendant.menu.MenuIntendant.openIntendant;
 import static fr.byxis.player.primes.PrimeEvent.addPrime;
 
 import fr.byxis.faction.faction.FactionFunctions;
@@ -39,53 +37,7 @@ public class Manager implements Listener
         InventoryView inv = e.getView();
         if (e.getView().getPlayer() instanceof Player p)
         {
-            if (inv.getTitle().contains("Intendant"))
-            {
-                /** Click check **/
-                InventoryUtilities.clickManager(e);
-
-                ItemStack itemclicked = e.getCurrentItem();
-                if (itemclicked == null)
-                {
-                    return;
-                }
-
-                /** Click check **/
-
-                switch (itemclicked.getType())
-                {
-                    case EMERALD -> {
-                        PermissionUtilities.commandExecutor(p, "ah", "crazyauctions.access");
-                        InGameUtilities.playPlayerSound(p, "ui.button.click", SoundCategory.BLOCKS, 1, 2);
-                    }
-                    case NETHERITE_SWORD -> {
-                        FactionFunctions ff = new FactionFunctions(main, p);
-                        if (!ff.playerFactionName(p).equalsIgnoreCase(""))
-                            MenuFaction.openFaction(main, p, true);
-                        else
-                            InGameUtilities.sendPlayerError(p, "Vous n'avez pas de faction.");
-                    }
-                    case FIREWORK_ROCKET -> {
-                        Fireland.getEconomy().boosterMenu().openShop(p, click -> openIntendant(main, click.player()));
-                    }
-                    case BELL -> {
-                        Fireland.getProgression().questMenu().open(p, click -> openIntendant(main, click.player()));
-                    }
-                    case NETHER_STAR -> {
-                        // TODO: Succès
-                    }
-                    case WHITE_BANNER, BLACK_BANNER -> {
-                        Fireland.getProgression().levelMenu().open(p, click -> openIntendant(main, click.player()));
-                    }
-                    case DEAD_FIRE_CORAL -> {
-                        openEssaimMenu(main, p);
-                    }
-                    case PLAYER_HEAD -> {
-                        MenuPrime.openPrime(main, p);
-                    }
-                }
-            }
-            else if (inv.getTitle().contains("Votre faction"))
+            if (inv.getTitle().contains("Votre faction"))
             {
                 /** Click check **/
                 InventoryUtilities.clickManager(e);
@@ -104,7 +56,7 @@ public class Manager implements Listener
                 switch (itemclicked.getType())
                 {
                     case RED_STAINED_GLASS_PANE -> {
-                        openIntendant(main, p);
+                        main.getHub().openMenu(p);
                     }
                     case ANVIL -> {
                         MenuPerks.openPerks(main, p);
@@ -438,7 +390,7 @@ public class Manager implements Listener
                 switch (itemclicked.getType())
                 {
                     case RED_STAINED_GLASS_PANE -> {
-                        openIntendant(main, p);
+                        main.getHub().openMenu(p);
                     }
                     case PLAYER_HEAD -> {
                         MenuPrime.openPrimePlayer(main, p, 1);
@@ -600,7 +552,7 @@ public class Manager implements Listener
                 switch (itemclicked.getType())
                 {
                     case RED_STAINED_GLASS_PANE -> {
-                        openIntendant(main, p);
+                        main.getHub().openMenu(p);
                     }
                 }
             }

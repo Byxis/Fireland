@@ -65,8 +65,8 @@ import fr.byxis.fireland.utilities.WorldUtilities;
 import fr.byxis.player.PlayerAddonsEnabler;
 import fr.byxis.player.PlayerRespawn;
 import fr.byxis.player.discretion.*;
-import fr.byxis.player.intendant.IntendantCommand;
 import fr.byxis.player.intendant.Manager;
+import fr.byxis.player.intendant.OldMenus;
 import fr.byxis.player.items.infection.Mask;
 import fr.byxis.player.items.morphine.FallDamage;
 import fr.byxis.player.scoreboard.LegacyStatus;
@@ -134,7 +134,6 @@ public class Fireland extends JavaPlugin
         getCommand("faction").setTabCompleter(new FactionManagerTabCompleter());
         getCommand("workshop").setExecutor(new WorkshopManager(this));
         getCommand("workshop").setTabCompleter(new WorkshopManagerTabCompleter(this));
-        getCommand("intendant").setExecutor(new IntendantCommand(this));
 
         getCommand("essaim").setExecutor(new EssaimCommandManager(this, this.essaimManager));
         getCommand("essaim").setTabCompleter(new EssaimCommandCompleter(this));
@@ -209,7 +208,7 @@ public class Fireland extends JavaPlugin
         survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1));
         hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
         hub.start(economy, progression, survival, new LegacyStatus(
-                () -> playerAddonsEnabler.getItemEnabler().getInfectionManager(), () -> discretionManager));
+                () -> playerAddonsEnabler.getItemEnabler().getInfectionManager(), () -> discretionManager), new OldMenus(this));
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         permissions.register(Stream.<PermissionNode[]>of(AnalyticsPermission.values(), EconomyPermission.values(),
@@ -559,6 +558,11 @@ public class Fireland extends JavaPlugin
     public PlayerAddonsEnabler getPlayerAddonsEnabler()
     {
         return playerAddonsEnabler;
+    }
+
+    public HubModule getHub()
+    {
+        return hub;
     }
 
     public DiscretionManager getDiscretionManager()

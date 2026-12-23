@@ -27,6 +27,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.command.Rename` | `fireland.staff.rename` |
 | `fireland.command.stack` | `fireland.staff.stack` |
 | Two names in the code, for the elytra | `fireland.staff.boost` |
+| `fireland.command.intendant`, `fireland.admin.intendant` | `fireland.hub.open` |
 | Operator, for `/frestart` | `fireland.restart.manage` |
 | `fireland.command.facture`, `fireland.command.booster` | Remove them |
 
@@ -42,6 +43,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `CrazyEnvoys/tiers/Normal.yml` | `level add xp 300 %Player%` becomes `level add %Player% 300` |
 | `EliteLootbox/lootbox/test1.yml` | The same change, if this test box is kept |
 | `CommandNPC/commands.yml` | For the sixteen bankers, `bank` typed by the player as an operator becomes `bank open %name` typed by the console |
+| `CommandNPC/commands.yml` | For the steward, `intendant %name` becomes `hub open %name`, typed by the console |
 
 ## Shop of the website
 

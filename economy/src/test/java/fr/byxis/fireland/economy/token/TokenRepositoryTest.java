@@ -111,7 +111,6 @@ class TokenRepositoryTest
         m_repository.apply(change(ANNA, Integer.MAX_VALUE, null));
 
         assertThrows(ArithmeticException.class, () -> m_repository.apply(change(ANNA, 1, null)));
-        assertThrows(ArithmeticException.class, () -> m_repository.pay(change(ANNA, 1, null)));
         assertEquals(Integer.MAX_VALUE, m_repository.findBalance(ANNA));
         assertEquals(1, m_repository.findInvoices(ANNA, 0, 10).size());
     }

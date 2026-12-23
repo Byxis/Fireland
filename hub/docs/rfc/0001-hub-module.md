@@ -407,7 +407,7 @@ Answered by Alexis on 2026-12-23:
 
 ## Open questions
 
-Each proposal is what the document describes, and the code can start with it.
+Except the first one, each proposal is what the document describes, and the code can start with it.
 
 1. **Cheating.** The rules of the Discord do not name modified clients, X-ray or macros. Proposed: add them to rule 6.
 2. **A player who clicks "under 16" by mistake.** Proposed: a second window warns them before the block, with a button to go back.

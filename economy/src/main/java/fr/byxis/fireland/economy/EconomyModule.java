@@ -41,6 +41,8 @@ import fr.byxis.fireland.economy.token.TokenCashier;
 import fr.byxis.fireland.economy.token.TokenRepository;
 import fr.byxis.fireland.economy.token.Tokens;
 import fr.byxis.fireland.economy.token.TokensListener;
+import fr.byxis.fireland.economy.unlock.UnlockRepository;
+import fr.byxis.fireland.economy.unlock.Unlocks;
 import fr.byxis.fireland.economy.wallet.DeathMoneyListener;
 import fr.byxis.fireland.economy.wallet.EssentialsMoney;
 import fr.byxis.fireland.economy.wallet.PocketMoney;
@@ -54,6 +56,8 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BiFunction;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.random.RandomGenerator;
@@ -86,6 +90,7 @@ public class EconomyModule
     private final PocketMoney m_wallet;
     private final Tokens m_tokens;
     private final TokenCashier m_cashier;
+    private final Unlocks m_unlocks;
     private final Bank m_bank;
     private final BankItems m_bankItems;
     private final BankChests m_bankChests;
@@ -103,9 +108,10 @@ public class EconomyModule
      * @param _players  every known player
      * @param _sessions the data of the connected players
      * @param _vault    what gives the pocket money to the other plugins
+     * @param _giver    gives a permission to a player, connected or not, and completes once it is stored
      */
     public EconomyModule(Plugin _plugin, Database _database, Messages _messages, PlayerDirectory _players,
-            Sessions _sessions, VaultEconomy _vault)
+            Sessions _sessions, VaultEconomy _vault, BiFunction<UUID, String, CompletableFuture<Void>> _giver)
     {
         this.m_plugin = _plugin;
         this.m_database = _database;
@@ -122,6 +128,8 @@ public class EconomyModule
         this.m_wallet = new PocketMoney(m_purses, events);
         this.m_tokens = new Tokens(new TokenRepository(_database, clock), m_worker.background(), events, m_logger);
         this.m_cashier = new TokenCashier(m_tokens, _messages);
+        this.m_unlocks = new Unlocks(new UnlockRepository(_database), m_worker.background(), m_cashier, _giver, _messages,
+                m_logger);
 
         BankAccountRepository accountRepository = new BankAccountRepository(_database);
         SessionStore<BankAccount> accounts = _sessions.add(accountRepository);
@@ -162,6 +170,7 @@ public class EconomyModule
         new LegacyTokens(m_database, reset, m_logger).copy(_legacyTokens);
         new EssentialsMoney(m_purseRepository, m_logger).copy(_essentialsPlayers);
         m_tokens.cancelPending();
+        m_unlocks.load();
         m_purses.load();
         m_vault.open(m_purses, m_players);
         m_boosters.load();
@@ -236,6 +245,16 @@ public class EconomyModule
     public TokenCashier cashier()
     {
         return m_cashier;
+    }
+
+    /**
+     * Get what sells a permission for tokens, such as a skin.
+     *
+     * @return the permissions to sell
+     */
+    public Unlocks unlocks()
+    {
+        return m_unlocks;
     }
 
     /**

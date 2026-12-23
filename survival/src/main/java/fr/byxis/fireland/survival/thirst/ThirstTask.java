@@ -3,6 +3,7 @@ package fr.byxis.fireland.survival.thirst;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.survival.SurvivalMessage;
+import fr.byxis.fireland.survival.effect.BodyEffect;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.Collection;
@@ -64,8 +65,7 @@ public class ThirstTask
         for (Player player : _players)
         {
             places.put(player.getUniqueId(), player.getLocation());
-            if ((player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.ADVENTURE)
-                    && m_store.find(player.getUniqueId()).isPresent())
+            if (isAffected(player) && m_store.find(player.getUniqueId()).isPresent())
             {
                 apply(player, m_store.update(player.getUniqueId(), thirst -> m_rules.move(thirst, movementOf(player))),
                         isReminder, now);
@@ -78,6 +78,7 @@ public class ThirstTask
     private void apply(Player _player, Thirst _thirst, boolean _isReminder, Instant _now)
     {
         _player.setExp((float) (_thirst.level() / Thirst.MAXIMUM));
+        BodyEffect.THIRST.display(_player, m_rules.isThirsty(_thirst));
         if (m_rules.isParched(_thirst))
         {
             _player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, SLOWNESS_TICKS, 0, false, false));
@@ -95,6 +96,17 @@ public class ThirstTask
             m_store.update(_player.getUniqueId(), thirst -> thirst.withNextPurification(null));
             m_messages.info(_player, SurvivalMessage.PURIFICATION_READY);
         }
+    }
+
+    /**
+     * Tell if the thirst acts on a player. It leaves the staff in creative or spectator mode alone.
+     *
+     * @param _player the player
+     * @return true in survival and adventure mode
+     */
+    static boolean isAffected(Player _player)
+    {
+        return _player.getGameMode() == GameMode.SURVIVAL || _player.getGameMode() == GameMode.ADVENTURE;
     }
 
     /**

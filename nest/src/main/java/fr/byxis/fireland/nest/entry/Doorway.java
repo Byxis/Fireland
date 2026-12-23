@@ -18,6 +18,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 /**
@@ -125,7 +127,7 @@ public class Doorway
 
     /**
      * Bring a player into a nest at once, without the rules of faction, permission and waiting. The player leads the group if
-     * there is none.
+     * there is none, and arrives beside the leader if the group has already left the hall.
      *
      * @param _player the player
      * @param _nest   the nest
@@ -138,13 +140,19 @@ public class Doorway
             return Optional.of(Refusal.Reason.ALREADY_INSIDE);
         }
         Optional<Expedition> group = m_expeditions.in(_nest.id());
-        Optional<Refusal> refusal = group.flatMap(m_expeditions::refuseGuest);
-        if (refusal.isEmpty() && _player.teleport(m_world.hallOf(_nest)))
+        if (group.filter(Expedition::isFull).isPresent())
         {
-            return group.map(joined -> m_expeditions.join(_player, joined))
-                    .orElseGet(() -> m_expeditions.open(_player, _nest));
+            return Optional.of(Refusal.Reason.FULL);
         }
-        return refusal;
+        _player.teleport(group.flatMap(Doorway::leaderAfterStart).orElseGet(() -> m_world.hallOf(_nest)));
+        return group.map(joined -> m_expeditions.forceJoin(_player, joined))
+                .orElseGet(() -> m_expeditions.open(_player, _nest));
+    }
+
+    private static Optional<Location> leaderAfterStart(Expedition _group)
+    {
+        return _group.leader().filter(leader -> _group.state() != Expedition.State.HALL).map(Bukkit::getPlayer)
+                .map(Player::getLocation);
     }
 
     private void travel(Player _player, Nest _nest, Supplier<Optional<Refusal>> _refusal, Runnable _onArrival)

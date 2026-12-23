@@ -252,7 +252,7 @@ block and from the console. `/nest` is another name of the same command.
 | `set <place> <x> <y> <z> <nest>` | Administrators | Moves a place, the key door included |
 | `spawner create`, `remove`, `list` | Administrators | The waves of a nest |
 | `frame <nest>` | Administrators | Makes the frame in front of them an entrance. New |
-| `forcejoin <nest> <player>` | Administrators | Adds a player, without the rules of faction, permission and waiting |
+| `forcejoin <nest> <player>` | Administrators | Adds a player, without the rules of faction, permission and waiting, even after the start. The player then arrives beside the leader |
 | `forcekick <player>` | Administrators | Brings a player back to the entrance |
 | `reload` | Administrators | Reads the files again. A group that is inside keeps its nest as it was on arrival. New |
 
@@ -299,6 +299,7 @@ does it, **proposed** when it is new in this document.
 | The two hours are over during a side mission | The same, but the reward was already given | Proposed |
 | A side mission starts after the two hours | Refused, and the countdown to open the chests goes on | Proposed |
 | Everybody is dead | Lost, and the nest is reset | Today |
+| Items stay on the ground after the group | Erased when the group is over. A survivor can pick them up before | Decided |
 | Death after the end, in Échappatoire | The inventory is kept until the way out | Decided |
 | Half of the pocket money at death | Lost in every difficulty, this is the rule of `economy` | Today |
 | The connection drops during the expedition | The player dies, with the rule of the difficulty for the inventory | Decided |

@@ -63,7 +63,7 @@ public final class NestServer implements AutoCloseable
     private final Set<UUID> m_faction = new HashSet<>();
     private final Set<Player> m_fighters = new HashSet<>();
     private final WorldMock m_overworld;
-    private final WorldMock m_world = new DropWorld();
+    private final WorldMock m_world;
     private final ItemCatalog m_items;
     private final NestLinks m_links;
     private final SessionStore<Completions> m_completions;
@@ -83,6 +83,7 @@ public final class NestServer implements AutoCloseable
     {
         this.m_server = new EconomyServer();
         this.m_overworld = m_server.get().addSimpleWorld("world");
+        this.m_world = new DropWorld();
         m_world.setName("essaim");
         m_server.get().addWorld(m_world);
         NestSchema.migrate(new MigrationRunner(m_server.database().get(), EconomyServer.logger()));
@@ -443,8 +444,11 @@ public final class NestServer implements AutoCloseable
         @Override
         public Item dropItem(Location _at, ItemStack _item)
         {
-            m_drops.add(new OwnedItem(m_server.get(), _item));
-            return m_drops.getLast();
+            OwnedItem item = new OwnedItem(m_server.get(), _item);
+            item.setLocation(_at);
+            m_server.get().registerEntity(item);
+            m_drops.add(item);
+            return item;
         }
     }
 

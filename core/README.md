@@ -48,6 +48,8 @@ Write a class that implements `CommandProvider`, then pass it to `CommandRegistr
 2. Add it when the plugin starts: `SessionStore<Wallet> wallets = sessions.add(new WalletRepository(database))`.
 3. Read with `wallets.find(uuid)`, and change with `wallets.update(uuid, wallet -> wallet.add(50))`.
 
+If the player paid the change with tokens, use `wallets.updateNow(...)`: it saves this change at once, and only this one.
+
 The store loads before the player enters, and saves with the world and when they leave. Other data joins the same
 save by listening to `PlayerDataSaveEvent`: save everything, or only `getPlayerId()` when it is present. Paper sends no event to a
 plugin that stops, so save this data in the `stop` of the module too.

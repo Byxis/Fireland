@@ -15,6 +15,9 @@ of all the data that changed. The copy is written off the main thread. A player 
 also writes their inventory at that moment. Data that is not loaded for each player follows
 [ADR 0009](0009-announce-the-save-with-an-event.md).
 
+What is paid with tokens cannot wait, because the payment is already final. `SessionStore.updateNow` then writes this change alone,
+added to what the last save wrote. The rest of the player still waits for the world.
+
 ## Other options
 
 - **Save each change at once:** the database would always be ahead of the inventories, so a crash would still separate them.

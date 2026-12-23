@@ -61,16 +61,61 @@ class SessionStoreTest
     }
 
     @Test
-    void savesAPaidChangeAtOnce()
+    void savesOnlyThePaidChangeAtOnce()
     {
         enter();
-        m_store.update(PLAYER, value -> 7);
+        m_store.update(PLAYER, value -> value + 1);
 
-        m_store.saveNow(PLAYER);
+        assertEquals(11, m_store.updateNow(PLAYER, value -> value + 10));
         runSaves();
 
-        assertEquals(7, m_repository.row(PLAYER));
-        assertEquals(Optional.of(7), m_store.find(PLAYER));
+        assertEquals(10, m_repository.row(PLAYER));
+        assertEquals(Optional.of(11), m_store.find(PLAYER));
+        assertEquals(1, m_store.countUnsaved());
+
+        m_store.saveAll();
+        runSaves();
+        assertEquals(11, m_repository.row(PLAYER));
+    }
+
+    @Test
+    void addsThePaidChangeToASaveThatWaits()
+    {
+        enter();
+        m_store.update(PLAYER, value -> value + 1);
+        m_store.saveAll();
+        m_store.updateNow(PLAYER, value -> value + 10);
+        runSaves();
+
+        assertEquals(11, m_repository.row(PLAYER));
+        assertEquals(0, m_store.countUnsaved());
+    }
+
+    @Test
+    void savesThePaidChangeLaterWhenTheDatabaseFails()
+    {
+        enter();
+        m_repository.setBroken(true);
+        m_store.updateNow(PLAYER, value -> value + 10);
+        runSaves();
+
+        m_repository.setBroken(false);
+        m_store.saveAll();
+        runSaves();
+
+        assertEquals(10, m_repository.row(PLAYER));
+    }
+
+    @Test
+    void forgetsAPlayerWhoLeftBeforeThePaidChange()
+    {
+        enter();
+        m_store.leave(PLAYER);
+        m_store.updateNow(PLAYER, value -> value + 10);
+        runSaves();
+
+        assertEquals(10, m_repository.row(PLAYER));
+        assertTrue(m_store.find(PLAYER).isEmpty());
     }
 
     @Test

@@ -2,17 +2,22 @@ package fr.byxis.fireland.progression.nation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.economy.token.TokenCashier;
 import fr.byxis.fireland.progression.ProgressionServer;
+import fr.byxis.fireland.progression.player.PlayerProgress;
+import fr.byxis.fireland.progression.player.PlayerProgressRepository;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -112,5 +117,35 @@ class NationsTest
         assertFalse(m_isDelivered);
         assertEquals(0, new BigDecimal(1000).compareTo(m_server.economy().wallet().balance(m_player)));
         assertEquals(ChoiceRight.NONE, m_nations.allegianceOf(m_player).right());
+    }
+
+    private PlayerProgress waitForTheChoice()
+    {
+        PlayerProgressRepository repository = new PlayerProgressRepository(m_server.economy().database().get());
+        return assertTimeoutPreemptively(Duration.ofSeconds(10), () ->
+        {
+            PlayerProgress stored = repository.load(m_player.getUniqueId());
+            while (stored.allegiance().nation() == Nation.NEUTRAL)
+            {
+                Thread.sleep(10);
+                stored = repository.load(m_player.getUniqueId());
+            }
+            return stored;
+        });
+    }
+
+    @Test
+    void theChoiceIsSavedWithoutWhatWaitsForTheWorld()
+    {
+        m_server.levels().set(m_player, 12);
+        m_server.players().update(m_player.getUniqueId(), progress -> progress.withReward(12));
+
+        m_nations.choose(m_player, Nation.STATE);
+
+        PlayerProgress stored = waitForTheChoice();
+        assertEquals(Nation.STATE, stored.allegiance().nation());
+        assertEquals(0, stored.level().level());
+        assertEquals(Set.of(), stored.rewards());
+        assertEquals(12, m_server.progress(m_player).level().level());
     }
 }

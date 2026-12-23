@@ -86,14 +86,20 @@ public class SessionStore<T>
     }
 
     /**
-     * Save a player now instead of at the next common save. Use it only after a payment in tokens, which is never lost.
-     * The work is done off the main thread.
+     * Change the data of a connected player and save only this change now. Everything else still waits for the common
+     * save, so a crash never separates it from the inventory. Use it only after a payment in tokens, which is never lost.
+     * The database is written off the main thread.
      *
-     * @param _uuid the player
+     * @param _uuid   the player
+     * @param _change gives the new data from any older one, without any other effect
+     * @return the new data
+     * @throws IllegalStateException if the player is not connected
      */
-    public void saveNow(UUID _uuid)
+    public T updateNow(UUID _uuid, UnaryOperator<T> _change)
     {
-        find(_uuid).ifPresent(data -> m_saver.execute(() -> save(_uuid, data)));
+        T data = update(_uuid, _change);
+        m_saver.execute(() -> save(_uuid, _change));
+        return data;
     }
 
     /**
@@ -133,7 +139,7 @@ public class SessionStore<T>
         Session<T> session = m_sessions.computeIfPresent(_uuid, (uuid, current) -> current.disconnect());
         if (session != null)
         {
-            m_saver.execute(() -> save(_uuid, session.data()));
+            m_saver.execute(() -> save(_uuid, saved -> session.data()));
         }
     }
 
@@ -143,7 +149,7 @@ public class SessionStore<T>
     void saveAll()
     {
         Map<UUID, Session<T>> sessions = Map.copyOf(m_sessions);
-        m_saver.execute(() -> sessions.forEach((uuid, session) -> save(uuid, session.data())));
+        m_saver.execute(() -> sessions.forEach((uuid, session) -> save(uuid, saved -> session.data())));
     }
 
     /**
@@ -156,7 +162,7 @@ public class SessionStore<T>
         return m_sessions.values().stream().filter(Session::isChanged).count();
     }
 
-    private void save(UUID _uuid, T _data)
+    private void save(UUID _uuid, UnaryOperator<T> _change)
     {
         Session<T> session = m_sessions.get(_uuid);
         if (session == null)
@@ -165,14 +171,15 @@ public class SessionStore<T>
         }
         try
         {
-            if (!_data.equals(session.saved()))
+            T data = _change.apply(session.saved());
+            if (!data.equals(session.saved()))
             {
-                m_repository.save(_uuid, _data);
+                m_repository.save(_uuid, data);
             }
             Instant oldestLogin = m_clock.instant().minus(LOGIN_LIMIT);
             m_sessions.computeIfPresent(_uuid, (uuid, current) ->
             {
-                Session<T> saved = current.withSaved(_data);
+                Session<T> saved = current.withSaved(data);
                 return saved.isOver(oldestLogin) ? null : saved;
             });
         }

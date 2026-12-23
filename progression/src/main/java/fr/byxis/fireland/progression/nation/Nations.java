@@ -133,7 +133,7 @@ public class Nations
     }
 
     /**
-     * Choose a nation. It is saved at once, because the choice may have been paid.
+     * Choose a nation. Only this choice is saved at once, because it may have been paid.
      *
      * @param _player the player
      * @param _nation the nation
@@ -146,14 +146,13 @@ public class Nations
         {
             return false;
         }
-        change(_player.getUniqueId(), allegiance -> allegiance.choose(_nation));
-        m_players.saveNow(_player.getUniqueId());
+        changeNow(_player, previous.choose(_nation));
         m_events.publish(new NationChangedEvent(_player, previous.nation(), _nation));
         return true;
     }
 
     /**
-     * Give the right to choose to a player who paid. It is saved at once.
+     * Give the right to choose to a player who paid. Only this right is saved at once.
      *
      * @param _player the player
      * @return false if the player left or already has the right
@@ -164,8 +163,7 @@ public class Nations
         {
             return false;
         }
-        change(_player.getUniqueId(), Allegiance::buyChoice);
-        m_players.saveNow(_player.getUniqueId());
+        changeNow(_player, allegianceOf(_player).buyChoice());
         return true;
     }
 
@@ -177,5 +175,10 @@ public class Nations
     private void change(UUID _player, UnaryOperator<Allegiance> _change)
     {
         m_players.update(_player, progress -> progress.withAllegiance(_change.apply(progress.allegiance())));
+    }
+
+    private void changeNow(Player _player, Allegiance _allegiance)
+    {
+        m_players.updateNow(_player.getUniqueId(), progress -> progress.withAllegiance(_allegiance));
     }
 }

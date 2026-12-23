@@ -1,6 +1,6 @@
 # RFC 0001: the faction module
 
-- Status: draft, accepted when its pull request is merged
+- Status: accepted
 - Date: 2026-12-23
 
 ## Goal
@@ -8,7 +8,7 @@
 One module holds what players own and defend together: factions, bunkers, capture zones and bounties. The rules are the ones
 decided in the features document. This RFC explains them in full, lists the bugs of version 5, and says how the module is built.
 
-What still needs a decision is in [Open questions](#open-questions). A row marked **Q1**, **Q2**... depends on one of them.
+The last choices of Alexis are in [Decisions of the review](#decisions-of-the-review).
 
 ### Borders
 
@@ -55,6 +55,8 @@ confirmation, and the old leader becomes a moderator.
 
 A level costs the whole treasury, that is the maximum of the current level. Level 11 is the last one.
 
+The treasury also pays a new name: half of the maximum of the current level, so 1,000 $ at level 0. It is never free, to avoid spam.
+
 | Level | Members | Maximum money |
 |---|---|---|
 | 0 | 3 | 2,000 $ |
@@ -76,10 +78,10 @@ The treasury pays them, once for the life of the faction.
 
 | Perk | Price | Level | What it does |
 |---|---|---|---|
-| Friendly fire | 8,000 $, **Q1** | 2 | Members cannot hurt each other. The leader can turn it off and on again |
+| Friendly fire | 5,000 $ | 2 | Members cannot hurt each other. The leader can turn it off and on again |
 | Zone capture | 4,000 $ | 2 | The members can capture zones |
 | Chat prefix | 2,000 $ | 3 | The name of the faction, in its color, before the name of the player |
-| Skins | 16,000 $, **Q1** and **Q3** | 4 | Gives the permission of the faction skins |
+| Skins | 12,000 $ | 4 | Gives the permission of the faction skins, `csp.skin.Faction`, to every member |
 | Names | 6,000 $ | 5 | The members see each other's name above the head. The other players still see nothing |
 | Zone teleport | 20,000 $ | 6 | Teleport to an owned zone |
 
@@ -103,7 +105,7 @@ ranks. The color stays if they lose the rank or give the leadership.
 | Two members withdraw or pay at the same moment | One after the other, in memory. The second is refused if the money is gone |
 | A perk by command without the level | Refused, with the same check as the menu |
 | The leader never comes back | The staff names a new leader |
-| A faction is disbanded | Its members, its invitations and its zones are free, and its bunker is erased. See **Q4** for its money and items |
+| A faction is disbanded | Its members, its invitations and its zones are free, and its bunker is erased. Its money and the items of the bunker are lost, and the confirmation lists them |
 | `/faction info` on an unknown name | A clear message |
 
 ## Bunkers
@@ -135,9 +137,9 @@ required.
 | 7 to 8 | 38,000 $ | 250 | 8 | Fifth and sixth chests |
 | 8 to 9 | 38,000 $ | 275 | 8 | Seventh and eighth chests |
 | 9 to 10 | 38,000 $ | 300 | 8 | Ninth and tenth chests |
-| 10 to 11 | 38,000 $ | 325 | 8 | Nothing in the code, **Q5** |
-| 11 to 12 | 38,000 $ | 350 | 8 | Nothing in the code, **Q5** |
-| 12 to 13 | 38,000 $ | 375 | 8 | Nothing in the code, **Q5** |
+| 10 to 11 | 38,000 $ | 325 | 8 | A new look |
+| 11 to 12 | 38,000 $ | 350 | 8 | A new look |
+| 12 to 13 | 38,000 $ | 375 | 8 | A new look |
 
 ```mermaid
 flowchart TD
@@ -257,7 +259,7 @@ They must still be in the faction. A participant who is not connected receives t
 ### Teleport to a zone
 
 With the perk, a member can go to an owned zone from the menu: 15 seconds without moving, and once an hour. The price of the zone,
-500 $, is always asked, on arrival. See **Q7**.
+500 $, is always asked to the player, on arrival. The teleport is refused in combat or infected, as the heliport.
 
 ### Edge cases
 
@@ -294,7 +296,7 @@ With the perk, a member can go to an owned zone from the menu: 15 seconds withou
 | Both players have no faction | They can target each other |
 | The player targets themselves | Refused, except with `fireland.bounty.self`, for the tests |
 | The killer is in the faction of the target | No payment, and the bounty stays |
-| The killer was in the same faction less than 7 days ago | The same, see **Q8** |
+| The killer was in the same faction less than 7 days ago | The same, whoever left: the killer or the target |
 | The target dies without a killer | The bounty stays |
 | The target is killed by a shot or an explosion of a player | It counts as a kill |
 | The bounty ends | The money is lost |
@@ -538,32 +540,32 @@ One pull request for each step, each one tested alone:
 3. Capture zones.
 4. Bounties.
 
-## Open questions
+## Decisions of the review
 
-1. **Two perks cost more than the treasury can hold at their level.** Friendly fire costs 8,000 $ at level 2, where the maximum is
-   5,000 $. The skins cost 16,000 $ at level 4, where it is 12,000 $. They can only be bought at levels 3 and 6. Proposed: 5,000 $ and
-   12,000 $, the same rule as the bunkers.
-2. **Renaming is impossible from level 1 to level 6**, for the same reason: 4,000 $ for each level is above the maximum. Proposed: half
-   of the maximum, still free at level 0.
-3. **The perk of the skins gives a permission of `csp`**, a plugin that is not installed any more. The perk is probably useless.
-   Proposed: do not sell it until faction skins exist.
-4. **The money and the items of a disbanded faction.** Proposed: they are lost, as today, and the confirmation shows what will be lost.
-5. **Levels 11, 12 and 13 of the bunker bring nothing** in the code, for 114,000 $ and 1,050 tokens. Only the look can change.
-   Proposed: stop at level 10, as was done for level 7 of the bank, unless their schematics are really different.
-6. **When to save the upgrade of a bunker.** The current rule writes its tokens at once. Proposed: with the world, as the treasury, see
+Answered by Alexis on 2026-12-23:
+
+1. **The price of a perk is never above the maximum of its level.** Friendly fire goes from 8,000 $ to 5,000 $, and the skins from
+   16,000 $ to 12,000 $.
+2. **A new name costs half of the maximum of the treasury**, at every level. It is not free at level 0, so nobody can spam it.
+3. **The perk of the skins is sold, and gives `csp.skin.Faction`** as today. See [Later](#later).
+4. **A disbanded faction loses its money and the items of its bunker.** The confirmation lists them.
+5. **The bunker keeps its 13 levels.** Levels 11, 12 and 13 only change the look: their schematics are different.
+6. **The upgrade of a bunker is saved with the world**, tokens included, see
    [ADR 0001](../adr/0001-factions-are-saved-with-the-world.md).
-7. **The teleport to a zone.** Proposed: the player pays, not the faction, and it is refused in combat or infected, as the heliport.
-8. **Bounties and old members.** Decided: a player who leaves cannot collect on their old faction for 7 days. Proposed: the same when
-   the target is the one who left, otherwise the two friends only need to change who leaves.
-9. **The shape of a zone.** Proposed: a circle around its center, so one command is enough to create it. Today, two WorldGuard regions
-   must be drawn by hand for each zone.
+7. **The player pays the teleport to a zone**, and it is refused in combat or infected.
+8. **The 7 days of the bounties work both ways**, for the killer who left and for the target who left.
+9. **A zone is a circle around its center**, created with one command.
+10. **The bunkers stay in one world**, see [ADR 0002](../adr/0002-bunkers-share-one-world.md).
 
-### Details chosen in this draft
-
-They are valid unless Alexis changes them:
+These details are accepted too:
 
 - A name has at least 3 characters.
 - The gain of the day is paid at midnight to the faction that owns the zone.
 - A player who crosses the circle must stay in it one minute in total to be a participant.
 - The warning before an upgrade or a new skin lasts 10 seconds.
 - The bunker cannot be entered in combat.
+
+## Later
+
+- The permission of the faction skins, `csp.skin.Faction`, is written in the code, and `csp` is not installed any more. The first
+  version keeps it. How a perk gives a skin has to be designed again, without a permission fixed in the code.

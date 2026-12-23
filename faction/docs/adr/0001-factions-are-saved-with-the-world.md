@@ -1,6 +1,6 @@
 # ADR 0001: the factions are saved with the world
 
-- Status: proposed with [RFC 0001](../rfc/0001-faction-module.md)
+- Status: accepted with [RFC 0001](../rfc/0001-faction-module.md)
 - Date: 2026-12-23
 
 ## Context
@@ -32,5 +32,6 @@ and gives the tokens back. The economy module already has these states for the
 
 - After a crash, the members and their faction go back to the same moment, at most five minutes before.
 - `economy` must first accept a payment that waits for the world. The crafts need the same thing.
+- The guide of the contributors lists the bunker among the tokens written at once. The pull request of the bunkers removes it from this list.
 - One limit stays, the same as with a chest of the world: if a member leaves, their faction is saved with the recent deposits of the
   others, who are not saved yet. A crash in the next minutes gives these deposits twice.

@@ -1,6 +1,6 @@
 # ADR 0002: the bunkers share one world
 
-- Status: proposed with [RFC 0001](../rfc/0001-faction-module.md)
+- Status: accepted with [RFC 0001](../rfc/0001-faction-module.md)
 - Date: 2026-12-23
 
 ## Context

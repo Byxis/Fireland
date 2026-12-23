@@ -198,7 +198,7 @@ booster:
   too-late: "Ce booster a déjà commencé."
   level: "<yellow>Niveau <level>"
   experience: "<gray>+<value> % d'expérience"
-  money: "<gray>Jusqu'à <value> $ par monstre tué"
+  money: "<gray>Jusqu'à <value> $ par zombie tué"
   kills: "<gray>+<value> % d'argent sur les joueurs tués"
   loots: "<gray>Meilleurs butins dans les coffres"
   offer: "<yellow>Niveau <level>, <hours> h"

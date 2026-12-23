@@ -135,9 +135,6 @@ public class EconomyModule
         this.m_boosterMenu = new BoosterMenu(m_boosters, m_cashier, m_tokens, _players, _messages, clock);
 
         CommandSupport support = new CommandSupport(_messages, _players);
-        _sessions.add(m_purses);
-        _sessions.add(m_tokens);
-        _sessions.add(m_bankChests);
         this.m_commands = List.of(new BalanceCommand(support, m_wallet), new PayCommand(support, m_wallet),
                 new BalanceTopCommand(support,
                         new WealthRanking(m_purses, accounts, accountRepository,
@@ -168,7 +165,8 @@ public class EconomyModule
         m_purses.load();
         m_vault.open(m_purses, m_players);
         m_boosters.load();
-        register(new TokensListener(m_tokens), new BoosterAnnouncer(m_players, m_messages),
+        register(new EconomySaveListener(m_purses, m_tokens, m_bankChests), new TokensListener(m_tokens),
+                new BoosterAnnouncer(m_players, m_messages),
                 new BoosterMenuListener(m_boosterMenu),
                 new CreatureMoneyListener(m_boosters, m_wallet, m_messages, RandomGenerator.getDefault()),
                 new DeathMoneyListener(m_wallet, this::killPercent, m_messages));

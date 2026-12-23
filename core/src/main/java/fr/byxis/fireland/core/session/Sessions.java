@@ -1,5 +1,6 @@
 package fr.byxis.fireland.core.session;
 
+import fr.byxis.fireland.core.event.EventPublisher;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.UUID;
@@ -17,19 +18,21 @@ public class Sessions implements AutoCloseable
 {
     private static final int CLOSE_LIMIT_SECONDS = 30;
 
+    private final EventPublisher m_events;
     private final Logger m_logger;
     private final ExecutorService m_saver = Executors.newSingleThreadExecutor(
             task -> new Thread(task, "fireland-sessions"));
     private final List<SessionStore<?>> m_stores = new CopyOnWriteArrayList<>();
-    private final List<SavedWithWorld> m_others = new CopyOnWriteArrayList<>();
 
     /**
      * Create the sessions, without any store.
      *
+     * @param _events announces the saves to the modules that keep other data
      * @param _logger the logger that reports a failed save
      */
-    public Sessions(Logger _logger)
+    public Sessions(EventPublisher _events, Logger _logger)
     {
+        this.m_events = _events;
         this.m_logger = _logger;
     }
 
@@ -48,23 +51,12 @@ public class Sessions implements AutoCloseable
     }
 
     /**
-     * Add data that is not loaded for each player, but that must be saved at the same moment. Its owner saves it alone when
-     * the server stops.
-     *
-     * @param _data the data
-     */
-    public void add(SavedWithWorld _data)
-    {
-        m_others.add(_data);
-    }
-
-    /**
-     * Save everything that changed, as it is now. The work is done off the main thread.
+     * Save everything that changed, as it is now, and announce it. The work is done off the main thread.
      */
     public void saveAll()
     {
         m_stores.forEach(SessionStore::saveAll);
-        m_others.forEach(SavedWithWorld::saveAll);
+        m_events.publish(new PlayerDataSaveEvent());
     }
 
     /**
@@ -111,6 +103,6 @@ public class Sessions implements AutoCloseable
     void leave(UUID _uuid)
     {
         m_stores.forEach(store -> store.leave(_uuid));
-        m_others.forEach(data -> data.save(_uuid));
+        m_events.publish(new PlayerDataSaveEvent(_uuid));
     }
 }

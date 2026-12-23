@@ -18,6 +18,8 @@ npm ci
 npm test
 ```
 
+The whole run takes about 12 minutes on 4 cores, mostly to start the server again after the crashes.
+
 Run `prepareServer` again after each change of the code. For one file or one scenario:
 
 ```sh

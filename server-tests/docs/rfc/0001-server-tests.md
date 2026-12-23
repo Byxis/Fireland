@@ -7,7 +7,7 @@
 
 Each pull request ends with a list of steps to do by hand in the game. Many of them only need a player who types a command, clicks
 in a menu, reads a message or reconnects, and some need the server to crash at a precise moment. A program does them on a real
-Paper server, in a few minutes, and always in the same way.
+Paper server, in about 12 minutes, and always in the same way.
 
 Left out: what a person must judge (looks, sounds, the resource pack, whether the game is fun), and what needs a plugin or a map
 that only the real server has. These steps stay in the lists.
@@ -94,6 +94,6 @@ ones take the steps of the pull requests 34, 38, 42 and 43.
 
 ## Open questions
 
-1. Run the scenarios in the CI for each pull request? They add some minutes, and the CI would accept the Minecraft EULA.
+1. Run the scenarios in the CI for each pull request? They add about 12 minutes, and the CI would accept the Minecraft EULA.
 2. Add WeaponMechanics from a private place, to check the weapons too?
 3. Give the bots a copy of the files of MythicMobs and WorldGuard, for the creatures, the quests in a place and the shops?

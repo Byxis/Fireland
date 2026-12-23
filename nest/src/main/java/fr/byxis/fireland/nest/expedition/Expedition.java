@@ -1,5 +1,6 @@
 package fr.byxis.fireland.nest.expedition;
 
+import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.nest.definition.Difficulty;
 import fr.byxis.fireland.nest.definition.Nest;
 import fr.byxis.fireland.nest.file.NestSettings;
@@ -265,17 +266,30 @@ public class Expedition
     }
 
     /** Where a group is in its expedition. */
-    public enum State
+    public enum State implements MessageKey
     {
         /** The leader chooses the members and the difficulty. */
-        HALL,
+        HALL("hall"),
         /** The group fights. */
-        IN_PROGRESS,
+        IN_PROGRESS("in-progress"),
         /** The group succeeded and opens the chests. */
-        WON,
+        WON("won"),
         /** The group fights again after its success. */
-        SIDE_MISSION,
+        SIDE_MISSION("side-mission"),
         /** Everybody left. */
-        CLOSED
+        CLOSED("closed");
+
+        private final String m_path;
+
+        State(String _path)
+        {
+            this.m_path = "nest.state." + _path;
+        }
+
+        @Override
+        public String path()
+        {
+            return m_path;
+        }
     }
 }

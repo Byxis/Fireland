@@ -9,6 +9,7 @@ import fr.byxis.fireland.nest.definition.EntryCondition;
 import fr.byxis.fireland.nest.definition.Nest;
 import java.time.Duration;
 import java.util.Optional;
+import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -44,12 +45,12 @@ public class EntryMessages
     }
 
     /**
-     * Tell a player why they cannot do something.
+     * Tell someone why they cannot do something.
      *
-     * @param _player  the player
+     * @param _player  the player, or the console
      * @param _refusal the reason
      */
-    public void refuse(Player _player, Refusal _refusal)
+    public void refuse(Audience _player, Refusal _refusal)
     {
         m_messages.error(_player, NestMessage.REFUSED, Placeholder.component("reason", reason(_player, _refusal)));
     }
@@ -74,7 +75,7 @@ public class EntryMessages
         m_messages.error(_leader, NestMessage.INVITATION_PENDING, Placeholder.unparsed(PLAYER, _guest.getName()));
     }
 
-    private Component reason(Player _reader, Refusal _refusal)
+    private Component reason(Audience _reader, Refusal _refusal)
     {
         return switch (_refusal)
         {

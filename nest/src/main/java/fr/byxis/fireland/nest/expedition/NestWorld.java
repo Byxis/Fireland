@@ -4,6 +4,7 @@ import fr.byxis.fireland.nest.definition.Difficulty;
 import fr.byxis.fireland.nest.definition.Nest;
 import fr.byxis.fireland.nest.definition.Signals;
 import io.papermc.paper.math.BlockPosition;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -14,26 +15,54 @@ import org.bukkit.block.Block;
  */
 public class NestWorld
 {
-    private final World m_world;
+    private final String m_name;
 
     /**
      * Create the access to the world.
      *
-     * @param _world the world of the nests
+     * @param _name the name of the world, which another plugin may load later
      */
-    public NestWorld(World _world)
+    public NestWorld(String _name)
     {
-        this.m_world = _world;
+        this.m_name = _name;
     }
 
     /**
      * Get the world.
      *
      * @return the world of the nests
+     * @throws IllegalStateException if it is not loaded
      */
     public World get()
     {
-        return m_world;
+        World world = Bukkit.getWorld(m_name);
+        if (world == null)
+        {
+            throw new IllegalStateException("The world " + m_name + " of the nests is not loaded");
+        }
+        return world;
+    }
+
+    /**
+     * Tell if a world is the one of the nests.
+     *
+     * @param _world the world
+     * @return whether the nests are inside
+     */
+    public boolean is(World _world)
+    {
+        return _world.getName().equals(m_name);
+    }
+
+    /**
+     * Place a block. The command blocks beside it react at once.
+     *
+     * @param _at       the position
+     * @param _material the block
+     */
+    public void place(BlockPosition _at, Material _material)
+    {
+        _at.toLocation(get()).getBlock().setType(_material);
     }
 
     /**
@@ -44,7 +73,7 @@ public class NestWorld
      */
     public Location hallOf(Nest _nest)
     {
-        return _nest.hall().toLocation(m_world);
+        return _nest.hall().toLocation(get());
     }
 
     /**
@@ -86,7 +115,7 @@ public class NestWorld
      */
     private void power(BlockPosition _at)
     {
-        Block block = _at.toLocation(m_world).getBlock();
+        Block block = _at.toLocation(get()).getBlock();
         if (block.getType() == Material.REDSTONE_BLOCK)
         {
             block.setType(Material.AIR);

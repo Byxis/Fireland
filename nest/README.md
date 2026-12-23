@@ -3,9 +3,10 @@
 The group expeditions, called "essaims" in the French game. This module uses `core`, `common`, `items` and
 `economy`. What it needs from `faction`, `progression` and `world` is given by the plugin as functions.
 
-The module moves here one pull request at a time. Everything is done except the command, so the plugin does not
-use it yet: the game still runs the code of `src`, in the package `faction.essaim`.
+The module is complete, but the plugin does not start it yet: the game still runs the code of `src`, in the package
+`faction.essaim`.
 
+- Components: [architecture](docs/architecture.md)
 - Design: [RFC 0001, the nest module](docs/rfc/0001-nest-module.md)
 - Decisions: [ADR 0001, one file for each nest](docs/adr/0001-one-file-for-each-nest.md)
 
@@ -103,3 +104,13 @@ left the hall publishes nothing.
   expedition kills.
 - `KeyListener` opens the side room, and `ChestListener` adds the points of the difficulty to the chests of PhatLoots.
 - The menus are `NestMenu` for the group, `InviteMenu`, `DifficultyMenu`, and `CalendarMenu` for the intendant.
+
+## The command
+
+`/essaim`, or `/nest`, is for the command blocks of the map and for the staff, with the permission `fireland.nest.manage`. The
+table of the [RFC](docs/rfc/0001-nest-module.md#commands) lists everything. The lines used by the map never change.
+
+- A command that changes a file reads it again at once, and lists what is still wrong. The comments of the file stay.
+- A group that is inside keeps its nest until it leaves, whatever happens to the file.
+- `/essaim info <nest>` shows the group, the running waves and the mistakes of the file.
+- Without MythicMobs, as on a development server, the waves are empty and end at once.

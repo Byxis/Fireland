@@ -157,7 +157,6 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new SilverfishSilent(), this);
         getServer().getPluginManager().registerEvents(new InteractionManager(), this);
         getServer().getPluginManager().registerEvents(new Stairs(this), this);
-        getServer().getPluginManager().registerEvents(new ChatListener(), this);
         getServer().getPluginManager().registerEvents(new TimeAlive(this), this);
         getServer().getPluginManager().registerEvents(new WorldGuardEvent(this), this);
         getServer().getPluginManager().registerEvents(new CobwebDamage(), this);

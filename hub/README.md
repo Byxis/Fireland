@@ -4,11 +4,34 @@ What a player meets everywhere: the windows of the first connection, the main me
 above the heads and the mentions of the chat. It also holds the planned restart and the commands of the staff. This module may use all
 the others, and none of them uses it.
 
-The parts move here one pull request at a time. The choice of the language, the mentions of the chat, the planned restart and the commands of the staff are done. The rest is still in `src`, in the packages
-`player.intendant`, `player.scoreboard`, `fireland.statistics` and `command`.
+The parts move here one pull request at a time. The first connection, the choice of the language, the mentions of the chat, the planned
+restart and the commands of the staff are done. The rest is still in `src`, in the packages `player.intendant`, `player.scoreboard`,
+`fireland.statistics` and `command`.
 
 - Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md)
 - Diagrams: [architecture](docs/architecture.md)
+
+## First connection
+
+Before entering the world, a new player answers three windows: the language, the rules and the age. Only a missing answer is asked, so a
+player who answered everything sees nothing. Each answer is written at once in `hub_players`.
+
+| Answer | What happens |
+|---|---|
+| The rules are refused | The player is disconnected, and can come back |
+| The player is too young | A window warns them, with a button to go back. If they confirm, they cannot enter any more |
+| No answer in 8 minutes | The player is disconnected, and starts again at the missing window |
+| The database is not available | The player is disconnected, because an answer that is not written does not count |
+
+Only "old enough" or "too young" is stored, never the age. The settings are in `welcome` of `hub.yml`.
+
+The rules are in `rules_fr.yml` and `rules_en.yml`, which need the same number of rules. To ask everyone to accept them again, add 1 to
+`rules-version` in `hub.yml`. These files are read when the server starts.
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/rules` | `fireland.rules.read`, for everyone | Shows the rules again |
+| `/age unblock <player>` | `fireland.age.manage` | Unblocks a player who said by mistake that they are too young. The question is asked again |
 
 ## Language
 

@@ -8,12 +8,16 @@ import org.bukkit.permissions.PermissionDefault;
  */
 public enum HubPermission implements PermissionNode
 {
+    /** Unblock a player who is too young. */
+    AGE_MANAGE("fireland.age.manage", PermissionDefault.OP, "Unblock a player who is too young with /age"),
     /** Warn everyone in the chat. */
     CHAT_EVERYONE("fireland.chat.everyone", PermissionDefault.OP, "Warn everyone with @everyone in the chat"),
     /** Choose a language. */
     LANGUAGE_CHOOSE("fireland.language.choose", PermissionDefault.TRUE, "Choose the language of the texts with /language"),
     /** Plan or cancel a restart of the server. */
     RESTART_MANAGE("fireland.restart.manage", PermissionDefault.OP, "Plan or cancel a restart with /frestart"),
+    /** Read the rules. */
+    RULES_READ("fireland.rules.read", PermissionDefault.TRUE, "Read the rules again with /rules"),
     /** Speed up while gliding. */
     STAFF_BOOST("fireland.staff.boost", PermissionDefault.OP, "Speed up while gliding with an empty hand"),
     /** Change the speed of the flight. */

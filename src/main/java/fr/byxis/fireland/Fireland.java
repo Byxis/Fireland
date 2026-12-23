@@ -118,6 +118,7 @@ public class Fireland extends JavaPlugin
     private DiscretionManager discretionManager;
     private AnalyticsModule analytics;
     private PermissionRegistrar permissions;
+    private HubModule hub;
 
     @SuppressWarnings("ConstantConditions")
     public void enableCommand()
@@ -205,7 +206,7 @@ public class Fireland extends JavaPlugin
         progression.start();
         survival = new SurvivalModule(this, database, messages, players, sessions);
         survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1));
-        HubModule hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
+        hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
         hub.start();
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
@@ -440,6 +441,7 @@ public class Fireland extends JavaPlugin
         {
             return;
         }
+        hub.stop();
         economy.stop();
         for (Player p : Bukkit.getOnlinePlayers())
         {

@@ -8,6 +8,7 @@ import fr.byxis.fireland.core.persistence.TestDatabase;
 import fr.byxis.fireland.hub.HubSchema;
 import fr.byxis.fireland.hub.language.LanguageChoice;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.util.UUID;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.AfterEach;
@@ -52,6 +53,19 @@ class HubPlayerRepositoryTest
 
             assertEquals(player, m_repository.load(ANNA));
         }
+    }
+
+    @Test
+    void readsTheRulesAndTheAge()
+    {
+        Instant date = Instant.parse("2027-01-01T12:30:00Z");
+        HubPlayer player = HubPlayer.NEW.withRules(new RulesAcceptance(3, date)).withAge(new AgeAnswer(false, date));
+
+        m_repository.save(ANNA, player);
+        assertEquals(player, m_repository.load(ANNA));
+
+        m_repository.save(ANNA, player.withAge(null));
+        assertEquals(player.withAge(null), m_repository.load(ANNA));
     }
 
     @Test

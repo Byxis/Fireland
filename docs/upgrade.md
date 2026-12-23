@@ -53,6 +53,11 @@ The commands that give tokens are set on the site of the shop. `jeton add <amoun
 In `config/paper-global.yml`, set `player-auto-save.rate` to `0`. Fireland saves the inventories with the world, at the same moment
 as the money. Keep `ticks-per.autosave` in `bukkit.yml`: it is the time between two saves.
 
+## Rules and first connection
+
+Fireland has its own `/rules`. In `plugins/Essentials/config.yml`, add `rules` to `disabled-commands`. Every player answers the language,
+the rules and the age at their next connection, the old ones too. To change a rule, see [hub](../hub/README.md#first-connection).
+
 ## Planned restart
 
 `/frestart` asks the server to restart. For that, `settings.restart-script` of `spigot.yml` must name a script that starts the server.

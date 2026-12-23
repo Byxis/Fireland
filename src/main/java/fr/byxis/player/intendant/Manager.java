@@ -1,6 +1,5 @@
 package fr.byxis.player.intendant;
 
-import static fr.byxis.player.intendant.menu.MenuEssaim.openEssaimMenu;
 import static fr.byxis.player.intendant.menu.MenuIntendant.openIntendant;
 import static fr.byxis.player.primes.PrimeEvent.addPrime;
 
@@ -79,7 +78,7 @@ public class Manager implements Listener
                         Fireland.getProgression().levelMenu().open(p, click -> openIntendant(main, click.player()));
                     }
                     case DEAD_FIRE_CORAL -> {
-                        openEssaimMenu(main, p);
+                        Fireland.getNests().calendar().open(p, click -> openIntendant(main, click.player()));
                     }
                     case PLAYER_HEAD -> {
                         MenuPrime.openPrime(main, p);
@@ -296,25 +295,6 @@ public class Manager implements Listener
                 {
                     case RED_STAINED_GLASS_PANE -> {
                         MenuPrime.openPrime(main, p);
-                    }
-                }
-            }
-            else if (inv.getTitle().equalsIgnoreCase("Calendrier des Essaims"))
-            {
-                /** Click check **/
-
-                InventoryUtilities.clickManager(e);
-
-                ItemStack itemclicked = e.getCurrentItem();
-                if (itemclicked == null)
-                    return;
-
-                /** Click check **/
-
-                switch (itemclicked.getType())
-                {
-                    case RED_STAINED_GLASS_PANE -> {
-                        openIntendant(main, p);
                     }
                 }
             }

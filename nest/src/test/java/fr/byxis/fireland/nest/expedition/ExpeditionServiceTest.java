@@ -143,7 +143,7 @@ class ExpeditionServiceTest
         assertEquals(Set.of(0, 1, 2, 4), poweredBlocks());
         assertTrue(group.isInProgress());
         ExpeditionStartedEvent event = m_server.events(ExpeditionStartedEvent.class).getFirst();
-        assertEquals("crypte", event.getNest());
+        assertEquals("crypte", event.getNest().id());
         assertEquals(Difficulty.DEADLY_EMBRACE, event.getDifficulty());
         assertEquals(Set.of(m_anna.getUniqueId(), m_ben.getUniqueId()), event.getPlayers());
     }

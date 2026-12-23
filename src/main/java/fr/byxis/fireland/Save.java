@@ -12,10 +12,6 @@ public class Save
         {
             main.getPlayerAddonsEnabler().saveAll();
         }
-        if (main.getEssaimManager() != null)
-        {
-            main.getEssaimManager().getConfigService().saveConfiguration();
-        }
 
         SaveEvent.saveAllPlayerDatas();
 
@@ -23,10 +19,6 @@ public class Save
 
     public static void reloadAll(Fireland main)
     {
-        if (main.getEssaimManager() != null)
-        {
-            main.getEssaimManager().getConfigService().reloadConfiguration();
-        }
         if (PrimeEvent.getConfig() != null)
         {
             PrimeEvent.getConfig().reload();

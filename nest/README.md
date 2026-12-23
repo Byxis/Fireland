@@ -3,9 +3,6 @@
 The group expeditions, called "essaims" in the French game. This module uses `core`, `common`, `items` and
 `economy`. What it needs from `faction`, `progression` and `world` is given by the plugin as functions.
 
-The module is complete, but the plugin does not start it yet: the game still runs the code of `src`, in the package
-`faction.essaim`.
-
 - Components: [architecture](docs/architecture.md)
 - Design: [RFC 0001, the nest module](docs/rfc/0001-nest-module.md)
 - Decisions: [ADR 0001, one file for each nest](docs/adr/0001-one-file-for-each-nest.md)

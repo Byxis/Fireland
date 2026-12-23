@@ -39,7 +39,7 @@ flowchart TD
         progression["<b>progression</b><br/>[Container: Java]<br/>Levels, nations, quests and paid ranks"]:::inside
         faction["<b>faction</b><br/>[Container: Java]<br/>Factions, then bunkers, zones and bounties"]:::inside
         survival["<b>survival</b><br/>[Container: Java]<br/>Thirst, then the rest of the body"]:::inside
-        nest["<b>nest</b><br/>[Container: Java]<br/>The group expeditions, not linked yet"]:::inside
+        nest["<b>nest</b><br/>[Container: Java]<br/>The group expeditions"]:::inside
         common["<b>common</b><br/>[Container: Java]<br/>Helpers shared by the modules"]:::inside
         core["<b>core</b><br/>[Container: Java]<br/>Database, messages, commands, known players"]:::inside
     end
@@ -49,6 +49,7 @@ flowchart TD
     legacy -- Uses --> economy
     legacy -- Uses --> faction
     legacy -- Uses --> items
+    legacy -- Uses --> nest
     legacy -- Uses --> progression
     legacy -- Uses --> survival
     legacy -- Uses --> common

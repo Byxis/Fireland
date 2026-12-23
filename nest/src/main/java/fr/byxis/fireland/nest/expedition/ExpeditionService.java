@@ -165,7 +165,7 @@ public class ExpeditionService
         m_world.start(_group.nest(), _difficulty);
         forbidRevival(_group);
         m_messages.tell(_group, NestMessage.EXPEDITION_STARTED);
-        m_events.publish(new ExpeditionStartedEvent(_group));
+        m_events.publish(new ExpeditionStartedEvent(_group.nest(), _difficulty, _group.participants()));
         return Optional.empty();
     }
 
@@ -195,7 +195,8 @@ public class ExpeditionService
                 rewards.put(member.getUniqueId(), reward);
                 m_messages.reward(member, reward);
             }
-            m_events.publish(new ExpeditionWonEvent(group, group.duration(now), rewards));
+            m_events.publish(new ExpeditionWonEvent(group.nest(), group.difficulty().orElseThrow(), group.participants(),
+                    group.duration(now), rewards));
         }
         return true;
     }
@@ -355,7 +356,8 @@ public class ExpeditionService
         m_expeditions.remove(_group.nest().id());
         if (_group.isLost())
         {
-            m_events.publish(new ExpeditionLostEvent(_group, _group.duration(m_clock.instant())));
+            m_events.publish(new ExpeditionLostEvent(_group.nest(), _group.difficulty().orElseThrow(), _group.participants(),
+                    _group.duration(m_clock.instant())));
         }
         _group.close();
         reset(_group.nest());

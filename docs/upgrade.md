@@ -24,6 +24,8 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.command.faction.color` | `fireland.faction.color`, for the ranks Strategist and Veteran |
 | `fireland.admin.faction` | `fireland.faction.manage` |
 | `fireland.command.faction.create`, `.join`, `.invite`... | Remove them: everyone has `fireland.faction.use` |
+| `fireland.essaim.admin`, `fireland.command.essaim` | `fireland.nest.manage` |
+| `fireland.essaim.access.<nest>` | `fireland.nest.access.<nest>`, the same nests, with `yokai` instead of `yōkai` |
 | `fireland.command.facture`, `fireland.command.booster` | Remove them |
 
 `fireland.bank.bonus.1`, `.2` and `.3` keep their names, and so do `fireland.thirst.1`, `.2` and `.3`. The moderators also have `fireland.command.jeton.admin`.
@@ -89,6 +91,23 @@ booster that is still active is not copied.
    so remove what is left: `lp bulkupdate users delete "permission ~~ csp.skin.Faction"`, then the confirmation that LuckPerms asks for.
 3. **Prices and limits:** they are in `factions.yml`, created at the first start.
 4. **File:** delete `plugins/Fireland/factiondb.yml`, which is not used any more.
+
+## Nests
+
+1. **Files:** `essaim.yml` is copied to `plugins/Fireland/nests` at the first start, one file for each nest. Nothing is deleted there.
+   The console lists what to check by hand, and `/essaim reload` reads the files again.
+2. **Map:** the nest `territoire-du-yōkai` is now `territoire-du-yokai`, because a name has no accent. Change its command blocks. The
+   other command blocks do not change.
+3. **Frames:** look at each frame that opens a nest and run `/essaim frame <nest>`, in front of the nests and in their halls. The
+   name of the item inside does nothing any more.
+4. **Nests under construction:** `abysses` and `territoire-du-yokai` are closed by the copy. Run `/essaim open <nest>` when they are
+   ready. `/essaim info <nest>` lists what is missing.
+5. **ReviveMe:** `nest.revival-permission` of `config.yml` must be the permission that lets a player revive another one. Check its
+   name in the plugin.
+6. **Pets:** the reset before the opening clears the pets won in the nests, and keeps those that were bought. For each of
+   `aberration`, `chimerealpha`, `effigie`, `exploseuralpha`, `martyr`,
+   `mycorisalpha`, `pondeuse`, `putrifieuralpha`, `sujetdelta`, `vautouralpha`, `vessel` and `vilerin`:
+   `lp bulkupdate users delete "permission == fireland.pet.<name>"`, then the confirmation that LuckPerms asks for.
 
 ## Items
 

@@ -1,12 +1,9 @@
 package fr.byxis.event;
 
 import fr.byxis.fireland.Fireland;
-import fr.byxis.fireland.progression.nation.Nation;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
-import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
-import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
@@ -15,7 +12,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 public class PlayerManager implements Listener
@@ -67,22 +63,6 @@ public class PlayerManager implements Listener
             {
                 e.setCancelled(true);
                 e.getItem().remove();
-            }
-        }
-    }
-
-    @EventHandler
-    public void firstPlayerJoin(PlayerJoinEvent e)
-    {
-        if (e.getPlayer().getLocation().getWorld().getName().equals("essaim"))
-        {
-            if (Fireland.getProgression().nations().nationOf(e.getPlayer()) == Nation.OUTCASTS)
-            {
-                e.getPlayer().teleport(new Location(Bukkit.getWorld("world"), 341.5, 72, -209.5));
-            }
-            else
-            {
-                e.getPlayer().teleport(new Location(Bukkit.getWorld("world"), -447.5, 65, -447.5));
             }
         }
     }

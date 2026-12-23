@@ -58,9 +58,6 @@ commands:
   backpack:
     description: donne un sac a dos
     permission: fireland.command.backpack
-  essaim:
-    description: commande pour l essaim
-    permission: fireland.command.essaim
   fnote:
     description: permet de modifier les notes
     permission: fireland.command.notes

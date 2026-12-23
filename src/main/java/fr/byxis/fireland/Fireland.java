@@ -13,13 +13,12 @@ import fr.byxis.db.DatabaseManager;
 import fr.byxis.event.*;
 import fr.byxis.faction.FactionLink;
 import fr.byxis.faction.bunker.BunkerManager;
-import fr.byxis.faction.essaim.EssaimManager;
-import fr.byxis.faction.essaim.commands.EssaimCommandCompleter;
-import fr.byxis.faction.essaim.commands.EssaimCommandManager;
 import fr.byxis.faction.zone.ZoneManager;
 import fr.byxis.fireland.analytics.AnalyticsModule;
 import fr.byxis.fireland.analytics.AnalyticsPermission;
 import fr.byxis.fireland.analytics.AnalyticsSchema;
+import fr.byxis.fireland.analytics.fact.FactType;
+import fr.byxis.fireland.common.travel.Travels;
 import fr.byxis.fireland.core.command.CommandCase;
 import fr.byxis.fireland.core.command.CommandCaseListener;
 import fr.byxis.fireland.core.command.CommandRegistrar;
@@ -47,15 +46,21 @@ import fr.byxis.fireland.faction.FactionPermission;
 import fr.byxis.fireland.faction.FactionSchema;
 import fr.byxis.fireland.items.ItemsModule;
 import fr.byxis.fireland.items.ItemsPermission;
+import fr.byxis.fireland.link.NestAnswers;
+import fr.byxis.fireland.nest.NestModule;
+import fr.byxis.fireland.nest.NestPermission;
+import fr.byxis.fireland.nest.NestSchema;
 import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.progression.ProgressionPermission;
 import fr.byxis.fireland.progression.ProgressionSchema;
-import fr.byxis.fireland.survival.SurvivalModule;
-import fr.byxis.fireland.survival.SurvivalPermission;
-import fr.byxis.fireland.survival.SurvivalSchema;
 import fr.byxis.fireland.restart.RestartManager;
 import fr.byxis.fireland.statistics.EconomyFactListener;
 import fr.byxis.fireland.statistics.EconomyFactType;
+import fr.byxis.fireland.statistics.NestFactListener;
+import fr.byxis.fireland.statistics.NestFactType;
+import fr.byxis.fireland.survival.SurvivalModule;
+import fr.byxis.fireland.survival.SurvivalPermission;
+import fr.byxis.fireland.survival.SurvivalSchema;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.fireland.utilities.WorldUtilities;
@@ -96,6 +101,7 @@ public class Fireland extends JavaPlugin
     private static ProgressionModule progression;
     private static SurvivalModule survival;
     private static FactionModule factions;
+    private static NestModule nests;
     private static Messages messages;
     private final VaultEconomy vaultEconomy = new VaultEconomy();
 
@@ -109,7 +115,6 @@ public class Fireland extends JavaPlugin
     private ProtocolManager protocolManager;
     private HashMapManager hashMapManager;
     private ZoneManager zoneManager;
-    private EssaimManager essaimManager;
     private BunkerManager bunkerManager;
     private PermissionUtilities permissionUtilities;
     private PlayerAddonsEnabler playerAddonsEnabler;
@@ -134,9 +139,6 @@ public class Fireland extends JavaPlugin
         getCommand("workshop").setExecutor(new WorkshopManager(this));
         getCommand("workshop").setTabCompleter(new WorkshopManagerTabCompleter(this));
         getCommand("intendant").setExecutor(new IntendantCommand(this));
-
-        getCommand("essaim").setExecutor(new EssaimCommandManager(this, this.essaimManager));
-        getCommand("essaim").setTabCompleter(new EssaimCommandCompleter(this));
     }
 
     private void enableEvent()
@@ -184,6 +186,7 @@ public class Fireland extends JavaPlugin
         SurvivalSchema.migrate(migrations);
         FactionSchema.migrate(migrations);
         FactionLink.migrate(migrations);
+        NestSchema.migrate(migrations);
         databaseManager = new DatabaseManager(database);
 
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
@@ -211,22 +214,28 @@ public class Fireland extends JavaPlugin
 
         factions = new FactionModule(this, database, messages, players, economy.wallet(), progression.levels());
         factions.start();
+        nests = new NestModule(this, database, messages, players, sessions, economy.tokens(), items.catalog(),
+                new Travels(this, messages), NestAnswers.create(progression, factions.factions()));
+        nests.start();
+        registerCoreListeners(new NestFactListener(analytics.facts()));
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         permissions.register(Stream.<PermissionNode[]>of(AnalyticsPermission.values(), EconomyPermission.values(),
                 ItemsPermission.values(), ProgressionPermission.values(), SurvivalPermission.values(),
-                FactionPermission.values())
+                FactionPermission.values(), NestPermission.values())
                 .flatMap(Stream::of).toList());
         CommandCase commandCase = new CommandCase();
         registerCoreListeners(new CommandCaseListener(commandCase));
         CommandRegistrar commands = new CommandRegistrar(this, commandCase);
         commands.register(new DiscordCommand(messages));
-        commands.register(analytics.command(EconomyFactType.values()));
+        commands.register(analytics.command(Stream.<FactType[]>of(EconomyFactType.values(), NestFactType.values())
+                .flatMap(Stream::of).toArray(FactType[]::new)));
         economy.commands().forEach(commands::register);
         survival.commands().forEach(commands::register);
         items.commands().forEach(commands::register);
         progression.commands().forEach(commands::register);
         factions.commands().forEach(commands::register);
+        nests.commands().forEach(commands::register);
     }
 
     private void registerCoreListeners(Listener... _listeners)
@@ -267,7 +276,6 @@ public class Fireland extends JavaPlugin
         discretionManager = new DiscretionManager(this);
 
         zoneManager = new ZoneManager(this);
-        this.essaimManager = new EssaimManager(this);
         bunkerManager = new BunkerManager(this);
         permissionUtilities = new PermissionUtilities(this);
         playerAddonsEnabler = new PlayerAddonsEnabler(this);
@@ -472,6 +480,10 @@ public class Fireland extends JavaPlugin
         {
             return;
         }
+        if (nests != null)
+        {
+            nests.stop();
+        }
         economy.stop();
         if (factions != null)
         {
@@ -568,11 +580,6 @@ public class Fireland extends JavaPlugin
         return zoneManager;
     }
 
-    public EssaimManager getEssaimManager()
-    {
-        return essaimManager;
-    }
-
     public BunkerManager getBunkerManager()
     {
         return bunkerManager;
@@ -611,6 +618,16 @@ public class Fireland extends JavaPlugin
     public static SurvivalModule getSurvival()
     {
         return survival;
+    }
+
+    /**
+     * Get the nests.
+     *
+     * @return the nests
+     */
+    public static NestModule getNests()
+    {
+        return nests;
     }
 
     /**

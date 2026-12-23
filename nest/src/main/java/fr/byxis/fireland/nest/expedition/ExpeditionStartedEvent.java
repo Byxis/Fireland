@@ -1,5 +1,9 @@
 package fr.byxis.fireland.nest.expedition;
 
+import fr.byxis.fireland.nest.definition.Difficulty;
+import fr.byxis.fireland.nest.definition.Nest;
+import java.util.Set;
+import java.util.UUID;
 import org.bukkit.event.HandlerList;
 
 /**
@@ -12,11 +16,13 @@ public class ExpeditionStartedEvent extends ExpeditionEvent
     /**
      * Create the event.
      *
-     * @param _expedition the expedition
+     * @param _nest       the nest
+     * @param _difficulty the difficulty
+     * @param _players    the members at the start of the expedition
      */
-    ExpeditionStartedEvent(Expedition _expedition)
+    public ExpeditionStartedEvent(Nest _nest, Difficulty _difficulty, Set<UUID> _players)
     {
-        super(_expedition.nest().id(), _expedition.difficulty().orElseThrow(), _expedition.participants());
+        super(_nest, _difficulty, _players);
     }
 
     @Override

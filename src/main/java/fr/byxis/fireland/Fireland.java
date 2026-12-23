@@ -16,6 +16,7 @@ import fr.byxis.faction.essaim.EssaimManager;
 import fr.byxis.faction.essaim.commands.EssaimCommandCompleter;
 import fr.byxis.faction.essaim.commands.EssaimCommandManager;
 import fr.byxis.faction.faction.FactionEvent;
+import fr.byxis.faction.faction.FactionFunctions;
 import fr.byxis.faction.faction.FactionManager;
 import fr.byxis.faction.faction.FactionManagerTabCompleter;
 import fr.byxis.faction.faction.FactionPvp;
@@ -53,6 +54,7 @@ import fr.byxis.fireland.progression.ProgressionSchema;
 import fr.byxis.fireland.survival.SurvivalModule;
 import fr.byxis.fireland.survival.SurvivalPermission;
 import fr.byxis.fireland.survival.SurvivalSchema;
+import fr.byxis.fireland.survival.equipment.EquipmentLinks;
 import fr.byxis.fireland.restart.RestartManager;
 import fr.byxis.fireland.statistics.EconomyFactListener;
 import fr.byxis.fireland.statistics.EconomyFactType;
@@ -71,6 +73,7 @@ import fr.byxis.player.shop.ShopEventManager;
 import fr.byxis.player.workshop.WorkshopManager;
 import fr.byxis.player.workshop.WorkshopManagerEvent;
 import fr.byxis.player.workshop.WorkshopManagerTabCompleter;
+import java.util.List;
 import java.util.stream.Stream;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.*;
@@ -204,7 +207,8 @@ public class Fireland extends JavaPlugin
                 PermissionUtilities::addPermission,
                 player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().isInfected(player));
         progression.start();
-        survival = new SurvivalModule(this, database, messages, players, sessions);
+        survival = new SurvivalModule(this, database, messages, players, sessions, items.catalog(),
+                new EquipmentLinks(player -> "essaim".equals(player.getWorld().getName()), this::connectedTeammatesOf));
         survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1));
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
@@ -220,6 +224,16 @@ public class Fireland extends JavaPlugin
         survival.commands().forEach(commands::register);
         items.commands().forEach(commands::register);
         progression.commands().forEach(commands::register);
+    }
+
+    private List<Player> connectedTeammatesOf(Player _player)
+    {
+        FactionFunctions factions = new FactionFunctions(this, _player);
+        String faction = factions.playerFactionName(_player);
+        return faction.isEmpty() ? List.of() : factions.getPlayersFromFaction(faction).stream()
+                .map(member -> getServer().getPlayer(member.getUuid()))
+                .filter(member -> member != null && !member.equals(_player))
+                .toList();
     }
 
     private void registerCoreListeners(Listener... _listeners)
@@ -466,6 +480,7 @@ public class Fireland extends JavaPlugin
             return;
         }
         economy.stop();
+        survival.stop();
         for (Player p : Bukkit.getOnlinePlayers())
         {
             p.closeInventory();

@@ -297,3 +297,10 @@ thirst:
   purified: "Votre expérience de la survie vous a permis de purifier cette bouteille d'eau."
   purification-ready: "Vous pouvez de nouveau purifier une bouteille d'eau."
   changed: "La soif de <player> est maintenant de <amount>."
+
+equipment:
+  lamp-empty: "La pile de votre lampe est vide."
+  parachute-forbidden: "Le parachute ne s'ouvre pas dans les essaims !"
+  parachute-broken: "Votre parachute est trop usé, il s'est déchiré."
+  compass-own-position: "X : <white><x></white>   Y : <white><y></white>   Z : <white><z>"
+  compass-position: "<player> se trouve en X : <white><x></white>   Y : <white><y></white>   Z : <white><z>"

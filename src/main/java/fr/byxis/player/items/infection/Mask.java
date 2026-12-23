@@ -1,8 +1,6 @@
 package fr.byxis.player.items.infection;
 
-import static fr.byxis.player.items.ItemDurability.getDurability;
-import static fr.byxis.player.items.ItemDurability.remLoreDurability;
-
+import fr.byxis.fireland.survival.equipment.Durability;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -33,10 +31,10 @@ public class Mask implements Listener
         {
             Material mat = helmet.getType();
 
-            if (mat == Material.RED_DYE && getDurability(helmet) > 0f)
+            if (mat == Material.RED_DYE && Durability.of(helmet) > 0)
             {
                 _player.addPotionEffect(new PotionEffect(PotionEffectType.NIGHT_VISION, 800, 2, false, false));
-                remLoreDurability(helmet, 0.1f);
+                Durability.lower(helmet, 0.1);
             }
             else if (!isCreative && !_player.hasPermission("fireland.command.n"))
             {
@@ -136,7 +134,7 @@ public class Mask implements Listener
                 ItemStack helmet = _player.getInventory().getHelmet();
                 if (helmet != null)
                 {
-                    remLoreDurability(helmet, 0.5f);
+                    Durability.lower(helmet, 0.5);
                 }
             }
         }
@@ -153,7 +151,7 @@ public class Mask implements Listener
 
         Material mat = helmet.getType();
 
-        if (mat == Material.BROWN_DYE && getDurability(helmet) > 0f)
+        if (mat == Material.BROWN_DYE && Durability.of(helmet) > 0)
         {
             return true;
         }

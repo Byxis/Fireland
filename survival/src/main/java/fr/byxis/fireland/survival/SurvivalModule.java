@@ -8,7 +8,11 @@ import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.core.player.PlayerDirectory;
 import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.core.session.Sessions;
+import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.survival.effect.BodyEffectListener;
+import fr.byxis.fireland.survival.equipment.Equipment;
+import fr.byxis.fireland.survival.equipment.EquipmentLinks;
+import fr.byxis.fireland.survival.equipment.EquipmentSettings;
 import fr.byxis.fireland.survival.thirst.Contamination;
 import fr.byxis.fireland.survival.thirst.SprintBlock;
 import fr.byxis.fireland.survival.thirst.Thirst;
@@ -22,21 +26,24 @@ import java.time.InstantSource;
 import java.util.List;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 
 /**
  * What acts on the body of a player. This is the only class that the plugin has to know: it creates the others. For now
- * it holds the thirst. The other parts of the RFC follow, one at a time.
+ * it holds the thirst, the lamp, the parachute and the compass. The other parts of the RFC follow, one at a time.
  */
 public class SurvivalModule
 {
     private static final String THIRST_FILE = "thirst.yml";
+    private static final String EQUIPMENT_FILE = "equipment.yml";
 
     private final Plugin m_plugin;
     private final Messages m_messages;
     private final InstantSource m_clock = InstantSource.system();
     private final SessionStore<Thirst> m_thirst;
     private final ThirstRules m_thirstRules;
+    private final Equipment m_equipment;
     private final CommandSupport m_support;
 
     /**
@@ -47,17 +54,24 @@ public class SurvivalModule
      * @param _messages the texts
      * @param _players  every known player
      * @param _sessions the data of the connected players
+     * @param _items    recognizes the items
+     * @param _links    what the equipment needs from the other modules
      */
     public SurvivalModule(Plugin _plugin, Database _database, Messages _messages, PlayerDirectory _players,
-                          Sessions _sessions)
+                          Sessions _sessions, ItemCatalog _items, EquipmentLinks _links)
     {
         this.m_plugin = _plugin;
         this.m_messages = _messages;
         this.m_thirst = _sessions.add(new ThirstRepository(_database));
-        ThirstSettings settings = ThirstSettings.from(
-                ConfigurationFile.load(_plugin.getDataPath(), THIRST_FILE, SurvivalModule.class.getClassLoader()));
+        ThirstSettings settings = ThirstSettings.from(load(THIRST_FILE));
         this.m_thirstRules = new ThirstRules(settings, RandomGenerator.getDefault()::nextDouble);
+        this.m_equipment = new Equipment(_plugin, _messages, _items, EquipmentSettings.from(load(EQUIPMENT_FILE)), _links);
         this.m_support = new CommandSupport(_messages, _players);
+    }
+
+    private YamlConfiguration load(String _file)
+    {
+        return ConfigurationFile.load(m_plugin.getDataPath(), _file, SurvivalModule.class.getClassLoader());
     }
 
     /**
@@ -76,6 +90,15 @@ public class SurvivalModule
         SprintBlock sprintBlock = new SprintBlock(this::isThirsty);
         m_plugin.getServer().getScheduler().runTaskTimer(m_plugin,
                 () -> sprintBlock.run(m_plugin.getServer().getOnlinePlayers()), 1, 1);
+        m_equipment.start();
+    }
+
+    /**
+     * Put the equipment away. Call it when the server stops, before the inventories are saved.
+     */
+    public void stop()
+    {
+        m_equipment.stop();
     }
 
     /**

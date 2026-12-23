@@ -1,15 +1,13 @@
 package fr.byxis.player.items;
 
 import fr.byxis.fireland.Fireland;
+import fr.byxis.player.FirstJoin;
 import fr.byxis.player.items.backpack.BackPack;
-import fr.byxis.player.items.compass.Compass;
 import fr.byxis.player.items.infection.Mask;
 import fr.byxis.player.items.infection.SporeDamage;
 import fr.byxis.player.items.infection.virus.*;
 import fr.byxis.player.items.infection.virus.InfectionTickSystem;
-import fr.byxis.player.items.lamp.Lamp;
 import fr.byxis.player.items.notes.OpenNotes;
-import fr.byxis.player.items.parachute.Parachute;
 
 public class ItemEnabler
 {
@@ -25,9 +23,7 @@ public class ItemEnabler
         // Enable
         toxic();
         backPack();
-        lamp();
-        parachute();
-        boussole();
+        firstJoin();
         notes();
     }
 
@@ -55,19 +51,9 @@ public class ItemEnabler
         main.getServer().getPluginManager().registerEvents(new BackPack(), main);
     }
 
-    private void lamp()
+    private void firstJoin()
     {
-        main.getServer().getPluginManager().registerEvents(new Lamp(main), main);
-    }
-
-    private void parachute()
-    {
-        main.getServer().getPluginManager().registerEvents(new Parachute(main), main);
-    }
-
-    private void boussole()
-    {
-        main.getServer().getPluginManager().registerEvents(new Compass(main), main);
+        main.getServer().getPluginManager().registerEvents(new FirstJoin(main), main);
     }
 
     private void notes()

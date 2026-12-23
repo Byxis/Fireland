@@ -1,9 +1,9 @@
 # survival
 
 What keeps a player alive or kills them: infection, thirst, broken legs, discretion, combat and equipment. This module uses
-`core` and `common`.
+`core`, `common` and `items`.
 
-The parts move here one pull request at a time. The thirst is done. The rest is still in `src`, in the packages
+The parts move here one pull request at a time. The thirst, the lamp, the parachute and the compass are done. The rest is still in `src`, in the packages
 `player.items` and `player.discretion`.
 
 - Design: [RFC 0001, the survival module](docs/rfc/0001-survival-module.md)
@@ -37,6 +37,19 @@ Every value is in `thirst.yml`. The thirst is saved with the world, in `survival
 
 While a player cannot sprint, their hunger bar shows three drumsticks at most. Their real hunger does not change: this is how
 the game of the player is told to refuse the sprint, see [ADR 0002](docs/adr/0002-states-shown-as-vanilla-effects.md).
+
+## Equipment
+
+| Object | A right click | Limit |
+|---|---|---|
+| Lamp | Turns it on or off | Lasts 1000 seconds with a full battery, used only in one of the two hands |
+| Parachute | Opens it until the ground, the water or a ladder. It needs two empty blocks under the player | Breaks when it lands for the 20th time. Does not open in a nest |
+| Compass | Shows the position to the player and to the connected members of their faction | Once every 10 seconds |
+
+A click on a lamp or on night vision goggles with a battery in the inventory refills them. A full one keeps the battery. What
+remains of an object is hidden in the item and shown in its description, see `Durability`. Every value is in `equipment.yml`.
+
+The module does not know the nests and the factions: the plugin links them with `EquipmentLinks`.
 
 ## States of the body
 

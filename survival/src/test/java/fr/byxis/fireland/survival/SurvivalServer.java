@@ -57,7 +57,7 @@ public final class SurvivalServer implements AutoCloseable
     private final ServerMock m_server = MockBukkit.mock();
     private final Messages m_messages = TestMessages.create();
     private final RecordingEventPublisher m_events = new RecordingEventPublisher();
-    private final Sessions m_sessions = new Sessions(Logger.getLogger("test"));
+    private final Sessions m_sessions = new Sessions(m_events, Logger.getLogger("test"));
     private final SessionStore<InfectionStatus> m_infected = m_sessions.add(new MemoryRepository());
     private final InfectionSettings m_settings = InfectionSettings.from(shippedFile("infections.yml"));
     private final InfectionRules m_rules = new InfectionRules(m_settings, () -> SurvivalServer.this.m_dice);

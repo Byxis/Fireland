@@ -120,16 +120,6 @@ public class Purses
     }
 
     /**
-     * Save the balance of one player. The work is done off the main thread.
-     *
-     * @param _uuid the player
-     */
-    public void save(UUID _uuid)
-    {
-        Optional.ofNullable(m_unsaved.get(_uuid)).ifPresent(balance -> write(Map.of(_uuid, balance)));
-    }
-
-    /**
      * Count the balances that are not in the database yet.
      *
      * @return the number of players

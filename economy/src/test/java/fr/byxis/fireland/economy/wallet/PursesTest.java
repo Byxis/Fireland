@@ -108,8 +108,7 @@ class PursesTest
         assertEquals(Map.of(AWAY, money("5.00")), m_repository.load());
         assertEquals(1, m_purses.countUnsaved());
 
-        m_purses.save(m_player.getUniqueId());
-        m_purses.save(AWAY);
+        m_purses.saveAll();
         runBackground();
         assertEquals(Map.of(AWAY, money("6.00")), m_repository.load());
         assertEquals(0, m_purses.countUnsaved());

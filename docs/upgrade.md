@@ -44,7 +44,20 @@ The commands that give tokens are set on the site of the shop. `jeton add <amoun
 ## Save with the world
 
 In `config/paper-global.yml`, set `player-auto-save.rate` to `0`. Fireland saves the inventories with the world, at the same moment
-as the money. Keep `ticks-per.autosave` in `bukkit.yml`: it is the time between two saves.
+as the money. Keep `ticks-per.autosave` in `bukkit.yml`: it is the time between two saves, `6000` ticks for five minutes.
+
+In `config/paper-world-defaults.yml`, Paper must not write a chunk between two of these saves. Otherwise, after a crash, an item put
+in a chest could be in the chest and in the inventory:
+
+```yaml
+chunks:
+  auto-save-interval: 1728000
+  delay-chunk-unloads-by: 6m
+```
+
+The first value stops the save of each chunk on its own. Never set it to `0`, which stops every save. The second one keeps a chunk
+in memory a little longer than the time between two saves, which costs some memory. Check that no file
+`paper-world.yml` in the folder of a world changes them.
 
 ## Pocket money
 

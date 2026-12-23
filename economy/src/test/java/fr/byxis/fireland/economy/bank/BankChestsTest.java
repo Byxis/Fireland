@@ -12,7 +12,6 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
@@ -249,19 +248,6 @@ class BankChestsTest
         m_chests.saveAll();
         runBackground();
         assertEquals(2, countStored());
-    }
-
-    @Test
-    void savesTheChestsOfAPlayerWhoLeaves()
-    {
-        open(0).setItem(0, ItemStack.of(Material.DIAMOND));
-        m_player.closeInventory();
-        m_chests.save(UUID.randomUUID());
-        runBackground();
-        assertEquals(0, countStored());
-        m_chests.save(m_player.getUniqueId());
-        runBackground();
-        assertEquals(1, countStored());
     }
 
     @Test

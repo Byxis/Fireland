@@ -1,6 +1,6 @@
 # RFC 0001: the world module
 
-- Status: draft, accepted when its pull request is merged
+- Status: accepted
 - Date: 2026-12-23
 
 ## Goal

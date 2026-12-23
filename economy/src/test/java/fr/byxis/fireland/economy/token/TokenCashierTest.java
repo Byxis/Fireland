@@ -84,6 +84,21 @@ class TokenCashierTest
     }
 
     @Test
+    void tellsWhenNothingIsBought()
+    {
+        List<String> refused = new ArrayList<>();
+        m_cashier.charge(m_player, SKIN, invoice -> m_delivered.add(1), () -> refused.add("first"));
+        m_cashier.charge(m_player, SKIN, invoice -> m_delivered.add(2), () -> refused.add("double click"));
+        answer();
+        m_cashier.charge(m_player, Purchase.of(26, Reason.SKIN, ""), invoice -> m_delivered.add(3),
+                () -> refused.add("poor"));
+        answer();
+
+        assertEquals(List.of(1), m_delivered);
+        assertEquals(List.of("double click", "poor"), refused);
+    }
+
+    @Test
     void doesNotAnnounceTheSmallPaymentsOfAnOperation()
     {
         charge(SKIN.groupedAs("craft"));

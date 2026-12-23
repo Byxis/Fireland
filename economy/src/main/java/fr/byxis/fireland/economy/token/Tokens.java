@@ -21,7 +21,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The tokens of the players. The database decides, and answers a moment later on the main thread. What a connected player
- * wins in the game waits in memory and is saved with the world, like the quest that gave it.
+ * wins in the game waits in memory and is saved with the world, like the quest that gave it. A payment can also wait for the
+ * world, when what it buys does.
  * Call every method on the main thread.
  */
 public class Tokens
@@ -61,7 +62,8 @@ public class Tokens
     {
         TokenChange change = new TokenChange(_player, -_purchase.price(), _purchase.reason(), _purchase.detail(), null,
                 _purchase.operation());
-        change(change, () -> m_repository.pay(change), PaymentResult.Refused.NOT_ENOUGH, _answer);
+        InvoiceState state = _purchase.isPending() ? InvoiceState.PENDING : InvoiceState.CONFIRMED;
+        change(change, () -> m_repository.pay(change, state), PaymentResult.Refused.NOT_ENOUGH, _answer);
     }
 
     /**
@@ -116,8 +118,8 @@ public class Tokens
     }
 
     /**
-     * Take back the tokens that were spent before the save of the world, because a crash undid what gave them. Call it when
-     * the server starts, before the first player joins.
+     * Undo the gifts and the payments whose invoice was not saved with the world, because a crash undid what they were for.
+     * Call it when the server starts, before the first player joins.
      */
     public void cancelPending()
     {
@@ -154,7 +156,7 @@ public class Tokens
             return true;
         }, done ->
         {
-        }, () -> m_logger.severe("The invoices of the last gifts are not confirmed yet"));
+        }, () -> m_logger.severe("The last invoices are not confirmed yet"));
     }
 
     private void write(TokenChange _gift, Function<TokenChange, Optional<Invoice>> _writer)
@@ -175,7 +177,8 @@ public class Tokens
      */
     public void refund(UUID _player, int _amount, long _invoice)
     {
-        deliver(new TokenChange(_player, _amount, Reason.REFUND, "#" + _invoice, null, "refund:" + _invoice));
+        deliver(new TokenChange(_player, _amount, Reason.REFUND, "#" + _invoice, null,
+                TokenRepository.REFUND + _invoice));
     }
 
     /**
@@ -213,7 +216,7 @@ public class Tokens
     {
         TokenChange change = new TokenChange(_player, _amount, Reason.STAFF, "", _author, null);
         boolean free = _mayBeNegative || _amount >= 0;
-        change(change, () -> free ? m_repository.apply(change) : m_repository.pay(change),
+        change(change, () -> free ? m_repository.apply(change) : m_repository.pay(change, InvoiceState.CONFIRMED),
                 PaymentResult.Refused.NOT_ENOUGH, _answer);
     }
 

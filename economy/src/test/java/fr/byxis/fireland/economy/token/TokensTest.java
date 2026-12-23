@@ -256,6 +256,50 @@ class TokensTest
         assertEquals(2, m_repository.findBalance(ANNA));
     }
 
+    private long payPending()
+    {
+        m_repository.apply(new TokenChange(ANNA, 300, Reason.STAFF, "", null, null));
+        m_tokens.pay(ANNA, Purchase.of(250, Reason.BUNKER, "").savedWithWorld(), m_results::add);
+        runBackground();
+        assertEquals(50, m_repository.findBalance(ANNA));
+        return paidInvoice(m_results.getLast()).number();
+    }
+
+    @Test
+    void givesBackAfterACrashAPaymentThatWaitedForTheWorld()
+    {
+        payPending();
+        m_tokens.cancelPending();
+        assertEquals(300, m_repository.findBalance(ANNA));
+    }
+
+    @Test
+    void keepsAPaymentOnceTheWorldIsSaved()
+    {
+        payPending();
+        m_tokens.saveAll();
+        runBackground();
+        m_tokens.cancelPending();
+        assertEquals(50, m_repository.findBalance(ANNA));
+    }
+
+    @Test
+    void neverGivesBackTwiceAPaymentThatWasRefunded()
+    {
+        long invoice = payPending();
+        m_tokens.refund(ANNA, 250, invoice);
+        runBackground();
+        m_tokens.cancelPending();
+        assertEquals(300, m_repository.findBalance(ANNA));
+    }
+
+    @Test
+    void refusesASharedInvoiceThatWaitsForTheWorld()
+    {
+        Purchase shared = Purchase.of(1, Reason.WORKSHOP, "").groupedAs("craft");
+        assertThrows(IllegalArgumentException.class, shared::savedWithWorld);
+    }
+
     @Test
     void refusesAnAmountThatIsNotPositive()
     {

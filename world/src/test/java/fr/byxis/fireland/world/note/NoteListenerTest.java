@@ -75,7 +75,12 @@ class NoteListenerTest
 
     private void write()
     {
-        m_notes.write(m_place, NOTE, () -> { }, () -> { throw new IllegalStateException("Not saved"); });
+        m_notes.write(m_place, NOTE, () ->
+        {
+        }, () ->
+        {
+            throw new IllegalStateException("Not saved");
+        });
     }
 
     private void place()

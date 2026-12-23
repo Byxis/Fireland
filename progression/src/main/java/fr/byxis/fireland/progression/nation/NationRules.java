@@ -44,7 +44,7 @@ public final class NationRules
         {
             FileSection price = prices.section(String.valueOf(rank));
             price.allowOnly(TOKENS, MONEY);
-            m_changePrices.add(new ChangePrice(price.number(TOKENS, 0), price.number(MONEY, 0)));
+            m_changePrices.add(new ChangePrice(price.number(TOKENS, 1), price.number(MONEY, 0)));
         }
     }
 

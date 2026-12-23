@@ -1,6 +1,6 @@
 # ADR 0008: save the players with the world
 
-- Status: accepted
+- Status: accepted, completed by [ADR 0009](0009-announce-the-save-with-an-event.md)
 - Date: 2026-12-14
 
 ## Context
@@ -12,7 +12,8 @@ give an item back with its price, or take both away.
 
 `WorldSaveListener` follows the save of the first world. At that tick, Paper writes the inventories and `Sessions` takes a copy
 of all the data that changed. The copy is written off the main thread. A player who leaves is saved the same way, because Paper
-also writes their inventory at that moment. Data that is not loaded for each player implements `SavedWithWorld`.
+also writes their inventory at that moment. Data that is not loaded for each player follows
+[ADR 0009](0009-announce-the-save-with-an-event.md).
 
 ## Other options
 

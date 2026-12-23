@@ -125,7 +125,10 @@ This is true wherever the player dies, also in an essaim. Each safe zone has an 
 written in the code today disappear.
 
 The first join sends the player to the world of the tutorial with a compass, as today. The tutorial is only a place where the player is
-teleported. A real tutorial will be designed later, in its own RFC. See the open questions for where the player goes next.
+teleported. A real tutorial will be designed later, in its own RFC.
+
+After the tutorial, the player arrives in a safe zone drawn at random, except those of a nation. Today it is always the same one, and the
+teleport is not made by the code of Fireland. What makes it has to be found on the server and replaced, with a line in `docs/upgrade.md`.
 
 ### Pass doors
 
@@ -328,7 +331,8 @@ The order of the pull requests, once the RFC is accepted. `faction`, `nest`, `su
 
 - **`hub`:** a new module for the main menu, the scoreboard, the chat, the restart, the first connection and the commands of the staff. It
   may use all the others, and only `Fireland` stays in `src`. This replaces the earlier choice of one package for each in `src`.
-- **Tutorial:** it stays as it is for now. A real one comes later, in its own RFC.
+- **Tutorial:** it stays as it is for now. A real one comes later, in its own RFC. The player then arrives in a safe zone drawn at random,
+  except those of a nation, and no longer always in the same one.
 - **Villagers:** the ones recognized by their name, such as "Banquier" or "Héliport", and the merchant that makes every villager invisible
   are deleted. The server already uses the NPCs of CommandNPC for the shops, the bank and the heliport.
 - **`/stack`, `/rename` and `/speedfly`:** they stay, in `hub`. WorldGuard has a `/stack` too, so the test server must show that the
@@ -337,7 +341,5 @@ The order of the pull requests, once the RFC is accepted. `faction`, `nest`, `su
 
 ## Open questions
 
-1. **Where does a new player arrive after the tutorial?** The player is teleported out of it, but not by the code of Fireland. What does it
-   has to be found on the server. Proposed: they arrive in a safe zone drawn at random, except those of a nation.
-2. **The new map.** The positions of the bases, the safe zones and the heliport, and the nation of each safe zone, will be needed before the
-   opening. They are only values in the files, so the code does not wait for them.
+**The new map.** The positions of the bases, the safe zones and the heliport, and the nation of each safe zone, will be needed before the
+opening. They are only values in the files, so the code does not wait for them.

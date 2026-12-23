@@ -2,9 +2,9 @@ package fr.byxis.fireland.economy.token;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.economy.Reason;
-import fr.byxis.fireland.economy.task.Background;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.util.ArrayDeque;

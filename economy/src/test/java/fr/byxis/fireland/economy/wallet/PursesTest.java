@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.economy.Reason;
-import fr.byxis.fireland.economy.task.Background;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;

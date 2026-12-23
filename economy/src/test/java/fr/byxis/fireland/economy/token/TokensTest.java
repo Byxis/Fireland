@@ -4,10 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.core.event.RecordingEventPublisher;
 import fr.byxis.fireland.economy.EconomyDatabase;
 import fr.byxis.fireland.economy.Reason;
-import fr.byxis.fireland.economy.task.Background;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.util.ArrayDeque;

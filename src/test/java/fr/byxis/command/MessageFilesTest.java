@@ -10,6 +10,12 @@ import fr.byxis.fireland.core.message.Language;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.economy.EconomyMessage;
 import fr.byxis.fireland.economy.Reason;
+import fr.byxis.fireland.faction.FactionMessage;
+import fr.byxis.fireland.faction.Perk;
+import fr.byxis.fireland.faction.PerkText;
+import fr.byxis.fireland.faction.Refusal;
+import fr.byxis.fireland.faction.Role;
+import fr.byxis.fireland.faction.RoleName;
 import fr.byxis.fireland.items.ItemsMessage;
 import fr.byxis.fireland.progression.ProgressionMessage;
 import fr.byxis.fireland.progression.level.LevelRewards;
@@ -23,6 +29,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -51,6 +58,18 @@ class MessageFilesTest
         return Stream.concat(ranks, Stream.of(new RankName(Nation.NEUTRAL, 0))).toArray(MessageKey[]::new);
     }
 
+    private static MessageKey[] roleNames()
+    {
+        return Arrays.stream(Role.values()).map(RoleName::new).toArray(MessageKey[]::new);
+    }
+
+    private static MessageKey[] perkTexts()
+    {
+        return Arrays.stream(Perk.values())
+                .flatMap(perk -> Arrays.stream(PerkText.Part.values()).map(part -> new PerkText(perk, part)))
+                .toArray(MessageKey[]::new);
+    }
+
     @Test
     void everyKeyHasAText() throws IOException
     {
@@ -59,7 +78,8 @@ class MessageFilesTest
         Stream.<MessageKey[]>of(CoreMessage.values(), PluginMessage.values(), AnalyticsMessage.values(),
                         CommonMessage.values(), EconomyMessage.values(), Reason.values(), ShopMessage.values(),
                         WorkshopMessage.values(), ItemsMessage.values(),
-                        ProgressionMessage.values(), LevelRewards.Result.values(), rankNames(), SurvivalMessage.values())
+                        ProgressionMessage.values(), LevelRewards.Result.values(), rankNames(), SurvivalMessage.values(),
+                        FactionMessage.values(), Refusal.values(), roleNames(), perkTexts())
                 .flatMap(Stream::of)
                 .forEach(key -> assertTrue(texts.isString(key.path()), key.path()));
     }

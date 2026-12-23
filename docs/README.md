@@ -24,6 +24,8 @@ libraries are checked. The [upgrade](upgrade.md) page lists what to do on the se
 - [analytics](../analytics/README.md)
 - [common](../common/README.md)
 - [economy](../economy/README.md)
+- [faction](../faction/README.md)
 - [items](../items/README.md)
 - [nest](../nest/README.md)
+- [progression](../progression/README.md)
 - [survival](../survival/README.md)

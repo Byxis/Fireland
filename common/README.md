@@ -11,6 +11,8 @@ once two modules need it, not before.
 | `CommandSupport` | The name of a player in a command, the permissions, and the commands that the console cannot use |
 | `Placeholders` | A number in a text |
 | `Travels` | The teleports that ask a player to wait without moving, one at a time |
+| `FileSection` | A configuration file whose values are checked, and whose mistakes stop the start |
+| `DatabaseWorker` | The thread that uses the database for a module, and brings the answers back to the main thread |
 | `CommonMessage` | The texts of these helpers |
 
 ## Teleport a player after a wait

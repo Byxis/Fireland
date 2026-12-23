@@ -1,10 +1,10 @@
 # survival
 
 What keeps a player alive or kills them: infection, thirst, broken legs, discretion, combat and equipment. This module uses
-`core` and `common`.
+`core`, `common` and `items`.
 
-The parts move here one pull request at a time. The thirst is done. The rest is still in `src`, in the packages
-`player.items` and `player.discretion`.
+The parts move here one pull request at a time. The thirst and the backpacks are done. The rest is still in `src`, in
+the packages `player.items` and `player.discretion`.
 
 - Design: [RFC 0001, the survival module](docs/rfc/0001-survival-module.md)
 - Diagrams: [architecture](docs/architecture.md)
@@ -37,6 +37,25 @@ Every value is in `thirst.yml`. The thirst is saved with the world, in `survival
 
 While a player cannot sprint, their hunger bar shows three drumsticks at most. Their real hunger does not change: this is how
 the game of the player is told to refuse the sprint, see [ADR 0002](docs/adr/0002-states-shown-as-vanilla-effects.md).
+
+## Backpacks
+
+A right click with the main hand opens a backpack. How many places each one has is in `backpacks.yml`.
+
+- **The content follows the number of the backpack**, which is hidden in its item, whoever carries it. It is saved with the world,
+  in `survival_backpacks`.
+- A player opens a backpack only when they carry a single one, and a backpack never goes in another one.
+- A filled backpack goes in no chest, except the ones of a bunker. It can always be taken out.
+- A copy, for example made in creative mode, becomes a new and empty backpack when it opens.
+- Fewer places in `backpacks.yml` never delete what is already inside.
+
+An open backpack counts as filled until it closes. Its description then shows how many places are used.
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/backpack <player> [position]` | `fireland.backpack.see` | Shows a backpack of a connected player, live, without taking anything |
+
+The module does not know the bunkers: the plugin tells it which chests accept a filled backpack.
 
 ## States of the body
 

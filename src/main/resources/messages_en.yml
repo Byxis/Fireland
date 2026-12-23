@@ -297,3 +297,11 @@ thirst:
   purified: "Your survival skills let you purify this bottle of water."
   purification-ready: "You can purify a bottle of water again."
   changed: "The thirst of <player> is now <amount>."
+
+backpack:
+  too-many: "You can only carry one backpack at a time!"
+  inside-another: "A backpack does not fit in another one."
+  filled: "Empty this backpack before storing it here."
+  unavailable: "This backpack is not available, try again later."
+  count: "Backpacks carried by <player>: <count>."
+  never-opened: "This backpack was never opened."

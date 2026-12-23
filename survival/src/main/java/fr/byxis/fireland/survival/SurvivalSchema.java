@@ -9,7 +9,7 @@ import java.util.List;
 public final class SurvivalSchema
 {
     private static final String MODULE = "survival";
-    private static final List<String> SCRIPTS = List.of("001_create_thirst.sql");
+    private static final List<String> SCRIPTS = List.of("001_create_thirst.sql", "004_create_backpacks.sql");
 
     private SurvivalSchema()
     {

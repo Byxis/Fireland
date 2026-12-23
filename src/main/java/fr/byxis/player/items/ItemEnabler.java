@@ -1,7 +1,6 @@
 package fr.byxis.player.items;
 
 import fr.byxis.fireland.Fireland;
-import fr.byxis.player.items.backpack.BackPack;
 import fr.byxis.player.items.compass.Compass;
 import fr.byxis.player.items.infection.Mask;
 import fr.byxis.player.items.infection.SporeDamage;
@@ -24,7 +23,6 @@ public class ItemEnabler
 
         // Enable
         toxic();
-        backPack();
         lamp();
         parachute();
         boussole();
@@ -47,12 +45,6 @@ public class ItemEnabler
         // Mask
         main.getServer().getPluginManager().registerEvents(new Mask(), main);
         sporeDamage = new SporeDamage(main, infectionManager);
-    }
-
-    private void backPack()
-    {
-        main.getCommand("backpack").setExecutor(new BackPack());
-        main.getServer().getPluginManager().registerEvents(new BackPack(), main);
     }
 
     private void lamp()

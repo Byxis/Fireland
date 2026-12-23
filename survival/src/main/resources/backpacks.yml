@@ -1,0 +1,8 @@
+# How many places each backpack of items.yml has, from 1 to 54. A smaller number never deletes what is already inside.
+places:
+  pouch: 5
+  satchel: 7
+  light_backpack: 9
+  sports_bag: 18
+  hiking_backpack: 27
+  military_backpack: 36

@@ -8,6 +8,9 @@ import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.core.player.PlayerDirectory;
 import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.core.session.Sessions;
+import fr.byxis.fireland.items.ItemCatalog;
+import fr.byxis.fireland.survival.backpack.BackpackPart;
+import fr.byxis.fireland.survival.backpack.BackpackSettings;
 import fr.byxis.fireland.survival.effect.BodyEffectListener;
 import fr.byxis.fireland.survival.thirst.Contamination;
 import fr.byxis.fireland.survival.thirst.SprintBlock;
@@ -21,16 +24,20 @@ import fr.byxis.fireland.survival.thirst.ThirstTask;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.InventoryView;
 import org.bukkit.plugin.Plugin;
 
 /**
  * What acts on the body of a player. This is the only class that the plugin has to know: it creates the others. For now
- * it holds the thirst. The other parts of the RFC follow, one at a time.
+ * it holds the thirst and the backpacks. The other parts of the RFC follow, one at a time.
  */
 public class SurvivalModule
 {
     private static final String THIRST_FILE = "thirst.yml";
+    private static final String BACKPACK_FILE = "backpacks.yml";
 
     private final Plugin m_plugin;
     private final Messages m_messages;
@@ -38,6 +45,7 @@ public class SurvivalModule
     private final SessionStore<Thirst> m_thirst;
     private final ThirstRules m_thirstRules;
     private final CommandSupport m_support;
+    private final BackpackPart m_backpacks;
 
     /**
      * Create the module. Call it before the first player joins.
@@ -47,17 +55,25 @@ public class SurvivalModule
      * @param _messages the texts
      * @param _players  every known player
      * @param _sessions the data of the connected players
+     * @param _items    recognizes the items
+     * @param _acceptsBackpacks tells if a player looks at a chest where a filled backpack can go
      */
     public SurvivalModule(Plugin _plugin, Database _database, Messages _messages, PlayerDirectory _players,
-                          Sessions _sessions)
+                          Sessions _sessions, ItemCatalog _items, Predicate<InventoryView> _acceptsBackpacks)
     {
         this.m_plugin = _plugin;
         this.m_messages = _messages;
         this.m_thirst = _sessions.add(new ThirstRepository(_database));
-        ThirstSettings settings = ThirstSettings.from(
-                ConfigurationFile.load(_plugin.getDataPath(), THIRST_FILE, SurvivalModule.class.getClassLoader()));
+        ThirstSettings settings = ThirstSettings.from(load(THIRST_FILE));
         this.m_thirstRules = new ThirstRules(settings, RandomGenerator.getDefault()::nextDouble);
         this.m_support = new CommandSupport(_messages, _players);
+        this.m_backpacks = new BackpackPart(_plugin, _database, m_support, _items,
+                BackpackSettings.from(load(BACKPACK_FILE)), _acceptsBackpacks);
+    }
+
+    private YamlConfiguration load(String _file)
+    {
+        return ConfigurationFile.load(m_plugin.getDataPath(), _file, SurvivalModule.class.getClassLoader());
     }
 
     /**
@@ -76,6 +92,16 @@ public class SurvivalModule
         SprintBlock sprintBlock = new SprintBlock(this::isThirsty);
         m_plugin.getServer().getScheduler().runTaskTimer(m_plugin,
                 () -> sprintBlock.run(m_plugin.getServer().getOnlinePlayers()), 1, 1);
+        m_backpacks.start();
+    }
+
+    /**
+     * Close and save the backpacks. Call it when the server stops, before the inventories are saved and before the database
+     * closes.
+     */
+    public void stop()
+    {
+        m_backpacks.stop();
     }
 
     /**
@@ -96,6 +122,6 @@ public class SurvivalModule
      */
     public List<CommandProvider> commands()
     {
-        return List.of(new ThirstCommand(m_support, m_thirst));
+        return List.of(new ThirstCommand(m_support, m_thirst), m_backpacks.command());
     }
 }

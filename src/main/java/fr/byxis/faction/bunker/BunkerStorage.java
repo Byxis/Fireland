@@ -12,16 +12,20 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.regex.Pattern;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 
 public class BunkerStorage
 {
+    private static final Pattern CHEST_TITLE = Pattern.compile("(?:§.)*Stockage \\d+ du bunker");
 
     private final HashMap<Integer, ItemStack> m_items;
 
@@ -359,6 +363,17 @@ public class BunkerStorage
             inv.setItem(j + 27, InventoryUtilities.setItemMeta(Material.WHITE_STAINED_GLASS_PANE, " ", (short) 1));
         }
         inv.setItem(8 + 27, InventoryUtilities.setItemMeta(Material.RED_STAINED_GLASS_PANE, "§cQuitter", (short) 1));
+    }
+
+    /**
+     * Tell if a player looks at a chest of a bunker. A chest of the world that a player gave the same name is not one.
+     *
+     * @param _view what the player looks at
+     * @return whether it is one of the chests, not the menu that lists them
+     */
+    public static boolean isOpenIn(InventoryView _view)
+    {
+        return _view.getTopInventory().getHolder() == null && CHEST_TITLE.matcher(PlainTextComponentSerializer.plainText().serialize(_view.title())).matches();
     }
 
     public void openStorage(Player _p, int _storage)

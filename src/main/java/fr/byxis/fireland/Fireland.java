@@ -12,6 +12,7 @@ import fr.byxis.command.*;
 import fr.byxis.db.DatabaseManager;
 import fr.byxis.event.*;
 import fr.byxis.faction.bunker.BunkerManager;
+import fr.byxis.faction.bunker.BunkerStorage;
 import fr.byxis.faction.essaim.EssaimManager;
 import fr.byxis.faction.essaim.commands.EssaimCommandCompleter;
 import fr.byxis.faction.essaim.commands.EssaimCommandManager;
@@ -204,7 +205,7 @@ public class Fireland extends JavaPlugin
                 PermissionUtilities::addPermission,
                 player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().isInfected(player));
         progression.start();
-        survival = new SurvivalModule(this, database, messages, players, sessions);
+        survival = new SurvivalModule(this, database, messages, players, sessions, items.catalog(), BunkerStorage::isOpenIn);
         survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1));
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
@@ -466,6 +467,7 @@ public class Fireland extends JavaPlugin
             return;
         }
         economy.stop();
+        survival.stop();
         for (Player p : Bukkit.getOnlinePlayers())
         {
             p.closeInventory();

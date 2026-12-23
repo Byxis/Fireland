@@ -6,14 +6,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import fr.byxis.fireland.core.config.ConfigurationFile;
 import fr.byxis.fireland.items.CustomItem;
 import fr.byxis.fireland.items.ItemCategory;
 import fr.byxis.fireland.items.ItemFile;
+import fr.byxis.fireland.survival.backpack.BackpackSettings;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import net.kyori.adventure.text.TranslatableComponent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -69,6 +72,16 @@ class ShippedItemsTest
                 .toList();
 
         assertEquals(List.of(), orphans);
+    }
+
+    @Test
+    void everyBackpackHasPlaces()
+    {
+        BackpackSettings backpacks = BackpackSettings.from(
+                ConfigurationFile.load(m_folder, "backpacks.yml", getClass().getClassLoader()));
+
+        assertEquals(backpacks.places().keySet(), m_items.categories().entrySet().stream()
+                .filter(item -> item.getValue() == ItemCategory.BACKPACK).map(Map.Entry::getKey).collect(Collectors.toSet()));
     }
 
     @Test

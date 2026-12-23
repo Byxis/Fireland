@@ -11,6 +11,8 @@ public enum SurvivalPermission implements PermissionNode
 {
     /** Change the thirst of a player. */
     THIRST_SET("fireland.thirst.set", PermissionDefault.OP, "Change the thirst of a player with /thirst"),
+    /** Look into the backpacks of a player. */
+    BACKPACK_SEE("fireland.backpack.see", PermissionDefault.OP, "Look into the backpacks of a player with /backpack"),
     /** Purify a bottle of water every 45 minutes. */
     PURIFY_1("fireland.thirst.1", PermissionDefault.FALSE, "Purify a bottle of water every 45 minutes"),
     /** Purify a bottle of water every 30 minutes. */

@@ -21,6 +21,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin.level` | `fireland.level.manage` |
 | `fireland.admin`, for `/rank` | `fireland.rank.manage` |
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
+| `fireland.command.backpack` | `fireland.backpack.see` |
 | `fireland.command.facture`, `fireland.command.booster` | Remove them |
 
 `fireland.bank.bonus.1`, `.2` and `.3` keep their names, and so do `fireland.thirst.1`, `.2` and `.3`. The moderators also have `fireland.command.jeton.admin`.
@@ -78,6 +79,12 @@ booster that is still active is not copied.
    server, write them again there. `§` codes become tags such as `<red>`, and `{player}` becomes `<player>`.
 3. **Places of the quests:** the "Radio tower" and "Wandering" quests of `quests.yml` use the places of the old map. Change them
    before the opening.
+
+## Backpacks
+
+The content of the backpacks made before version 6 is not copied: they are empty when they open. `/backpack` no longer gives a
+backpack, it shows the ones of a player. Use the command of WeaponMechanics to give one. The places are in `backpacks.yml`,
+created at the first start.
 
 ## Items
 

@@ -1,10 +1,10 @@
 package fr.byxis.player.intendant.menu;
 
-import fr.byxis.faction.faction.FactionFunctions;
-import fr.byxis.faction.faction.FactionInformation;
-import fr.byxis.faction.faction.FactionPlayerInformation;
+import fr.byxis.faction.FactionLink;
 import fr.byxis.faction.zone.zoneclass.FactionZoneInformation;
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.faction.Faction;
+import fr.byxis.fireland.faction.Perk;
 import fr.byxis.fireland.utilities.BasicUtilities;
 import fr.byxis.fireland.utilities.BlockUtilities;
 import fr.byxis.fireland.utilities.InGameUtilities;
@@ -35,18 +35,20 @@ public class MenuZone
         {
             inv.setItem(i + 45, InventoryUtilities.setItemMeta(Material.WHITE_STAINED_GLASS_PANE, " ", (short) 1));
         }
-        FactionFunctions ff = new FactionFunctions(main, p);
-        FactionPlayerInformation pInfos = ff.getInformationOfPlayerInAFaction(p.getUniqueId(), p.getName());
-        List<FactionZoneInformation> list = main.getZoneManager().getFactionData(pInfos.getFactionName());
+        Faction faction = FactionLink.factionOf(p).orElse(null);
+        if (faction == null)
+        {
+            return;
+        }
+        List<FactionZoneInformation> list = main.getZoneManager().getFactionData(faction.name());
         int i = 10;
         for (FactionZoneInformation factionZoneInformation : list)
         {
             List<String> lore = new ArrayList<>();
-            String color = ff.getFactionInfo(factionZoneInformation.getFactionName()).getColorcode();
+            String color = FactionLink.colorOf(faction.name());
             if (factionZoneInformation.getClaimedAt() != null)
             {
-                FactionInformation finfos = ff.getFactionInfo(pInfos.getFactionName());
-                if (finfos.hasZoneTpPerk())
+                if (faction.owns(Perk.ZONE_TELEPORT))
                 {
                     lore.add("§6Cliquez ici pour vous téléporter !");
                 }

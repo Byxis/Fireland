@@ -1,7 +1,7 @@
 package fr.byxis.fireland.economy.booster;
 
+import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.core.event.EventPublisher;
-import fr.byxis.fireland.economy.task.Background;
 import fr.byxis.fireland.economy.token.Tokens;
 import java.time.Instant;
 import java.time.InstantSource;

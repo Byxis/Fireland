@@ -2,9 +2,9 @@ package fr.byxis.fireland.economy.unlock;
 
 import static fr.byxis.fireland.common.message.Placeholders.number;
 
+import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.economy.EconomyMessage;
-import fr.byxis.fireland.economy.task.Background;
 import fr.byxis.fireland.economy.token.Purchase;
 import fr.byxis.fireland.economy.token.TokenCashier;
 import java.util.HashSet;

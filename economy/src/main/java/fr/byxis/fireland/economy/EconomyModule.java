@@ -1,6 +1,7 @@
 package fr.byxis.fireland.economy;
 
 import fr.byxis.fireland.common.command.CommandSupport;
+import fr.byxis.fireland.common.task.DatabaseWorker;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.event.EventPublisher;
 import fr.byxis.fireland.core.message.Messages;
@@ -34,7 +35,6 @@ import fr.byxis.fireland.economy.command.EcoCommand;
 import fr.byxis.fireland.economy.command.InvoicesCommand;
 import fr.byxis.fireland.economy.command.PayCommand;
 import fr.byxis.fireland.economy.command.TokensCommand;
-import fr.byxis.fireland.economy.task.DatabaseWorker;
 import fr.byxis.fireland.economy.token.InvoiceMenu;
 import fr.byxis.fireland.economy.token.LegacyTokens;
 import fr.byxis.fireland.economy.token.TokenCashier;
@@ -118,7 +118,7 @@ public class EconomyModule
         this.m_messages = _messages;
         this.m_players = _players;
         this.m_logger = _plugin.getLogger();
-        this.m_worker = new DatabaseWorker(m_logger);
+        this.m_worker = new DatabaseWorker("economy", m_logger);
         Clock clock = Clock.systemUTC();
         EventPublisher events = _plugin.getServer().getPluginManager()::callEvent;
 

@@ -45,7 +45,6 @@ import fr.byxis.fireland.nest.wave.WaveListener;
 import fr.byxis.fireland.nest.wave.WaveSpawner;
 import java.nio.file.Path;
 import java.time.Clock;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Objects;
 import java.util.logging.Level;
@@ -59,14 +58,13 @@ import org.bukkit.plugin.Plugin;
  */
 public class NestModule
 {
-    private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
     private static final long TICKS_PER_SECOND = 20;
     private static final String MYTHIC_MOBS = "MythicMobs";
     private static final String PHAT_LOOTS = "PhatLoots";
     private static final String LEGACY_FILE = "essaim.yml";
 
     private final Plugin m_plugin;
-    private final Clock m_clock = Clock.system(PARIS);
+    private final Clock m_clock = Clock.systemUTC();
     private final NestSettings m_settings;
     private final NestWorld m_world;
     private final WaveSpawner m_waves;

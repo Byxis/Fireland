@@ -1,18 +1,28 @@
 package fr.byxis.fireland.world;
 
 import fr.byxis.fireland.common.protection.Protections;
+import fr.byxis.fireland.common.travel.Travels;
 import fr.byxis.fireland.world.respawn.Side;
+import java.util.OptionalInt;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import org.bukkit.entity.Player;
 
 /**
  * What this module needs from the ones that it does not know.
  *
- * @param protections the protected players of the whole plugin
- * @param side        gives the nation of a player
- * @param welcomeGift gives a new player what they need at the start
+ * @param protections  the protected players of the whole plugin
+ * @param travels      the players of the whole plugin who wait for a teleport
+ * @param side         gives the nation of a player
+ * @param welcomeGift  gives a new player what they need at the start
+ * @param missingLevel gives the level of a shop, by its name, or nothing if the player has reached it
+ * @param isInCombat   tells if a player is fighting another one
+ * @param isInfected   tells if a player is infected
  */
-public record WorldLinks(Protections protections, Function<Player, Side> side, Consumer<Player> welcomeGift)
+public record WorldLinks(Protections protections, Travels travels, Function<Player, Side> side,
+                         Consumer<Player> welcomeGift, BiFunction<Player, String, OptionalInt> missingLevel,
+                         Predicate<Player> isInCombat, Predicate<Player> isInfected)
 {
 }

@@ -3,6 +3,7 @@ package fr.byxis.fireland.faction.bunker;
 import static fr.byxis.fireland.common.message.Placeholders.number;
 
 import java.time.Duration;
+import java.util.UUID;
 import java.util.function.BiConsumer;
 
 /**
@@ -46,13 +47,30 @@ public class BunkerWorks
         m_scheduler.accept(WARNING, () -> finish(_faction));
     }
 
+    /**
+     * Do something for a player when the bunker is ready. If nobody visited it yet, this builds it.
+     *
+     * @param _faction the number of the faction
+     * @param _player  the player
+     * @param _action  what to do, even if the bunker could not be built
+     */
+    void whenReady(int _faction, UUID _player, Runnable _action)
+    {
+        m_sites.whenOpen(_faction, _player, _action);
+        if (!m_sites.isClosed(_faction))
+        {
+            build(_faction);
+        }
+    }
+
     private void finish(int _faction)
     {
-        m_bunkers.find(_faction).ifPresent(bunker ->
-        {
-            m_visits.expelAll(_faction);
-            m_sites.rebuild(bunker);
-            m_sites.reopen(_faction);
-        });
+        m_visits.expelAll(_faction);
+        build(_faction);
+    }
+
+    private void build(int _faction)
+    {
+        m_bunkers.find(_faction).ifPresent(m_sites::build);
     }
 }

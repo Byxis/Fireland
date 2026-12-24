@@ -15,7 +15,7 @@ let server
 before(async () => { server = await TestServer.start() })
 after(async () => { await server.close() })
 
-test('a moderator takes one item, then the stack, and gives it back', async () => {
+test('a moderator takes one item, then the stack, and gives it back, without a word in the chat', async () => {
   const { player, spectator } = await joinBoth(server, 'Taker', 'Owner')
   await server.runAndWait('give Owner diamond 5', /Gave 5/)
   await spectator.enter()
@@ -26,6 +26,7 @@ test('a moderator takes one item, then the stack, and gives it back', async () =
   await spectator.player.click(FIRST_HOTBAR_SLOT)
   await waitUntil(() => player.count('diamond') === 0, 'every diamond taken')
   await waitUntil(() => diamondsOf(spectator.player) === 5, 'the diamonds of the moderator')
+  await assert.rejects(player.waitForMessage(/Taker/, 1000))
 
   await spectator.player.openMenu(() => spectator.player.click(GIVE_SLOT))
   await spectator.player.click(FIRST_HOTBAR_SLOT)

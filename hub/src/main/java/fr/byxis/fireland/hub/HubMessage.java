@@ -7,6 +7,72 @@ import fr.byxis.fireland.core.message.MessageKey;
  */
 public enum HubMessage implements MessageKey
 {
+    /** The link of the Discord server. */
+    DISCORD_INVITATION("discord.invitation"),
+    /** The title of the main menu. */
+    MENU_TITLE("main-menu.title"),
+    /** The button of the daily quests. */
+    MENU_QUESTS("main-menu.quests"),
+    /** The button of the boosters. */
+    MENU_BOOSTERS("main-menu.boosters"),
+    /** The button of the auctions. */
+    MENU_AUCTIONS("main-menu.auctions"),
+    /** The button of the nests. */
+    MENU_NESTS("main-menu.nests"),
+    /** The button of the bounties. */
+    MENU_BOUNTIES("main-menu.bounties"),
+    /** The button of the faction. */
+    MENU_FACTION("main-menu.faction"),
+    /** The button of the levels. */
+    MENU_LEVEL("main-menu.level"),
+    /** The title of the sidebar. */
+    SIDEBAR_TITLE("sidebar.title"),
+    /** The line of the money and the tokens. */
+    SIDEBAR_MONEY("sidebar.money"),
+    /** The line of the bank. */
+    SIDEBAR_BANK("sidebar.bank"),
+    /** The line of the health. */
+    SIDEBAR_STATE("sidebar.state"),
+    /** The player is infected. */
+    SIDEBAR_INFECTED("sidebar.infected"),
+    /** The player is thirsty. */
+    SIDEBAR_THIRSTY("sidebar.thirsty"),
+    /** The player is hungry. */
+    SIDEBAR_HUNGRY("sidebar.hungry"),
+    /** The player suffers from nothing. */
+    SIDEBAR_HEALTHY("sidebar.healthy"),
+    /** The line of the stealth. */
+    SIDEBAR_STEALTH("sidebar.stealth"),
+    /** The player has a bounty. */
+    SIDEBAR_WANTED("sidebar.wanted"),
+    /** The line of the rank and the level. */
+    SIDEBAR_LEVEL("sidebar.level"),
+    /** The sidebar is shown again. */
+    SIDEBAR_SHOWN("sidebar.shown"),
+    /** The sidebar is hidden. */
+    SIDEBAR_HIDDEN("sidebar.hidden"),
+    /** The title of the choice of the language. */
+    WELCOME_LANGUAGE_TITLE("welcome.language.title"),
+    /** The choice of the language. */
+    WELCOME_LANGUAGE("welcome.language.text"),
+    /** The title of the rules. */
+    WELCOME_RULES_TITLE("welcome.rules.title"),
+    /** The title of the question about the age. */
+    WELCOME_AGE_TITLE("welcome.age.title"),
+    /** The question about the age. */
+    WELCOME_AGE("welcome.age.text"),
+    /** What happens to a player who is too young. */
+    WELCOME_AGE_WARNING("welcome.age.warning"),
+    /** The staff unblocked a player. */
+    AGE_UNBLOCKED("age.unblocked"),
+    /** The player to unblock is not blocked. */
+    AGE_NOT_BLOCKED("age.not-blocked"),
+    /** The database cannot be used. */
+    AGE_UNAVAILABLE("age.unavailable"),
+    /** The player chose a language. */
+    LANGUAGE_CHANGED("language.changed"),
+    /** The game of the player decides the language again. */
+    LANGUAGE_AUTOMATIC("language.automatic"),
     /** The server restarts in some time. */
     RESTART_ANNOUNCED("restart.announced"),
     /** The title of the bar that shows the time left. */
@@ -34,7 +100,25 @@ public enum HubMessage implements MessageKey
     /** The items are grouped. */
     STACK_DONE("staff.stack.done"),
     /** There is nothing to group. */
-    STACK_NOTHING("staff.stack.nothing");
+    STACK_NOTHING("staff.stack.nothing"),
+    /** The moderator is in the staff mode. */
+    STAFF_MODE_ENTERED("staff.mode.entered"),
+    /** The moderator is back in the game. */
+    STAFF_MODE_LEFT("staff.mode.left"),
+    /** The moderator is already in the staff mode. */
+    STAFF_MODE_ALREADY("staff.mode.already"),
+    /** The moderator is not in the staff mode. */
+    STAFF_MODE_OUTSIDE("staff.mode.outside"),
+    /** The moderator is dead. */
+    STAFF_MODE_DEAD("staff.mode.dead"),
+    /** Another plugin keeps the game mode of the moderator. */
+    STAFF_MODE_REFUSED("staff.mode.refused"),
+    /** The place to come back to does not exist any more. */
+    STAFF_MODE_PLACE_LOST("staff.mode.place-lost"),
+    /** The game refuses every way back. */
+    STAFF_MODE_STUCK("staff.mode.stuck"),
+    /** The game mode cannot change during the staff mode. */
+    STAFF_MODE_GAME_MODE("staff.mode.game-mode");
 
     private final String m_path;
 

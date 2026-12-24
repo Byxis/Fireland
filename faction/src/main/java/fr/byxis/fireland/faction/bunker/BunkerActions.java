@@ -216,7 +216,7 @@ public class BunkerActions
         if (answer(_player, m_skins.choose(_player, _skin), m_rules.factionLevel()))
         {
             m_visits.ownBunkerOf(_player).ifPresent(faction -> m_texts.tellMembers(faction, BunkerMessage.SKIN_CHANGED,
-                    reader -> Placeholder.unparsed("skin", _skin.nameFor(reader))));
+                    reader -> Placeholder.unparsed("skin", _skin.nameIn(m_messages.languageOf(reader)))));
         }
     }
 

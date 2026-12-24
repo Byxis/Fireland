@@ -2,27 +2,22 @@ package fr.byxis.fireland;
 
 //import com.sk89q.worldguard.bukkit.WorldGuardPlugin;
 
-import static fr.byxis.fireland.Save.saveAll;
 import static fr.byxis.player.packet.PacketFunctions.sendWorldBorderWarningDistancePacket;
 
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
-import fr.byxis.command.*;
 import fr.byxis.db.DatabaseManager;
 import fr.byxis.event.*;
-import fr.byxis.faction.essaim.EssaimManager;
-import fr.byxis.faction.essaim.commands.EssaimCommandCompleter;
-import fr.byxis.faction.essaim.commands.EssaimCommandManager;
 import fr.byxis.fireland.analytics.AnalyticsModule;
 import fr.byxis.fireland.analytics.AnalyticsPermission;
 import fr.byxis.fireland.analytics.AnalyticsSchema;
-import fr.byxis.fireland.analytics.fact.FactType;
 import fr.byxis.fireland.common.protection.Protections;
 import fr.byxis.fireland.common.travel.Travels;
 import fr.byxis.fireland.core.command.CommandCase;
 import fr.byxis.fireland.core.command.CommandCaseListener;
 import fr.byxis.fireland.core.command.CommandRegistrar;
 import fr.byxis.fireland.core.menu.MenuListener;
+import fr.byxis.fireland.core.message.Languages;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.message.Translations;
 import fr.byxis.fireland.core.permission.PermissionNode;
@@ -51,10 +46,15 @@ import fr.byxis.fireland.faction.bunker.BunkerModule;
 import fr.byxis.fireland.faction.zone.ZoneModule;
 import fr.byxis.fireland.hub.HubModule;
 import fr.byxis.fireland.hub.HubPermission;
+import fr.byxis.fireland.hub.HubSchema;
 import fr.byxis.fireland.items.ItemsModule;
 import fr.byxis.fireland.items.ItemsPermission;
+import fr.byxis.fireland.link.NestLinkFactory;
 import fr.byxis.fireland.link.PlayerFights;
 import fr.byxis.fireland.link.WorldLinkFactory;
+import fr.byxis.fireland.nest.NestModule;
+import fr.byxis.fireland.nest.NestPermission;
+import fr.byxis.fireland.nest.NestSchema;
 import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.progression.ProgressionPermission;
 import fr.byxis.fireland.progression.ProgressionSchema;
@@ -62,12 +62,6 @@ import fr.byxis.fireland.survival.SurvivalModule;
 import fr.byxis.fireland.survival.SurvivalPermission;
 import fr.byxis.fireland.survival.SurvivalSchema;
 import fr.byxis.fireland.survival.SurvivalLinks;
-import fr.byxis.fireland.statistics.EconomyFactListener;
-import fr.byxis.fireland.statistics.EconomyFactType;
-import fr.byxis.fireland.statistics.InfectionFactListener;
-import fr.byxis.fireland.statistics.InfectionFactType;
-import fr.byxis.fireland.statistics.InjuryFactListener;
-import fr.byxis.fireland.statistics.InjuryFactType;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.fireland.utilities.WorldUtilities;
@@ -77,11 +71,8 @@ import fr.byxis.fireland.trade.TradeSchema;
 import fr.byxis.fireland.world.WorldModule;
 import fr.byxis.fireland.world.WorldPermission;
 import fr.byxis.fireland.world.WorldSchema;
-import fr.byxis.player.intendant.IntendantCommand;
-import fr.byxis.player.intendant.Manager;
 import fr.byxis.player.items.RepairKit;
 import fr.byxis.player.packet.PacketFunctions;
-import fr.byxis.player.scoreboard.PlayerScoreboardManager;
 import fr.byxis.player.shop.ShopCommandManager;
 import fr.byxis.player.shop.ShopEventManager;
 import fr.byxis.player.workshop.WorkshopManager;
@@ -108,6 +99,7 @@ public class Fireland extends JavaPlugin
     private static SurvivalModule survival;
     private static WorldModule world;
     private static FactionModule factions;
+    private static NestModule nests;
     private static BountyModule bounties;
     private ZoneModule zones;
     private TradeModule trade;
@@ -123,25 +115,20 @@ public class Fireland extends JavaPlugin
 
     private ProtocolManager protocolManager;
     private HashMapManager hashMapManager;
-    private EssaimManager essaimManager;
     private BunkerModule bunkers;
     private PermissionUtilities permissionUtilities;
 
     private AnalyticsModule analytics;
     private PermissionRegistrar permissions;
+    private HubModule hub;
 
     @SuppressWarnings("ConstantConditions")
     public void enableCommand()
     {
-        getCommand("fireland").setExecutor(new FirelandCommand(this));
         getCommand("shop").setExecutor(new ShopCommandManager(this));
         getCommand("shop").setTabCompleter(new ShopCommandManager(this));
         getCommand("workshop").setExecutor(new WorkshopManager(this));
         getCommand("workshop").setTabCompleter(new WorkshopManagerTabCompleter(this));
-        getCommand("intendant").setExecutor(new IntendantCommand(this));
-
-        getCommand("essaim").setExecutor(new EssaimCommandManager(this, this.essaimManager));
-        getCommand("essaim").setTabCompleter(new EssaimCommandCompleter(this));
     }
 
     private void enableEvent()
@@ -152,7 +139,6 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new PlayerManager(this), this);
         getServer().getPluginManager().registerEvents(new WorkshopManagerEvent(this), this);
         getServer().getPluginManager().registerEvents(new ShopEventManager(this), this);
-        getServer().getPluginManager().registerEvents(new Manager(this), this);
         getServer().getPluginManager().registerEvents(new InGameUtilities(this), this);
     }
 
@@ -173,11 +159,14 @@ public class Fireland extends JavaPlugin
         SurvivalSchema.migrate(migrations);
         WorldSchema.migrate(migrations);
         FactionSchema.migrate(migrations);
+        HubSchema.migrate(migrations);
+        NestSchema.migrate(migrations);
         TradeSchema.migrate(migrations);
         databaseManager = new DatabaseManager(database);
 
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
-        messages = new Messages(Translations.load(getDataPath(), getClassLoader()));
+        Languages languages = new Languages();
+        messages = new Messages(Translations.load(getDataPath(), getClassLoader()), languages);
         sessions = new Sessions(getServer().getPluginManager()::callEvent, getLogger());
 
         registerCoreListeners(
@@ -192,15 +181,13 @@ public class Fireland extends JavaPlugin
         economy = new EconomyModule(this, database, messages, players, sessions, vaultEconomy,
                 PermissionUtilities::storePermission);
         economy.start(getDataPath().resolve("jetonsdb.yml"), getDataPath().resolveSibling(ESSENTIALS_PLAYERS));
-        registerCoreListeners(new EconomyFactListener(analytics.facts()),
-                new InfectionFactListener(analytics.facts()), new InjuryFactListener(analytics.facts()),
-                new RepairKit(items.catalog()));
+        registerCoreListeners(new RepairKit(items.catalog()));
         progression = new ProgressionModule(this, database, messages, players, sessions, economy, items.catalog(),
                 PermissionUtilities::addPermission,
                 player -> survival.infections().isKilling(player));
         progression.start();
         survival = new SurvivalModule(this, database, messages, players, sessions, items.catalog(),
-                new SurvivalLinks(player -> "essaim".equals(player.getWorld().getName()), this::connectedTeammatesOf,
+                new SurvivalLinks(player -> nests.isInNest(player), this::connectedTeammatesOf,
                         BunkerChest::isOpenIn,
                         new PlayerFights(progression.levels()::levelOf,
                                 (attacker, victim) -> factions.factions().areAllies(attacker, victim),
@@ -224,29 +211,30 @@ public class Fireland extends JavaPlugin
         zones = new ZoneModule(this, database, factions, economy.tokens(), economy.wallet(), progression.levels(), travels,
                 player -> !isInCombat(player) && !isInfected(player));
         zones.start();
+        nests = new NestModule(this, database, messages, players, sessions, economy.tokens(), items.catalog(), travels,
+                NestLinkFactory.create(protections, factions.factions(), progression.levels(), survival, world));
+        nests.start();
         bounties = new BountyModule(this, database, factions, economy.wallet());
         bounties.start();
 
         trade = new TradeModule(this, database, messages, players);
         trade.start();
 
-        HubModule hub = new HubModule(this, messages, players, items.catalog());
-        hub.start();
+        hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
+        hub.start(analytics.facts(), economy, progression, survival, factions, bounties, nests);
+        hub.startStaffMode(survival, travels, nests, bunkers, world);
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         Stream<PermissionNode> nodes = Stream.<PermissionNode[]>of(AnalyticsPermission.values(),
                 EconomyPermission.values(), HubPermission.values(), ItemsPermission.values(),
-                ProgressionPermission.values(), SurvivalPermission.values(), WorldPermission.values(), FactionPermission.values(),
-                TradePermission.values())
+                NestPermission.values(), ProgressionPermission.values(), SurvivalPermission.values(),
+                WorldPermission.values(), FactionPermission.values(), TradePermission.values())
                 .flatMap(Stream::of);
         permissions.register(Stream.concat(nodes, bunkers.permissions().stream()).toList());
         CommandCase commandCase = new CommandCase();
         registerCoreListeners(new CommandCaseListener(commandCase));
         CommandRegistrar commands = new CommandRegistrar(this, commandCase);
-        commands.register(new DiscordCommand(messages));
-        commands.register(analytics.command(Stream.<FactType[]>of(EconomyFactType.values(), InfectionFactType.values(),
-                        InjuryFactType.values())
-                .flatMap(Stream::of).toArray(FactType[]::new)));
+        commands.register(analytics.command(HubModule.factTypes()));
         economy.commands().forEach(commands::register);
         survival.commands().forEach(commands::register);
         world.commands().forEach(commands::register);
@@ -256,6 +244,7 @@ public class Fireland extends JavaPlugin
         bunkers.commands().forEach(commands::register);
         hub.commands().forEach(commands::register);
         zones.commands().forEach(commands::register);
+        nests.commands().forEach(commands::register);
         trade.commands().forEach(commands::register);
     }
 
@@ -312,9 +301,7 @@ public class Fireland extends JavaPlugin
 
         protocolManager = ProtocolLibrary.getProtocolManager();
 
-        this.essaimManager = new EssaimManager(this);
         permissionUtilities = new PermissionUtilities(this);
-        getServer().getPluginManager().registerEvents(new PlayerScoreboardManager(this), this);
 
         enableCommand();
         enableEvent();
@@ -374,6 +361,14 @@ public class Fireland extends JavaPlugin
         {
             return;
         }
+        if (hub != null)
+        {
+            hub.stop();
+        }
+        if (nests != null)
+        {
+            nests.stop();
+        }
         economy.stop();
         survival.stop();
         if (bunkers != null)
@@ -396,7 +391,6 @@ public class Fireland extends JavaPlugin
         {
             p.closeInventory();
         }
-        saveAll(this);
         getLogger().info(Ansi.ansi().fg(Ansi.Color.RED).toString() + "================================");
         getLogger().info(" ");
         getLogger().info(" ");
@@ -457,11 +451,6 @@ public class Fireland extends JavaPlugin
         return protocolManager;
     }
 
-    public EssaimManager getEssaimManager()
-    {
-        return essaimManager;
-    }
-
     public HashMapManager getHashMapManager()
     {
         return hashMapManager;
@@ -498,6 +487,16 @@ public class Fireland extends JavaPlugin
     }
 
     /**
+     * Get the nests.
+     *
+     * @return the nests
+     */
+    public static NestModule getNests()
+    {
+        return nests;
+    }
+
+    /**
      * Get the bounties.
      *
      * @return the module
@@ -526,4 +525,10 @@ public class Fireland extends JavaPlugin
     {
         return factions;
     }
+
+    public HubModule getHub()
+    {
+        return hub;
+    }
+
 }

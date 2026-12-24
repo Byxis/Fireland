@@ -127,6 +127,7 @@ public class SurvivalModule
     private final StealthReader m_stealth;
     private final CombatSettings m_combatSettings;
     private final Combats m_combats;
+    private final CombatBars m_combatBars;
     private final CommandSupport m_support;
     private final BackpackPart m_backpacks;
 
@@ -169,6 +170,7 @@ public class SurvivalModule
                 m_seasons::current);
         this.m_combatSettings = CombatSettings.from(load(COMBAT_FILE));
         this.m_combats = new Combats(m_combatSettings.length(), m_clock);
+        this.m_combatBars = new CombatBars(_messages, m_combatSettings.length());
         this.m_support = new CommandSupport(_messages, _players);
         this.m_backpacks = new BackpackPart(_plugin, _database, m_support, _items,
                 BackpackSettings.from(load(BACKPACK_FILE)), _links.isBunkerChest());
@@ -277,16 +279,15 @@ public class SurvivalModule
 
     private void startCombat()
     {
-        CombatBars bars = new CombatBars(m_messages, m_combatSettings.length());
         FightReferee referee = new FightReferee(new FightRules(m_combatSettings.minimumLevel()), m_links.fights(),
                 new RefusalNotices(m_messages, m_clock));
         PluginManager plugins = m_plugin.getServer().getPluginManager();
-        register(new FightListener(m_combats, referee, bars, m_messages, plugins::callEvent));
+        register(new FightListener(m_combats, referee, m_combatBars, m_messages, plugins::callEvent));
         if (plugins.isPluginEnabled(WEAPONMECHANICS))
         {
             register(new WeaponFightListener(referee));
         }
-        repeat(CombatTask.PERIOD_TICKS, new CombatTask(m_combats, bars, m_messages)::run);
+        repeat(CombatTask.PERIOD_TICKS, new CombatTask(m_combats, m_combatBars, m_messages)::run);
         ConfigurationSection armor = load(ARMOR_FILE);
         register(new ArmorListener(DamageReduction.from(armor, "fire"), DamageReduction.from(armor, "wither")));
     }
@@ -321,6 +322,19 @@ public class SurvivalModule
     public boolean isInCombat(UUID _player)
     {
         return m_combats.isFighting(_player);
+    }
+
+    /**
+     * Let a player leave the game for a moment: their combat ends without a winner, and their parachute closes. The combat of
+     * their opponents goes on.
+     *
+     * @param _player the player
+     */
+    public void interrupt(Player _player)
+    {
+        m_combats.leave(_player.getUniqueId());
+        m_combatBars.hide(_player);
+        m_equipment.closeParachute(_player);
     }
 
     /**

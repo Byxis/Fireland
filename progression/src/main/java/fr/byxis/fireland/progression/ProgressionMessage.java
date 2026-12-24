@@ -62,6 +62,8 @@ public enum ProgressionMessage implements MessageKey
     NATION_BUY("nation.buy"),
     /** The button that closes. */
     NATION_CANCEL("nation.cancel"),
+    /** The button of a player who does not want to choose now. */
+    NATION_LATER("nation.later"),
     /** The nation of the player, in the menu. */
     NATION_CURRENT("nation.current"),
     /** The rank of the player, in the menu. */

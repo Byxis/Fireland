@@ -1,9 +1,7 @@
 package fr.byxis.fireland.core.message;
 
 import java.util.Arrays;
-import java.util.Locale;
 import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.identity.Identity;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -22,15 +20,18 @@ public class Messages
     private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
 
     private final Translations m_translations;
+    private final Languages m_languages;
 
     /**
      * Create the sender.
      *
      * @param _translations the texts of every language
+     * @param _languages    the language of each reader
      */
-    public Messages(Translations _translations)
+    public Messages(Translations _translations, Languages _languages)
     {
         this.m_translations = _translations;
+        this.m_languages = _languages;
     }
 
     /**
@@ -70,6 +71,17 @@ public class Messages
     }
 
     /**
+     * Get the language of a reader, for a text that is not in the message files.
+     *
+     * @param _audience the reader
+     * @return the language they chose, or else the one of their game
+     */
+    public Language languageOf(Audience _audience)
+    {
+        return m_languages.of(_audience);
+    }
+
+    /**
      * Get a text without the prefix, for example for a menu.
      *
      * @param _audience     who reads it, which gives the language
@@ -79,8 +91,20 @@ public class Messages
      */
     public Component text(Audience _audience, MessageKey _key, TagResolver... _placeholders)
     {
-        Locale locale = _audience.getOrDefault(Identity.LOCALE, Locale.FRENCH);
-        return MINI_MESSAGE.deserialize(m_translations.find(_key, Language.of(locale)), _placeholders);
+        return text(languageOf(_audience), _key, _placeholders);
+    }
+
+    /**
+     * Get a text without the prefix in a given language, for a player who is not in the game yet.
+     *
+     * @param _language     the language
+     * @param _key          the text
+     * @param _placeholders the variables of the text
+     * @return the text
+     */
+    public Component text(Language _language, MessageKey _key, TagResolver... _placeholders)
+    {
+        return MINI_MESSAGE.deserialize(m_translations.find(_key, _language), _placeholders);
     }
 
     /**
@@ -93,7 +117,7 @@ public class Messages
     public Component textInEveryLanguage(MessageKey _key, TagResolver... _placeholders)
     {
         return Component.join(JoinConfiguration.separator(Component.text("\n\n")), Arrays.stream(Language.values())
-                .map(language -> MINI_MESSAGE.deserialize(m_translations.find(_key, language), _placeholders))
+                .map(language -> text(language, _key, _placeholders))
                 .toList());
     }
 

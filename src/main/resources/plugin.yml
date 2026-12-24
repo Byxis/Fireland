@@ -14,18 +14,9 @@ softdepend:
   - WeaponMechanics
   - WeaponMechanicsPlus
 commands:
-  fireland:
-    description: Permet de gerer le plugin
-    permission: fireland.admin
   shop:
     description: Permet d'ouvrir les differents shops disponible
     permission: fireland.command.shop
   workshop:
     description: commandes pour le workshop
     aliases: [ ws ]
-  intendant:
-    description: commande pour l intendant
-    permission: fireland.command.intendant
-  essaim:
-    description: commande pour l essaim
-    permission: fireland.command.essaim

@@ -86,7 +86,7 @@ public class QuestMenu
     private MenuButton questButton(Player _player, QuestProgress _progress)
     {
         Quest quest = m_file.book().get(_progress.quest());
-        Language language = Language.of(_player.locale());
+        Language language = m_messages.languageOf(_player);
         Component state = _progress.isFinished() ? text(_player, ProgressionMessage.QUEST_FINISHED)
                 : text(_player, ProgressionMessage.QUEST_PROGRESS, number("amount", _progress.amount()),
                         number("target", quest.objective().target()));

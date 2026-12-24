@@ -9,17 +9,62 @@ flowchart TD
     staff(["<b>Staff</b><br/>[Person]"]):::person
     paper["<b>Paper</b><br/>[External system]<br/>Restarts with its own script"]:::outside
     subgraph hub ["hub [Container]"]
+        welcomeListener["<b>WelcomeListener and WelcomeDialogs</b><br/>[Component: Paper]<br/>Shows the windows, waits for the clicks"]:::inside
+        welcome["<b>Welcome</b><br/>[Component: Java]<br/>The next question, without Paper"]:::inside
+        welcomeCommands["<b>RulesCommand and AgeCommand</b><br/>[Component: Brigadier]<br/>/rules, /age"]:::inside
+        languageCommand["<b>LanguageCommand</b><br/>[Component: Brigadier]<br/>/language"]:::inside
+        players["<b>HubPlayerRepository</b><br/>[Component: JDBC, sessions]<br/>The answers of the players"]:::inside
         mentionListener["<b>MentionListener</b><br/>[Component: Paper]<br/>Colors the names, plays the note"]:::inside
         mentions["<b>Mentions</b><br/>[Component: Java]<br/>Finds the names, without Paper"]:::inside
+        hubCommand["<b>HubCommand</b><br/>[Component: Brigadier]<br/>/hub"]:::inside
+        mainMenu["<b>MainMenu</b><br/>[Component: Paper]<br/>Leads to the menus of the modules"]:::inside
+        sidebars["<b>Sidebars and SidebarCommand</b><br/>[Component: Paper]<br/>One board for each player, /sidebar"]:::inside
+        reader["<b>SidebarReader</b><br/>[Component: Java]<br/>The values of a player"]:::inside
         restartCommand["<b>RestartCommand</b><br/>[Component: Brigadier]<br/>/frestart"]:::inside
         restart["<b>PlannedRestart</b><br/>[Component: Paper]<br/>Announcements, bars, restart"]:::inside
         countdown["<b>Countdown</b><br/>[Component: Java]<br/>What to announce and when, without Paper"]:::inside
         staffCommands["<b>Commands of the staff and ElytraBoost</b><br/>[Component: Brigadier, Paper]<br/>/n, /speedfly, /rename, /stack"]:::inside
+        staffMode["<b>StaffMode, ModCommand and StaffModeListener</b><br/>[Component: Brigadier, Paper]<br/>/mod, who watches the game"]:::inside
+        interruption["<b>Interruption</b><br/>[Component: Java]<br/>Ends the combat, the trip, the visit"]:::inside
+        returns["<b>ReturnPoints and ReturnPlaces</b><br/>[Component: Paper]<br/>Where the moderator comes back to"]:::inside
+        hiddenStaff["<b>HiddenStaff</b><br/>[Component: Paper]<br/>Who sees whom"]:::inside
+        statistics["<b>The fact listeners</b><br/>[Components: Paper]<br/>Turn events into facts"]:::inside
     end
+    analytics["<b>analytics</b><br/>[Container: Java]<br/>Keeps the facts"]:::outside
+    modules["<b>economy, faction, nest, progression, survival, world</b><br/>[Containers: Java]<br/>Money, bounties, rank and level, thirst, infection, stealth, menus"]:::outside
+    auctions["<b>CrazyAuctions</b><br/>[External system]<br/>The auctions"]:::outside
+    languages["<b>Languages</b> in core<br/>[Component: Java]<br/>The language of each reader"]:::outside
+    database[("<b>MariaDB</b><br/>[External system]<br/>hub_players")]:::outside
     items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::outside
 
+    player -- Connects, answers --> welcomeListener
+    welcomeListener -- Asks what is missing --> welcome
+    welcome -- Reads, writes each answer --> players
+    player -- Reads the rules --> welcomeCommands
+    staff -- Unblocks a player --> welcomeCommands
+    welcomeCommands -- Forgets the age --> players
+    player -- Types --> languageCommand
+    languageCommand -- Changes --> players
+    languages -- Asks the choice --> players
+    players -- JDBC --> database
     player -- Writes in the chat --> mentionListener
     mentionListener -- Asks --> mentions
+    staff -- Types --> hubCommand
+    hubCommand -- Opens --> mainMenu
+    player -- Clicks --> mainMenu
+    mainMenu -- Opens the menus --> modules
+    mainMenu -- Types /ah for the player --> auctions
+    modules -- Send events --> statistics
+    staff -- Types --> staffMode
+    staffMode -- Asks to stop everything --> interruption
+    interruption -- Ends what the player does --> modules
+    staffMode -- Writes on the player, reads --> returns
+    staffMode -- Hides, shows --> hiddenStaff
+    statistics -- Record --> analytics
+    sidebars -- Shows the lines that changed --> player
+    sidebars -- Asks if it is hidden --> players
+    sidebars -- Asks twice a second --> reader
+    reader -- Reads --> modules
     staff -- Types --> restartCommand
     staff -- Types, glides --> staffCommands
     staffCommands -- Original name of an item --> items

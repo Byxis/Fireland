@@ -1,8 +1,11 @@
 package fr.byxis.fireland.nest.expedition;
 
+import fr.byxis.fireland.nest.definition.Difficulty;
+import fr.byxis.fireland.nest.definition.Nest;
 import fr.byxis.fireland.nest.reward.GivenReward;
 import java.time.Duration;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.bukkit.event.HandlerList;
 
@@ -19,13 +22,16 @@ public class ExpeditionWonEvent extends ExpeditionEvent
     /**
      * Create the event.
      *
-     * @param _expedition the expedition
+     * @param _nest       the nest
+     * @param _difficulty the difficulty
+     * @param _players    the members at the start of the expedition
      * @param _duration   the time since the start
-     * @param _rewards    what each member still alive received
+     * @param _rewards    what each player received
      */
-    ExpeditionWonEvent(Expedition _expedition, Duration _duration, Map<UUID, GivenReward> _rewards)
+    public ExpeditionWonEvent(Nest _nest, Difficulty _difficulty, Set<UUID> _players, Duration _duration,
+            Map<UUID, GivenReward> _rewards)
     {
-        super(_expedition.nest().id(), _expedition.difficulty().orElseThrow(), _expedition.participants());
+        super(_nest, _difficulty, _players);
         this.m_duration = _duration;
         this.m_rewards = Map.copyOf(_rewards);
     }

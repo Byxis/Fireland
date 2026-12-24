@@ -18,6 +18,11 @@ once two modules need it, not before.
 
 The components are drawn in the [architecture](docs/architecture.md).
 
+## Name a player in a command
+
+`CommandSupport.playerArgument()` suggests the connected players, and `findConnected` finds one. Both ask Paper if the sender can see
+them: a hidden player is not suggested, and counts as not connected. The console sees everybody.
+
 ## Protect a player for a moment
 
 ```java

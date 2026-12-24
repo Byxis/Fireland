@@ -8,14 +8,26 @@ import org.bukkit.permissions.PermissionDefault;
  */
 public enum HubPermission implements PermissionNode
 {
+    /** Unblock a player who is too young. */
+    AGE_MANAGE("fireland.age.manage", PermissionDefault.OP, "Unblock a player who is too young with /age"),
     /** Warn everyone in the chat. */
     CHAT_EVERYONE("fireland.chat.everyone", PermissionDefault.OP, "Warn everyone with @everyone in the chat"),
+    /** Choose a language. */
+    LANGUAGE_CHOOSE("fireland.language.choose", PermissionDefault.TRUE, "Choose the language of the texts with /language"),
     /** Plan or cancel a restart of the server. */
     RESTART_MANAGE("fireland.restart.manage", PermissionDefault.OP, "Plan or cancel a restart with /frestart"),
+    /** Read the rules. */
+    RULES_READ("fireland.rules.read", PermissionDefault.TRUE, "Read the rules again with /rules"),
+    /** Open the main menu. */
+    HUB_OPEN("fireland.hub.open", PermissionDefault.OP, "Open the main menu with /hub, for oneself or for a player"),
+    /** Hide or show the sidebar. */
+    SIDEBAR_TOGGLE("fireland.sidebar.toggle", PermissionDefault.TRUE, "Hide or show the sidebar with /sidebar"),
     /** Speed up while gliding. */
     STAFF_BOOST("fireland.staff.boost", PermissionDefault.OP, "Speed up while gliding with an empty hand"),
     /** Change the speed of the flight. */
     STAFF_FLY("fireland.staff.fly", PermissionDefault.OP, "Change the speed of the flight with /speedfly"),
+    /** Watch the game without playing. */
+    STAFF_MODE("fireland.staff.mod", PermissionDefault.OP, "Watch the game without playing with /mod, and see who does it"),
     /** Rename an item. */
     STAFF_RENAME("fireland.staff.rename", PermissionDefault.OP, "Rename the item in the hand with /rename"),
     /** Group the items of the inventory. */

@@ -5,6 +5,7 @@ import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.survival.SurvivalMessage;
 import fr.byxis.fireland.survival.SurvivalPermission;
 import fr.byxis.fireland.survival.effect.BodyEffect;
+import fr.byxis.fireland.survival.effect.Mortals;
 import fr.byxis.fireland.survival.infection.InfectionKind;
 import fr.byxis.fireland.survival.infection.Infections;
 import java.time.InstantSource;
@@ -166,7 +167,8 @@ public class ThirstListener implements Listener
     {
         Player player = _event.getPlayer();
         EquipmentSlot hand = _event.getHand();
-        if (hand == null || player.getInventory().getItem(hand).getType() != Material.GLASS_BOTTLE
+        if (hand == null || !Mortals.canUseItems(player)
+                || player.getInventory().getItem(hand).getType() != Material.GLASS_BOTTLE
                 || player.hasCooldown(Material.GLASS_BOTTLE))
         {
             return;

@@ -28,14 +28,14 @@ public record BunkerSkin(String id, Material icon, Map<Language, String> names) 
     }
 
     /**
-     * Get the name for a player.
+     * Get the name in a language.
      *
-     * @param _reader the player
-     * @return the name, in their language
+     * @param _language the language of the reader
+     * @return the name
      */
-    public String nameFor(Player _reader)
+    public String nameIn(Language _language)
     {
-        return names.get(Language.of(_reader.locale()));
+        return names.get(_language);
     }
 
     /**

@@ -5,6 +5,7 @@ import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 
 /**
@@ -17,7 +18,8 @@ public final class MenuIcon
     }
 
     /**
-     * Create an icon. The texts are not in italic, unless they ask for it.
+     * Create an icon. The texts are not in italic, unless they ask for it. The game does not add its own lines, such as the
+     * damage of a sword.
      *
      * @param _material the item
      * @param _name     the name
@@ -31,6 +33,7 @@ public final class MenuIcon
         {
             meta.displayName(withoutItalic(_name));
             meta.lore(linesOf(_lines));
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
         });
         return icon;
     }

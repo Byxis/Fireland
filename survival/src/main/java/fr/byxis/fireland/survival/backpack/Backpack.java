@@ -64,7 +64,7 @@ final class Backpack implements MenuStorage
 
     private static ItemStack createBorder()
     {
-        ItemStack border = ItemStack.of(Material.BLACK_STAINED_GLASS_PANE);
+        ItemStack border = ItemStack.of(Material.LIGHT_GRAY_STAINED_GLASS_PANE);
         border.editMeta(meta -> meta.setHideTooltip(true));
         return border;
     }

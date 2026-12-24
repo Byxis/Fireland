@@ -98,10 +98,10 @@ class BackpacksTest
         Inventory pouch = m_server.open(player);
 
         assertEquals(9, pouch.getSize());
-        assertEquals(Material.BLACK_STAINED_GLASS_PANE, pouch.getItem(1).getType());
+        assertEquals(Material.LIGHT_GRAY_STAINED_GLASS_PANE, pouch.getItem(1).getType());
         assertEquals(null, pouch.getItem(2));
         assertEquals(null, pouch.getItem(6));
-        assertEquals(Material.BLACK_STAINED_GLASS_PANE, pouch.getItem(7).getType());
+        assertEquals(Material.LIGHT_GRAY_STAINED_GLASS_PANE, pouch.getItem(7).getType());
 
         pouch.setItem(6, m_scrap);
         player.closeInventory();

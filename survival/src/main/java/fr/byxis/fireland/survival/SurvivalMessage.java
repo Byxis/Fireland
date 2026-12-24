@@ -57,6 +57,16 @@ public enum SurvivalMessage implements MessageKey
     SERUM_FAILS("remedy.serum-fails"),
     /** The serum kills an infected player. */
     SERUM_FATAL("remedy.serum-fatal"),
+    /** A fall broke the leg of the player. */
+    LEG_BROKEN("injury.leg-broken"),
+    /** The morphine would do nothing, so it is kept. */
+    LEG_NOT_BROKEN("injury.not-broken"),
+    /** The player healed their own leg. */
+    LEG_HEALED("injury.healed"),
+    /** The player healed the leg of a friend. */
+    FRIEND_HEALED("injury.friend-healed"),
+    /** A friend healed the leg of the player. */
+    HEALED_BY_FRIEND("injury.healed-by-friend"),
     /** The staff asked for the season. */
     SEASON_CURRENT("season.current"),
     /** The staff changed the season. */

@@ -11,7 +11,6 @@ import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.survival.effect.BodyEffectListener;
 import fr.byxis.fireland.survival.equipment.Equipment;
-import fr.byxis.fireland.survival.equipment.EquipmentLinks;
 import fr.byxis.fireland.survival.equipment.EquipmentSettings;
 import fr.byxis.fireland.survival.infection.ArmorProtection;
 import fr.byxis.fireland.survival.infection.Creatures;
@@ -24,6 +23,13 @@ import fr.byxis.fireland.survival.infection.InfectionStatus;
 import fr.byxis.fireland.survival.infection.InfectionTask;
 import fr.byxis.fireland.survival.infection.Infections;
 import fr.byxis.fireland.survival.infection.MythicCreatures;
+import fr.byxis.fireland.survival.injury.BrokenLegRepository;
+import fr.byxis.fireland.survival.injury.FallListener;
+import fr.byxis.fireland.survival.injury.Injuries;
+import fr.byxis.fireland.survival.injury.InjuryRules;
+import fr.byxis.fireland.survival.injury.InjurySettings;
+import fr.byxis.fireland.survival.injury.InjuryTask;
+import fr.byxis.fireland.survival.injury.MorphineListener;
 import fr.byxis.fireland.survival.mask.MaskListener;
 import fr.byxis.fireland.survival.mask.MaskTask;
 import fr.byxis.fireland.survival.mask.Masks;
@@ -65,8 +71,8 @@ import org.bukkit.plugin.PluginManager;
 
 /**
  * What acts on the body of a player. This is the only class that the plugin has to know: it creates the others. For now
- * it holds the thirst, the infection, the stealth, the lamp, the parachute and the compass. The other parts of the RFC
- * follow, one at a time.
+ * it holds the thirst, the infection, the broken legs, the stealth, the lamp, the parachute and the compass. The other parts
+ * of the RFC follow, one at a time.
  */
 public class SurvivalModule
 {
@@ -75,6 +81,7 @@ public class SurvivalModule
     private static final String INFECTION_FILE = "infections.yml";
     private static final String ARMOR_FILE = "armor.yml";
     private static final String MYTHIC_MOBS = "MythicMobs";
+    private static final String INJURY_FILE = "injuries.yml";
     private static final String STEALTH_FILE = "stealth.yml";
     private static final String WEAPONMECHANICS = "WeaponMechanics";
 
@@ -83,11 +90,14 @@ public class SurvivalModule
     private final InstantSource m_clock = InstantSource.system();
     private final SessionStore<Thirst> m_thirst;
     private final ThirstRules m_thirstRules;
+    private final SurvivalLinks m_links;
     private final Equipment m_equipment;
     private final SessionStore<InfectionStatus> m_infected;
     private final InfectionSettings m_infectionSettings;
     private final InfectionRules m_infectionRules;
     private final Infections m_infections;
+    private final InjuryRules m_injuryRules;
+    private final Injuries m_injuries;
     private final ItemCatalog m_items;
     private final StealthSettings m_stealthSettings;
     private final StealthRules m_stealthRules;
@@ -105,13 +115,14 @@ public class SurvivalModule
      * @param _players  every known player
      * @param _sessions the data of the connected players
      * @param _items    creates and recognizes the items
-     * @param _links    what the equipment needs from the other modules
+     * @param _links    what the module needs from the ones it does not know
      */
     public SurvivalModule(Plugin _plugin, Database _database, Messages _messages, PlayerDirectory _players,
-                          Sessions _sessions, ItemCatalog _items, EquipmentLinks _links)
+                          Sessions _sessions, ItemCatalog _items, SurvivalLinks _links)
     {
         this.m_plugin = _plugin;
         this.m_messages = _messages;
+        this.m_links = _links;
         this.m_thirst = _sessions.add(new ThirstRepository(_database));
         this.m_thirstRules = new ThirstRules(ThirstSettings.from(load(THIRST_FILE)),
                 RandomGenerator.getDefault()::nextDouble);
@@ -120,6 +131,10 @@ public class SurvivalModule
         this.m_infectionRules = new InfectionRules(m_infectionSettings, RandomGenerator.getDefault()::nextDouble);
         this.m_infections = new Infections(m_infected, m_infectionRules, ArmorProtection.from(load(ARMOR_FILE)),
                 _plugin.getServer().getPluginManager()::callEvent, _messages, m_clock);
+        this.m_injuryRules = new InjuryRules(InjurySettings.from(load(INJURY_FILE)),
+                RandomGenerator.getDefault()::nextDouble);
+        this.m_injuries = new Injuries(_sessions.add(new BrokenLegRepository(_database)),
+                _plugin.getServer().getPluginManager()::callEvent, _messages);
         this.m_items = _items;
         this.m_equipment = new Equipment(_plugin, _messages, _items, EquipmentSettings.from(load(EQUIPMENT_FILE)), _links);
         this.m_stealthSettings = StealthSettings.from(load(STEALTH_FILE));
@@ -148,6 +163,7 @@ public class SurvivalModule
         startInfection(_redScreen);
         startMasks();
         m_equipment.start();
+        startInjuries();
         startStealth();
     }
 
@@ -176,6 +192,13 @@ public class SurvivalModule
         repeat(MaskTask.PERIOD_TICKS, new MaskTask(masks, m_infections)::run);
         repeat(SporeTask.PERIOD_TICKS,
                 new SporeTask(new SporeCloud(), masks, m_infections, m_infectionSettings.sporeDamage())::run);
+    }
+
+    private void startInjuries()
+    {
+        register(new FallListener(m_injuries, m_injuryRules, m_links.isInNest()));
+        register(new MorphineListener(m_items, m_injuries, m_messages));
+        repeat(InjuryTask.PERIOD_TICKS, new InjuryTask(m_injuries)::run);
     }
 
     private void register(Listener _listener)
@@ -232,6 +255,16 @@ public class SurvivalModule
     public Infections infections()
     {
         return m_infections;
+    }
+
+    /**
+     * Get who has a broken leg, and break or heal one.
+     *
+     * @return the injuries
+     */
+    public Injuries injuries()
+    {
+        return m_injuries;
     }
 
     /**

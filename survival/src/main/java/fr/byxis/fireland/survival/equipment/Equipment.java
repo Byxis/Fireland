@@ -2,6 +2,7 @@ package fr.byxis.fireland.survival.equipment;
 
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.items.ItemCatalog;
+import fr.byxis.fireland.survival.SurvivalLinks;
 import java.util.List;
 import org.bukkit.Server;
 import org.bukkit.event.Listener;
@@ -26,7 +27,7 @@ public class Equipment
      * @param _settings the values of the file
      * @param _links    what comes from the other modules
      */
-    public Equipment(Plugin _plugin, Messages _messages, ItemCatalog _items, EquipmentSettings _settings, EquipmentLinks _links)
+    public Equipment(Plugin _plugin, Messages _messages, ItemCatalog _items, EquipmentSettings _settings, SurvivalLinks _links)
     {
         this.m_plugin = _plugin;
         this.m_lamps = new LampTask(_items, _settings.lampDuration());

@@ -53,7 +53,7 @@ public final class FactionServer implements AutoCloseable
         this.m_treasury = new Treasury(m_factions, m_rules, m_economy.wallet(), m_economy.events());
         this.m_texts = new FactionTexts(m_economy.messages(), m_economy.players());
         this.m_actions = new FactionActions(m_factions, m_memberships, m_treasury, m_rules, m_texts,
-                (player, question, warning, action) -> m_question = action);
+                confirmation());
     }
 
     /**
@@ -127,6 +127,26 @@ public final class FactionServer implements AutoCloseable
     }
 
     /**
+     * Get what keeps the last question, for {@link #accept()}.
+     *
+     * @return the confirmation
+     */
+    public Confirmation confirmation()
+    {
+        return (player, question, warning, action) -> m_question = action;
+    }
+
+    /**
+     * Get the clock that {@link #wait(Duration)} moves.
+     *
+     * @return the clock
+     */
+    public Clock clock()
+    {
+        return m_clock;
+    }
+
+    /**
      * Tell whether a player has to confirm something.
      *
      * @return true if a question waits for its answer
@@ -191,16 +211,6 @@ public final class FactionServer implements AutoCloseable
     public int levelOf(Player _player)
     {
         return m_levels.getOrDefault(_player.getUniqueId(), LEVEL);
-    }
-
-    /**
-     * Get the clock, which only moves with {@link #wait(Duration)}.
-     *
-     * @return the clock
-     */
-    public Clock clock()
-    {
-        return m_clock;
     }
 
     /**

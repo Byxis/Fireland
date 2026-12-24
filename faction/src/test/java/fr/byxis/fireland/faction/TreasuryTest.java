@@ -188,8 +188,9 @@ class TreasuryTest
         assertEquals(1500, m_treasury.give(faction, 1500));
         assertEquals(500, m_treasury.give(faction, 1500));
         assertEquals(0, m_treasury.give(99, 1500));
-        assertEquals(DONE, m_treasury.spend(m_leader, 2000));
-        assertEquals(Optional.of(Refusal.TREASURY_EMPTY), m_treasury.spend(m_leader, 1));
+        assertEquals(DONE, m_treasury.spend(faction, 2000));
+        assertEquals(Optional.of(Refusal.TREASURY_EMPTY), m_treasury.spend(faction, 1));
+        assertEquals(Optional.of(Refusal.NO_FACTION), m_treasury.spend(99, 1));
     }
 
     private String balance(PlayerMock _player)

@@ -145,13 +145,15 @@ required.
 flowchart TD
     click["The leader confirms"] --> check{"Faction level, treasury,<br/>last level not reached?"}
     check -- no --> refuse["Refused, with the reason"]
-    check -- yes --> hold["The money of the treasury is set aside"]
-    hold --> tokens{"Tokens paid by the leader?"}
-    tokens -- no --> release["The money goes back"]
-    release --> refuse
-    tokens -- yes --> warn["Everyone inside is warned:<br/>10 seconds"]
-    warn --> out["Everyone goes back"]
-    out --> paste["New level, and the bunker is pasted"]
+    check -- yes --> close["The bunker is closed"]
+    close --> tokens{"Tokens paid by the leader?"}
+    tokens -- no --> refuse
+    tokens -- yes --> money{"Money still in the treasury?"}
+    money -- no --> refund["The tokens are given back"]
+    refund --> refuse
+    money -- yes --> level["The money is taken and the new level counts,<br/>at the same moment"]
+    level --> warn["Everyone inside is warned:<br/>10 seconds"]
+    warn --> out["Everyone goes back,<br/>and the bunker is pasted"]
 ```
 
 ### Chests
@@ -190,7 +192,8 @@ were bought and are kept by the reset. A skin can be changed every 7 days.
 | The treasury does not have the money, or the leader the tokens | Refused, and nothing is taken |
 | The leader leaves between the payment and the upgrade | The upgrade is done, because it belongs to the faction |
 | The faction is disbanded between the payment and the upgrade | The tokens are given back |
-| Two clicks on the upgrade | The money is already set aside, so the second click is refused |
+| The treasury is spent on something else while the leader pays the tokens | The tokens are given back |
+| Two clicks on the upgrade | The bunker is already closed, so the second click is refused |
 | Level 13 | The button says that it is the last level |
 | Someone enters during the 10 seconds | Refused, with the reason |
 | The menu of the faction is opened outside a safe zone | The bunker button is refused, as the command |

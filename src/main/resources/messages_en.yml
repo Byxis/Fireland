@@ -132,6 +132,93 @@ faction:
     perk-level-too-low: "The level of the faction is too low for this perk."
     color-locked: "Only a leader who is Veteran or Strategist can choose the color."
 
+bunker:
+  entered: "You are in the bunker of <faction>."
+  someone-entered: "<player> entered the bunker."
+  left: "You left the bunker."
+  someone-left: "<player> left the bunker."
+  taken: "You took <count> <item>."
+  invitation:
+    received: "<player> invites you into the bunker of <faction>. <join><green>[Enter]</green></join>"
+    sent: "<player> can enter as long as you are in the bunker."
+  works:
+    soon: "The bunker is about to change, everyone leaves in <seconds> seconds."
+    upgraded: "The bunker reaches the level <level>."
+    skin: "The bunker has a new look: <skin>."
+  confirm:
+    upgrade: "Upgrade the bunker to the level <level>?"
+    price: "The faction pays <price> $."
+    price-tokens: "The faction pays <price> $ and you pay <tokens> tokens."
+  button:
+    open: "<gray>Bunker of the faction"
+    locked: "<red>Available at the faction level <level>"
+  menu:
+    title: "<dark_gray>Bunker of <faction> <dark_gray>- Lvl. <level>"
+    leave: "<red>Leave the bunker"
+    skins: "<green>Change the look"
+    invite: "<gold>Invite a player"
+    leader: "<red>For the leader only"
+    moderator: "<red>For the leader and the moderators only"
+  upgrade:
+    next: "<green>Upgrade to the level <level>"
+    last: "<gray>The bunker has the last level"
+    faction: "<gray>Faction level needed: <white><level>"
+    money: "<gray>Money of the faction: <gold><money>/<price> $"
+    tokens: "<gray>Tokens of the leader: <aqua><tokens>"
+    chests: "<gray>Chests: <white><before></white> then <white><after>"
+    product: "<gray><item>: <white><before></white> then <white><after></white>, full in <days> d"
+    look: "<gray>A new look"
+  skins:
+    title: "<dark_gray>Looks of the bunker"
+    name: "<green><skin>"
+    equipped: "<gray>Current look"
+    locked: "<red>You do not own it"
+    missing: "<red>Not available for this level of the bunker"
+    ready: "<yellow>Click to apply it"
+    wait: "<red>Next change on <date>"
+  invite:
+    title: "<dark_gray>Invite into the bunker"
+    player: "<green><player>"
+    previous: "<gray>Previous page"
+    next: "<gray>Next page"
+  machine:
+    kitchen: "<dark_gray>Kitchen"
+    workshop: "<dark_gray>Workshop"
+    laboratory: "<dark_gray>Laboratory"
+    count: "<gray>Ready: <white><count>/<maximum></white>, full in <days> d"
+    take: "<yellow>Click to take them"
+    locked: "<red>Available at the bunker level <level>"
+  chests:
+    title: "<dark_gray>Chests of the bunker"
+    open: "<gold>Chest <number>"
+    locked: "<red>Available at the bunker level <level>"
+  info:
+    level: "<faction>: level <level>, look <skin>, at x=<x> z=<z>."
+    players: "Players inside (<count>): <players>"
+    none: "<faction> has no bunker yet."
+  refused:
+    faction-level-too-low: "Your faction needs the level <level>."
+    not-safe: "You must be in a safe zone."
+    in-combat: "You are in a fight."
+    under-works: "The bunker is being changed, try again in a few seconds."
+    unavailable: "The bunker is unavailable, tell a member of the staff."
+    already-inside: "You are already in a bunker."
+    not-inside: "You are not in your bunker."
+    no-bunker: "This faction has no bunker yet."
+    not-invited: "You have no valid invitation to this bunker."
+    target-is-member: "This player is in the faction and can already enter."
+    last-level: "The bunker has the last level."
+    chest-locked: "This chest needs a higher level of the bunker."
+    chest-unreadable: "This chest cannot be read, tell a member of the staff. Nothing is lost."
+    visitor: "Only the members of the faction can do it."
+    machine-empty: "There is nothing to take for now."
+    item-unavailable: "This item is unavailable for now."
+    inventory-full: "Your inventory is full."
+    skin-unchanged: "The bunker already has this look."
+    skin-locked: "You do not own this look."
+    skin-missing: "This look does not exist for this level of the bunker."
+    skin-too-soon: "The look can only change every <days> days."
+
 items:
   loots:
     converted: "<items> items converted in <loots> PhatLoots."
@@ -464,6 +551,23 @@ travel:
   cancelled: "You moved, so the departure is cancelled."
   already-started: "You are already waiting to leave."
   failed: "The departure failed. Try again."
+
+door:
+  level: "You must be level <level> to open this door."
+  pass-needed: "This door needs: <pass>"
+  wrong-pass: "Wrong pass!"
+  hand-needed: "Place your hand, without holding anything."
+  in-combat: "Access denied, because you are in combat."
+  infected: "Access denied, because you are infected."
+
+heliport:
+  title: "<white>🎠"
+  price: "<yellow>Price of the travel: <price> $"
+  paid: "You paid <price> $."
+  not-enough-money: "You do not have enough money!"
+  in-combat: "You cannot leave, because you are in combat."
+  infected: "You cannot leave, because you are infected."
+  closed: "This destination is closed for the moment."
 
 zone:
   enter:

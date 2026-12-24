@@ -46,7 +46,11 @@ public enum SurvivalMessage implements MessageKey
     /** The serum infects the player. */
     SERUM_FAILS("remedy.serum-fails"),
     /** The serum kills an infected player. */
-    SERUM_FATAL("remedy.serum-fatal");
+    SERUM_FATAL("remedy.serum-fatal"),
+    /** The staff asked for the season. */
+    SEASON_CURRENT("season.current"),
+    /** The staff changed the season. */
+    SEASON_CHANGED("season.changed");
 
     private final String m_path;
 

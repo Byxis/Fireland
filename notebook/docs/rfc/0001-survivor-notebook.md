@@ -145,9 +145,9 @@ The notebook keeps the name, and `world` gives the text. A corrected text is the
 guide:
   infection: { effects: [infested] }
 creatures:
-  infected: { creature: Infecte, thresholds: [1, 25, 100] }
+  infected: { creature: Infecte, thresholds: [1, 25, 100], sketch: infected }
 places:
-  power-plant: { region: centrale, notes: [plant-1, plant-2, plant-3], nest: centrale-nucleaire }
+  power-plant: { region: centrale, notes: [plant-1, plant-2, plant-3], nest: centrale-nucleaire, sketch: power-plant }
 ```
 
 The name of a page is stored for the players, so it never changes.
@@ -172,7 +172,7 @@ the drawn menus. This was tried in the real game:
 | Sketch, handwriting and text on a drawing | Shown in the right order |
 | Click on a line of the summary, or on a letter | Goes to the right page |
 | Width of a page | 114 pixels. A longer line is cut and moves the rest down, so a test measures each line |
-| Height of a page | 14 lines. The sketch takes 7 |
+| Height of a page | 14 lines. The sketch takes 8 |
 
 | | Book of the game | Drawn menu, with an inventory |
 |---|---|---|

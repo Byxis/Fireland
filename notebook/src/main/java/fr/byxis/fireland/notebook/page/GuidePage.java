@@ -2,6 +2,7 @@ package fr.byxis.fireland.notebook.page;
 
 import fr.byxis.fireland.notebook.player.Fact;
 import fr.byxis.fireland.notebook.player.Progress;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -18,6 +19,12 @@ public record GuidePage(String name, Set<Fact> triggers) implements Page
     public GuidePage
     {
         triggers = Set.copyOf(triggers);
+    }
+
+    @Override
+    public Optional<String> sketch()
+    {
+        return Optional.empty();
     }
 
     @Override

@@ -61,9 +61,9 @@ class NotebookBookTest
     @Test
     void aNewPlayerOnlySeesThatSomethingIsMissing()
     {
-        assertEquals(List.of("notebook.title\nnotebook.guide\nnotebook.unknown",
-                "notebook.title\nnotebook.creatures\nnotebook.unknown",
-                "notebook.title\nnotebook.places\nnotebook.unknown"), open());
+        assertEquals(List.of("notebook.title\n\nnotebook.guide\nnotebook.unknown",
+                "notebook.title\n\nnotebook.creatures\nnotebook.unknown",
+                "notebook.title\n\nnotebook.places\nnotebook.unknown"), open());
     }
 
     @Test
@@ -73,7 +73,7 @@ class NotebookBookTest
 
         List<String> pages = open();
 
-        assertEquals("notebook.title\nnotebook.guide\n\u2714 Infection", pages.getFirst());
+        assertEquals("notebook.title\n\nnotebook.guide\n\u2714 Infection", pages.getFirst());
         assertEquals("Infection\n\nSoigne-toi\nnotebook.back", pages.getLast());
     }
 
@@ -84,8 +84,8 @@ class NotebookBookTest
 
         List<String> pages = open();
 
-        assertEquals("notebook.title\nnotebook.creatures\n\u25a1 Infecté", pages.get(1));
-        assertEquals("Infecté\nnotebook.killed\n\nIl mord\nnotebook.unknown\nnotebook.back", pages.get(3));
+        assertEquals("notebook.title\n\nnotebook.creatures\n\u25a1 Infecté", pages.get(1));
+        assertEquals("Infecté\n\nnotebook.killed\nIl mord\nnotebook.unknown\nnotebook.back", pages.get(3));
     }
 
     @Test
@@ -100,12 +100,12 @@ class NotebookBookTest
         List<String> pages = open();
 
         assertEquals(6, pages.size());
-        assertEquals("Infecté\nnotebook.killed\n\nIl mord\nLa tête\nnotebook.read-letter\nnotebook.back", pages.get(3));
+        assertEquals("Infecté\n\nnotebook.killed\nIl mord\nLa tête\nnotebook.back   notebook.read-letter", pages.get(3));
         assertEquals("Lettre une", pages.get(4));
-        assertEquals("Centrale\nnotebook.papers-found\nnotebook.nest-not-won\n\nAvec un masque\nnotebook.back", pages.get(5));
+        assertEquals("Centrale\n\nnotebook.papers-found\nnotebook.nest-not-won\nAvec un masque\nnotebook.back", pages.get(5));
         assertEquals(List.of(ClickEvent.changePage(4)), links(2));
         assertEquals(List.of(ClickEvent.changePage(6)), links(3));
-        assertEquals(List.of(ClickEvent.changePage(5), ClickEvent.changePage(1)), links(4));
+        assertEquals(List.of(ClickEvent.changePage(1), ClickEvent.changePage(5)), links(4));
     }
 
     @Test
@@ -114,7 +114,7 @@ class NotebookBookTest
         m_server.place(new Note("Ne descendez pas au sous-sol\nJamais", "", "plant-1"));
         record(Fact.Kind.NOTE, "plant-1");
 
-        assertEquals("notebook.title\nnotebook.papers\nNe descendez pas\u2026", open().getLast());
+        assertEquals("notebook.title\n\nnotebook.papers\nNe descendez pas\u2026", open().getLast());
         assertEquals(List.of(ClickEvent.runCommand("/notebook read plant-1")), links(4));
 
         m_server.opener().openPaper(m_server.player(), "plant-1");

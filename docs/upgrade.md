@@ -174,7 +174,9 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
    names of the creatures must be the ones of MythicMobs.
 2. **Places:** there is none until the regions of the new map exist. Write each one in `places`, with its texts in both files.
 3. **Notes:** with `/fnote`, give a name to each note that a place waits for. The log lists the names that no note has.
-4. **Story:** the letter of a complete page is the value `letter` of its texts. Without it, the page has no letter.
+4. **Resource pack:** merge the notebook of `resource-pack/assets`. If the pack of the server already changes `gui/book.png` or the button of
+   the recipes, choose which one stays.
+5. **Story:** the letter of a complete page is the value `letter` of its texts. Without it, the page has no letter.
 
 ## Factions
 

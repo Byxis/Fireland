@@ -29,6 +29,7 @@ public final class NotebookFile
     private static final String REGION = "region";
     private static final String NOTES = "notes";
     private static final String NEST = "nest";
+    private static final String SKETCH = "sketch";
     private static final String NAME = "[a-z0-9-]+";
     private static final Map<String, Fact.Kind> TRIGGERS = Map.of("effects", Fact.Kind.EFFECT, "blocks", Fact.Kind.BLOCK,
             CREATURES, Fact.Kind.CREATURE, "regions", Fact.Kind.REGION, "worlds", Fact.Kind.WORLD);
@@ -98,22 +99,29 @@ public final class NotebookFile
     private static CreaturePage readCreature(Named _page)
     {
         FileSection values = _page.values();
-        values.allowOnly(CREATURE, THRESHOLDS);
+        values.allowOnly(CREATURE, THRESHOLDS, SKETCH);
         List<Integer> thresholds = values.numbers(THRESHOLDS);
         values.check(thresholds.getFirst() >= 1 && thresholds.stream().sorted().distinct().toList().equals(thresholds),
                 THRESHOLDS, "must go up, from 1 at least");
-        return new CreaturePage(_page.name(), values.requiredText(CREATURE), thresholds);
+        return new CreaturePage(_page.name(), values.requiredText(CREATURE), thresholds, readSketch(values));
     }
 
     private static PlacePage readPlace(Named _page)
     {
         FileSection values = _page.values();
-        values.allowOnly(REGION, NOTES, NEST);
+        values.allowOnly(REGION, NOTES, NEST, SKETCH);
         List<String> notes = values.keys().contains(NOTES) ? values.texts(NOTES) : List.of();
         values.check(notes.stream().allMatch(note -> note.matches(NAME)), NOTES,
                 "must have small letters, digits and dashes only, like the names of the notes");
         values.check(notes.stream().distinct().count() == notes.size(), NOTES, "has the same note twice");
-        return new PlacePage(_page.name(), values.requiredText(REGION), notes, values.text(NEST));
+        return new PlacePage(_page.name(), values.requiredText(REGION), notes, values.text(NEST), readSketch(values));
+    }
+
+    private static Optional<String> readSketch(FileSection _values)
+    {
+        Optional<String> sketch = _values.text(SKETCH);
+        _values.check(sketch.isEmpty() || sketch.get().matches(NAME), SKETCH, "must have small letters, digits and dashes only");
+        return sketch;
     }
 
     private record Named(String name, FileSection values)

@@ -48,14 +48,15 @@ class NotebookFileTest
     void readsEachKindOfPage() throws IOException
     {
         Pages pages = read("{ thirst: { effects: [unluck], worlds: [bunker] } }",
-                "{ infected: { creature: Infecte, thresholds: [1, 25] } }",
+                "{ infected: { creature: Infecte, thresholds: [1, 25], sketch: infected } }",
                 "{ plant: { region: centrale, notes: [plant-1], nest: centrale-nucleaire }, dock: { region: port } }");
 
         assertEquals(List.of(
                 new GuidePage("thirst", Set.of(new Fact(Fact.Kind.EFFECT, "unluck"), new Fact(Fact.Kind.WORLD, "bunker"))),
-                new CreaturePage("infected", "Infecte", List.of(1, 25)),
-                new PlacePage("plant", "centrale", List.of("plant-1"), Optional.of("centrale-nucleaire")),
-                new PlacePage("dock", "port", List.of(), Optional.empty())), pages.all());
+                new CreaturePage("infected", "Infecte", List.of(1, 25), Optional.of("infected")),
+                new PlacePage("plant", "centrale", List.of("plant-1"), Optional.of("centrale-nucleaire"),
+                        Optional.empty()),
+                new PlacePage("dock", "port", List.of(), Optional.empty(), Optional.empty())), pages.all());
         assertEquals(List.of("plant-1"), pages.notes());
     }
 
@@ -70,6 +71,7 @@ class NotebookFileTest
         "{} | { a: { creature: X, thresholds: [0, 1] } } | {} | notebook.yml: creatures.a.thresholds",
         "{} | { a: { creature: X, thresholds: [2, 2] } } | {} | notebook.yml: creatures.a.thresholds",
         "{} | { a: { thresholds: [1] } } | {} | notebook.yml: creatures.a.creature",
+        "{} | { a: { creature: X, thresholds: [1], sketch: Bad } } | {} | notebook.yml: creatures.a.sketch",
         "{} | {} | { a: { notes: [b] } } | notebook.yml: places.a.region",
         "{} | {} | { a: { region: b, notes: [Bad Name] } } | notebook.yml: places.a.notes",
         "{} | {} | { a: { region: b, notes: [c, c] } } | notebook.yml: places.a.notes",

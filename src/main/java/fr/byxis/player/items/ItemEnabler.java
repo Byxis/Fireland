@@ -2,61 +2,23 @@ package fr.byxis.player.items;
 
 import fr.byxis.fireland.Fireland;
 import fr.byxis.player.items.backpack.BackPack;
-import fr.byxis.player.items.infection.Mask;
-import fr.byxis.player.items.infection.SporeDamage;
-import fr.byxis.player.items.infection.virus.*;
-import fr.byxis.player.items.infection.virus.InfectionTickSystem;
 
 public class ItemEnabler
 {
 
     private final Fireland main;
-    private SporeDamage sporeDamage;
-    private InfectionManager infectionManager;
 
     public ItemEnabler(Fireland _main)
     {
         this.main = _main;
 
         // Enable
-        toxic();
         backPack();
-    }
-
-    private void toxic()
-    {
-        infectionManager = new InfectionManager(main, new InfectionRepository(main.getConfig()));
-        infectionManager.loadAll();
-        InfectionCommands infectionCommands = new InfectionCommands(infectionManager);
-        main.getCommand("cure").setExecutor(infectionCommands);
-        main.getCommand("cure").setTabCompleter(infectionCommands);
-        main.getCommand("infect").setExecutor(infectionCommands);
-        main.getCommand("infect").setTabCompleter(infectionCommands);
-        main.getServer().getPluginManager().registerEvents(new InfectionListeners(infectionManager), main);
-        InfectionTickSystem infectionTickSystem = new InfectionTickSystem(main, infectionManager);
-        infectionTickSystem.start();
-
-        // Mask
-        main.getServer().getPluginManager().registerEvents(new Mask(), main);
-        sporeDamage = new SporeDamage(main, infectionManager);
     }
 
     private void backPack()
     {
         main.getCommand("backpack").setExecutor(new BackPack());
         main.getServer().getPluginManager().registerEvents(new BackPack(), main);
-    }
-
-    public void saveAll()
-    {
-        if (infectionManager != null)
-        {
-            infectionManager.saveAll();
-        }
-    }
-
-    public InfectionManager getInfectionManager()
-    {
-        return infectionManager;
     }
 }

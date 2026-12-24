@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.LuckPermsProvider;
 import net.luckperms.api.context.DefaultContextKeys;
@@ -36,6 +37,18 @@ public class PermissionUtilities
 
         // Now we need to save changes.
         API.getUserManager().saveUser(user);
+    }
+
+    /**
+     * Give a permission to a player, connected or not. Giving it twice changes nothing.
+     *
+     * @param _player     the player
+     * @param _permission the permission
+     * @return what completes once LuckPerms stored it
+     */
+    public static CompletableFuture<Void> storePermission(UUID _player, String _permission)
+    {
+        return API.getUserManager().modifyUser(_player, user -> user.data().add(Node.builder(_permission).build()));
     }
 
     /**

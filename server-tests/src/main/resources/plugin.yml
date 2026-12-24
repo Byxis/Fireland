@@ -1,0 +1,12 @@
+name: FirelandServerTests
+version: '1'
+description: Commands that only exist on a test server.
+main: fr.byxis.fireland.servertests.ServerTestsPlugin
+api-version: '1.21'
+author: Byxis
+depend:
+  - Fireland
+permissions:
+  fireland.servertests.use:
+    description: Crash the test server on purpose
+    default: op

@@ -6,6 +6,7 @@ dependencies {
     implementation(project(":common"))
     implementation(project(":core"))
     implementation(project(":items"))
+    compileOnly(libs.mythicmobs)
 
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.mockbukkit)

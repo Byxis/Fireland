@@ -33,7 +33,7 @@ public class GradeListener implements Listener
      *
      * @param _grades   the messages of the paid ranks
      * @param _messages the other texts
-     * @param _infected tells if a player is infected
+     * @param _infected tells, during a death, if the infection is the cause
      */
     public GradeListener(GradeMessages _grades, Messages _messages, Predicate<Player> _infected)
     {
@@ -67,7 +67,7 @@ public class GradeListener implements Listener
     }
 
     /**
-     * Remember who was infected, because the infection ends with the death.
+     * Remember who dies from an infection, because it ends with the death.
      *
      * @param _event the death
      */

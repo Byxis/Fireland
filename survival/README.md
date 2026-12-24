@@ -3,8 +3,8 @@
 What keeps a player alive or kills them: infection, thirst, broken legs, discretion, combat and equipment. This module uses
 `core`, `common` and `items`.
 
-The parts move here one pull request at a time. The thirst, the lamp, the parachute and the compass are done. The rest is still in `src`, in the packages
-`player.items` and `player.discretion`.
+The parts move here one pull request at a time. The thirst, the infection, the lamp, the parachute and the compass are done. The rest
+is still in `src`, in the packages `player.items` and `player.discretion`.
 
 - Design: [RFC 0001, the survival module](docs/rfc/0001-survival-module.md)
 - Diagrams: [architecture](docs/architecture.md)
@@ -51,11 +51,56 @@ remains of an object is hidden in the item and shown in its description, see `Du
 
 The module does not know the nests and the factions: the plugin links them with `EquipmentLinks`.
 
+## Infection
+
+An infection hurts every five seconds, never the last points, and kills at its end. Its time continues while the player is away. Who
+comes back too late still has one minute, once for each infection.
+
+| Infection | Death after | Damage | Effects | Given by | Creature at the death |
+|---|---|---|---|---|---|
+| Primary | 5 min | 1 | None | Infecte, dirty water | Infecte |
+| Bubonic | 5 min | 1 | Weakness, poison | Exploseur, Hurleur, Putrifieur | Putrifieur |
+| Keratinic | 4 min | 2 | Slowness, mining fatigue | Blinde, Malabar | Blinde |
+| Necrophagic | 3 min | 2 | Weakness, hunger, blindness | Vautour | Vautour |
+| Mycelial | 4 min | 3 | Poison, blindness, nausea | Mycoris, Rejeton, spores | Mycoris |
+| Brutal | 2 min | 4 | Wither, slowness, blindness | Failed serum, vaccine on a mycelial infection | Malabar |
+
+Each hit has 33 % of chances to infect, reduced by the armor. A hit with bare hands exposes both players to the infection of the
+other. The values are in `infections.yml` and `armor.yml`. The infection is saved with the world, in `survival_players`.
+
+| Remedy | Effect |
+|---|---|
+| Antidote syringe | Heals everything except the mycelial infection |
+| Antifungal syringe | Heals only the mycelial infection |
+| Vaccine | Ten minutes of immunity. An infected player gets the next infection of the table instead, and the brutal one does not change |
+| Berserker serum | One chance in four of a great strength, otherwise the brutal infection. Kills an infected player |
+| Combat stimulant | Speed for twelve seconds and a short regeneration |
+
+A right click uses a remedy on oneself, or on the friend that is aimed at. A healer whom the syringe would heal comes first, unless
+they sneak. A remedy that would do nothing is kept.
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/infection give <player> <kind>` | `fireland.infection.give` | Infects, even an immune player |
+| `/infection cure <player>` | `fireland.infection.cure` | Heals |
+
+## Spores and masks
+
+A spore blossom within 10 blocks, and up to 20 blocks above, hurts by 1 every second and exposes to the mycelial infection. A
+closed roof stops the spores.
+
+- **Gas mask:** stops the spores, the poison, the blindness and the nausea, and loses 0.5 % for each damage it stops. It does not
+  stop the effects of an infection.
+- **Netherite helmet:** protects as a gas mask, and never wears out.
+- **Night vision goggles:** last about 33 minutes. A click with a battery on them in the inventory recharges them.
+
+A right click exchanges a mask with the helmet.
+
 ## States of the body
 
-The thirst is shown as an effect of the player, with its own name and icon from the
-[resource pack](../resource-pack/README.md). The infection and the broken leg have their effect ready in `BodyEffect`, and get
-their name and icon when they move here.
+The thirst and the infection are shown as effects of the player, with their own name and icon from the
+[resource pack](../resource-pack/README.md). The broken leg has its effect ready in `BodyEffect`, and gets its name and icon when it
+moves here.
 
 | State | Vanilla effect used | What the module stops |
 |---|---|---|
@@ -67,4 +112,7 @@ their name and icon when they move here.
 
 ```java
 boolean isThirsty = survival.isThirsty(player.getUniqueId());
+boolean isInfected = survival.infections().isInfected(player.getUniqueId());
 ```
+
+`PlayerInfectedEvent` and `PlayerCuredEvent` tell who catches an infection and who is healed. A death publishes neither.

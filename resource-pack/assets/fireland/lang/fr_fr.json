@@ -1,5 +1,4 @@
 {
-  "item.fireland.durability": "Durabilité : %s",
   "item.fireland.plan_painkillers": "Plan de fabrication d'Anti-douleurs",
   "item.fireland.plan_aa12": "Plan de fabrication de AA12",
   "item.fireland.plan_acr": "Plan de fabrication de ACR",
@@ -148,6 +147,10 @@
   "item.fireland.snow_ghillie_chestplate": "Veste Gillie Neige",
   "item.fireland.snow_ghillie_leggings": "Jambières Gillie Neige",
   "item.fireland.snow_ghillie_boots": "Bottes Gillie Neige",
+  "item.fireland.steak": "Steak",
+  "item.fireland.medicine": "Médicaments",
   "item.fireland.plan.use": "Gardez ce plan pour fabriquer cet objet.",
-  "item.fireland.plan.learn": "Faites un clic droit pour l'apprendre."
+  "item.fireland.plan.learn": "Faites un clic droit pour l'apprendre.",
+  "item.fireland.durability": "Durabilité : %s",
+  "death.fireland.infection": "%s a succombé à son infection"
 }

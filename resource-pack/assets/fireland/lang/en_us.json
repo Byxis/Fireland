@@ -1,5 +1,4 @@
 {
-  "item.fireland.durability": "Durability: %s",
   "item.fireland.plan_painkillers": "Blueprint: Painkillers",
   "item.fireland.plan_aa12": "Blueprint: AA12",
   "item.fireland.plan_acr": "Blueprint: ACR",
@@ -148,6 +147,10 @@
   "item.fireland.snow_ghillie_chestplate": "Snow ghillie jacket",
   "item.fireland.snow_ghillie_leggings": "Snow ghillie leggings",
   "item.fireland.snow_ghillie_boots": "Snow ghillie boots",
+  "item.fireland.steak": "Steak",
+  "item.fireland.medicine": "Medicine",
   "item.fireland.plan.use": "Keep this blueprint to craft this item.",
-  "item.fireland.plan.learn": "Right click to learn it."
+  "item.fireland.plan.learn": "Right click to learn it.",
+  "item.fireland.durability": "Durability: %s",
+  "death.fireland.infection": "%s succumbed to their infection"
 }

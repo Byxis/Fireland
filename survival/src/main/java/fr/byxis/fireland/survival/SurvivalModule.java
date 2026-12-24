@@ -13,7 +13,24 @@ import fr.byxis.fireland.survival.effect.BodyEffectListener;
 import fr.byxis.fireland.survival.equipment.Equipment;
 import fr.byxis.fireland.survival.equipment.EquipmentLinks;
 import fr.byxis.fireland.survival.equipment.EquipmentSettings;
-import fr.byxis.fireland.survival.thirst.Contamination;
+import fr.byxis.fireland.survival.infection.ArmorProtection;
+import fr.byxis.fireland.survival.infection.Creatures;
+import fr.byxis.fireland.survival.infection.InfectionCommand;
+import fr.byxis.fireland.survival.infection.InfectionListener;
+import fr.byxis.fireland.survival.infection.InfectionRepository;
+import fr.byxis.fireland.survival.infection.InfectionRules;
+import fr.byxis.fireland.survival.infection.InfectionSettings;
+import fr.byxis.fireland.survival.infection.InfectionStatus;
+import fr.byxis.fireland.survival.infection.InfectionTask;
+import fr.byxis.fireland.survival.infection.Infections;
+import fr.byxis.fireland.survival.infection.MythicCreatures;
+import fr.byxis.fireland.survival.mask.MaskListener;
+import fr.byxis.fireland.survival.mask.MaskTask;
+import fr.byxis.fireland.survival.mask.Masks;
+import fr.byxis.fireland.survival.mask.SporeCloud;
+import fr.byxis.fireland.survival.mask.SporeTask;
+import fr.byxis.fireland.survival.remedy.Remedies;
+import fr.byxis.fireland.survival.remedy.RemedyListener;
 import fr.byxis.fireland.survival.thirst.SprintBlock;
 import fr.byxis.fireland.survival.thirst.Thirst;
 import fr.byxis.fireland.survival.thirst.ThirstCommand;
@@ -23,20 +40,29 @@ import fr.byxis.fireland.survival.thirst.ThirstRules;
 import fr.byxis.fireland.survival.thirst.ThirstSettings;
 import fr.byxis.fireland.survival.thirst.ThirstTask;
 import java.time.InstantSource;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.ObjDoubleConsumer;
 import java.util.random.RandomGenerator;
-import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 
 /**
  * What acts on the body of a player. This is the only class that the plugin has to know: it creates the others. For now
- * it holds the thirst, the lamp, the parachute and the compass. The other parts of the RFC follow, one at a time.
+ * it holds the thirst, the infection, the lamp, the parachute and the compass. The other parts of the RFC follow, one at
+ * a time.
  */
 public class SurvivalModule
 {
     private static final String THIRST_FILE = "thirst.yml";
     private static final String EQUIPMENT_FILE = "equipment.yml";
+    private static final String INFECTION_FILE = "infections.yml";
+    private static final String ARMOR_FILE = "armor.yml";
+    private static final String MYTHIC_MOBS = "MythicMobs";
 
     private final Plugin m_plugin;
     private final Messages m_messages;
@@ -44,6 +70,11 @@ public class SurvivalModule
     private final SessionStore<Thirst> m_thirst;
     private final ThirstRules m_thirstRules;
     private final Equipment m_equipment;
+    private final SessionStore<InfectionStatus> m_infected;
+    private final InfectionSettings m_infectionSettings;
+    private final InfectionRules m_infectionRules;
+    private final Infections m_infections;
+    private final ItemCatalog m_items;
     private final CommandSupport m_support;
 
     /**
@@ -54,7 +85,7 @@ public class SurvivalModule
      * @param _messages the texts
      * @param _players  every known player
      * @param _sessions the data of the connected players
-     * @param _items    recognizes the items
+     * @param _items    creates and recognizes the items
      * @param _links    what the equipment needs from the other modules
      */
     public SurvivalModule(Plugin _plugin, Database _database, Messages _messages, PlayerDirectory _players,
@@ -63,13 +94,19 @@ public class SurvivalModule
         this.m_plugin = _plugin;
         this.m_messages = _messages;
         this.m_thirst = _sessions.add(new ThirstRepository(_database));
-        ThirstSettings settings = ThirstSettings.from(load(THIRST_FILE));
-        this.m_thirstRules = new ThirstRules(settings, RandomGenerator.getDefault()::nextDouble);
+        this.m_thirstRules = new ThirstRules(ThirstSettings.from(load(THIRST_FILE)),
+                RandomGenerator.getDefault()::nextDouble);
+        this.m_infected = _sessions.add(new InfectionRepository(_database));
+        this.m_infectionSettings = InfectionSettings.from(load(INFECTION_FILE));
+        this.m_infectionRules = new InfectionRules(m_infectionSettings, RandomGenerator.getDefault()::nextDouble);
+        this.m_infections = new Infections(m_infected, m_infectionRules, ArmorProtection.from(load(ARMOR_FILE)),
+                _plugin.getServer().getPluginManager()::callEvent, _messages, m_clock);
+        this.m_items = _items;
         this.m_equipment = new Equipment(_plugin, _messages, _items, EquipmentSettings.from(load(EQUIPMENT_FILE)), _links);
         this.m_support = new CommandSupport(_messages, _players);
     }
 
-    private YamlConfiguration load(String _file)
+    private ConfigurationSection load(String _file)
     {
         return ConfigurationFile.load(m_plugin.getDataPath(), _file, SurvivalModule.class.getClassLoader());
     }
@@ -77,20 +114,53 @@ public class SurvivalModule
     /**
      * Start the listeners and the tasks.
      *
-     * @param _contamination infects a player who drank dirty water
+     * @param _redScreen reddens the border of the screen of an infected player, from 0 to 1
      */
-    public void start(Contamination _contamination)
+    public void start(ObjDoubleConsumer<Player> _redScreen)
     {
-        m_plugin.getServer().getPluginManager().registerEvents(new BodyEffectListener(), m_plugin);
-        m_plugin.getServer().getPluginManager().registerEvents(
-                new ThirstListener(m_thirst, m_thirstRules, _contamination, m_messages, m_clock), m_plugin);
-        ThirstTask task = new ThirstTask(m_thirst, m_thirstRules, m_messages, m_clock);
-        m_plugin.getServer().getScheduler().runTaskTimer(m_plugin,
-                () -> task.run(m_plugin.getServer().getOnlinePlayers()), ThirstTask.PERIOD_TICKS, ThirstTask.PERIOD_TICKS);
-        SprintBlock sprintBlock = new SprintBlock(this::isThirsty);
-        m_plugin.getServer().getScheduler().runTaskTimer(m_plugin,
-                () -> sprintBlock.run(m_plugin.getServer().getOnlinePlayers()), 1, 1);
+        register(new BodyEffectListener());
+        startThirst();
+        startInfection(_redScreen);
+        startMasks();
         m_equipment.start();
+    }
+
+    private void startThirst()
+    {
+        register(new ThirstListener(m_thirst, m_thirstRules, m_infections, m_messages, m_clock));
+        repeat(ThirstTask.PERIOD_TICKS, new ThirstTask(m_thirst, m_thirstRules, m_messages, m_clock)::run);
+        repeat(1, new SprintBlock(this::isThirsty)::run);
+    }
+
+    private void startInfection(ObjDoubleConsumer<Player> _redScreen)
+    {
+        boolean hasCreatures = m_plugin.getServer().getPluginManager().isPluginEnabled(MYTHIC_MOBS);
+        register(new InfectionListener(m_infections, m_infectionSettings,
+                hasCreatures ? new MythicCreatures(m_plugin.getLogger()) : Creatures.NONE));
+        register(new RemedyListener(m_items, new Remedies(m_infections, m_infectionRules, m_messages),
+                player -> m_infected.find(player.getUniqueId()).isPresent(), m_messages));
+        repeat(InfectionTask.PERIOD_TICKS, new InfectionTask(m_infections, m_infectionRules, m_infectionSettings,
+                m_messages, m_clock, _redScreen)::run);
+    }
+
+    private void startMasks()
+    {
+        Masks masks = new Masks(m_items, m_infectionSettings.maskWear());
+        register(new MaskListener(masks, m_infections));
+        repeat(MaskTask.PERIOD_TICKS, new MaskTask(masks, m_infections)::run);
+        repeat(SporeTask.PERIOD_TICKS,
+                new SporeTask(new SporeCloud(), masks, m_infections, m_infectionSettings.sporeDamage())::run);
+    }
+
+    private void register(Listener _listener)
+    {
+        m_plugin.getServer().getPluginManager().registerEvents(_listener, m_plugin);
+    }
+
+    private void repeat(long _ticks, Consumer<Collection<? extends Player>> _task)
+    {
+        m_plugin.getServer().getScheduler().runTaskTimer(m_plugin,
+                () -> _task.accept(m_plugin.getServer().getOnlinePlayers()), _ticks, _ticks);
     }
 
     /**
@@ -113,12 +183,22 @@ public class SurvivalModule
     }
 
     /**
+     * Get who is infected, and infect or heal someone.
+     *
+     * @return the infections
+     */
+    public Infections infections()
+    {
+        return m_infections;
+    }
+
+    /**
      * Get the commands of the module.
      *
      * @return the commands, to register
      */
     public List<CommandProvider> commands()
     {
-        return List.of(new ThirstCommand(m_support, m_thirst));
+        return List.of(new ThirstCommand(m_support, m_thirst), new InfectionCommand(m_support, m_infections));
     }
 }

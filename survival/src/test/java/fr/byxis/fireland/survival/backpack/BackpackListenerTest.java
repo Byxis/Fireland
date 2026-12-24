@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.IntStream;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
@@ -191,6 +192,16 @@ class BackpackListenerTest
         assertTrue(isRefused(0, ClickType.LEFT, InventoryAction.PICKUP_ALL, -1));
         assertTrue(isDragRefused(ItemStack.of(Material.DIRT), 1));
         assertTrue(isRefused(slotBelow(5), ClickType.SHIFT_LEFT, InventoryAction.MOVE_TO_OTHER_INVENTORY, -1));
+    }
+
+    @Test
+    void aSpectatorDoesNotOpenTheirBackpack()
+    {
+        m_player.setGameMode(GameMode.SPECTATOR);
+
+        m_server.click(m_player, EquipmentSlot.HAND);
+
+        assertTrue(BackpackItem.number(m_player.getInventory().getItemInMainHand()).isEmpty());
     }
 
     @Test

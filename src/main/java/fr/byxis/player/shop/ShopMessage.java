@@ -13,6 +13,8 @@ public enum ShopMessage implements MessageKey
     BOUGHT_SKIN("shop.bought-skin"),
     /** The player already has the skin. */
     OWNED("shop.owned"),
+    /** The staff stopped the sale while the player looked at the shop. */
+    NO_LONGER_SOLD("shop.no-longer-sold"),
     /** The player sold items. */
     SOLD("shop.sold"),
     /** The player cannot pay. */

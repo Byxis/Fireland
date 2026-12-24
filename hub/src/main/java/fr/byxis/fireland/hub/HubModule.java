@@ -11,12 +11,12 @@ import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.economy.EconomyModule;
 import fr.byxis.fireland.faction.FactionModule;
+import fr.byxis.fireland.faction.bounty.BountyModule;
 import fr.byxis.fireland.hub.chat.MentionListener;
 import fr.byxis.fireland.hub.discord.DiscordCommand;
 import fr.byxis.fireland.hub.language.LanguageCommand;
 import fr.byxis.fireland.hub.menu.Auctions;
 import fr.byxis.fireland.hub.menu.HubCommand;
-import fr.byxis.fireland.hub.menu.LegacyMenus;
 import fr.byxis.fireland.hub.menu.MainMenu;
 import fr.byxis.fireland.hub.menu.MainMenuEntries;
 import fr.byxis.fireland.hub.menu.MenuFigures;
@@ -43,6 +43,7 @@ import fr.byxis.fireland.hub.welcome.WelcomeDialogs;
 import fr.byxis.fireland.hub.welcome.WelcomeListener;
 import fr.byxis.fireland.hub.welcome.WelcomeSettings;
 import fr.byxis.fireland.items.ItemCatalog;
+import fr.byxis.fireland.nest.NestModule;
 import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.survival.SurvivalModule;
 import java.time.InstantSource;
@@ -50,7 +51,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.function.BiPredicate;
-import java.util.function.Predicate;
 import org.bukkit.Server;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -118,14 +118,14 @@ public class HubModule
      * @param _progression the ranks, the levels and the quests
      * @param _survival    the thirst, the infection and the stealth
      * @param _factions    the menu of the faction
-     * @param _isWanted    tells if a player has a bounty, as long as no module knows it
-     * @param _menus       the menus that no module owns yet
+     * @param _bounties    the players with a bounty, and their menu
+     * @param _nests       the calendar of the nests
      */
     public void start(EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival,
-                      FactionModule _factions, Predicate<Player> _isWanted, LegacyMenus _menus)
+                      FactionModule _factions, BountyModule _bounties, NestModule _nests)
     {
-        createMenu(_economy, _progression, _factions, _menus);
-        startSidebars(new SidebarReader(_economy, _progression, _survival, _isWanted));
+        createMenu(_economy, _progression, _factions, _bounties, _nests);
+        startSidebars(new SidebarReader(_economy, _progression, _survival, _bounties.bounties()));
         Server server = m_plugin.getServer();
         Welcome welcome = new Welcome(m_players, m_welcomeSettings.rulesVersion(), m_clock);
         server.getPluginManager().registerEvents(new WelcomeListener(welcome, m_players, m_dialogs, m_answers,
@@ -137,7 +137,7 @@ public class HubModule
     }
 
     private void createMenu(EconomyModule _economy, ProgressionModule _progression, FactionModule _factions,
-                            LegacyMenus _menus)
+                            BountyModule _bounties, NestModule _nests)
     {
         Optional<Auctions> auctions = Optional.of(new Auctions(m_plugin))
                 .filter(access -> m_plugin.getServer().getPluginManager().getPlugin(Auctions.PLUGIN) != null);
@@ -146,19 +146,15 @@ public class HubModule
             m_plugin.getLogger().warning(Auctions.PLUGIN + " is missing, so the main menu does not show the auctions");
         }
         m_menu = new MainMenu(m_support.messages(),
-                new MainMenuEntries(_economy, _progression, _factions, _menus, auctions).list(this::openMenu),
+                new MainMenuEntries(_economy, _progression, _factions, _bounties, _nests, auctions)
+                        .list(this::openMenu),
                 Player::hasResourcePack,
                 player -> new MenuFigures(_economy.wallet().balance(player),
                         _economy.tokens().balance(player.getUniqueId()), _progression.levels().levelOf(player)));
         m_nationChoice = _progression.nationDialog()::openPending;
     }
 
-    /**
-     * Open the main menu, for the button that goes back to it.
-     *
-     * @param _player who reads it
-     */
-    public void openMenu(Player _player)
+    private void openMenu(Player _player)
     {
         m_menu.open(_player);
     }

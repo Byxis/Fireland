@@ -7,7 +7,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 public class PlayerManager implements Listener
@@ -36,14 +35,5 @@ public class PlayerManager implements Listener
     private void playerQuit(PlayerQuitEvent e)
     {
         main.getHashMapManager().removeTeleporting(e.getPlayer().getUniqueId());
-    }
-
-    @EventHandler
-    public void firstPlayerJoin(PlayerJoinEvent e)
-    {
-        if (e.getPlayer().getLocation().getWorld().getName().equals("essaim"))
-        {
-            e.getPlayer().teleport(Fireland.getWorld().respawnPointOf(e.getPlayer()));
-        }
     }
 }

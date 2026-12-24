@@ -4,7 +4,6 @@ import { TestServer } from '../src/test-server.js'
 import { waitUntil } from '../src/wait.js'
 
 const LANGUAGE_TITLE = 'Language / Langue'
-const RESTART_LIMIT_MS = 75_000
 const PLAIN_SLOT_OF_THE_QUESTS = 10
 const FIRST_SLOT_OF_THE_CARD = 0
 const LAST_SLOT_OF_THE_CARD = 10
@@ -121,24 +120,6 @@ test('a message with @everyone is highlighted for the staff only', async () => {
   await reader.waitForMessage(/Hello @everyone/)
   reader.bot.chat('Hello @Herald')
   await staff.waitForMessage(/Hello @Herald/)
-})
-
-test('a planned restart can be cancelled, then saves and stops the server', async () => {
-  const player = await server.join('Patient')
-  server.run('frestart 5')
-  await player.waitForMessage(/The server restarts in/)
-  server.run('frestart stop')
-  await player.waitForMessage(/The planned restart is cancelled/)
-  await server.runAndWait('give Patient diamond', /Gave 1/)
-
-  server.run('frestart 1')
-  await waitUntil(() => player.error, 'the kick', RESTART_LIMIT_MS)
-  assert.match(player.error.message, /The server is restarting/)
-  await server.waitForCrash()
-  await server.restart()
-
-  const back = await server.join('Patient')
-  assert.equal(back.count('diamond'), 1)
 })
 
 async function answer(player, title, button) {

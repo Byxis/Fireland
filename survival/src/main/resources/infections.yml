@@ -14,7 +14,7 @@ serum-chance: 0.25
 
 # What the spores do every second. A gas mask loses some of its durability, in percent, for each damage it stops.
 spore-damage: 1
-mask-wear: 0.5
+mask-wear: 0.2
 
 # For each infection: the minutes before the death, the damage every five seconds, the creatures that give it, the one that
 # appears when the player dies, and the effects. An effect has a level from each minute: { 0: 1, 2: 3 } is the level 1 at
@@ -68,3 +68,18 @@ kinds:
       wither: { 0: 1, 1: 3 }
       slowness: { 0: 2, 1: 3 }
       blindness: { 1: 1 }
+
+# What an infected player imagines: footsteps behind them, or a creature that nobody else sees. Nothing of it is real: it never
+# hurts, never stops a shot, and vanishes before the player can touch it.
+hallucinations:
+  enabled: true
+  # How far the infection is when they begin, from 0 at its start to 1 at the death.
+  start: 0.4
+  # The chance every five seconds, at that moment and just before the death.
+  first-chance: 0.1
+  last-chance: 0.35
+  # The part of the hallucinations that are a creature. The others are footsteps.
+  creature-share: 0.35
+  # A creature of the game, not of MythicMobs, and how long it stays at most.
+  creature: zombie
+  creature-seconds: 4

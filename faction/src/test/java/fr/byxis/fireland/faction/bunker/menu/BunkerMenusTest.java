@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import fr.byxis.fireland.economy.EconomyServer;
+import fr.byxis.fireland.faction.bunker.BunkerPermission;
 import fr.byxis.fireland.faction.bunker.BunkerServer;
 import fr.byxis.fireland.faction.bunker.listener.BunkerBlocks;
 import java.nio.file.Path;
@@ -25,6 +26,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class BunkerMenusTest
@@ -56,9 +58,9 @@ class BunkerMenusTest
         BunkerBlocks blocks = new BunkerBlocks(services.visits(),
                 new BunkerMenu(m_server.factions().factions(), services.bunkers(), m_server.rules(), services.visits(),
                         services.actions(), services.machines(), skins, m_server.factions().texts()),
-                new MachineMenu(services.bunkers(), m_server.rules(), services.machines(), services.visits(),
+                new MachineMenu(m_server.rules(), services.machines(), services.visits(),
                         services.actions(), m_server.items(), m_server.economy().messages()),
-                new ChestMenu(services.bunkers(), m_server.rules(), services.visits(), services.actions(),
+                new ChestMenu(m_server.rules(), services.visits(), services.actions(),
                         m_server.economy().messages()));
         m_server.economy().get().getPluginManager().registerEvents(blocks, m_server.economy().plugin());
         EconomyServer.read(m_leader);
@@ -164,6 +166,17 @@ class BunkerMenusTest
     }
 
     @Test
+    void aHiddenPlayerCannotBeInvited()
+    {
+        m_server.join("Carl");
+        m_leader.hidePlayer(MockBukkit.createMockPlugin(), m_server.join("Dora"));
+        click(m_leader, Material.DEAD_HORN_CORAL_WALL_FAN);
+        EconomyServer.click(m_leader, INVITE, ClickType.LEFT);
+
+        assertEquals(1, EconomyServer.countIcons(m_leader, "bunker.invite.player"));
+    }
+
+    @Test
     void aMachineGivesWhatItMadeOnce()
     {
         m_server.setLevel(m_leader, 2);
@@ -246,6 +259,23 @@ class BunkerMenusTest
         click(visitor, Material.DEAD_HORN_CORAL_WALL_FAN);
         EconomyServer.click(visitor, LEAVE, ClickType.LEFT);
         assertFalse(m_server.isInBunkerWorld(visitor));
+    }
+
+    @Test
+    void theStaffUsesEverything()
+    {
+        PlayerMock staff = m_server.join("Carl");
+        m_server.economy().allow(staff, BunkerPermission.MANAGE);
+        m_server.services().visits().join(staff, m_server.factions().factionOf(m_leader));
+        m_server.setLevel(m_leader, 2);
+        m_server.wait(Duration.ofDays(1));
+
+        click(staff, Material.SMOKER);
+        EconomyServer.click(staff, KITCHEN, ClickType.LEFT);
+        assertEquals(32, countSteaks(staff));
+        click(staff, Material.CHEST);
+        EconomyServer.click(staff, 2, ClickType.LEFT);
+        assertEquals(54, staff.getOpenInventory().getTopInventory().getSize());
     }
 
     @Test

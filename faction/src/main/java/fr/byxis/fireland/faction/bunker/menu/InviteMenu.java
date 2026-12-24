@@ -64,7 +64,7 @@ class InviteMenu
     {
         m_visits.ownBunkerOf(_player).ifPresent(faction ->
         {
-            List<? extends Player> players = Bukkit.getOnlinePlayers().stream()
+            List<? extends Player> players = Bukkit.getOnlinePlayers().stream().filter(_player::canSee)
                     .filter(player -> !faction.members().containsKey(player.getUniqueId()))
                     .sorted(Comparator.comparing(Player::getName, String.CASE_INSENSITIVE_ORDER)).toList();
             Menu menu = new Menu(m_messages.text(_player, BunkerMessage.INVITE_TITLE), ROWS);

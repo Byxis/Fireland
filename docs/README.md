@@ -30,5 +30,6 @@ libraries are checked. The [upgrade](upgrade.md) page lists what to do on the se
 - [nest](../nest/README.md)
 - [progression](../progression/README.md)
 - [survival](../survival/README.md)
+- [trade](../trade/README.md)
 - [world](../world/README.md)
 - [server-tests](../server-tests/README.md), which is not in the jar

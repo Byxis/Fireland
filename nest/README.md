@@ -1,11 +1,9 @@
 # nest
 
-The group expeditions, called "essaims" in the French game. This module will use `core`, `common`, `items`, `economy`,
-`progression` and `faction`.
+The group expeditions, called "essaims" in the French game. This module uses `core`, `common`, `items` and
+`economy`. What it needs from `faction`, `progression` and `world` is given by the plugin as functions.
 
-The module moves here one pull request at a time. The files are done, but the plugin does not read them yet: the game still
-runs the code of `src`, in the package `faction.essaim`.
-
+- Components: [architecture](docs/architecture.md)
 - Design: [RFC 0001, the nest module](docs/rfc/0001-nest-module.md)
 - Decisions: [ADR 0001, one file for each nest](docs/adr/0001-one-file-for-each-nest.md)
 
@@ -61,3 +59,55 @@ warning.
 
 At the first start, the plugin creates the folder with the nests it ships. If `essaim.yml` is there, its values replace the
 shipped ones, except the name, the icon and the rating that it did not have. What could not be copied is listed.
+
+## The waves
+
+`WaveSpawner` holds every running wave and moves them forward at each tick, without any other task. A wave is stopped by
+removing it, so nothing can appear afterwards.
+
+1. The monsters appear one by one, one tick apart at least. Their number is multiplied by 0.8, 1.2, 1.6 or 2 for a group of one
+   to four players, when `follows-group-size` is true.
+2. A monster that is killed, that disappears or that cannot appear is counted in the same way, so a door never stays closed.
+3. When nothing is left to appear or to kill, the actions run in order.
+
+The monsters are never saved with the world, so a crash leaves none behind.
+
+## The groups and the expeditions
+
+The values common to all the nests are in the part `nest` of `config.yml`: the limits of time, the number of monsters, and what
+each difficulty adds.
+
+| Class | Role |
+|---|---|
+| `EntryRules` | Who may enter, from what is known about the player. No rule depends on the server |
+| `Expedition` | The state of one group and its invited players. It keeps the nest as it was on arrival, so a file can change while a group is inside |
+| `ExpeditionService` | The only class that starts, finishes and stops an expedition. Every way out cleans the nest in one method |
+| `Exits` | The way back to the entrance, with five seconds of protection |
+| `Rewards` | The tokens, the experience and the trophy once a week, the pet once |
+
+The success and its rewards are saved with the world, in the table `nest_completions` and with the tokens. After a crash, either
+all of them stay or none. The pet too: `Pets` gives its permission from this table while the player is connected, and LuckPerms never
+stores it.
+
+`ExpeditionStartedEvent`, `ExpeditionWonEvent` and `ExpeditionLostEvent` tell the other modules what happened. A group that never
+left the hall publishes nothing.
+
+## The ways in and out
+
+- `Doorway` checks the rules at the click, each second of the wait, and just before the teleport. `NestLinks` holds what the other
+  modules know: the faction, the level, the fights, the blood moon and the respawn point.
+- A frame opens a nest thanks to the hidden data written by `NestFrames`. An item renamed with an anvil does nothing.
+- `PresenceListener` follows the members who die, disconnect or leave the world. Only a disconnection in the middle of an
+  expedition kills.
+- `KeyListener` opens the side room, and `ChestListener` adds the points of the difficulty to the chests of PhatLoots.
+- The menus are `NestMenu` for the group, `InviteMenu`, `DifficultyMenu`, and `CalendarMenu` for the intendant.
+
+## The command
+
+`/essaim`, or `/nest`, is for the command blocks of the map and for the staff, with the permission `fireland.nest.manage`. The
+table of the [RFC](docs/rfc/0001-nest-module.md#commands) lists everything. The lines used by the map never change.
+
+- A command that changes a file reads it again at once, and lists what is still wrong. The comments of the file stay.
+- A group that is inside keeps its nest until it leaves, whatever happens to the file.
+- `/essaim info <nest>` shows the group, the running waves and the mistakes of the file.
+- Without MythicMobs, as on a development server, the waves are empty and end at once.

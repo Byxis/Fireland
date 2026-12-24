@@ -81,6 +81,17 @@ public class Infections
     }
 
     /**
+     * Tell if a connected player feels their infection now.
+     *
+     * @param _player the player
+     * @return false for a healthy or a dead player, and for the staff in creative or spectator mode
+     */
+    public boolean isSuffering(Player _player)
+    {
+        return Mortals.isMortal(_player) && !_player.isDead() && isInfected(_player.getUniqueId());
+    }
+
+    /**
      * Expose a player to an infection. The dice and the armor decide.
      *
      * @param _player the player

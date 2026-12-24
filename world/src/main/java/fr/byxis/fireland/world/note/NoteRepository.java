@@ -10,9 +10,10 @@ import java.util.stream.Collectors;
  */
 public class NoteRepository
 {
-    private static final String READ = "SELECT world, x, y, z, french, english FROM world_notes";
-    private static final String WRITE = "INSERT INTO world_notes (world, x, y, z, french, english) VALUES (?, ?, ?, ?, ?, ?)"
-            + " ON DUPLICATE KEY UPDATE french = VALUES(french), english = VALUES(english)";
+    private static final String READ = "SELECT world, x, y, z, french, english, name FROM world_notes";
+    private static final String WRITE = "INSERT INTO world_notes (world, x, y, z, french, english, name)"
+            + " VALUES (?, ?, ?, ?, ?, ?, ?)"
+            + " ON DUPLICATE KEY UPDATE french = VALUES(french), english = VALUES(english), name = VALUES(name)";
     private static final String DELETE = "DELETE FROM world_notes WHERE world = ? AND x = ? AND y = ? AND z = ?";
 
     private final Database m_database;
@@ -37,7 +38,8 @@ public class NoteRepository
         return Sql.inTransaction(m_database, "Could not read the notes", connection ->
                 Sql.query(connection, result -> Map.entry(
                         new NotePlace(result.getString("world"), result.getInt("x"), result.getInt("y"), result.getInt("z")),
-                        new Note(result.getString("french"), result.getString("english"))), READ))
+                        new Note(result.getString("french"), result.getString("english"),
+                                result.getString("name"))), READ))
                 .stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
@@ -53,6 +55,6 @@ public class NoteRepository
                 _note.equals(Note.EMPTY)
                         ? Sql.update(connection, DELETE, _place.world(), _place.x(), _place.y(), _place.z())
                         : Sql.update(connection, WRITE, _place.world(), _place.x(), _place.y(), _place.z(),
-                                _note.french(), _note.english()));
+                                _note.french(), _note.english(), _note.name()));
     }
 }

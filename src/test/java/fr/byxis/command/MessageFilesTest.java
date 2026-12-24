@@ -16,6 +16,7 @@ import fr.byxis.fireland.faction.PerkText;
 import fr.byxis.fireland.faction.Refusal;
 import fr.byxis.fireland.faction.Role;
 import fr.byxis.fireland.faction.RoleName;
+import fr.byxis.fireland.faction.bounty.BountyMessage;
 import fr.byxis.fireland.faction.bunker.BunkerMessage;
 import fr.byxis.fireland.faction.bunker.BunkerRefusal;
 import fr.byxis.fireland.faction.zone.ZoneMessage;
@@ -23,6 +24,10 @@ import fr.byxis.fireland.hub.HubMessage;
 import fr.byxis.fireland.hub.welcome.WelcomeAnswer;
 import fr.byxis.fireland.hub.welcome.WelcomeOutcome;
 import fr.byxis.fireland.items.ItemsMessage;
+import fr.byxis.fireland.nest.NestMessage;
+import fr.byxis.fireland.nest.command.NestCommandMessage;
+import fr.byxis.fireland.nest.definition.Difficulty;
+import fr.byxis.fireland.nest.expedition.Expedition;
 import fr.byxis.fireland.progression.ProgressionMessage;
 import fr.byxis.fireland.progression.level.LevelRewards;
 import fr.byxis.fireland.progression.nation.Nation;
@@ -32,6 +37,7 @@ import fr.byxis.fireland.survival.SurvivalMessage;
 import fr.byxis.fireland.survival.infection.InfectionKind;
 import fr.byxis.fireland.survival.infection.InfectionWarning;
 import fr.byxis.fireland.survival.stealth.Season;
+import fr.byxis.fireland.trade.TradeMessage;
 import fr.byxis.fireland.world.WorldMessage;
 import fr.byxis.player.shop.ShopMessage;
 import fr.byxis.player.workshop.WorkshopMessage;
@@ -107,12 +113,15 @@ class MessageFilesTest
 
         Stream.<MessageKey[]>of(CoreMessage.values(), AnalyticsMessage.values(),
                         CommonMessage.values(), EconomyMessage.values(), Reason.values(), ShopMessage.values(),
-                        WorkshopMessage.values(), HubMessage.values(), ItemsMessage.values(),
+                        WorkshopMessage.values(), HubMessage.values(), ItemsMessage.values(), NestMessage.values(),
+                        fr.byxis.fireland.nest.entry.Refusal.Reason.values(), Difficulty.values(),
+                        NestCommandMessage.values(), Expedition.State.values(),
                         ProgressionMessage.values(), LevelRewards.Result.values(), rankNames(), SurvivalMessage.values(),
                         InfectionKind.values(), InfectionWarning.values(), Season.values(),
                         WorldMessage.values(),
                         FactionMessage.values(), Refusal.values(), BunkerMessage.values(), BunkerRefusal.values(),
-                        ZoneMessage.values(), roleNames(), perkTexts(), WelcomeAnswer.values(), disconnections())
+                        ZoneMessage.values(), TradeMessage.values(), BountyMessage.values(), roleNames(), perkTexts(),
+                        WelcomeAnswer.values(), disconnections())
                 .flatMap(Stream::of)
                 .forEach(key -> assertTrue(texts.isString(key.path()), key.path()));
     }

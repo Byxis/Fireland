@@ -47,7 +47,7 @@ class InteractionTest
     void setUp() throws SQLException
     {
         m_server = new NestServer();
-        m_keys = new KeyListener(m_server.expeditions(), new NestWorld(m_server.world()), m_server.items());
+        m_keys = new KeyListener(m_server.expeditions(), new NestWorld("essaim"), m_server.items());
         m_anna = m_server.joinInside("Anna");
         m_group = m_server.open(CRYPT, m_anna);
         m_anna.getInventory().setItemInMainHand(m_server.items().create("latus_bunker_key", 2).orElseThrow());

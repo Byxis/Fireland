@@ -54,7 +54,7 @@ public class FactListener implements Listener
     public void onNest(ExpeditionWonEvent _event)
     {
         _event.getRewards().keySet().stream().map(Bukkit::getPlayer).filter(Objects::nonNull)
-                .forEach(player -> m_notebooks.record(player, new Fact(Fact.Kind.NEST, _event.getNest())));
+                .forEach(player -> m_notebooks.record(player, new Fact(Fact.Kind.NEST, _event.getNest().id())));
     }
 
     /**

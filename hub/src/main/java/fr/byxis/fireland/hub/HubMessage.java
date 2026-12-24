@@ -7,6 +7,26 @@ import fr.byxis.fireland.core.message.MessageKey;
  */
 public enum HubMessage implements MessageKey
 {
+    /** The link of the Discord server. */
+    DISCORD_INVITATION("discord.invitation"),
+    /** The title of the choice of the language. */
+    WELCOME_LANGUAGE_TITLE("welcome.language.title"),
+    /** The choice of the language. */
+    WELCOME_LANGUAGE("welcome.language.text"),
+    /** The title of the rules. */
+    WELCOME_RULES_TITLE("welcome.rules.title"),
+    /** The title of the question about the age. */
+    WELCOME_AGE_TITLE("welcome.age.title"),
+    /** The question about the age. */
+    WELCOME_AGE("welcome.age.text"),
+    /** What happens to a player who is too young. */
+    WELCOME_AGE_WARNING("welcome.age.warning"),
+    /** The staff unblocked a player. */
+    AGE_UNBLOCKED("age.unblocked"),
+    /** The player to unblock is not blocked. */
+    AGE_NOT_BLOCKED("age.not-blocked"),
+    /** The database cannot be used. */
+    AGE_UNAVAILABLE("age.unavailable"),
     /** The player chose a language. */
     LANGUAGE_CHANGED("language.changed"),
     /** The game of the player decides the language again. */

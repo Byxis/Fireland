@@ -10,6 +10,9 @@ The texts and the icons that the resource pack of the server needs. Copy the `as
 - `assets/minecraft/textures/mob_effect/`: their icons.
 - `assets/fireland/textures/misc/gas_mask_0.png` to `gas_mask_4.png`: what a player sees through a gas mask, from new to worn out, see
   [ADR 0003](../survival/docs/adr/0003-gas-mask-drawn-by-the-game.md). The game stretches them over the whole screen.
+- `assets/fireland/textures/misc/spores_*.png`, `blood_*.png` and `flash_*.png`: the smoke, the blood and the white veil on the screen,
+  see [ADR 0005](../survival/docs/adr/0005-screen-effects-in-unused-slots.md).
+- `assets/fireland/sounds.json` and `assets/fireland/sounds/ear_ringing.ogg`: the ears that ring after an explosion.
 
 A player without the resource pack sees the French names of the items, the vanilla names and icons of the effects, and nothing around
-the screen with a gas mask.
+the screen.

@@ -9,7 +9,7 @@ import java.util.List;
 public final class NestSchema
 {
     private static final String MODULE = "nest";
-    private static final List<String> SCRIPTS = List.of("001_create_completions.sql");
+    private static final List<String> SCRIPTS = List.of("001_create_completions.sql", "002_add_pet.sql");
 
     private NestSchema()
     {

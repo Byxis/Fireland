@@ -9,7 +9,7 @@ import java.util.List;
 public final class HubSchema
 {
     private static final String MODULE = "hub";
-    private static final List<String> SCRIPTS = List.of("001_create_players.sql");
+    private static final List<String> SCRIPTS = List.of("001_create_players.sql", "002_add_answers.sql");
 
     private HubSchema()
     {

@@ -181,7 +181,7 @@ class ExpeditionServiceTest
         assertEquals(Set.of(0, 1, 2, 4), poweredBlocks());
         assertTrue(group.isInProgress());
         ExpeditionStartedEvent event = m_server.events(ExpeditionStartedEvent.class).getFirst();
-        assertEquals("crypte", event.getNest());
+        assertEquals("crypte", event.getNest().id());
         assertEquals(Difficulty.DEADLY_EMBRACE, event.getDifficulty());
         assertEquals(Set.of(m_anna.getUniqueId(), m_ben.getUniqueId()), event.getPlayers());
     }
@@ -273,11 +273,13 @@ class ExpeditionServiceTest
         assertEquals(Map.of(m_anna.getUniqueId(), ALL), event.getRewards());
         assertEquals(Duration.ofMinutes(40), event.getDuration());
         assertEquals(2, event.getPlayers().size());
-        assertEquals(Optional.of(new Completion(m_server.clock().instant(), m_server.clock().instant(), 1)),
+        assertEquals(Optional.of(new Completion(m_server.clock().instant(), m_server.clock().instant(), 1,
+                        TestNests.REWARD.pet())),
                 m_server.completions().find(m_anna.getUniqueId()).orElseThrow().in("crypte"));
         assertEquals(12, m_server.events(TokensChangedEvent.class).getFirst().getAmount());
         assertEquals(1, m_anna.getInventory().all(Material.SLIME_BALL).size());
-        assertEquals(List.of("Anna fireland.pet.aberration", "Anna 500"), m_server.given());
+        assertEquals(List.of("Anna 500"), m_server.given());
+        assertTrue(m_anna.hasPermission(TestNests.REWARD.pet()));
         assertEquals(List.of("nest.expedition.won", "nest.reward.tokens", "nest.reward.item", "nest.reward.pet"),
                 read(m_anna));
     }

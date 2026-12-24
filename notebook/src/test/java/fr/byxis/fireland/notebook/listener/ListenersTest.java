@@ -3,16 +3,30 @@ package fr.byxis.fireland.notebook.listener;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.nest.definition.Difficulty;
+import fr.byxis.fireland.nest.definition.Entrance;
+import fr.byxis.fireland.nest.definition.Nest;
+import fr.byxis.fireland.nest.definition.NestName;
+import fr.byxis.fireland.nest.definition.NestReward;
+import fr.byxis.fireland.nest.definition.Opening;
+import fr.byxis.fireland.nest.definition.Signals;
+import fr.byxis.fireland.nest.expedition.ExpeditionWonEvent;
+import fr.byxis.fireland.nest.reward.GivenReward;
 import fr.byxis.fireland.notebook.NotebookServer;
 import fr.byxis.fireland.notebook.ReaderPlayer;
 import fr.byxis.fireland.notebook.player.Fact;
 import fr.byxis.fireland.world.note.NoteReadEvent;
+import io.papermc.paper.math.Position;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRecipeBookSettingsChangeEvent;
 import org.bukkit.event.player.PlayerRecipeBookSettingsChangeEvent.RecipeBookType;
@@ -73,6 +87,20 @@ class ListenersTest
         m_player.addPotionEffect(new PotionEffect(PotionEffectType.INFESTED, 20, 0));
 
         assertTrue(knows(Fact.Kind.EFFECT, "infested"));
+    }
+
+    @Test
+    void keepsAWonNestByItsIdentifier()
+    {
+        Nest nest = new Nest("centrale", new NestName("Centrale", "Power plant"), Material.STONE, 6, true,
+                new Opening(Set.of(), null), List.of(), new NestReward(18, 500, null, null), null,
+                Position.fine(0, 0, 0), new Entrance("world", Position.fine(0, 0, 0)),
+                new Signals(Position.block(0, 0, 0), Position.block(0, 0, 0), null, List.of()), Map.of());
+
+        new ExpeditionWonEvent(nest, Difficulty.ESCAPE, Set.of(m_player.getUniqueId()), Duration.ofMinutes(20),
+                Map.of(m_player.getUniqueId(), new GivenReward(18, 500, null, null))).callEvent();
+
+        assertTrue(knows(Fact.Kind.NEST, "centrale"));
     }
 
     @Test

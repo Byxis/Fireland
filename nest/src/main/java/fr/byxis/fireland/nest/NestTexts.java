@@ -6,6 +6,7 @@ import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.nest.definition.Nest;
 import java.time.Duration;
+import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -42,7 +43,7 @@ public class NestTexts
      * @param _values the values to insert
      * @return the text, in the language of the player
      */
-    public Component of(Player _player, MessageKey _key, TagResolver... _values)
+    public Component of(Audience _player, MessageKey _key, TagResolver... _values)
     {
         return m_messages.text(_player, _key, _values);
     }
@@ -66,7 +67,7 @@ public class NestTexts
      * @param _duration the duration
      * @return the placeholder {@code time}
      */
-    public TagResolver time(Player _player, Duration _duration)
+    public TagResolver time(Audience _player, Duration _duration)
     {
         long minutes = Math.ceilDiv(_duration.toSeconds(), SECONDS_PER_MINUTE);
         long hours = Math.ceilDiv(minutes, MINUTES_PER_HOUR);
@@ -77,7 +78,7 @@ public class NestTexts
         return Placeholder.component("time", text);
     }
 
-    private Component amount(Player _player, NestMessage _unit, long _amount)
+    private Component amount(Audience _player, NestMessage _unit, long _amount)
     {
         return of(_player, _unit, Placeholders.number("amount", _amount));
     }

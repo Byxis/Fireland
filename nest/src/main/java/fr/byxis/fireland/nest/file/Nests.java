@@ -49,6 +49,16 @@ public class Nests
         }
     }
 
+    void put(NestReading _reading)
+    {
+        m_readings.put(_reading.id(), _reading);
+    }
+
+    void remove(String _id)
+    {
+        m_readings.remove(_id);
+    }
+
     /**
      * Find a nest whose file has no mistake.
      *

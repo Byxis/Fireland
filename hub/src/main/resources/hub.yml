@@ -1,3 +1,10 @@
+welcome:
+  # Raise this number after a change of rules_fr.yml and rules_en.yml: everyone reads the rules again at their next connection.
+  rules-version: 1
+  minimum-age: 16
+  # The time to answer every window of the first connection, from 1 to 9 minutes.
+  minutes-to-answer: 8
+
 restart:
   # When a planned restart is announced, in seconds before it happens.
   announced-at: [600, 300, 60, 15]

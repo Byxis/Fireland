@@ -233,8 +233,7 @@ public class Fireland extends JavaPlugin
         trade.start();
 
         hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
-        hub.start(economy, progression, survival, factions, bounties,
-                player -> nests.calendar().open(player, click -> hub.openMenu(click.player())));
+        hub.start(economy, progression, survival, factions, bounties, nests);
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         Stream<PermissionNode> nodes = Stream.<PermissionNode[]>of(AnalyticsPermission.values(),
@@ -501,26 +500,6 @@ public class Fireland extends JavaPlugin
     }
 
     /**
-     * Get the nests.
-     *
-     * @return the nests
-     */
-    public static NestModule getNests()
-    {
-        return nests;
-    }
-
-    /**
-     * Get the bounties.
-     *
-     * @return the module
-     */
-    public static BountyModule getBounties()
-    {
-        return bounties;
-    }
-
-    /**
      * Get the places of the map.
      *
      * @return the module
@@ -529,20 +508,4 @@ public class Fireland extends JavaPlugin
     {
         return world;
     }
-
-    /**
-     * Get the factions.
-     *
-     * @return the module
-     */
-    public static FactionModule getFactions()
-    {
-        return factions;
-    }
-
-    public HubModule getHub()
-    {
-        return hub;
-    }
-
 }

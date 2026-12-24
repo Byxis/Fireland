@@ -69,6 +69,7 @@ flowchart TD
     hub -- Uses --> economy
     hub -- Uses --> faction
     hub -- Uses --> items
+    hub -- Uses --> nest
     hub -- Uses --> progression
     hub -- Uses --> survival
     survival -- Uses --> common

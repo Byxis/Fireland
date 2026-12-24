@@ -48,8 +48,7 @@ resource pack translates them. It is stored in `hub_players` and saved with the 
 | `/hub`, `/intendant` | `fireland.hub.open` | Opens the main menu for the staff |
 | `/hub open <player>` | `fireland.hub.open` | Opens it for a player. The console types it when they click on the steward |
 
-It leads to the quests, the boosters, the auctions, the nests, the bounties, the faction and the levels. The nests still
-open the old menu of `src`.
+It leads to the quests, the boosters, the auctions, the nests, the bounties, the faction and the levels.
 
 - A player who can choose a nation sees this choice first. The button "Later" opens the main menu.
 - The auctions are the ones of CrazyAuctions. The player has its permission only while `/ah` runs. Without this plugin, the button is

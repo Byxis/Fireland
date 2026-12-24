@@ -6,6 +6,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
@@ -15,6 +16,8 @@ import org.bukkit.util.Vector;
 public class WorldTerrain implements Terrain
 {
     private static final Vector DOWN = new Vector(0, -1, 0);
+    /** A ray that starts exactly on a surface gives a place inside the block. */
+    private static final double RAY_MARGIN = 0.01;
 
     @Override
     public Optional<Location> findGround(Location _from)
@@ -22,7 +25,7 @@ public class WorldTerrain implements Terrain
         World world = _from.getWorld();
         double height = _from.getY() - world.getMinHeight();
         RayTraceResult hit = height <= 0 ? null
-                : world.rayTraceBlocks(_from, DOWN, height, FluidCollisionMode.ALWAYS, true);
+                : world.rayTraceBlocks(_from.clone().add(0, RAY_MARGIN, 0), DOWN, height, FluidCollisionMode.ALWAYS, true);
         if (hit == null || hit.getHitBlock() == null || hit.getHitBlock().getType() == Material.LAVA)
         {
             return Optional.empty();
@@ -36,6 +39,7 @@ public class WorldTerrain implements Terrain
     public boolean isBlocked(Player _player, Location _place)
     {
         _place.getChunk();
-        return _player.collidesAt(_place);
+        BoundingBox body = _player.getBoundingBox().shift(_place.toVector().subtract(_player.getLocation().toVector()));
+        return _place.getWorld().hasCollisionsIn(body);
     }
 }

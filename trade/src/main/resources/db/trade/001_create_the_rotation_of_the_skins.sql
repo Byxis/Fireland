@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS trade_next_skins (
+    skin VARCHAR(191) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL PRIMARY KEY
+);
+
+CREATE TABLE IF NOT EXISTS trade_skin_rotation (
+    id        TINYINT  NOT NULL PRIMARY KEY,
+    starts_at DATETIME NOT NULL
+);

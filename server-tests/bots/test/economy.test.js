@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
+import { openMainMenu } from '../src/main-menu.js'
 import { TestServer } from '../src/test-server.js'
 
 const BOOSTERS_ICON = 'firework_rocket'
 const FIRST_OFFER_SLOT = 20
-const INTENDANT_PERMISSIONS = ['fireland.admin.intendant', 'fireland.command.intendant']
 
 let server
 
@@ -82,9 +82,6 @@ async function giveTokens(player, amount) {
 }
 
 async function openBoosterShop(player) {
-  for (const permission of INTENDANT_PERMISSIONS) {
-    await server.runAndWait(`lp user ${player.name} permission set ${permission} true`, /Set fireland/)
-  }
-  const menu = await player.openMenu(() => player.bot.chat('/intendant'))
-  await player.openMenu(() => player.click(menu.slots.findIndex(slot => slot?.name === BOOSTERS_ICON)))
+  await openMainMenu(server, player)
+  await player.follow(BOOSTERS_ICON)
 }

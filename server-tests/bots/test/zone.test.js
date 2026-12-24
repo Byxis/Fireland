@@ -12,6 +12,7 @@ const HARBOR = { x: 300.5, y: -60, z: 0.5 }
 const MINE = { x: 500.5, y: -60, z: 0.5 }
 const TOWER = { x: 700.5, y: -60, z: 0.5 }
 const FAR = { x: 400.5, y: -60, z: 0.5 }
+const PRESENCE_TICKS = 40
 
 let server
 let staff
@@ -54,8 +55,7 @@ test('a capture gives the zone, and a crash before the save takes it back', asyn
   await server.crashAndRestart()
 
   const back = await server.join('Crashed')
-  await server.teleport(back, FAR)
-  await server.teleport(back, HARBOR)
+  await leaveAndReturn(back, HARBOR)
   await back.waitForMessage(/You enter the zone Harbor\./)
 })
 
@@ -93,8 +93,7 @@ test('a zone held until the end pays the faction and the participants, even thos
   const back = await server.join('Holder')
   assert.equal(await back.tokens(), 20)
   assert.equal(await treasury(back, 'Pumas') > 2000, true)
-  await server.teleport(back, FAR)
-  await server.teleport(back, HARBOR)
+  await leaveAndReturn(back, HARBOR)
   await back.waitForMessage(/You enter the zone Harbor\./)
 })
 
@@ -154,6 +153,12 @@ async function capturer(player, faction) {
   await fillTreasury(server, leader, CAPTURE_PRICE)
   await leader.type('/faction perk zone-capture', /The faction unlocked/)
   return leader
+}
+
+async function leaveAndReturn(player, place) {
+  await server.teleport(player, FAR)
+  await player.bot.waitForTicks(PRESENCE_TICKS)
+  await server.teleport(player, place)
 }
 
 async function capture(player, place, zone, faction) {

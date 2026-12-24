@@ -158,7 +158,8 @@ export class TestPlayer {
   }
 
   /**
-   * Moves an item from the inventory to the open chest with Shift and a click.
+   * Moves an item from the inventory to the open chest with Shift and a click, then gives the server the time to do it,
+   * since a command of the console may otherwise overtake the click.
    *
    * @param {string} item the material
    */
@@ -166,6 +167,7 @@ export class TestPlayer {
     const window = this.bot.currentWindow
     const found = window.slots.findIndex((slot, index) => index >= window.inventoryStart && slot?.name === item)
     await this.bot.clickWindow(found, 0, 1)
+    await this.bot.waitForTicks(10)
   }
 
   /**

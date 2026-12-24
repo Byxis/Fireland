@@ -90,7 +90,7 @@ public class SkinMenu
     private MenuButton button(Player _player, Bunker _bunker, BunkerSkin _skin)
     {
         Component name = m_messages.text(_player, BunkerMessage.SKIN_NAME,
-                Placeholder.unparsed("skin", _skin.nameFor(_player)));
+                Placeholder.unparsed("skin", _skin.nameIn(m_messages.languageOf(_player))));
         return new MenuButton(MenuIcon.of(_skin.icon(), name, state(_player, _bunker, _skin).toArray(Component[]::new)),
                 click ->
                 {

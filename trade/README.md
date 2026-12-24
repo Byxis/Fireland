@@ -16,7 +16,7 @@ The parts move here one pull request at a time. The rotation of the skins is don
 |---|---|---|
 | `/skins` | `fireland.skins.manage` | Opens the menu of the staff |
 
-The menu has two views:
+The menu has two views. Under each skin, a green or a gray pane tells whether it is chosen:
 
 - **Skins on sale:** every skin of the shop `skin`. A click puts it on sale or withdraws it, at once.
 - **Next rotation:** a click adds a skin or takes it out. The clock chooses the date, first tomorrow at 18:00. A left click adds a day, a

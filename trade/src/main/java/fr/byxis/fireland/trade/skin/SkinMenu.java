@@ -17,6 +17,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -28,12 +29,14 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 
 /**
- * The menu where the staff chooses the skins on sale, and prepares the next rotation with its date.
+ * The menu where the staff chooses the skins on sale, and prepares the next rotation with its date. Under each skin, a green
+ * or a gray pane tells whether it is chosen.
  */
 public class SkinMenu
 {
     private static final int ROWS = 6;
-    private static final int PAGE_SIZE = (ROWS - 1) * Menu.ROW_SIZE;
+    private static final int LINES = 2;
+    private static final int PAGE_SIZE = LINES * Menu.ROW_SIZE;
     private static final int EMPTY_SLOT = 22;
     private static final int PREVIOUS_SLOT = 45;
     private static final int FOLLOWING_SLOT = 46;
@@ -96,12 +99,22 @@ public class SkinMenu
     {
         m_layout.apply(_menu, _player);
         List<Skin> skins = _rotation.skins();
-        for (int slot = 0; slot < PAGE_SIZE; slot++)
+        for (int i = 0; i < PAGE_SIZE; i++)
         {
-            int index = _page * PAGE_SIZE + slot;
-            _menu.set(slot, index < skins.size()
-                    ? skinButton(_menu, _player, _view, _page, _rotation, skins.get(index))
-                    : MenuButton.decoration(ItemStack.empty()));
+            int slot = i / Menu.ROW_SIZE * 2 * Menu.ROW_SIZE + i % Menu.ROW_SIZE;
+            int index = _page * PAGE_SIZE + i;
+            if (index < skins.size())
+            {
+                Skin skin = skins.get(index);
+                Consumer<MenuClick> toggle = click -> toggle(_menu, click, _view, _page, _rotation, skin);
+                _menu.set(slot, new MenuButton(skinIcon(_player, _view, skin), toggle));
+                _menu.set(slot + Menu.ROW_SIZE, new MenuButton(stateIcon(_player, _view, skin), toggle));
+            }
+            else
+            {
+                _menu.set(slot, MenuButton.decoration(ItemStack.empty()));
+                _menu.set(slot + Menu.ROW_SIZE, MenuButton.decoration(ItemStack.empty()));
+            }
         }
         if (skins.isEmpty())
         {
@@ -136,47 +149,51 @@ public class SkinMenu
         return new MenuButton(MenuIcon.of(_icon, text(_player, _name)), click -> open(click.player(), _view, _page));
     }
 
-    private MenuButton skinButton(Menu _menu, Player _player, View _view, int _page, SkinRotation _rotation, Skin _skin)
+    private ItemStack skinIcon(Player _player, View _view, Skin _skin)
     {
-        boolean isChosen = _view == View.SALE ? _skin.isOnSale() : _skin.isNext();
         ItemStack icon = MenuIcon.of(Objects.requireNonNullElse(_skin.material(), Material.BARRIER),
                 LegacyComponentSerializer.legacySection().deserialize(_skin.name()),
                 text(_player, TradeMessage.SKINS_PRICE, number("price", _skin.price())),
                 text(_player, _skin.isOnSale() ? TradeMessage.SKINS_SALE_YES : TradeMessage.SKINS_SALE_NO),
                 text(_player, _skin.isNext() ? TradeMessage.SKINS_NEXT_YES : TradeMessage.SKINS_NEXT_NO),
-                text(_player, isChosen ? _view.m_remove : _view.m_add));
-        showModel(icon, _skin, isChosen);
-        return new MenuButton(icon, click ->
+                text(_player, _view.isChosen(_skin) ? _view.m_remove : _view.m_add));
+        icon.editMeta(meta ->
         {
-            if (_view == View.SALE)
-            {
-                change(_menu, click, _view, _page, () -> m_repository.setOnSale(_skin.name(), !isChosen));
-            }
-            else if (isChosen && _rotation.startsAt() != null && _rotation.countNext() == 1)
-            {
-                m_messages.error(click.player(), TradeMessage.SKINS_NEXT_EMPTY);
-            }
-            else
-            {
-                change(_menu, click, _view, _page, () -> m_repository.setNext(_skin.name(), !isChosen));
-            }
-        });
-    }
-
-    private static void showModel(ItemStack _icon, Skin _skin, boolean _isChosen)
-    {
-        _icon.editMeta(meta ->
-        {
-            meta.setEnchantmentGlintOverride(_isChosen);
             if (_skin.model() != 0)
             {
                 meta.setCustomModelData(_skin.model());
             }
-            if (_skin.damage() > 0 && _icon.getType().getMaxDurability() > 0 && meta instanceof Damageable damageable)
+            if (_skin.damage() > 0 && icon.getType().getMaxDurability() > 0 && meta instanceof Damageable damageable)
             {
                 damageable.setDamage(_skin.damage());
             }
         });
+        return icon;
+    }
+
+    private ItemStack stateIcon(Player _player, View _view, Skin _skin)
+    {
+        boolean isChosen = _view.isChosen(_skin);
+        return MenuIcon.of(isChosen ? Material.LIME_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE,
+                text(_player, isChosen ? _view.m_yes : _view.m_no),
+                text(_player, isChosen ? _view.m_remove : _view.m_add));
+    }
+
+    private void toggle(Menu _menu, MenuClick _click, View _view, int _page, SkinRotation _rotation, Skin _skin)
+    {
+        boolean isChosen = _view.isChosen(_skin);
+        if (_view == View.SALE)
+        {
+            change(_menu, _click, _view, _page, () -> m_repository.setOnSale(_skin.name(), !isChosen));
+        }
+        else if (isChosen && _rotation.startsAt() != null && _rotation.countNext() == 1)
+        {
+            m_messages.error(_click.player(), TradeMessage.SKINS_NEXT_EMPTY);
+        }
+        else
+        {
+            change(_menu, _click, _view, _page, () -> m_repository.setNext(_skin.name(), !isChosen));
+        }
     }
 
     private void showDate(Menu _menu, Player _player, int _page, SkinRotation _rotation)
@@ -241,23 +258,33 @@ public class SkinMenu
     private enum View
     {
         /** The skins on sale now. */
-        SALE(TradeMessage.SKINS_SALE_TITLE, TradeMessage.SKINS_SALE_COUNT, TradeMessage.SKINS_SALE_ADD,
-                TradeMessage.SKINS_SALE_REMOVE),
+        SALE(TradeMessage.SKINS_SALE_TITLE, TradeMessage.SKINS_SALE_COUNT, TradeMessage.SKINS_SALE_YES,
+                TradeMessage.SKINS_SALE_NO, TradeMessage.SKINS_SALE_ADD, TradeMessage.SKINS_SALE_REMOVE),
         /** The skins of the next rotation. */
-        NEXT(TradeMessage.SKINS_NEXT_TITLE, TradeMessage.SKINS_NEXT_COUNT, TradeMessage.SKINS_NEXT_ADD,
-                TradeMessage.SKINS_NEXT_REMOVE);
+        NEXT(TradeMessage.SKINS_NEXT_TITLE, TradeMessage.SKINS_NEXT_COUNT, TradeMessage.SKINS_NEXT_YES,
+                TradeMessage.SKINS_NEXT_NO, TradeMessage.SKINS_NEXT_ADD, TradeMessage.SKINS_NEXT_REMOVE);
 
         private final TradeMessage m_title;
         private final TradeMessage m_count;
+        private final TradeMessage m_yes;
+        private final TradeMessage m_no;
         private final TradeMessage m_add;
         private final TradeMessage m_remove;
 
-        View(TradeMessage _title, TradeMessage _count, TradeMessage _add, TradeMessage _remove)
+        View(TradeMessage _title, TradeMessage _count, TradeMessage _yes, TradeMessage _no, TradeMessage _add,
+                TradeMessage _remove)
         {
             this.m_title = _title;
             this.m_count = _count;
+            this.m_yes = _yes;
+            this.m_no = _no;
             this.m_add = _add;
             this.m_remove = _remove;
+        }
+
+        private boolean isChosen(Skin _skin)
+        {
+            return this == SALE ? _skin.isOnSale() : _skin.isNext();
         }
     }
 }

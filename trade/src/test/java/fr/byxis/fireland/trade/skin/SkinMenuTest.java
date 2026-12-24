@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.trade.TradePermission;
 import java.sql.SQLException;
@@ -87,8 +88,8 @@ class SkinMenuTest
         assertEquals(List.of("SCAR Été", "skins.price", "skins.sale.left-out", "skins.next.left-out", "skins.sale.add"),
                 EconomyServer.icon(m_anna, 2));
         assertEquals(12, item(WINTER).getItemMeta().getCustomModelData());
-        assertTrue(item(WINTER).getItemMeta().getEnchantmentGlintOverride());
-        assertFalse(item(2).getItemMeta().getEnchantmentGlintOverride());
+        assertEquals(Material.LIME_STAINED_GLASS_PANE, item(WINTER + Menu.ROW_SIZE).getType());
+        assertEquals(Material.GRAY_STAINED_GLASS_PANE, item(2 + Menu.ROW_SIZE).getType());
     }
 
     @Test
@@ -99,7 +100,7 @@ class SkinMenuTest
         assertEquals("skins.sale.left-out", EconomyServer.icon(m_anna, WINTER).get(2));
         assertFalse(m_skins.find().skins().getFirst().isOnSale());
 
-        click(WINTER, ClickType.LEFT);
+        click(WINTER + Menu.ROW_SIZE, ClickType.LEFT);
         assertTrue(m_skins.find().skins().getFirst().isOnSale());
     }
 
@@ -166,13 +167,13 @@ class SkinMenuTest
     @Test
     void sharesTheSkinsBetweenPages() throws CommandSyntaxException, SQLException
     {
-        for (int i = 10; i < 53; i++)
+        for (int i = 10; i < 26; i++)
         {
             SkinTables.add(m_server.database(), "Z" + i, "skin", "J", true);
         }
         m_server.run(m_anna, "skins");
         click(FOLLOWING, ClickType.LEFT);
-        assertEquals("Z52", EconomyServer.icon(m_anna, WINTER).getFirst());
+        assertEquals("Z25", EconomyServer.icon(m_anna, WINTER).getFirst());
         assertEquals(List.of(), EconomyServer.icon(m_anna, DESERT));
 
         click(WINTER, ClickType.LEFT);

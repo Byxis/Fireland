@@ -4,6 +4,7 @@ import { runSql } from '../src/database.js'
 import { TestServer } from '../src/test-server.js'
 import { waitUntil } from '../src/wait.js'
 
+const ROW_SIZE = 9
 const FIRST_SKIN = 0
 const SECOND_SKIN = 1
 const OTHER_VIEW_SLOT = 49
@@ -30,7 +31,7 @@ test('a skin that the staff withdraws cannot be bought from a shop that is alrea
 
   await openRotation(staff)
   await staff.click(FIRST_SKIN)
-  await waitUntil(() => glintOf(staff, FIRST_SKIN) === false, 'the skin withdrawn')
+  await waitUntil(() => stateOf(staff, FIRST_SKIN) === 'gray_stained_glass_pane', 'the skin withdrawn')
   await buyer.click(FIRST_ARTICLE_SLOT)
 
   await buyer.waitForMessage(/no longer on sale/)
@@ -38,7 +39,7 @@ test('a skin that the staff withdraws cannot be bought from a shop that is alrea
   assert.equal(await buyer.tokens(), PRICE)
 
   await staff.click(FIRST_SKIN)
-  await waitUntil(() => glintOf(staff, FIRST_SKIN), 'the skin on sale again')
+  await waitUntil(() => stateOf(staff, FIRST_SKIN) === 'lime_stained_glass_pane', 'the skin on sale again')
   await openShop(buyer)
   await buyer.click(FIRST_ARTICLE_SLOT)
   await buyer.waitForMessage(/Desert is yours/)
@@ -50,7 +51,7 @@ test('the prepared rotation survives a crash and starts at its date', async () =
   await openRotation(staff)
   await staff.openMenu(() => staff.click(OTHER_VIEW_SLOT))
   await staff.click(SECOND_SKIN)
-  await waitUntil(() => glintOf(staff, SECOND_SKIN), 'the skin in the next rotation')
+  await waitUntil(() => stateOf(staff, SECOND_SKIN) === 'lime_stained_glass_pane', 'the skin in the next rotation')
   await staff.click(DATE_SLOT)
   await waitUntil(() => staff.slotOf('barrier') !== -1, 'the button that cancels the date')
 
@@ -95,10 +96,6 @@ async function openRotation(player) {
   await waitUntil(() => menu.slots[FIRST_SKIN], 'the skins of the menu')
 }
 
-/**
- * Tells whether a skin is chosen in the menu of the staff. A slot is empty for a moment after a click, so it may be undefined.
- */
-function glintOf(player, slot) {
-  const components = player.bot.currentWindow.slots[slot]?.components ?? []
-  return components.find(({ type }) => type === 'enchantment_glint_override')?.data
+function stateOf(player, slot) {
+  return player.bot.currentWindow.slots[slot + ROW_SIZE]?.name
 }

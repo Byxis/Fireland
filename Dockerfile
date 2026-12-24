@@ -14,6 +14,7 @@ COPY hub ./hub
 COPY survival ./survival
 COPY items ./items
 COPY nest ./nest
+COPY notebook ./notebook
 COPY progression ./progression
 COPY trade ./trade
 COPY world ./world

@@ -85,7 +85,7 @@ public class NestMenu
             return;
         }
         boolean canStart = _group.state() == Expedition.State.HALL && _group.isLedBy(_player.getUniqueId());
-        Menu menu = new Menu(m_texts.of(_player, NestMessage.MENU_TITLE, NestTexts.name(_player, _group.nest())), ROWS,
+        Menu menu = new Menu(m_texts.of(_player, NestMessage.MENU_TITLE, m_texts.name(_player, _group.nest())), ROWS,
                 new MenuDrawing(canStart ? "nest" : "nest_group", m_messages.languageOf(_player),
                         List.of(MenuText.centered(MenuFont.TEXT, MEMBERS_CENTER_X, MEMBERS_Y,
                                 String.valueOf(_group.members().size()), MEMBERS_COLOR))));

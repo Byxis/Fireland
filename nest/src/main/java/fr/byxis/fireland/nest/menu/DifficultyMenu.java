@@ -76,7 +76,7 @@ public class DifficultyMenu
      */
     public void open(Player _leader, Expedition _group, Consumer<MenuClick> _back)
     {
-        Menu menu = new Menu(m_texts.of(_leader, NestMessage.DIFFICULTY_TITLE, NestTexts.name(_leader, _group.nest())),
+        Menu menu = new Menu(m_texts.of(_leader, NestMessage.DIFFICULTY_TITLE, m_texts.name(_leader, _group.nest())),
                 ROWS, new MenuDrawing("nest_difficulty", m_messages.languageOf(_leader), List.of()));
         m_layout.apply(menu, _leader, _back);
         for (Difficulty difficulty : Difficulty.values())

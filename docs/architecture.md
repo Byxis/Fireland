@@ -28,6 +28,7 @@ flowchart TD
 ## Containers
 
 The plugin is one jar. It is built from modules, and the arrows are the only dependencies allowed between them.
+[server-tests](../server-tests/README.md) stays outside: it starts a real server with this jar, and bots play on it.
 
 ```mermaid
 flowchart TD

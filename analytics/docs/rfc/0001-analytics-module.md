@@ -49,7 +49,7 @@ essaims. [ADR 0001](../adr/0001-one-table-for-every-fact.md) explains this choic
 | `FactRecorder` | Keeps the new facts in memory, then writes them together |
 | `FactRepository` | The only class with SQL |
 | `DeathListener`, `LootListener`, `SessionListener`, `CreatureListener` | Record what the game announces |
-| `CreatureKills` | Counts the creatures killed, and records the totals every five minutes |
+| `FactTotals` | Adds up the creatures killed and the hits, and records the totals every five minutes |
 | `StatsCommand` | `/stats`, with Brigadier |
 | `map` package | The scan, the images and the heatmaps that exist today |
 

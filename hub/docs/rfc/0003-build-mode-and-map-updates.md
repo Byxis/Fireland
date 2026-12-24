@@ -15,9 +15,9 @@ Left out:
 
 - the map of the opening. It replaces the old one by hand, as a whole folder, and its copy becomes the first world of the builders;
 - the content of the zones: assets, ideas and builds;
-- a client mod of our own. [Axiom already does this work](#information-for-the-builders).
+- a client mod of our own. [Axiom and the notes already do this work](#information-for-the-builders).
 
-The choices that remain are in [Open questions](#open-questions).
+The choices of Alexis are in [Decisions of the review](#decisions-of-the-review).
 
 ## In the game
 
@@ -49,6 +49,8 @@ Permission `fireland.build.use`.
 | `/build zone resize <zone>` | Gives it the current selection |
 | `/build zone go <zone>` | Goes there |
 | `/build zone check <zone>` | Counts the blocks that change, and lists the [problems](#what-lives-in-a-zone) |
+| `/build zone refresh <zone>` | Copies the real map into the zone, after a maintenance. It asks for a confirmation, because the work in the zone is lost |
+| `/build note <text>` | Writes a floating text where the builder stands. `/build note remove` removes the nearest one |
 | `/build zone submit <zone>` | Asks for the review. The reviewers connected are told, the others at their next connection |
 
 ### Commands of the reviewers
@@ -62,6 +64,7 @@ Permission `fireland.map.publish`, for Byxis and Fyrelix. One of the two is enou
 | `/map publish <name>` | Prepares the update with every approved zone. The next restart applies it |
 | `/map cancel` | Cancels it, before the restart. The zones stay approved |
 | `/map undo` | Prepares the return to the map before the last update, also for the next restart |
+| `/map open` and `/map close` | Opens the real map to WorldEdit and Axiom during a maintenance, then closes it |
 | `/map import <zone>` | Pastes a build made outside the game in `build`, as a zone to review |
 
 The restart is the one that exists already, `/frestart`. Publishing does not start it, so an update of the plugin and one of the map can
@@ -83,8 +86,8 @@ the zone, so a forgotten piece of road or tree is seen before the approval.
 
 ### What the players see
 
-At their first connection after the update, a window gives its name and the text written by the reviewers. During the restart,
-nobody can enter before the last block is placed.
+Everything has changed at once. During the restart, nobody can enter before the last block is placed. The plugin announces nothing: the
+reviewers write the announcement on Discord themselves. The name of the update is only for the staff.
 
 ## Design
 
@@ -98,7 +101,7 @@ nobody can enter before the last block is placed.
 | To install and to pay | Nothing | The size of the map a second time on the disk | A server, with its plugins and its updates |
 | Talk with the players and join them | Yes | Yes, with `/build` | No |
 
-**Proposed: the world `build`, on the same server.** It is what was asked, and it costs nothing more. An update is only a folder of
+**Chosen: the world `build`, on the same server.** It costs nothing more. An update is only a folder of
 files, so moving the builders to a second server later changes nothing in the rest.
 
 ### How a zone reaches the real map
@@ -135,7 +138,7 @@ sequenceDiagram
 ```
 
 Everything is in `plugins/Fireland/map`: `zones/<zone>.yml` for the limits and the state, `approved/<zone>.schem`, and
-`updates/<name>/` with its zones, its text, and what was there before. A file is written under another name, then renamed, so it is
+`updates/<name>/` with its zones and what was there before. A file is written under another name, then renamed, so it is
 complete or absent.
 
 ### Crash rule
@@ -184,13 +187,21 @@ by the update itself, because there are hundreds of them.
 
 ### Closed real map
 
-WorldEdit and Axiom are refused in the worlds listed in `build.yml`, also for the operators:
+WorldEdit and Axiom are refused in the worlds listed in `build.yml`, for everybody, operators and reviewers included. Otherwise a repair
+made on the real map would be erased by the next update of the same zone. An urgent repair is made in `build`, then published with a
+short restart.
 
 - **WorldEdit** asks the plugin before each operation, with `EditSessionEvent`. A permission limited to one world would not stop an operator.
-- **Axiom** asks too, with `AxiomModifyWorldEvent`. Its setting `whitelist-world-regex: "build"` does the same without code, and is the
-  one to use.
+- **Axiom** asks too, with `AxiomModifyWorldEvent`. Its setting `whitelist-world-regex` would do the same, but it could not follow
+  a maintenance.
+- **By hand,** a block placed or broken in creative mode is refused in the same way.
 
-Otherwise a repair made on the real map would be erased by the next update of the same zone.
+**During a maintenance**, such as the work before the opening, a reviewer types `/map open`. The real map is then open to those who can already
+edit it, until `/map close`. The choice is kept after a restart, and each reviewer who connects is reminded that the map is open.
+`/map open` is refused while a player without a staff permission is connected.
+
+After a maintenance, `build` is late. `/map close` says it, and there are two ways to catch up: `/build zone refresh` for one place, or a new
+copy of the whole folder after a large work.
 
 ### Axiom on the server
 
@@ -198,21 +209,21 @@ Read in the plugin AxiomPaper 6.0.1 for Minecraft 1.21.10, of September 2026, an
 
 | Subject | What it does | What we set |
 |---|---|---|
-| License | The free access to a multiplayer server is for non-commercial use. A server that earns money needs the commercial license, which also brings the annotations with several players. The first use on a server gives 30 days | See [Open questions](#open-questions) |
-| Permissions | `axiom.default` opens the tools. An operator has everything | The group of the builders gets `axiom.default`, `axiom.entity.*`, `axiom.blueprint.*` and `axiom.annotation.*`, with the LuckPerms context `world=build` |
-| Worlds | `whitelist-world-regex` closes the other worlds to its edits, also for the operators | `build` |
+| License | The free access to a multiplayer server is for non-commercial use. A server that earns money needs the commercial license, which also brings the annotations with several players. The first use on a server gives 30 days | The free access: Fireland is not commercial any more. It is asked on the Discord of Axiom, for 90 or 180 days, then renewed |
+| Permissions | `axiom.default` opens the tools. An operator has everything | The group of the builders gets `axiom.default`, `axiom.entity.*` and `axiom.blueprint.*`, with the LuckPerms context `world=build` |
+| Worlds | `whitelist-world-regex` closes the other worlds to its edits, also for the operators | Nothing: the plugin [answers instead](#closed-real-map) |
 | Zones | It follows the regions of WorldGuard, except for a player who bypasses them | Nothing: the builders are free in `build` |
 | Speed | `block-buffer-rate-limit` limits the blocks sent each second, and `limits` changes it for a group | A value measured with the players connected |
 | Blueprints | `blueprint-sharing` shares the assets with every builder, from the folder `blueprints` of the plugin | `true` |
-| Annotations | `allow-annotations` keeps texts, lines and boxes drawn in the world, seen only with the mod | `true` |
+| Annotations | `allow-annotations` keeps texts, lines and boxes drawn in the world, seen only with the mod | `false`: its documentation gives them to the commercial license. `/build note` replaces them |
 
 The game mode and the teleport of Axiom do not look at its list of worlds. The context `world=build` closes them elsewhere, and
 the mode refuses the two events inside, because they would leave it without giving the inventory back.
 
 ### Information for the builders
 
-- **Instructions on the spot:** the annotations of Axiom, such as "a burnt truck here" or a box around a street to fill. This is the client mod
-  that was imagined, and it exists.
+- **Instructions on the spot:** `/build note`, such as "a burnt truck here". It is a display with hidden data of the plugin, so it is never
+  published. Everybody in `build` reads it, without any mod.
 - **Landmarks:** in `build`, the name of each landmark floats at its place, only for the builders: loot chest and its table, entrance
   of a nest, arrival of a trip. They see what they must not cover.
 - **Where the map is empty:** the heatmaps of `/stats` already show where the players never go. They tell which zone to build next.
@@ -247,7 +258,7 @@ flowchart TD
     check --> landmarks["<b>Landmarks</b><br/>Given by each module"]
     updater["<b>MapUpdater</b><br/>At the start, before the players"] --> updates
     updater --> writer["<b>DifferenceWriter</b><br/>A few columns for each tick"]
-    lock["<b>WorldLock</b><br/>Refuses WorldEdit"] --> mode
+    lock["<b>WorldLock</b><br/>Refuses WorldEdit and Axiom"] --> mode
 ```
 
 `InventoryAside` writes the items with `ItemStack.serializeItemsAsBytes`. The loading of the chunks in the background exists in
@@ -298,7 +309,7 @@ Not tried, because it needs the game with the mod or the real server: Axiom itse
 | An error in the middle, such as a full disk | The zones already changed go back to their saved state, and the old map opens |
 | A player had disconnected in a place that is now a wall | At the connection, the first free place above, or else the respawn point |
 | Items on the ground, or in a container that disappears | On the ground, they stay. The container is a problem found before the approval, and checked again at the start |
-| Someone changed the real map since the approval | The update replaces it. `undo` gives it back |
+| The real map changed since the approval, during a maintenance | The update replaces it. `undo` gives it back |
 | `/map undo` twice | Refused: only the last update can be undone |
 | A landmark was moved between the approval and the restart | The check runs again at the start. A zone with a new problem is left out, and the reviewers are told |
 
@@ -310,7 +321,7 @@ The pull requests of the code add these lines to [Upgrade to version 6](../../..
   of the opening is final;
 - in `build`, no creature, no fire that spreads and no random growth, so the zone does not change without the builders;
 - the permissions, the Axiom settings above, and the group of the builders;
-- the list of the closed worlds.
+- the list of the closed worlds, then `/map close` at the end of the maintenance.
 
 To check there: the plugin of the NPCs and holograms, which may use armor stands or displays that an update must leave alone. The same
 for the ones of the pets.
@@ -321,6 +332,7 @@ Written before the code:
 
 - **Mode:** each refusal, entering then leaving with a full inventory, unreadable data, a missing world, a permission removed.
 - **Closed doors:** each teleport, command and ender chest that would let an item out of `build`.
+- **Real map:** closed, open, open after a restart, and refused with a player connected.
 - **States of a zone:** every allowed step, and every refused one.
 - **Check:** each line of the table of the landmarks, with and without its problem.
 - **Differences:** none, one block, a container of the same type with items, a frame with hidden data, the biomes.
@@ -334,17 +346,17 @@ of a chest that did not change.
 
 One pull request for each step, after the names of the staff mode, which the first one uses.
 
-1. The mode: inventory set aside, closed doors, world `build`, closed real map.
-2. The zones: creation, line above the hotbar, submission, approval, and the check of the blocks.
-3. The update: publication, differences at the start, `undo`, and the window of the players.
+1. The mode: inventory set aside, closed doors, world `build`, closed real map and maintenance.
+2. The zones: creation, notes, line above the hotbar, submission, approval, and the check of the blocks.
+3. The update: publication, differences at the start, and `undo`.
 4. The landmarks of each module, the links of the loot chests, and the floating names.
 5. The import of the builds made outside the game.
 
-## Open questions
+## Decisions of the review
 
-1. **License of Axiom:** which one does the server have? Its rules ask for the commercial one as soon as a server earns money, and
-   Fireland has a shop.
-2. **Place of the builders:** the same server, as proposed, or can the host give a second one?
-3. **Real map closed to everybody:** also for you and Fyrelix? Proposed: yes. An urgent repair is made in `build`, then
-   published with a short restart.
-4. **Window of the update:** a name and a text at the first connection, as proposed, or only an announcement on Discord?
+Answered by Alexis on 2026-12-24:
+
+- **License of Axiom:** the free access. The shop is not used any more, and the tokens are only won in the game.
+- **Place of the builders:** the same server as the players.
+- **Real map:** closed to everybody, except during a maintenance.
+- **Announcement:** written by hand on Discord. Nothing in the game.

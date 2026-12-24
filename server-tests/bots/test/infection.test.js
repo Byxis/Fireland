@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict'
+import { after, before, test } from 'node:test'
+import { giveItem } from '../src/items.js'
+import { TestServer } from '../src/test-server.js'
+import { waitUntil } from '../src/wait.js'
+
+const INFECTION_EFFECT = 'Infested'
+const SYRINGE = 'sugar'
+
+let server
+
+before(async () => { server = await TestServer.start() })
+after(async () => { await server.close() })
+
+test('an infection is announced, shown, and removed by the staff', async () => {
+  const player = await server.join('Sick')
+
+  await infect(player, 'primary')
+  await player.waitForMessage(/You caught the Primary infection/)
+  await waitUntil(() => player.hasEffect(INFECTION_EFFECT), 'the effect of the infection')
+
+  await server.runAndWait('infection cure Sick', /Sick/)
+  await waitUntil(() => !player.hasEffect(INFECTION_EFFECT), 'no more effect')
+})
+
+test('the antidote heals the primary infection, not the mycelial one', async () => {
+  const player = await server.join('Patient')
+  await giveItem(server, player, SYRINGE, 'Seringueantidote', 2)
+
+  await infect(player, 'mycelial')
+  await use(player)
+  await player.waitForMessage(/This remedy would do nothing now/)
+  assert.equal(player.count(SYRINGE), 2)
+
+  await infect(player, 'primary')
+  await use(player)
+  await player.waitForMessage(/Your infection is healed/)
+  await waitUntil(() => player.count(SYRINGE) === 1, 'one syringe used')
+  await waitUntil(() => !player.hasEffect(INFECTION_EFFECT), 'no more effect')
+})
+
+test('a friend is healed with a single syringe', async () => {
+  const healer = await server.join('Healer')
+  const friend = await server.join('Friend')
+  await infect(friend, 'mycelial')
+  await giveItem(server, healer, SYRINGE, 'Seringueantifongique', 2)
+
+  await healer.useOn(friend, SYRINGE)
+
+  await healer.waitForMessage(/You used .* on Friend/)
+  await friend.waitForMessage(/Your infection is healed/)
+  await waitUntil(() => healer.count(SYRINGE) === 1, 'one syringe used')
+})
+
+test('a vaccine protects a healthy player, and makes an infection worse', async () => {
+  const healthy = await server.join('Healthy')
+  const infected = await server.join('TooLate')
+  await giveItem(server, healthy, SYRINGE, 'Vaccinprototype', 2)
+  await giveItem(server, infected, SYRINGE, 'Vaccinprototype')
+  await infect(infected, 'primary')
+
+  await use(healthy)
+  await healthy.waitForMessage(/You are immune/)
+  await use(healthy)
+  await healthy.waitForMessage(/This remedy would do nothing now/)
+  assert.equal(healthy.count(SYRINGE), 1)
+
+  await use(infected)
+  await infected.waitForMessage(/The vaccine made your infection worse/)
+  await infected.waitForMessage(/You caught the Bubonic infection/)
+})
+
+test('the berserker serum kills an infected player and is not dropped', async () => {
+  const player = await server.join('Berserker')
+  await giveItem(server, player, SYRINGE, 'Serumberserker')
+  await infect(player, 'primary')
+
+  await use(player)
+
+  await player.waitForMessage(/the serum killed you/)
+  await waitUntil(() => player.health === 0, 'the death')
+  await respawn(player)
+  assert.equal(player.count(SYRINGE), 0)
+  assert.equal(player.hasEffect(INFECTION_EFFECT), false)
+})
+
+test('leaving does not end an infection', async () => {
+  const player = await server.join('Absent')
+  await infect(player, 'keratinic')
+  await player.leave()
+  await server.settle()
+
+  const back = await server.join('Absent')
+
+  await waitUntil(() => back.hasEffect(INFECTION_EFFECT), 'the effect of the infection')
+})
+
+test('a crash gives back the infection and the syringe together', async () => {
+  const player = await server.join('CrashedCure')
+  await giveItem(server, player, SYRINGE, 'Seringueantidote')
+  await infect(player, 'primary')
+  await server.save()
+  await use(player)
+  await player.waitForMessage(/Your infection is healed/)
+
+  await server.crashAndRestart()
+
+  const back = await server.join('CrashedCure')
+  await waitUntil(() => back.hasEffect(INFECTION_EFFECT), 'the effect of the infection')
+  assert.equal(back.count(SYRINGE), 1)
+})
+
+test('a crash after a save keeps a healed player healthy and without the syringe', async () => {
+  const player = await server.join('SavedCure')
+  await giveItem(server, player, SYRINGE, 'Seringueantidote')
+  await infect(player, 'primary')
+  await use(player)
+  await player.waitForMessage(/Your infection is healed/)
+  await server.save()
+
+  await server.crashAndRestart()
+
+  const back = await server.join('SavedCure')
+  await server.settle()
+  assert.equal(back.hasEffect(INFECTION_EFFECT), false)
+  assert.equal(back.count(SYRINGE), 0)
+})
+
+async function infect(player, kind) {
+  await server.runAndWait(`infection give ${player.name} ${kind}`, new RegExp(`${player.name} est maintenant infecté`))
+}
+
+async function use(player) {
+  await player.bot.waitForTicks(25)
+  await player.use(SYRINGE)
+}
+
+async function respawn(player) {
+  await player.bot.waitForTicks(20)
+  player.bot.respawn()
+  await player.bot.waitForTicks(20)
+}

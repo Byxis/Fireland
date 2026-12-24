@@ -12,6 +12,10 @@ jobs:
   bots:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
 
     steps:
       - name: Checkout code
@@ -45,11 +49,11 @@ jobs:
         run: |
           export JAVA_HOME="$JAVA_HOME_25_X64"
           npm ci
-          npm test
+          npm test -- --test-shard=${{ matrix.shard }}/3
 
       - name: Upload the logs of the server
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: server-logs
+          name: server-logs-${{ matrix.shard }}
           path: server-tests/build/server/logs/

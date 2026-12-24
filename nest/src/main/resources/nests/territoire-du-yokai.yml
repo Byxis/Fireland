@@ -1,0 +1,27 @@
+name:
+  fr: Territoire du Yōkai
+  en: Yōkai Territory
+icon: CHERRY_LOG
+rating: 12
+open: false
+rewards:
+  tokens: 12
+  experience: 0
+  pet: fireland.pet.vilerin
+places:
+  hall: 547 69 272
+  entrance:
+    world: world
+    at: -473 65 -453
+signals:
+  reset: 541 62 362
+  start: 536 62 366
+  solo: 543 62 362
+waves:
+  yokai1:
+    monster: Infecte
+    amount: 1
+    follows-group-size: true
+    at: 546 69 353
+    first-delay: 1
+    delay: 1

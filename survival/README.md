@@ -144,7 +144,7 @@ they sneak. A remedy that would do nothing is kept.
 A spore blossom within 10 blocks, and up to 20 blocks above, hurts by 1 every second and exposes to the mycelial infection. A
 closed roof stops the spores.
 
-- **Gas mask:** stops the spores, the poison, the blindness and the nausea, and loses 0.5 % for each damage it stops. It does not
+- **Gas mask:** stops the spores, the poison, the blindness and the nausea, and loses 0.2 % for each damage it stops. It does not
   stop the effects of an infection.
 - **Netherite helmet:** protects as a gas mask, and never wears out.
 - **Night vision goggles:** last about 33 minutes. A click with a battery on them in the inventory recharges them.

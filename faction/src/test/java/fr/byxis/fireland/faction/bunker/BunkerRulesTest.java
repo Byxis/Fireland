@@ -56,7 +56,7 @@ class BunkerRulesTest
 
         assertEquals("bunker", rules.world());
         assertEquals(5, rules.factionLevel());
-        assertEquals(Duration.ofDays(7), rules.skinDelay());
+        assertEquals(Duration.ofDays(1), rules.skinDelay());
         assertEquals(new BunkerLevel(2, 5, 15000, 0, 1), rules.nextLevelOf(bunker(1)).orElseThrow());
         assertEquals(List.of(15000, 15000, 20000, 28000, 28000, 38000, 38000, 38000, 38000, 38000, 38000, 38000),
                 IntStream.rangeClosed(1, 12).mapToObj(level -> rules.nextLevelOf(bunker(level)).orElseThrow().money())
@@ -97,7 +97,7 @@ class BunkerRulesTest
             icon: stone             | icon: nothing              | bunkers.yml: skins.default.icon is not an item of the game
             en: Default             | de: Standard               | bunkers.yml: skins.default.de is unknown
             default: { icon         | plain: { icon              | bunkers.yml: skins must have the skin default
-            skin-days: 7            | skin-days: -1              | bunkers.yml: skin-days must be at least 0
+            skin-days: 1            | skin-days: -1              | bunkers.yml: skin-days must be at least 0
             """)
     void aMistakeStopsTheStart(String _before, String _after, String _error) throws IOException
     {

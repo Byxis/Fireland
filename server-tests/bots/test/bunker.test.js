@@ -18,6 +18,7 @@ const TROPICAL_SLOT = 1
 const KITCHEN_SLOT = 13
 const WORKS_LIMIT_MS = 20_000
 const ENTRY_LIMIT_MS = 500
+const BUILD_LIMIT_MS = 30_000
 const UNLOAD_MS = 20_000
 
 let server
@@ -220,7 +221,7 @@ test('a look needs its permission, then waits before the next change', async () 
   await useFurniture(leader, 'panel')
   await leader.openMenu(() => leader.click(SKINS_SLOT))
   await leader.click(0)
-  await leader.waitForMessage(/The look can only change every 7 days/)
+  await leader.waitForMessage(/Time between two changes of look: 1 d/)
 })
 
 test('an item stored in a chest and not saved is back in the inventory after a crash', async () => {
@@ -341,7 +342,8 @@ test('the staff enters any bunker without an invitation', async () => {
 
 async function enter(player, faction) {
   await server.teleport(player, SAFE_PLACE)
-  await player.type('/bunker', new RegExp(`You are in the bunker of ${faction}`))
+  await player.type('/bunker', /You are in the bunker of|is being prepared/)
+  await player.waitForMessage(new RegExp(`You are in the bunker of ${faction}`), BUILD_LIMIT_MS)
   await waitUntil(() => levelOfFloor(player) > 0, () => `the floor of the bunker under ${player.name}, at ${player.position}`)
 }
 

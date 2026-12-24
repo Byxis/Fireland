@@ -7,10 +7,15 @@ import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.faction.Confirmation;
 import fr.byxis.fireland.faction.Faction;
 import fr.byxis.fireland.faction.FactionTexts;
+import fr.byxis.fireland.faction.Factions;
+import fr.byxis.fireland.faction.Refusal;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 /**
@@ -19,9 +24,13 @@ import org.bukkit.entity.Player;
  */
 public class BunkerActions
 {
+    private static final Set<MessageKey> WAITED = Set.of(BunkerRefusal.NOT_BUILT, BunkerRefusal.UNDER_WORKS);
+
+    private final Factions m_factions;
     private final Bunkers m_bunkers;
     private final BunkerRules m_rules;
     private final Visits m_visits;
+    private final BunkerWorks m_works;
     private final BunkerUpgrades m_upgrades;
     private final BunkerSkins m_skins;
     private final BunkerMachines m_machines;
@@ -33,9 +42,11 @@ public class BunkerActions
     /**
      * Create the actions.
      *
+     * @param _factions     the factions
      * @param _bunkers      the bunkers
      * @param _rules        the levels
      * @param _visits       who is inside
+     * @param _works        builds a bunker before its first visit
      * @param _upgrades     sells the levels
      * @param _skins        changes the looks
      * @param _machines     gives what the machines made
@@ -43,13 +54,15 @@ public class BunkerActions
      * @param _texts        the texts
      * @param _confirmation asks before an upgrade
      */
-    public BunkerActions(Bunkers _bunkers, BunkerRules _rules, Visits _visits, BunkerUpgrades _upgrades,
-            BunkerSkins _skins, BunkerMachines _machines, BunkerChests _chests, FactionTexts _texts,
-            Confirmation _confirmation)
+    public BunkerActions(Factions _factions, Bunkers _bunkers, BunkerRules _rules, Visits _visits, BunkerWorks _works,
+            BunkerUpgrades _upgrades, BunkerSkins _skins, BunkerMachines _machines, BunkerChests _chests,
+            FactionTexts _texts, Confirmation _confirmation)
     {
+        this.m_factions = _factions;
         this.m_bunkers = _bunkers;
         this.m_rules = _rules;
         this.m_visits = _visits;
+        this.m_works = _works;
         this.m_upgrades = _upgrades;
         this.m_skins = _skins;
         this.m_machines = _machines;
@@ -66,18 +79,39 @@ public class BunkerActions
      */
     public void enter(Player _player)
     {
-        answer(_player, m_visits.enter(_player), m_rules.factionLevel());
+        m_factions.factionOf(_player.getUniqueId()).ifPresentOrElse(faction -> join(_player, faction),
+                () -> refuse(_player, Refusal.NO_FACTION));
     }
 
     /**
-     * Enter the bunker of another faction.
+     * Enter the bunker of a faction. If it is not built yet, or if it is under works, the player enters when it is ready.
      *
-     * @param _player  the visitor
+     * @param _player  the visitor or the member
      * @param _faction the faction
      */
     public void join(Player _player, Faction _faction)
     {
-        answer(_player, m_visits.join(_player, _faction), m_rules.factionLevel());
+        Optional<MessageKey> refusal = m_visits.join(_player, _faction);
+        if (refusal.filter(WAITED::contains).isPresent())
+        {
+            m_messages.info(_player, BunkerMessage.BUILDING);
+            m_works.whenReady(_faction.id(), _player.getUniqueId(),
+                    () -> joinAfterBuild(_player.getUniqueId(), _faction.id()));
+        }
+        else
+        {
+            answer(_player, refusal, m_rules.factionLevel());
+        }
+    }
+
+    private void joinAfterBuild(UUID _uuid, int _faction)
+    {
+        Player player = Bukkit.getPlayer(_uuid);
+        if (player != null)
+        {
+            m_factions.find(_faction).ifPresent(faction ->
+                    answer(player, m_visits.join(player, faction), m_rules.factionLevel()));
+        }
     }
 
     /**

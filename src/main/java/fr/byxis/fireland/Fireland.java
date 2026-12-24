@@ -30,6 +30,8 @@ import fr.byxis.fireland.core.persistence.MigrationRunner;
 import fr.byxis.fireland.core.player.PlayerDirectory;
 import fr.byxis.fireland.core.player.PlayerDirectoryListener;
 import fr.byxis.fireland.core.player.PlayerRepository;
+import fr.byxis.fireland.core.session.HeldItems;
+import fr.byxis.fireland.core.session.HeldItemsListener;
 import fr.byxis.fireland.core.session.SessionListener;
 import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.core.session.WorldSaveListener;
@@ -122,6 +124,7 @@ public class Fireland extends JavaPlugin
 
     private Database database;
     private Sessions sessions;
+    private final HeldItems heldItems = new HeldItems();
     private DatabaseManager databaseManager;
 
     private ProtocolManager protocolManager;
@@ -158,7 +161,7 @@ public class Fireland extends JavaPlugin
     private void saveServer()
     {
         getServer().getWorlds().forEach(World::save);
-        getServer().savePlayers();
+        heldItems.saveWith(getServer()::savePlayers);
     }
 
     private void enableCore()
@@ -186,6 +189,7 @@ public class Fireland extends JavaPlugin
                 new PlayerDirectoryListener(players, getLogger()),
                 new SessionListener(sessions, messages, getLogger()),
                 new WorldSaveListener(sessions, this::saveServer),
+                new HeldItemsListener(heldItems),
                 new MenuListener(task -> getServer().getScheduler().runTask(this, task)));
         ItemsModule items = new ItemsModule(this, messages);
         items.start();

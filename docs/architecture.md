@@ -40,6 +40,7 @@ flowchart TD
         faction["<b>faction</b><br/>[Container: Java]<br/>Factions, then bunkers, zones and bounties"]:::inside
         survival["<b>survival</b><br/>[Container: Java]<br/>Thirst, then the rest of the body"]:::inside
         nest["<b>nest</b><br/>[Container: Java]<br/>The group expeditions"]:::inside
+        world["<b>world</b><br/>[Container: Java]<br/>Safe zones, respawn, notes, ambience and protected blocks"]:::inside
         common["<b>common</b><br/>[Container: Java]<br/>Helpers shared by the modules"]:::inside
         core["<b>core</b><br/>[Container: Java]<br/>Database, messages, commands, known players"]:::inside
     end
@@ -52,6 +53,7 @@ flowchart TD
     legacy -- Uses --> nest
     legacy -- Uses --> progression
     legacy -- Uses --> survival
+    legacy -- Uses --> world
     legacy -- Uses --> common
     legacy -- Uses --> core
     analytics -- Uses --> core
@@ -59,6 +61,8 @@ flowchart TD
     economy -- Uses --> core
     survival -- Uses --> common
     survival -- Uses --> core
+    world -- Uses --> common
+    world -- Uses --> core
     items -- Uses --> core
     nest -- Uses --> common
     nest -- Uses --> core

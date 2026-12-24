@@ -382,9 +382,10 @@ class ExpeditionServiceTest
         assertEquals(Optional.empty(), m_service.leave(m_anna));
 
         assertOutside(m_anna);
-        assertTrue(m_server.exits().isProtected(m_anna.getUniqueId()));
+        assertTrue(m_server.protections().isProtected(m_anna));
         m_server.clock().advance(Duration.ofSeconds(5));
-        assertFalse(m_server.exits().isProtected(m_anna.getUniqueId()));
+        m_server.protections().run(List.of(m_anna));
+        assertFalse(m_server.protections().isProtected(m_anna));
         assertTrue(group.isLedBy(m_ben.getUniqueId()));
         assertEquals(List.of("nest.group.left", "nest.group.leader"), read(m_ben));
     }

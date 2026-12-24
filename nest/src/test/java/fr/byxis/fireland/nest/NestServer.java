@@ -1,5 +1,6 @@
 package fr.byxis.fireland.nest;
 
+import fr.byxis.fireland.common.protection.Protections;
 import fr.byxis.fireland.common.travel.Travels;
 import fr.byxis.fireland.core.persistence.MigrationRunner;
 import fr.byxis.fireland.core.session.SessionStore;
@@ -70,7 +71,6 @@ public final class NestServer implements AutoCloseable
     private final SessionStore<Completions> m_completions;
     private final WaveSpawner m_waves;
     private final Rewards m_rewards;
-    private final Exits m_exits;
     private final ExpeditionService m_expeditions;
     private final Doorway m_doorway;
     private boolean m_isBloodMoon;
@@ -91,7 +91,8 @@ public final class NestServer implements AutoCloseable
         this.m_completions = m_server.sessions().add(new CompletionRepository(m_server.database().get()));
         this.m_items = new ItemCatalog(Map.of(TestNests.REWARD.item(), ItemCategory.values()[0],
                 "latus_bunker_key", ItemCategory.values()[0]), List.of(new FakeItems()));
-        this.m_links = new NestLinks(uuid -> m_faction.contains(uuid) ? m_faction : Set.of(), player -> 10,
+        this.m_links = new NestLinks(new Protections(m_server.messages(), m_clock),
+                uuid -> m_faction.contains(uuid) ? m_faction : Set.of(), player -> 10,
                 m_fighters::contains, () -> m_isBloodMoon, player -> new Location(m_overworld, 0, 70, 0),
                 (player, points) -> m_given.add(player.getName() + " " + points));
         this.m_waves = new WaveSpawner(TestNests.SETTINGS.sizes(), new FakeMonsters(), line ->
@@ -100,8 +101,8 @@ public final class NestServer implements AutoCloseable
         NestWorld world = new NestWorld("essaim");
         this.m_rewards = new Rewards(m_completions, new Pets(m_server.plugin(), m_completions), m_server.tokens(), m_items, m_links, TestNests.SETTINGS,
                 EconomyServer.logger());
-        this.m_exits = new Exits(m_links.respawnOf(), m_clock, EconomyServer.logger());
-        this.m_expeditions = new ExpeditionService(TestNests.SETTINGS, world, m_waves, m_rewards, m_exits,
+        this.m_expeditions = new ExpeditionService(TestNests.SETTINGS, world, m_waves, m_rewards,
+                new Exits(m_links.respawnOf(), m_links.protections(), EconomyServer.logger()),
                 new Revivals(m_server.plugin(), TestNests.SETTINGS.revivalPermission()),
                 new GroupMessages(m_server.messages()), m_server.events(), m_links.isBloodMoon(), m_clock);
         this.m_doorway = new Doorway(m_expeditions, new EntryRules(TestNests.SETTINGS.cooldown()), world,
@@ -333,13 +334,13 @@ public final class NestServer implements AutoCloseable
     }
 
     /**
-     * Get the ways out.
+     * Get the players that nothing can hurt.
      *
-     * @return the ways out
+     * @return the players that nothing can hurt
      */
-    public Exits exits()
+    public Protections protections()
     {
-        return m_exits;
+        return m_links.protections();
     }
 
     /**

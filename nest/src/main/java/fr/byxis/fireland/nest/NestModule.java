@@ -108,7 +108,7 @@ public class NestModule
         SessionStore<Completions> completions = _sessions.add(new CompletionRepository(_database));
         Pets pets = new Pets(_plugin, completions);
         Rewards rewards = new Rewards(completions, pets, _tokens, _items, _links, m_settings, logger);
-        Exits exits = new Exits(_links.respawnOf(), m_clock, logger);
+        Exits exits = new Exits(_links.respawnOf(), _links.protections(), logger);
         this.m_expeditions = new ExpeditionService(m_settings, m_world, m_waves, rewards, exits,
                 new Revivals(_plugin, m_settings.revivalPermission()), new GroupMessages(_messages),
                 server.getPluginManager()::callEvent, _links.isBloodMoon(), m_clock);
@@ -123,7 +123,7 @@ public class NestModule
         NestFrames frames = new NestFrames(_plugin);
         this.m_command = new NestCommand(new CommandSupport(_messages, _players), nests, new NestEditor(files, nests),
                 m_expeditions, m_waves, m_world, doorway, refusals, frames, logger);
-        this.m_listeners = List.of(new PresenceListener(m_expeditions, exits, m_world, _links),
+        this.m_listeners = List.of(new PresenceListener(m_expeditions, m_world, _links),
                 new FrameListener(frames, nests, m_expeditions, doorway, menu, refusals),
                 new KeyListener(m_expeditions, m_world, _items), new WaveListener(m_waves), pets);
     }

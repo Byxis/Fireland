@@ -22,7 +22,7 @@ Left out, for a later version:
 |---|---|
 | Groups, invitations, expeditions, waves, keys, rewards of a nest | `nest` |
 | A player who reconnects inside the world of the nests | `nest`, which receives the respawn point as a function |
-| Five seconds of protection after leaving a nest | `nest`. The `plugin` module gives the answer to the single rule of the fights |
+| Five seconds of protection after leaving a nest | `nest`, with the `Protections` of `common` that every module shares |
 | Factions and their members | `faction`. `nest` receives `membersOf` as a function, and `faction` never knows a nest |
 | Safe zones, respawn point, night titles | `world`. The two modules do not know each other |
 | Is the blood moon up? | `world`. `nest` receives the answer as a function |

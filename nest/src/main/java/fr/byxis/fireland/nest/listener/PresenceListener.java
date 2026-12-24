@@ -1,7 +1,6 @@
 package fr.byxis.fireland.nest.listener;
 
 import fr.byxis.fireland.nest.NestLinks;
-import fr.byxis.fireland.nest.expedition.Exits;
 import fr.byxis.fireland.nest.expedition.Expedition;
 import fr.byxis.fireland.nest.expedition.ExpeditionService;
 import fr.byxis.fireland.nest.expedition.NestWorld;
@@ -9,13 +8,10 @@ import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import org.bukkit.damage.DamageSource;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
@@ -34,7 +30,6 @@ public class PresenceListener implements Listener
 
     private final Set<UUID> m_sentAway = new HashSet<>();
     private final ExpeditionService m_expeditions;
-    private final Exits m_exits;
     private final NestWorld m_world;
     private final NestLinks m_links;
 
@@ -42,14 +37,12 @@ public class PresenceListener implements Listener
      * Create the listener.
      *
      * @param _expeditions the groups
-     * @param _exits       tells who just left a nest
      * @param _world       the world of the nests
      * @param _links       gives the respawn points
      */
-    public PresenceListener(ExpeditionService _expeditions, Exits _exits, NestWorld _world, NestLinks _links)
+    public PresenceListener(ExpeditionService _expeditions, NestWorld _world, NestLinks _links)
     {
         this.m_expeditions = _expeditions;
-        this.m_exits = _exits;
         this.m_world = _world;
         this.m_links = _links;
     }
@@ -98,11 +91,12 @@ public class PresenceListener implements Listener
 
     /**
      * Kill a member who disconnects during the expedition, so nobody flees with their inventory. A member sent away
-     * by the staff, who is not fighting or who works for the staff is only brought back to the entrance.
+     * by the staff, who is not fighting or who works for the staff is only brought back to the entrance. This comes before the
+     * end of the shared protections, so the one of the exit is never saved.
      *
      * @param _event the player who leaves
      */
-    @EventHandler
+    @EventHandler(priority = EventPriority.LOWEST)
     public void onQuit(PlayerQuitEvent _event)
     {
         Player player = _event.getPlayer();
@@ -160,25 +154,5 @@ public class PresenceListener implements Listener
         {
             _event.getEntity().setPersistent(false);
         }
-    }
-
-    /**
-     * Protect a player who has just left a nest, who cannot attack either.
-     *
-     * @param _event the damage
-     */
-    @EventHandler(ignoreCancelled = true)
-    public void onDamage(EntityDamageEvent _event)
-    {
-        DamageSource source = _event.getDamageSource();
-        if (isProtected(_event.getEntity()) || isProtected(source.getCausingEntity()))
-        {
-            _event.setCancelled(true);
-        }
-    }
-
-    private boolean isProtected(Entity _entity)
-    {
-        return _entity instanceof Player player && m_exits.isProtected(player.getUniqueId());
     }
 }

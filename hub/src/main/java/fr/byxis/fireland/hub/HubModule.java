@@ -3,6 +3,7 @@ package fr.byxis.fireland.hub;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.config.ConfigurationFile;
 import fr.byxis.fireland.core.message.Messages;
+import fr.byxis.fireland.hub.chat.MentionListener;
 import fr.byxis.fireland.hub.restart.PlannedRestart;
 import fr.byxis.fireland.hub.restart.RestartCommand;
 import fr.byxis.fireland.hub.restart.RestartSettings;
@@ -12,7 +13,8 @@ import org.bukkit.plugin.Plugin;
 
 /**
  * What touches every module, or belongs to none of them. This is the only class that the plugin has to know: it creates
- * the others. For now it holds the planned restart. The other parts of the RFC follow, one at a time.
+ * the others. For now it holds the mentions of the
+ * chat and the planned restart. The other parts of the RFC follow, one at a time.
  */
 public class HubModule
 {
@@ -26,7 +28,7 @@ public class HubModule
     /**
      * Create the module.
      *
-     * @param _plugin   the plugin that owns the tasks
+     * @param _plugin   the plugin that owns the listeners and the tasks
      * @param _messages the texts
      * @throws IllegalStateException if the file of the module has a mistake
      */
@@ -41,10 +43,11 @@ public class HubModule
     }
 
     /**
-     * Start the tasks.
+     * Start the listeners and the tasks.
      */
     public void start()
     {
+        m_plugin.getServer().getPluginManager().registerEvents(new MentionListener(m_plugin.getServer()), m_plugin);
         m_plugin.getServer().getScheduler().runTaskTimer(m_plugin, m_restart::run, TICKS_PER_SECOND, TICKS_PER_SECOND);
     }
 

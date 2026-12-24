@@ -1,4 +1,4 @@
-# ADR 0003: phantoms only in packets
+# ADR 0004: phantoms only in packets
 
 - Status: accepted with this change
 - Date: 2026-12-24

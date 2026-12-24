@@ -22,6 +22,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin.level` | `fireland.level.manage` |
 | `fireland.admin`, for `/rank` | `fireland.rank.manage` |
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
+| `fireland.chat.admin` | `fireland.chat.everyone` |
 | Operator, for `/frestart` | `fireland.restart.manage` |
 | `fireland.command.backpack` | `fireland.backpack.see` |
 | `fireland.command.infect` | `fireland.infection.give` |
@@ -201,6 +202,8 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the
    "Thirst", "Infection" and "Broken leg" effects: without it, the players see the vanilla "Unluck", "Infested" and "Oozing" effects.
+   Upload it **before** the plugin starts: with an older pack, purple and black squares hide the whole screen of a player who wears
+   a gas mask.
 2. **PhatLoots:** convert the items made before version 6, such as the plans. The game does not recognize them otherwise.
    1. Copy the folder `plugins/PhatLoots/LootTables`, because the command writes the files.
    2. Wait one minute after the start, then run `/items convert-loots` with the permission `fireland.item.convert`.

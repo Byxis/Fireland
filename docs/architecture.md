@@ -71,7 +71,10 @@ flowchart TD
     world -- Uses --> economy
     world -- Uses --> items
     items -- Uses --> core
+    nest -- Uses --> common
     nest -- Uses --> core
+    nest -- Uses --> economy
+    nest -- Uses --> items
     progression -- Uses --> common
     progression -- Uses --> core
     progression -- Uses --> economy

@@ -4,11 +4,20 @@ What a player meets everywhere: the windows of the first connection, the main me
 above the heads and the mentions of the chat. It also holds the planned restart and the commands of the staff. This module may use all
 the others, and none of them uses it.
 
-The parts move here one pull request at a time. The planned restart is done. The rest is still in `src`, in the packages
+The parts move here one pull request at a time. The mentions of the chat and the planned restart are done. The rest is still in `src`, in the packages
 `player.intendant`, `player.scoreboard`, `fireland.statistics`, `command` and `event`.
 
 - Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md)
 - Diagrams: [architecture](docs/architecture.md)
+
+## Mentions in the chat
+
+The name of a player in a message warns them: it is shown in color as `@Name`, and they hear a note.
+
+- The `@` is not needed. After `@`, capital letters do not matter. Without it, they must match.
+- It must be the whole name: `Bob` does not warn `Bobby`.
+- `@everyone` warns everyone, with the permission `fireland.chat.everyone`. Without it, or without `@`, it is only a word.
+- Only the players who receive the message are warned, with one note at most. The name of a hidden player stays a word.
 
 ## Planned restart
 

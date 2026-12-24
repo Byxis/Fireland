@@ -9,7 +9,8 @@ Every part of the design is here.
 - Diagrams: [architecture](docs/architecture.md)
 - Decisions: [ADR 0001, rules apart from the game](docs/adr/0001-rules-apart-from-the-game.md),
   [ADR 0002, states shown as vanilla effects](docs/adr/0002-states-shown-as-vanilla-effects.md),
-  [ADR 0003, phantoms only in packets](docs/adr/0003-phantoms-only-in-packets.md)
+  [ADR 0003, gas mask drawn by the game](docs/adr/0003-gas-mask-drawn-by-the-game.md),
+  [ADR 0004, phantoms only in packets](docs/adr/0004-phantoms-only-in-packets.md)
 
 ## Thirst
 
@@ -150,7 +151,7 @@ From 40 % of an infection, the player imagines things, more and more often. Nobo
 | A creature, one time in three | A zombie growls 10 to 18 blocks away, on a side of the screen, and stares at them | After four seconds, or when they come within 7 blocks |
 
 - **Never real:** the creature is not in the world, so it hurts nobody and stops no shot. It vanishes before the player can touch it,
-  so it never takes the place of a real target. See [ADR 0003](docs/adr/0003-phantoms-only-in-packets.md).
+  so it never takes the place of a real target. See [ADR 0004](docs/adr/0004-phantoms-only-in-packets.md).
 - **How often:** every five seconds, 10 % of chances at 40 % of the infection, and up to 35 % just before the death. Never two at once.
 - **In a small room:** when no place is in sight, the player hears footsteps instead of seeing the creature.
 
@@ -167,6 +168,10 @@ closed roof stops the spores.
 - **Night vision goggles:** last about 33 minutes. A click with a battery on them in the inventory recharges them.
 
 A right click exchanges a mask with the helmet.
+
+The gas mask also shows its edge around the screen of the player who wears it. The glass cracks at 75, 50 and 25 %, and turns green
+at 0 %, when the mask protects no more. The images are in the [resource pack](../resource-pack/README.md): a player who did not load
+it sees nothing, see [ADR 0003](docs/adr/0003-gas-mask-drawn-by-the-game.md).
 
 ## Broken legs
 

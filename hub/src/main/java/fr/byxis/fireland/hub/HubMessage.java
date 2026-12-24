@@ -25,8 +25,6 @@ public enum HubMessage implements MessageKey
     MENU_FACTION("main-menu.faction"),
     /** The button of the levels. */
     MENU_LEVEL("main-menu.level"),
-    /** The player has no faction. */
-    MENU_NO_FACTION("main-menu.no-faction"),
     /** The title of the sidebar. */
     SIDEBAR_TITLE("sidebar.title"),
     /** The line of the money and the tokens. */

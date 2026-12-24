@@ -18,7 +18,7 @@ import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import fr.byxis.db.DbConnection;
 import fr.byxis.fireland.Fireland;
-import fr.byxis.fireland.progression.nation.Nation;
+import fr.byxis.fireland.core.persistence.Sql;
 import fr.byxis.fireland.utilities.BasicUtilities;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import java.io.IOException;
@@ -66,7 +66,7 @@ public class BunkerClass
         try (Connection connection = firelandConnection.getConnection())
         {
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("SELECT number, level, skin FROM faction_housing WHERE faction = ?");
+                    .prepareStatement("SELECT number, level, skin FROM old_bunkers WHERE faction = ?");
             preparedStatement.setString(1, m_name);
             final ResultSet result = preparedStatement.executeQuery();
             if (result.next())
@@ -92,7 +92,7 @@ public class BunkerClass
         try (Connection connection = firelandConnection.getConnection())
         {
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("UPDATE faction_housing SET level = ? WHERE faction = ?");
+                    .prepareStatement("UPDATE old_bunkers SET level = ? WHERE faction = ?");
             m_level += 1;
             preparedStatement.setInt(1, m_level);
             preparedStatement.setString(2, m_name);
@@ -168,10 +168,7 @@ public class BunkerClass
         else if (doTpBackSpawn)
         {
             debugp(6, "TpBackSpawn");
-            if (Fireland.getProgression().nations().nationOf(p) == Nation.OUTCASTS)
-                p.teleport(new Location(Bukkit.getWorld("world"), 341.5, 72, -209.5));
-            else
-                p.teleport(new Location(Bukkit.getWorld("world"), -448.5, 65, -448.5));
+            p.teleport(Fireland.getWorld().respawnPointOf(p));
         }
         for (Player players : m_playerInsideOldLocation.keySet())
         {
@@ -185,14 +182,14 @@ public class BunkerClass
         final DbConnection firelandConnection = m_main.getDatabaseManager().getFirelandConnection();
         try (Connection connection = firelandConnection.getConnection())
         {
-            final PreparedStatement preparedStatement = connection.prepareStatement("SELECT MAX(number) FROM faction_housing;");
+            final PreparedStatement preparedStatement = connection.prepareStatement("SELECT MAX(number) FROM old_bunkers;");
             final ResultSet result = preparedStatement.executeQuery();
             if (result.next())
             {
                 number = result.getInt(1) + 1;
             }
             final PreparedStatement insert = connection
-                    .prepareStatement("INSERT INTO faction_housing(faction, number, level, skin) VALUES(?,?,?,?);");
+                    .prepareStatement("INSERT INTO old_bunkers(faction, number, level, skin) VALUES(?,?,?,?);");
             insert.setString(1, m_name);
             insert.setInt(2, number);
             insert.setInt(3, 1);
@@ -219,9 +216,10 @@ public class BunkerClass
         final DbConnection firelandConnection = m_main.getDatabaseManager().getFirelandConnection();
         try (Connection connection = firelandConnection.getConnection())
         {
-            final PreparedStatement removeBk = connection.prepareStatement("DELETE FROM faction_housing WHERE faction = ?");
+            final PreparedStatement removeBk = connection.prepareStatement("DELETE FROM old_bunkers WHERE faction = ?");
             removeBk.setString(1, m_name);
             removeBk.executeUpdate();
+            Sql.update(connection, "DELETE FROM old_bunker_items WHERE faction = ?", m_name);
         }
         catch (SQLException e)
         {
@@ -376,7 +374,7 @@ public class BunkerClass
         try (Connection connection = firelandConnection.getConnection())
         {
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("SELECT food_claim FROM faction_housing WHERE faction = ?;");
+                    .prepareStatement("SELECT food_claim FROM old_bunkers WHERE faction = ?;");
             preparedStatement.setString(1, m_name);
             final ResultSet result = preparedStatement.executeQuery();
             if (result.next())
@@ -418,7 +416,7 @@ public class BunkerClass
                 _p.getInventory().addItem(new ItemStack(Material.COOKED_BEEF, getFoodAmount()));
             }
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("UPDATE faction_housing SET food_claim = ? WHERE faction = ?");
+                    .prepareStatement("UPDATE old_bunkers SET food_claim = ? WHERE faction = ?");
             preparedStatement.setTimestamp(1, new Timestamp(System.currentTimeMillis()));
             preparedStatement.setString(2, m_name);
             preparedStatement.executeUpdate();
@@ -436,7 +434,7 @@ public class BunkerClass
         try (Connection connection = firelandConnection.getConnection())
         {
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("SELECT scrap_claim FROM faction_housing WHERE faction = ?;");
+                    .prepareStatement("SELECT scrap_claim FROM old_bunkers WHERE faction = ?;");
             preparedStatement.setString(1, m_name);
             final ResultSet result = preparedStatement.executeQuery();
             if (result.next())
@@ -478,7 +476,7 @@ public class BunkerClass
                 _p.getInventory().addItem(new ItemStack(Material.NETHERITE_SCRAP, getScrapAmount()));
             }
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("UPDATE faction_housing SET scrap_claim = ? WHERE faction = ?");
+                    .prepareStatement("UPDATE old_bunkers SET scrap_claim = ? WHERE faction = ?");
             preparedStatement.setTimestamp(1, new Timestamp(System.currentTimeMillis()));
             preparedStatement.setString(2, m_name);
             preparedStatement.executeUpdate();
@@ -496,7 +494,7 @@ public class BunkerClass
         try (Connection connection = firelandConnection.getConnection())
         {
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("SELECT powder_claim FROM faction_housing WHERE faction = ?;");
+                    .prepareStatement("SELECT powder_claim FROM old_bunkers WHERE faction = ?;");
             preparedStatement.setString(1, m_name);
             final ResultSet result = preparedStatement.executeQuery();
             if (result.next())
@@ -539,7 +537,7 @@ public class BunkerClass
                 _p.getInventory().addItem(new ItemStack(Material.GUNPOWDER, getPowderAmount()));
             }
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("UPDATE faction_housing SET powder_claim = ? WHERE faction = ?");
+                    .prepareStatement("UPDATE old_bunkers SET powder_claim = ? WHERE faction = ?");
             preparedStatement.setTimestamp(1, new Timestamp(System.currentTimeMillis()));
             preparedStatement.setString(2, m_name);
             preparedStatement.executeUpdate();
@@ -557,7 +555,7 @@ public class BunkerClass
         try (Connection connection = firelandConnection.getConnection())
         {
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("SELECT repairkit_claim FROM faction_housing WHERE faction = ?;");
+                    .prepareStatement("SELECT repairkit_claim FROM old_bunkers WHERE faction = ?;");
             preparedStatement.setString(1, m_name);
             final ResultSet result = preparedStatement.executeQuery();
             if (result.next())
@@ -600,7 +598,7 @@ public class BunkerClass
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "wm give " + _p.getName() + " Kitreparation " + getRepairKitAmount());
             }
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("UPDATE faction_housing SET repairkit_claim = ? WHERE faction = ?");
+                    .prepareStatement("UPDATE old_bunkers SET repairkit_claim = ? WHERE faction = ?");
             preparedStatement.setTimestamp(1, new Timestamp(System.currentTimeMillis()));
             preparedStatement.setString(2, m_name);
             preparedStatement.executeUpdate();
@@ -618,7 +616,7 @@ public class BunkerClass
         try (Connection connection = firelandConnection.getConnection())
         {
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("SELECT meds_claim FROM faction_housing WHERE faction = ?;");
+                    .prepareStatement("SELECT meds_claim FROM old_bunkers WHERE faction = ?;");
             preparedStatement.setString(1, m_name);
             final ResultSet result = preparedStatement.executeQuery();
             if (result.next())
@@ -659,7 +657,7 @@ public class BunkerClass
                 _p.getInventory().addItem(new ItemStack(Material.HONEYCOMB, getMedsAmount()));
             }
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("UPDATE faction_housing SET meds_claim = ? WHERE faction = ?");
+                    .prepareStatement("UPDATE old_bunkers SET meds_claim = ? WHERE faction = ?");
             preparedStatement.setTimestamp(1, new Timestamp(System.currentTimeMillis()));
             preparedStatement.setString(2, m_name);
             preparedStatement.executeUpdate();
@@ -677,7 +675,7 @@ public class BunkerClass
         try (Connection connection = firelandConnection.getConnection())
         {
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("SELECT antidouleur_claim FROM faction_housing WHERE faction = ?;");
+                    .prepareStatement("SELECT antidouleur_claim FROM old_bunkers WHERE faction = ?;");
             preparedStatement.setString(1, m_name);
             final ResultSet result = preparedStatement.executeQuery();
             if (result.next())
@@ -720,7 +718,7 @@ public class BunkerClass
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "wm give " + _p.getName() + " Antidouleur " + getAntiDouleurAmount());
             }
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("UPDATE faction_housing SET antidouleur_claim = ? WHERE faction = ?");
+                    .prepareStatement("UPDATE old_bunkers SET antidouleur_claim = ? WHERE faction = ?");
             preparedStatement.setTimestamp(1, new Timestamp(System.currentTimeMillis()));
             preparedStatement.setString(2, m_name);
             preparedStatement.executeUpdate();
@@ -738,7 +736,7 @@ public class BunkerClass
         try (Connection connection = firelandConnection.getConnection())
         {
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("SELECT serum_claim FROM faction_housing WHERE faction = ?;");
+                    .prepareStatement("SELECT serum_claim FROM old_bunkers WHERE faction = ?;");
             preparedStatement.setString(1, m_name);
             final ResultSet result = preparedStatement.executeQuery();
             if (result.next())
@@ -781,7 +779,7 @@ public class BunkerClass
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "wm give " + _p.getName() + " Serumberserker " + getSerumAmount());
             }
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("UPDATE faction_housing SET serum_claim = ? WHERE faction = ?");
+                    .prepareStatement("UPDATE old_bunkers SET serum_claim = ? WHERE faction = ?");
             preparedStatement.setTimestamp(1, new Timestamp(System.currentTimeMillis()));
             preparedStatement.setString(2, m_name);
             preparedStatement.executeUpdate();
@@ -846,7 +844,7 @@ public class BunkerClass
         try (Connection connection = firelandConnection.getConnection())
         {
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("SELECT last_skin_change FROM faction_housing WHERE faction = ?");
+                    .prepareStatement("SELECT last_skin_change FROM old_bunkers WHERE faction = ?");
             preparedStatement.setString(1, m_name);
             ResultSet result = preparedStatement.executeQuery();
             if (result.next())
@@ -867,7 +865,7 @@ public class BunkerClass
         try (Connection connection = firelandConnection.getConnection())
         {
             final PreparedStatement preparedStatement = connection
-                    .prepareStatement("UPDATE faction_housing SET last_skin_change = ? WHERE faction = ?");
+                    .prepareStatement("UPDATE old_bunkers SET last_skin_change = ? WHERE faction = ?");
             preparedStatement.setTimestamp(1, new Timestamp(System.currentTimeMillis()));
             preparedStatement.setString(2, m_name);
             preparedStatement.executeUpdate();

@@ -74,7 +74,8 @@ is one new class.
 | `progression_victims` | Who killed whom today, so the same victim gives points once a day |
 
 The rank is not stored, because the kills give it. Everything else is one session of `core`, rewards included, so a reward and
-what it changes are saved together. Only a paid change of nation is saved at once.
+what it changes are saved together. A paid change of nation waits for the same save as its money and its
+tokens, so a crash undoes the whole sale or nothing.
 
 ### Events
 

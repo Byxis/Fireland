@@ -9,7 +9,9 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.function.Function;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -98,6 +100,30 @@ public final class Sql
         {
             bind(statement, _parameters);
             return statement.executeUpdate();
+        }
+    }
+
+    /**
+     * Do the same change for many values, sent together to the database.
+     *
+     * @param _connection the connection
+     * @param _sql        the change
+     * @param _values     the values, one for each change
+     * @param _parameters gives the parameters of the change for a value, in order
+     * @param <T>         the type of a value
+     * @throws SQLException if one of the changes fails
+     */
+    public static <T> void updateAll(Connection _connection, String _sql, Collection<T> _values,
+            Function<T, Object[]> _parameters) throws SQLException
+    {
+        try (PreparedStatement statement = _connection.prepareStatement(_sql))
+        {
+            for (T value : _values)
+            {
+                bind(statement, _parameters.apply(value));
+                statement.addBatch();
+            }
+            statement.executeBatch();
         }
     }
 

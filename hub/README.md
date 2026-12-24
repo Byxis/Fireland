@@ -1,11 +1,11 @@
 # hub
 
-What a player meets everywhere: the windows of the first connection, the main menu of the steward (intendant), the sidebar, the names
-above the heads and the mentions of the chat. It also holds the planned restart and the commands of the staff. This module may use all
+What a player meets everywhere: the windows of the first connection, the main menu of the steward (intendant), the sidebar and the
+mentions of the chat. It also holds the planned restart and the commands of the staff. This module may use all
 the others, and none of them uses it.
 
-The parts move here one pull request at a time. Two are left: the names above the heads, still in `player.scoreboard` of `src`, and the
-facts sent to the statistics, in `fireland.statistics`.
+The parts move here one pull request at a time. The last one is the facts sent to the statistics, still in
+`fireland.statistics` of `src`.
 
 - Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md)
 - Diagrams: [architecture](docs/architecture.md)
@@ -47,7 +47,8 @@ resource pack translates them. It is stored in `hub_players` and saved with the 
 | `/hub`, `/intendant` | `fireland.hub.open` | Opens the main menu for the staff |
 | `/hub open <player>` | `fireland.hub.open` | Opens it for a player. The console types it when they click on the steward |
 
-It leads to the quests, the boosters, the auctions, the nests, the bounties, the faction and the levels. The nests, the bounties and the faction still open the old menus of `src`, through `LegacyMenus`.
+It leads to the quests, the boosters, the auctions, the nests, the bounties, the faction and the levels. The nests and the bounties
+still open the old menus of `src`, through `LegacyMenus`.
 
 - A player who can choose a nation sees this choice first. The button "Later" opens the main menu.
 - The auctions are the ones of CrazyAuctions. The player has its permission only while `/ah` runs. Without this plugin, the button is
@@ -61,7 +62,8 @@ rounded down. Tokens that the database did not give yet are shown as `?`.
 
 `/sidebar`, with the permission `fireland.sidebar.toggle`, which everyone has, hides it or shows it. The choice is kept in `hub_players`, saved with the world.
 
-Each player has their own board, so it also receives a copy of the teams of the main one, which decide the names above the heads.
+Each player has their own board, so it also receives a copy of the teams of the main one, with which
+[faction](../faction/README.md) shows or hides the names above the heads.
 The infection, the stealth and the bounties still come from `src`, through `PlayerStatus`.
 
 ## Discord

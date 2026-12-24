@@ -2,14 +2,11 @@ package fr.byxis.fireland.core.session;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.core.event.RecordingEventPublisher;
 import fr.byxis.fireland.core.persistence.RepositoryException;
-import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.BeforeEach;
@@ -87,27 +84,19 @@ class SessionsTest
         assertEquals(7, m_levels.row(PLAYER));
     }
 
-    private List<Optional<UUID>> announcedSaves()
+    private long countAnnouncedSaves()
     {
-        return m_events.events().stream()
-                .map(event -> assertInstanceOf(PlayerDataSaveEvent.class, event).getPlayerId())
-                .toList();
+        return m_events.events().stream().filter(PlayerDataSaveEvent.class::isInstance).count();
     }
 
     @Test
-    void announcesTheSaveOfEveryPlayer()
-    {
-        m_sessions.saveAll();
-
-        assertEquals(List.of(Optional.empty()), announcedSaves());
-    }
-
-    @Test
-    void announcesTheSaveOfAPlayerWhoLeaves()
+    void announcesOneSaveForEveryPlayer()
     {
         m_sessions.leave(PLAYER);
+        assertEquals(0, countAnnouncedSaves());
 
-        assertEquals(List.of(Optional.of(PLAYER)), announcedSaves());
+        m_sessions.saveAll();
+        assertEquals(1, countAnnouncedSaves());
     }
 
     @Test
@@ -115,6 +104,6 @@ class SessionsTest
     {
         m_sessions.close();
 
-        assertEquals(List.of(), announcedSaves());
+        assertEquals(0, countAnnouncedSaves());
     }
 }

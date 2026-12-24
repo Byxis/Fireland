@@ -10,6 +10,7 @@ import fr.byxis.fireland.core.player.PlayerDirectory;
 import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.economy.EconomyModule;
+import fr.byxis.fireland.faction.FactionModule;
 import fr.byxis.fireland.hub.chat.MentionListener;
 import fr.byxis.fireland.hub.discord.DiscordCommand;
 import fr.byxis.fireland.hub.language.LanguageCommand;
@@ -115,13 +116,14 @@ public class HubModule
      * @param _economy     the money and the boosters
      * @param _progression the ranks, the levels and the quests
      * @param _survival    the thirst
+     * @param _factions    the menu of the faction
      * @param _status      what the sidebar shows but no module owns yet
      * @param _menus       the menus that no module owns yet
      */
-    public void start(EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival, PlayerStatus _status,
-                      LegacyMenus _menus)
+    public void start(EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival,
+                      FactionModule _factions, PlayerStatus _status, LegacyMenus _menus)
     {
-        createMenu(_economy, _progression, _menus);
+        createMenu(_economy, _progression, _factions, _menus);
         startSidebars(new SidebarReader(_economy, _progression, _survival, _status));
         Server server = m_plugin.getServer();
         Welcome welcome = new Welcome(m_players, m_welcomeSettings.rulesVersion(), m_clock);
@@ -133,7 +135,8 @@ public class HubModule
         server.getScheduler().runTaskTimer(m_plugin, () -> boost.run(server.getOnlinePlayers()), 1, 1);
     }
 
-    private void createMenu(EconomyModule _economy, ProgressionModule _progression, LegacyMenus _menus)
+    private void createMenu(EconomyModule _economy, ProgressionModule _progression, FactionModule _factions,
+                            LegacyMenus _menus)
     {
         Optional<Auctions> auctions = Optional.of(new Auctions(m_plugin))
                 .filter(access -> m_plugin.getServer().getPluginManager().getPlugin(Auctions.PLUGIN) != null);
@@ -142,7 +145,7 @@ public class HubModule
             m_plugin.getLogger().warning(Auctions.PLUGIN + " is missing, so the main menu does not show the auctions");
         }
         m_menu = new MainMenu(m_support.messages(),
-                new MainMenuEntries(_economy, _progression, _menus, auctions, m_support.messages()).list(this::openMenu));
+                new MainMenuEntries(_economy, _progression, _factions, _menus, auctions).list(this::openMenu));
         m_nationChoice = _progression.nationDialog()::openPending;
     }
 

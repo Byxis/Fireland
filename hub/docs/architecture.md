@@ -25,8 +25,8 @@ flowchart TD
         countdown["<b>Countdown</b><br/>[Component: Java]<br/>What to announce and when, without Paper"]:::inside
         staffCommands["<b>Commands of the staff and ElytraBoost</b><br/>[Component: Brigadier, Paper]<br/>/n, /speedfly, /rename, /stack"]:::inside
     end
-    modules["<b>economy, progression, survival</b><br/>[Containers: Java]<br/>Money, rank and level, thirst, menus"]:::outside
-    oldMenus["<b>OldMenus</b> in src<br/>[Component: Java]<br/>Nests, bounties, faction"]:::outside
+    modules["<b>economy, faction, progression, survival</b><br/>[Containers: Java]<br/>Money, rank and level, thirst, menus"]:::outside
+    oldMenus["<b>OldMenus</b> in src<br/>[Component: Java]<br/>Nests, bounties"]:::outside
     auctions["<b>CrazyAuctions</b><br/>[External system]<br/>The auctions"]:::outside
     legacy["<b>LegacyStatus</b> in src<br/>[Component: Java]<br/>Infection, stealth, bounties"]:::outside
     languages["<b>Languages</b> in core<br/>[Component: Java]<br/>The language of each reader"]:::outside

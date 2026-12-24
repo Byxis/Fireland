@@ -1,7 +1,7 @@
 package fr.byxis.fireland.hub.menu;
 
-import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.economy.EconomyModule;
+import fr.byxis.fireland.faction.FactionModule;
 import fr.byxis.fireland.hub.HubMessage;
 import fr.byxis.fireland.progression.ProgressionModule;
 import java.util.ArrayList;
@@ -26,27 +26,27 @@ public class MainMenuEntries
 
     private final EconomyModule m_economy;
     private final ProgressionModule m_progression;
+    private final FactionModule m_factions;
     private final LegacyMenus m_legacy;
     private final Optional<Auctions> m_auctions;
-    private final Messages m_messages;
 
     /**
      * Create the buttons.
      *
      * @param _economy     the boosters
      * @param _progression the quests and the levels
+     * @param _factions    the faction of the player
      * @param _legacy      the menus that no module owns yet
      * @param _auctions    the auctions, or nothing if their plugin is missing
-     * @param _messages    the texts
      */
-    public MainMenuEntries(EconomyModule _economy, ProgressionModule _progression, LegacyMenus _legacy,
-                           Optional<Auctions> _auctions, Messages _messages)
+    public MainMenuEntries(EconomyModule _economy, ProgressionModule _progression, FactionModule _factions,
+                           LegacyMenus _legacy, Optional<Auctions> _auctions)
     {
         this.m_economy = _economy;
         this.m_progression = _progression;
+        this.m_factions = _factions;
         this.m_legacy = _legacy;
         this.m_auctions = _auctions;
-        this.m_messages = _messages;
     }
 
     /**
@@ -64,20 +64,13 @@ public class MainMenuEntries
                         player -> m_economy.boosterMenu().openShop(player, click -> _back.accept(click.player()))),
                 MenuEntry.of(NESTS_SLOT, HubMessage.MENU_NESTS, Material.DEAD_FIRE_CORAL, m_legacy::openNests),
                 MenuEntry.of(BOUNTIES_SLOT, HubMessage.MENU_BOUNTIES, Material.PLAYER_HEAD, m_legacy::openBounties),
-                MenuEntry.of(FACTION_SLOT, HubMessage.MENU_FACTION, Material.NETHERITE_SWORD, this::openFaction),
+                MenuEntry.of(FACTION_SLOT, HubMessage.MENU_FACTION, Material.NETHERITE_SWORD,
+                        player -> m_factions.menu().open(player, click -> _back.accept(click.player()))),
                 new MenuEntry(LEVEL_SLOT, HubMessage.MENU_LEVEL,
                         (player, name) -> NationBanner.of(m_progression.nations().nationOf(player), name),
                         player -> m_progression.levelMenu().open(player, click -> _back.accept(click.player())))));
         m_auctions.ifPresent(auctions ->
                 entries.add(MenuEntry.of(AUCTIONS_SLOT, HubMessage.MENU_AUCTIONS, Material.EMERALD, auctions::open)));
         return entries;
-    }
-
-    private void openFaction(Player _player)
-    {
-        if (!m_legacy.openFaction(_player))
-        {
-            m_messages.error(_player, HubMessage.MENU_NO_FACTION);
-        }
     }
 }

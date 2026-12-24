@@ -1,8 +1,103 @@
 # world
 
-The places of the map and its ambience: safe zones, respawn, pass doors, heliport, notes, seats, night and protected blocks. This
-module uses `progression`, `survival`, `economy`, `items`, `common` and `core`.
+The places of the map: safe zones, respawn, pass doors, heliport, notes, ambience and protected blocks. This module uses `core`,
+`common`, `items` for the passes and `economy` for the price of the heliport.
 
-The code is still in `src`, in the packages `event`, `player` and `player.items.notes`.
+- Design: [RFC 0001, the world module](docs/rfc/0001-world-module.md)
+- Diagrams: [architecture](docs/architecture.md)
 
-- Design: [RFC 0001, the world module](docs/rfc/0001-world-module.md), a draft
+## Safe zones
+
+A region of WorldGuard whose name starts with `safe-zone_` is a safe zone.
+
+- Nobody hurts a player who is inside, and a player inside hurts nobody. The auctions (`crazyauctions.sell`) are open only there.
+- Leaving gives 30 seconds of protection, in the worlds of `safe-zones.yml`. Coming back ends it.
+- WGRegionEvents only asks for a check: the real position of the player decides. Two zones that touch each other are therefore one
+  place, and a disconnection is not an exit.
+
+## Respawn
+
+A dead player comes back to the last safe zone they visited, except if it belongs to the enemy nation. Otherwise, they come back to the
+base of their nation. A zone has an arrival in `safe-zones.yml`: without it, the zone protects, but nobody comes back to life there.
+
+The first join sends the player to the tutorial with a compass. At its end, `/safezone send <player>` sends them to a safe zone drawn
+at random among those that belong to no nation.
+
+## Pass doors
+
+A reader is a block fixed to a wall, next to an iron door. `doors.yml` gives the readers, and the worlds where they work.
+
+- A reader opens with one exact pass, recognized by the item catalog and never used up, and with the level of the shop that sells it
+  in `levels.yml`. The reader without a pass accepts an empty hand, out of combat and not infected.
+- The door opens 2.5 seconds after the click, with its second leaf. A new use while it is open starts the time again.
+- A door that is open when the server stops is closed first, and one that a crash left
+  open is closed when its chunk loads. A reader without a door writes its position in the log.
+
+## Heliport
+
+The destinations, their prices and their places are in `heliport.yml`. The travel uses `Travels` of `common`: 15 seconds without moving.
+The money, the combat and the infection are checked at the click, each second and at the departure. The player pays in the same tick as
+the teleport, and only if the game accepted it. It is free and immediate in creative and spectator mode.
+
+## Notes
+
+A right click on a `SMALL_AMETHYST_BUD` opens its text as a book, in French or in English. The French text is shown when the English
+one is missing. The staff places the block in creative mode, and a window opens to write both texts. Breaking it in creative mode
+deletes them, and nobody can break it in another mode.
+
+The notes are in `world_notes`. They are read once at the start, and written at once.
+
+## Ambience
+
+| What | Rule |
+|---|---|
+| Night | From 12500 to 23000 ticks in the main world. The nightfall and the sunrise are announced |
+| Blood moon | One night out of eight, when the moon is full. It is announced instead of the nightfall |
+| Ambient sounds | A draw every 100 seconds, the same for everybody: 10 % by day, 30 % by night |
+| Seats | A right click with an empty hand on the lower half of a staircase, less than 1.5 blocks away |
+| Loot sounds | The blocks used as a container play their sound when they are opened |
+
+The choice of `/ambientsound` is saved with the world, in `world_players`.
+
+## Protected blocks
+
+They exist in the worlds listed in `world.yml`, except for the staff in creative mode.
+
+- The blocks and the families of blocks of `world.yml` do nothing on a right click, and the crafts of Minecraft are refused.
+- Nothing breaks an item frame, and an iron door on the ground disappears instead of being picked up.
+- The creatures of `world.yml` never appear, the silverfish are silent, the vines do not spread and the corals do not die.
+- A cobweb hurts by half a point each second.
+
+## Settings
+
+The safe zones are in `safe-zones.yml`, the readers in `doors.yml`, the destinations in `heliport.yml`, and every other value in
+`world.yml`. A mistake stops the start, with the name of the wrong value. A world that is not
+loaded, or an arrival outside its region, only writes a warning.
+
+## Commands
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/fnote` | `fireland.note.edit` | Writes the note in front of the player |
+| `/ambientsound` | `fireland.ambience.sound`, given to everybody | Turns the ambient sounds on or off |
+| `/safezone send <player>` | `fireland.safezone.send` | Sends a player to a safe zone drawn at random |
+| `/heliport`, `/menu` | `fireland.heliport.open` | Opens the heliport anywhere |
+| `/heliport open <player>` | `fireland.heliport.open` | Opens it for a player. The NPCs use it |
+
+## Use it from another module
+
+```java
+boolean isBloodMoon = world.isBloodMoon();
+boolean canEnterBunker = world.isInSafeZone(player);
+boolean canFight = !world.isSheltered(attacker) && !world.isSheltered(victim);
+player.teleport(world.respawnPointOf(player));
+```
+
+## Tests
+
+```sh
+./gradlew :world:test
+```
+
+The ones of the database need Docker. The window of the notes, the look of the seats and
+the regions of WorldGuard are checked on the test server.

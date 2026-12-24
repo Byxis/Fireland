@@ -6,7 +6,6 @@ import fr.byxis.player.primes.PrimeEvent;
 import fr.byxis.player.protection.ProtectionManager;
 import fr.byxis.player.pvpmanager.PvPManager;
 import fr.byxis.player.pvpmanager.PvpLevel;
-import fr.byxis.player.scoreboard.NameTagManager;
 
 public class PlayerAddonsEnabler
 {
@@ -22,7 +21,6 @@ public class PlayerAddonsEnabler
         _fireland.getServer().getPluginManager().registerEvents(new PvpLevel(), _fireland);
         _fireland.getServer().getPluginManager().registerEvents(new PvPManager(_fireland), _fireland);
         _fireland.getServer().getPluginManager().registerEvents(new ProtectionManager(), _fireland);
-        _fireland.getServer().getPluginManager().registerEvents(new NameTagManager(_fireland), _fireland);
     }
 
     public void saveAll()

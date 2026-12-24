@@ -87,7 +87,7 @@ public class ProgressionModule
      * @param _economy     the money, the tokens and the boosters
      * @param _items       the items of the rewards
      * @param _permissions gives a permission to a player for ever
-     * @param _infected    tells if a player is infected
+     * @param _infected    tells, during a death, if the infection is the cause
      * @throws IllegalStateException if a file has a mistake
      */
     public ProgressionModule(Plugin _plugin, Database _database, Messages _messages, PlayerDirectory _players,

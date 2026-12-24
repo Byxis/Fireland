@@ -5,13 +5,13 @@ The components of the module, with the [C4 model](https://c4model.com). The othe
 
 ```mermaid
 flowchart TD
-    game["<b>Paper, WeaponMechanics</b><br/>[External systems]<br/>Chat, hits, shots, joins"]:::outside
+    game["<b>Paper</b><br/>[External system]<br/>Chat, joins"]:::outside
     subgraph module ["faction [Container]"]
         commands["<b>Commands, menus and dialogs</b><br/>[Component]<br/>What the players open"]:::inside
         actions["<b>FactionActions</b><br/>[Component]<br/>Do what a player asks, and answer"]:::inside
         memberships["<b>Memberships</b><br/>[Component]<br/>Invitations, members, roles"]:::inside
         treasury["<b>Treasury</b><br/>[Component]<br/>Money, levels, perks"]:::inside
-        listeners["<b>Listeners</b><br/>[Component]<br/>Announcements, chat, names, skins, allies"]:::inside
+        listeners["<b>Listeners</b><br/>[Component]<br/>Announcements, chat, names, skins"]:::inside
         bunkers["<b>bunker package</b><br/>[Component]<br/>Visits, upgrades, chests, machines, looks"]:::inside
         zoneTask["<b>ZoneTask</b><br/>[Component]<br/>Each second: gains, captures, what the players see"]:::inside
         zones["<b>Zones</b><br/>[Component]<br/>Who holds the zones, in memory"]:::inside

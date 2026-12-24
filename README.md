@@ -33,7 +33,7 @@ Commands and their permissions are declared in [plugin.yml](src/main/resources/p
 - [core](core): database, messages, commands and known players. It has no game rule and knows no other module.
 - [analytics](analytics): statistics, maps and heatmaps.
 - [hub](hub): what touches every module, or belongs to none of them. For now, the first connection, the language, the
-  mentions of the chat, the planned restart and the commands of the staff.
+  sidebar, the mentions of the chat, the planned restart and the commands of the staff.
 - [items](items): every item of the game, by its identifier.
 - [survival](survival): what acts on the body of a player: thirst, infection, broken legs, stealth, combat, equipment and backpacks.
 - [trade](trade): the shops, the workshop and the recycling. For now, the rotation of the skins.

@@ -9,6 +9,32 @@ public enum HubMessage implements MessageKey
 {
     /** The link of the Discord server. */
     DISCORD_INVITATION("discord.invitation"),
+    /** The title of the sidebar. */
+    SIDEBAR_TITLE("sidebar.title"),
+    /** The line of the money and the tokens. */
+    SIDEBAR_MONEY("sidebar.money"),
+    /** The line of the bank. */
+    SIDEBAR_BANK("sidebar.bank"),
+    /** The line of the health. */
+    SIDEBAR_STATE("sidebar.state"),
+    /** The player is infected. */
+    SIDEBAR_INFECTED("sidebar.infected"),
+    /** The player is thirsty. */
+    SIDEBAR_THIRSTY("sidebar.thirsty"),
+    /** The player is hungry. */
+    SIDEBAR_HUNGRY("sidebar.hungry"),
+    /** The player suffers from nothing. */
+    SIDEBAR_HEALTHY("sidebar.healthy"),
+    /** The line of the stealth. */
+    SIDEBAR_STEALTH("sidebar.stealth"),
+    /** The player has a bounty. */
+    SIDEBAR_WANTED("sidebar.wanted"),
+    /** The line of the rank and the level. */
+    SIDEBAR_LEVEL("sidebar.level"),
+    /** The sidebar is shown again. */
+    SIDEBAR_SHOWN("sidebar.shown"),
+    /** The sidebar is hidden. */
+    SIDEBAR_HIDDEN("sidebar.hidden"),
     /** The title of the choice of the language. */
     WELCOME_LANGUAGE_TITLE("welcome.language.title"),
     /** The choice of the language. */

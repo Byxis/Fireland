@@ -59,7 +59,7 @@ class HubPlayerRepositoryTest
     void readsTheRulesAndTheAge()
     {
         Instant date = Instant.parse("2027-01-01T12:30:00Z");
-        HubPlayer player = HubPlayer.NEW.withRules(new RulesAcceptance(3, date)).withAge(new AgeAnswer(false, date));
+        HubPlayer player = HubPlayer.NEW.withSidebarHidden(true).withRules(new RulesAcceptance(3, date)).withAge(new AgeAnswer(false, date));
 
         m_repository.save(ANNA, player);
         assertEquals(player, m_repository.load(ANNA));

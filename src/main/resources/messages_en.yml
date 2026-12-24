@@ -33,6 +33,7 @@ faction:
   unknown-perk: "The perk <name> does not exist."
   staff:
     done: "Done for the faction <faction>."
+    deposited: "<amount> $ added to the faction <faction>."
   info:
     title: "<dark_gray>------------- <faction> <dark_gray>- <light_purple>Lvl. <level> <dark_gray>-------------"
     created: "<dark_gray>Created on: <gray><date>"
@@ -126,6 +127,7 @@ faction:
     pocket-full: "You cannot carry more money."
     treasury-empty: "The faction does not have enough money."
     treasury-full: "The faction cannot hold more money at its level."
+    level-unknown: "This level does not exist."
     last-level: "The faction already has the last level."
     perk-owned: "The faction already owns this perk."
     perk-missing: "The faction does not own this perk yet."
@@ -197,6 +199,10 @@ bunker:
     level: "<faction>: level <level>, look <skin>, at x=<x> z=<z>."
     players: "Players inside (<count>): <players>"
     none: "<faction> has no bunker yet."
+  staff:
+    level: "The bunker of <faction> reaches the level <level>."
+    invited: "<player> can enter the bunker of <faction> once."
+    invitation: "The staff invites you into the bunker of <faction>. <join><green>[Enter]</green></join>"
   refused:
     faction-level-too-low: "Your faction needs the level <level>."
     not-safe: "You must be in a safe zone."

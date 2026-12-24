@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
 
     steps:
       - name: Checkout code
@@ -49,7 +49,7 @@ jobs:
         run: |
           export JAVA_HOME="$JAVA_HOME_25_X64"
           npm ci
-          npm test -- --test-shard=${{ matrix.shard }}/3
+          node --test --test-force-exit --test-concurrency=1 --test-shard=${{ matrix.shard }}/4 test/*.test.js
 
       - name: Upload the logs of the server
         if: failure()

@@ -6,7 +6,7 @@ the others, and none of them uses it.
 
 Two parts wait for their modules: the bounties of the sidebar and of the menu, and the menu of the nests, still in `src`.
 
-- Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md)
+- Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md), [RFC 0002, the staff mode](docs/rfc/0002-staff-mode.md)
 - Diagrams: [architecture](docs/architecture.md)
 
 ## First connection

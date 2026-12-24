@@ -12,6 +12,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 
@@ -20,6 +21,9 @@ import org.bukkit.event.player.PlayerRespawnEvent;
  */
 public class RespawnListener implements Listener
 {
+    private static final String DEATH_SOUND = "minecraft:gun.hud.death";
+    private static final float DEATH_VOLUME = 10;
+
     private final SafeZoneSettings m_settings;
     private final SessionStore<Journey> m_journeys;
     private final RespawnPoints m_points;
@@ -81,6 +85,18 @@ public class RespawnListener implements Listener
         {
             m_logger.warning(SafeZoneSettings.FILE + ": " + zone + " has no arrival, so nobody comes back to life there");
         }
+    }
+
+    /**
+     * Play the sound of the death to the player.
+     *
+     * @param _event the death
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onDeath(PlayerDeathEvent _event)
+    {
+        Player player = _event.getEntity();
+        player.playSound(player.getLocation(), DEATH_SOUND, DEATH_VOLUME, 1);
     }
 
     /**

@@ -34,6 +34,7 @@ import fr.byxis.fireland.survival.SurvivalMessage;
 import fr.byxis.fireland.survival.infection.InfectionKind;
 import fr.byxis.fireland.survival.infection.InfectionWarning;
 import fr.byxis.fireland.survival.stealth.Season;
+import fr.byxis.fireland.trade.TradeMessage;
 import fr.byxis.fireland.world.WorldMessage;
 import fr.byxis.player.shop.ShopMessage;
 import fr.byxis.player.workshop.WorkshopMessage;
@@ -114,8 +115,8 @@ class MessageFilesTest
                         InfectionKind.values(), InfectionWarning.values(), Season.values(),
                         WorldMessage.values(),
                         FactionMessage.values(), Refusal.values(), BunkerMessage.values(), BunkerRefusal.values(),
-                        ZoneMessage.values(), BountyMessage.values(), roleNames(), perkTexts(), WelcomeAnswer.values(),
-                        disconnections())
+                        ZoneMessage.values(), TradeMessage.values(), BountyMessage.values(), roleNames(), perkTexts(),
+                        WelcomeAnswer.values(), disconnections())
                 .flatMap(Stream::of)
                 .forEach(key -> assertTrue(texts.isString(key.path()), key.path()));
     }

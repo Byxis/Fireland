@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.BlockDisplay;
@@ -21,12 +20,12 @@ public class Marks
     /** The time between two checks, because a cross disappears with its chunk. */
     public static final long PERIOD_TICKS = 20;
 
-    private static final Material EARTH = Material.MUD;
+    private static final Material EARTH = Material.SOUL_SOIL;
     private static final float LENGTH = 1.1f;
     private static final float WIDTH = 0.2f;
     /** The two lines have different heights, otherwise the game mixes them where they cross. */
-    private static final float LOW = 0.03f;
-    private static final float HIGH = 0.04f;
+    private static final float LOW = 0.012f;
+    private static final float HIGH = 0.018f;
     private static final float TURN = (float) Math.toRadians(45);
     /** The game shows a display up to 64 blocks away when this is 1. */
     private static final float VIEW_RANGE = 0.5f;

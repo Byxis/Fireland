@@ -107,11 +107,12 @@ public class Stashes
      * Find the stash that a player clicks on.
      *
      * @param _clicked the place of the clicked block
-     * @return the stash, or empty if there is none
+     * @return the nearest stash in reach, or empty if there is none
      */
     public Optional<StashPlace> clickedFrom(StashPlace _clicked)
     {
-        return m_places.keySet().stream().filter(place -> place.isReachedFrom(_clicked)).findFirst();
+        return m_places.keySet().stream().filter(place -> place.isReachedFrom(_clicked))
+                .min(Comparator.comparingDouble(place -> place.distanceTo(_clicked.x(), _clicked.z())));
     }
 
     /**

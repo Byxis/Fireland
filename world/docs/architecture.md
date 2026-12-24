@@ -17,7 +17,7 @@ flowchart TD
         heliport["<b>heliport</b><br/>[Component: Paper]<br/>The destinations, their menu and the travels, /heliport"]:::inside
         travelSettings["<b>DoorSettings, HeliportSettings</b><br/>[Components: Java]<br/>Read and check doors.yml and heliport.yml"]:::inside
         note["<b>note</b><br/>[Component: Paper, JDBC]<br/>The notes, their book and their window, /fnote"]:::inside
-        stash["<b>stash</b><br/>[Component: Paper, JDBC]<br/>The buried stashes, their mounds and the digging, /stash"]:::inside
+        stash["<b>stash</b><br/>[Component: Paper, JDBC]<br/>The buried stashes, their crosses and the digging, /stash"]:::inside
         stashSettings["<b>StashSettings</b><br/>[Component: Java]<br/>Reads and checks stashes.yml"]:::inside
         ambience["<b>ambience</b><br/>[Component: Paper, sessions]<br/>Night, blood moon, sounds and seats, /ambientsound"]:::inside
         protection["<b>protection</b><br/>[Component: Paper]<br/>Blocked blocks, crafts and creatures"]:::inside
@@ -34,6 +34,7 @@ flowchart TD
     stash -- Avoids the safe zones --> worldguard
     stash -- Uses --> items
     stash -- StashDugEvent --> plugin
+    stash -- Noise of the digging --> plugin
     stash -- JDBC --> database
     stashSettings -- Configures --> stash
     player -- Sits, listens --> ambience

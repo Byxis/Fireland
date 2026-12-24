@@ -122,6 +122,17 @@ class StashesTest
         assertEquals(2, m_stashes.countIn("world"));
     }
 
+    @Test
+    void aClickBetweenTwoStashesReachesTheNearest()
+    {
+        StashPlace neighbour = new StashPlace("world", 11, 64, 10);
+        m_stashes.add(NEAR);
+        m_stashes.add(neighbour);
+
+        assertEquals(Optional.of(NEAR), m_stashes.clickedFrom(NEAR));
+        assertEquals(Optional.of(neighbour), m_stashes.clickedFrom(neighbour));
+    }
+
     @ParameterizedTest
     @CsvSource({"world, 10, 64, 10, true", "world, 11, 65, 9, true", "world, 12, 64, 10, false", "world, 10, 66, 10, false",
         "world, 10, 64, 8, false", "newmap, 10, 64, 10, false"})

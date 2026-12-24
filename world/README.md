@@ -50,13 +50,15 @@ The notes are in `world_notes`. They are read once at the start, and written at 
 
 ## Buried stashes
 
-Mounds of loose earth appear in nature, at places drawn at random, and the players dig them with the item `shovel`. `stashes.yml` gives
-their number in each world, the ground where they appear, and the chances of each find.
+Crosses appear on the earth, at places drawn at random, and the players dig there with the item `shovel`. `stashes.yml` gives their
+number in each world, the ground where they appear, and the chances of each find.
 
-- A right click with the shovel starts 6 seconds of digging without moving. The find drops on the ground, and the shovel wears out.
+- A right click with the shovel starts 6 seconds of digging without moving. The monsters within 30 blocks hear it. The find drops on
+  the ground, and the shovel wears out.
+- After 3 days, a stash that nobody dug hides something better. After 5 days, it disappears.
 - A find with an item that cannot be created is ignored, for example when WeaponMechanics is missing.
-- A place is tried every 10 seconds until the number of the file is reached. The mounds are displays, so the map does not change.
-- The places are in `world_stashes`, saved with the world. `StashDugEvent` tells the other modules what was found.
+- A place is tried every 5 seconds until the number of the file is reached. The crosses are displays, so the map does not change.
+- The stashes are in `world_stashes`, saved with the world. `StashDugEvent` tells the other modules what was found.
 
 ## Ambience
 

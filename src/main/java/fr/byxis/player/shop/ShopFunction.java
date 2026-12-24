@@ -338,9 +338,8 @@ public class ShopFunction
             return;
         }
         Purchase purchase = Purchase.of(_item.getPrice(), Reason.SKIN, ChatColor.stripColor(_item.getItemName()));
-        Fireland.getEconomy().cashier().charge(_player, purchase, invoice ->
+        Fireland.getEconomy().unlocks().sell(_player, purchase, _item.getCommand(), () ->
         {
-            PermissionUtilities.addPermission(_player, _item.getCommand());
             Fireland.getMessages().success(_player, ShopMessage.BOUGHT_SKIN, name(_item));
             InGameUtilities.playPlayerSound(_player, "gun.hud.money_drop", SoundCategory.AMBIENT, 1, 1);
         });

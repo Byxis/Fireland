@@ -32,7 +32,7 @@ The answer comes a moment later, because the database decides. Deliver in the an
 player waits is ignored.
 
 ```java
-economy.cashier().charge(player, Purchase.of(200, Reason.SKIN, "M4 winter"), invoice -> giveSkin(player));
+economy.cashier().charge(player, Purchase.of(200, Reason.TRAVEL, "Harbour"), invoice -> openTheDoor(player));
 economy.tokens().give(playerId, 5, Reason.QUEST, "");
 ```
 
@@ -46,6 +46,12 @@ What cannot be delivered is given back with `tokens().refund(...)`. `tokens().ba
 empty while the database does not answer.
 
 Payments that belong together go on one invoice with `groupedAs(...)`. The workshop does it: one craft, one invoice.
+
+A permission, such as a skin, is sold with `unlocks()`. A crash after the payment only delays it until the next start:
+
+```java
+economy.unlocks().sell(player, Purchase.of(200, Reason.SKIN, "M4 winter"), "csp.skin.Winter", () -> thank(player));
+```
 
 ### Events
 

@@ -201,7 +201,8 @@ public class Fireland extends JavaPlugin
         items.start();
         analytics = new AnalyticsModule(this, database, messages, items.catalog()::identify);
         analytics.start();
-        economy = new EconomyModule(this, database, messages, players, sessions, vaultEconomy);
+        economy = new EconomyModule(this, database, messages, players, sessions, vaultEconomy,
+                PermissionUtilities::storePermission);
         economy.start(getDataPath().resolve("jetonsdb.yml"), getDataPath().resolveSibling(ESSENTIALS_PLAYERS));
         registerCoreListeners(new EconomyFactListener(analytics.facts()),
                 new InfectionFactListener(analytics.facts()), new RepairKit(items.catalog()));

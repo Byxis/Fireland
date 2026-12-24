@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,7 +44,8 @@ class EconomyModuleTest
         m_server = new EconomyServer();
         m_sessions = new Sessions(m_server.get().getPluginManager()::callEvent, EconomyServer.logger());
         m_module = new EconomyModule(m_server.plugin(), m_server.database().get(), m_server.messages(),
-                m_server.players(), m_sessions, m_vault);
+                m_server.players(), m_sessions, m_vault,
+                (player, permission) -> CompletableFuture.completedFuture(null));
     }
 
     @AfterEach

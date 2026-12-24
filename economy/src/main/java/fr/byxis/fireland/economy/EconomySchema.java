@@ -11,7 +11,7 @@ public final class EconomySchema
     private static final String MODULE = "economy";
     private static final List<String> SCRIPTS = List.of("001_create_tokens_bank_and_boosters.sql",
             "002_create_pocket_money.sql", "003_create_hidden_from_ranking.sql",
-            "004_add_the_state_of_the_invoices.sql");
+            "004_add_the_state_of_the_invoices.sql", "005_create_unlocks.sql");
 
     private EconomySchema()
     {

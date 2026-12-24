@@ -246,6 +246,7 @@ tokens:
   balance: "Your tokens: <aqua><amount></aqua> <white>⛁"
   unavailable: "Your balance of tokens is not available for now."
   paid: "You paid <aqua><amount></aqua> <white>⛁</white>. Invoice <number>."
+  late: "Your purchase is paid, but it could not be delivered. You will receive it at the next restart of the server."
   not-enough: "You do not have enough tokens."
   changed: "<player> now has <aqua><amount></aqua> <white>⛁</white>. Invoice <number>."
   unchanged: "<player> already has this number of tokens."

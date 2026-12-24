@@ -1,0 +1,15 @@
+schedule: { opens: 0, closes: 24 }
+player-level: 10
+near-blocks: 50
+travel: { seconds: 2, cooldown-minutes: 60 }
+new-zone:
+  radius: 5
+  height: 10
+  capture-minutes: 1
+  protection-minutes: 0
+  duration-days: 7
+  daily-money: 500
+  final-money: 2000
+  final-tokens: 20
+  travel-price: 500
+zones: {}

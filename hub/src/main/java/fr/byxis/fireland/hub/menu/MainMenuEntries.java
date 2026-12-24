@@ -3,6 +3,7 @@ package fr.byxis.fireland.hub.menu;
 import fr.byxis.fireland.core.menu.MenuCard;
 import fr.byxis.fireland.economy.EconomyModule;
 import fr.byxis.fireland.faction.FactionModule;
+import fr.byxis.fireland.faction.bounty.BountyModule;
 import fr.byxis.fireland.hub.HubMessage;
 import fr.byxis.fireland.progression.ProgressionModule;
 import java.util.ArrayList;
@@ -36,7 +37,8 @@ public class MainMenuEntries
     private final EconomyModule m_economy;
     private final ProgressionModule m_progression;
     private final FactionModule m_factions;
-    private final LegacyMenus m_legacy;
+    private final BountyModule m_bounties;
+    private final Consumer<Player> m_nestMenu;
     private final Optional<Auctions> m_auctions;
 
     /**
@@ -45,16 +47,18 @@ public class MainMenuEntries
      * @param _economy     the boosters
      * @param _progression the quests and the levels
      * @param _factions    the faction of the player
-     * @param _legacy      the menus that no module owns yet
+     * @param _bounties    the bounties
+     * @param _nestMenu    opens the calendar of the nests, which is still in the old code
      * @param _auctions    the auctions, or nothing if their plugin is missing
      */
     public MainMenuEntries(EconomyModule _economy, ProgressionModule _progression, FactionModule _factions,
-                           LegacyMenus _legacy, Optional<Auctions> _auctions)
+                           BountyModule _bounties, Consumer<Player> _nestMenu, Optional<Auctions> _auctions)
     {
         this.m_economy = _economy;
         this.m_progression = _progression;
         this.m_factions = _factions;
-        this.m_legacy = _legacy;
+        this.m_bounties = _bounties;
+        this.m_nestMenu = _nestMenu;
         this.m_auctions = _auctions;
     }
 
@@ -71,10 +75,9 @@ public class MainMenuEntries
                         player -> m_progression.questMenu().open(player, click -> _back.accept(click.player()))),
                 MenuEntry.of(BOOSTERS_SLOT, BOOSTERS_CARD, HubMessage.MENU_BOOSTERS, Material.FIREWORK_ROCKET,
                         player -> m_economy.boosterMenu().openShop(player, click -> _back.accept(click.player()))),
-                MenuEntry.of(NESTS_SLOT, NESTS_CARD, HubMessage.MENU_NESTS, Material.DEAD_FIRE_CORAL,
-                        m_legacy::openNests),
+                MenuEntry.of(NESTS_SLOT, NESTS_CARD, HubMessage.MENU_NESTS, Material.DEAD_FIRE_CORAL, m_nestMenu),
                 MenuEntry.of(BOUNTIES_SLOT, BOUNTIES_CARD, HubMessage.MENU_BOUNTIES, Material.PLAYER_HEAD,
-                        m_legacy::openBounties),
+                        player -> m_bounties.menu().open(player, click -> _back.accept(click.player()))),
                 MenuEntry.of(FACTION_SLOT, FACTION_CARD, HubMessage.MENU_FACTION, Material.NETHERITE_SWORD,
                         player -> m_factions.menu().open(player, click -> _back.accept(click.player()))),
                 new MenuEntry(LEVEL_SLOT, LEVEL_CARD, HubMessage.MENU_LEVEL,

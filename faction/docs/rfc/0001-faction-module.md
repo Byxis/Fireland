@@ -153,7 +153,7 @@ flowchart TD
     refund --> refuse
     money -- yes --> level["The money is taken and the new level counts,<br/>at the same moment"]
     level --> warn["Everyone inside is warned:<br/>10 seconds"]
-    warn --> out["Everyone goes back,<br/>and the bunker is pasted"]
+    warn --> out["Everyone goes back,<br/>and the bunker is built,<br/>without stopping the server"]
 ```
 
 ### Chests
@@ -177,13 +177,14 @@ bunker.
 | Berserker serum | 7 | 1 a week |
 
 A machine never holds more than the quantity of its row, and it also works while the server is off. Any member can empty it, for the
-whole faction.
+whole faction, and so can the staff.
 
 ### Skins
 
 There are 11 skins: default, tropical, aquatic, luxurious, catacombs, mycelial, magmatic, military, futuristic, cave and icy. The
 leader needs the permission of the skin, `fireland.bunker.skin.<skin>`. These permissions keep their French names, because some
-were bought and are kept by the reset. A skin can be changed every 7 days.
+were bought and are kept by the reset. A skin can be changed once a day.
+The delay is `skin-days` in `bunkers.yml`.
 
 ### Edge cases
 
@@ -197,7 +198,7 @@ were bought and are kept by the reset. A skin can be changed every 7 days.
 | Level 13 | The button says that it is the last level |
 | Someone enters during the 10 seconds | Refused, with the reason |
 | The menu of the faction is opened outside a safe zone | The bunker button is refused, as the command |
-| A visitor clicks on a machine | Refused |
+| A visitor clicks on a machine | Refused, unless they are staff |
 | The inventory is full when taking the production | What fits is given, the rest stays in the machine |
 | Two members empty the same machine | The second one gets what is left |
 | An upgrade doubles a production | What was already produced does not change. Only the next hours count double |
@@ -207,8 +208,11 @@ were bought and are kept by the reset. A skin can be changed every 7 days.
 | A player disconnects inside | They come back to where they were before entering |
 | The server crashes with players inside | The same: the place is saved, and checked when they join |
 | The place to go back to no longer exists | The spawn of the main world |
-| A skin has no schematic for this level | Refused before the 7 days start. The menu shows it as unavailable |
+| A skin has no schematic for this level | Refused, and the delay does not start. The menu shows it as unavailable |
 | A schematic is missing when the bunker is upgraded | The default skin is used, and the log names the file |
+| The bunker is not built yet, or the server just started | The player is told to wait, and enters when it is ready if they still can |
+| Another member comes during the build or an upgrade | The same: they wait, and enter when it is ready |
+| The server crashes during the build | The next visit builds it again from the start |
 | The leadership changes | The skin stays, even if the new leader does not own it |
 | More than 45 connected players | The list of invitations has pages |
 
@@ -302,6 +306,7 @@ With the perk, a member can go to an owned zone from the menu: 15 seconds withou
 | The killer was in the same faction less than 7 days ago | The same, whoever left: the killer or the target |
 | The target dies without a killer | The bounty stays |
 | The target is killed by a shot or an explosion of a player | It counts as a kill |
+| The target disconnects during a combat | The last attacker is paid during the 30 seconds of the combat, if they are still connected |
 | The bounty ends | The money is lost |
 | The target does not come back for 14 days | The same |
 | More than 45 bounties | The list has pages |
@@ -425,9 +430,12 @@ see [ADR 0002](../adr/0002-bunkers-share-one-world.md).
 | `/faction deposit <amount>` and `/faction withdraw <amount>` | By role | The treasury |
 | `/faction upgrade` and `/faction perk <perk>` | Leader | Buys a level or a perk |
 | `/faction admin add, kick, promote or disband ...` | Staff | Helps a faction without its leader |
+| `/faction admin deposit, withdraw <amount> <faction>` and `/faction admin level set, add <level> <faction>` | Staff | Changes the money or the level of a faction. Nobody pays |
 | `/bunker` | Members | Enters their bunker |
 | `/bunker join <faction>` | Visitors, staff | Enters the named bunker. The staff needs no invitation |
 | `/bunker info [faction]` | Staff | Level, place and players of a bunker |
+| `/bunker level set, add <level> <faction>` | Staff | Changes the level of a bunker. Nobody pays, and the level of the faction does not matter |
+| `/bunker invite <player> <faction>` | Staff | Invites a visitor for one visit, even if no member is inside |
 | `/zone create <zone> <radius>` and `/zone delete <zone>` | Staff | A new zone where the staff member stands |
 | `/zone set <zone> <value> <number>` and `/zone set <zone> teleport` | Staff | Changes a gain or a duration, or the arrival place |
 
@@ -568,6 +576,7 @@ These details are accepted too:
 - A player who crosses the circle must stay in it one minute in total to be a participant.
 - The warning before an upgrade or a new skin lasts 10 seconds.
 - The bunker cannot be entered in combat.
+- The staff can do everything in a bunker: enter from anywhere, even in combat, and use the chests and the machines (2026-12-24).
 
 Chosen while coding the zones, to be confirmed in the review:
 
@@ -578,6 +587,12 @@ Chosen while coding the zones, to be confirmed in the review:
   teleport, its price and its hour together.
 - A zone deleted by the staff gives nothing to its owner.
 - The mast of a zone still opens the menu of the faction that owns it.
+
+Chosen while coding the bounties, to be confirmed in the review:
+
+- The amount is chosen by steps, up to the pocket money of the player.
+- The list to choose a target hides the reader and the members of their faction.
+- When two former allies both left the faction in the last 7 days, the bounty is not paid.
 
 ## Later
 

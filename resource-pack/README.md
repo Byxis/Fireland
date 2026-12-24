@@ -8,6 +8,8 @@ The texts and the icons that the resource pack of the server needs. Copy the `as
 - `assets/minecraft/lang/`: the names of the effects that the server uses for its own states, see
   [ADR 0002](../survival/docs/adr/0002-states-shown-as-vanilla-effects.md).
 - `assets/minecraft/textures/mob_effect/`: their icons.
+- `assets/fireland/textures/misc/gas_mask_0.png` to `gas_mask_4.png`: what a player sees through a gas mask, from new to worn out, see
+  [ADR 0003](../survival/docs/adr/0003-gas-mask-drawn-by-the-game.md). The game stretches them over the whole screen.
 
 - The menus drawn over the chest, see [ADR 0011](../core/docs/adr/0011-menus-drawn-by-the-resource-pack.md) and
   [ADR 0012](../core/docs/adr/0012-cards-drawn-over-several-slots.md) of core. In `assets/fireland/`:
@@ -17,5 +19,6 @@ The texts and the icons that the resource pack of the server needs. Copy the `as
   - `items/menu/`, `models/item/menu/` and `textures/item/menu/`: the buttons and the states.
   - `textures/font/token.png`: the symbol `⛁` of the tokens, to replace by the one of the pack of the server.
 
-A player without the resource pack sees the French names of the items, and the vanilla names and icons of the effects.
+A player without the resource pack sees the French names of the items, the vanilla names and icons of the effects, and nothing around
+the screen with a gas mask.
 They also see the menus as plain chests.

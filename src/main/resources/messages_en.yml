@@ -33,6 +33,7 @@ faction:
   unknown-perk: "The perk <name> does not exist."
   staff:
     done: "Done for the faction <faction>."
+    deposited: "<amount>$ added to the faction <faction>."
   info:
     title: "<dark_gray>------------- <faction> <dark_gray>- <light_purple>Lvl. <level> <dark_gray>-------------"
     created: "<dark_gray>Created on: <gray><date>"
@@ -132,6 +133,7 @@ faction:
     pocket-full: "You cannot carry more money."
     treasury-empty: "The faction does not have enough money."
     treasury-full: "The faction cannot hold more money at its level."
+    level-unknown: "This level does not exist."
     last-level: "The faction already has the last level."
     perk-owned: "The faction already owns this perk."
     perk-missing: "The faction does not own this perk yet."
@@ -148,6 +150,7 @@ bunker:
     received: "<player> invites you into the bunker of <faction>. <join><green>[Enter]</green></join>"
     sent: "<player> can enter as long as you are in the bunker."
   works:
+    building: "The bunker is being prepared, you will enter in a moment."
     soon: "The bunker is about to change, everyone leaves in <seconds> seconds."
     upgraded: "The bunker reaches the level <level>."
     skin: "The bunker has a new look: <skin>."
@@ -202,11 +205,16 @@ bunker:
     level: "<faction>: level <level>, look <skin>, at x=<x> z=<z>."
     players: "Players inside (<count>): <players>"
     none: "<faction> has no bunker yet."
+  staff:
+    level: "The bunker of <faction> reaches the level <level>."
+    invited: "<player> can enter the bunker of <faction> once."
+    invitation: "The staff invites you into the bunker of <faction>. <join><green>[Enter]</green></join>"
   refused:
     faction-level-too-low: "Your faction needs the level <level>."
     not-safe: "You must be in a safe zone."
     in-combat: "You are in a fight."
     under-works: "The bunker is being changed, try again in a few seconds."
+    not-built: "The bunker could not be built, tell a member of the staff."
     unavailable: "The bunker is unavailable, tell a member of the staff."
     already-inside: "You are already in a bunker."
     not-inside: "You are not in your bunker."
@@ -223,7 +231,7 @@ bunker:
     skin-unchanged: "The bunker already has this look."
     skin-locked: "You do not own this look."
     skin-missing: "This look does not exist for this level of the bunker."
-    skin-too-soon: "The look can only change every <days> days."
+    skin-too-soon: "Time between two changes of look: <days> d."
 
 items:
   loots:
@@ -299,7 +307,7 @@ economy:
     workshop: "Faster craft"
     quest: "Quest"
     level: "Level reward"
-    essaim: "Swarm"
+    essaim: "Nest"
     zone: "Captured zone"
     bunker: "Bunker upgrade"
     faction: "Faction"
@@ -399,9 +407,43 @@ shop:
   bought: "You bought <white><item></white> for <gold><price>$</gold>."
   bought-skin: "The skin <white><item></white> is yours, thank you!"
   owned: "You already have this skin."
+  no-longer-sold: "This item is no longer on sale."
   sold: "You sold <white><count> × <item></white> for <gold><price>$</gold>."
   not-enough: "You do not have enough money."
   nothing-to-sell: "You do not carry this item."
+
+skins:
+  sale:
+    title: "<dark_gray>Skins on sale"
+    open: "<green>See the skins on sale"
+    count: "<white><count></white> <gray>skins on sale out of <total>"
+    chosen: "<green>On sale"
+    left-out: "<gray>Not on sale"
+    remove: "<yellow>Click: stop the sale"
+    add: "<yellow>Click: put on sale"
+  next:
+    title: "<dark_gray>Next rotation"
+    open: "<aqua>Prepare the next rotation"
+    count: "<white><count></white> <gray>skins in the next rotation out of <total>"
+    chosen: "<aqua>In the next rotation"
+    left-out: "<gray>Not in the next rotation"
+    remove: "<yellow>Click: take out of the next rotation"
+    add: "<yellow>Click: add to the next rotation"
+    empty: "The next rotation must keep at least one skin."
+  date:
+    value: "<gray>Start: <white><date>"
+    none: "<gray>No date chosen"
+    choose: "<yellow>Click: start tomorrow at 18:00"
+    day: "<yellow>Left or right click: one day more or less"
+    hour: "<yellow>With Shift: one hour more or less"
+    cancel: "<red>Cancel the date"
+    cancel-about: "<gray>The selection is kept."
+    past: "The date must be in the future."
+  price: "<gray>Price: <aqua><price></aqua><white>⛁"
+  none: "<red>The shop has no skin"
+  previous: "<yellow>Previous page"
+  following: "<yellow>Next page"
+  unavailable: "The skins are not available. Try again in a few minutes."
 
 workshop:
   faster: "Your rank makes your crafts <percent>% faster. Thank you for supporting Fireland!"
@@ -602,6 +644,28 @@ thirst:
   purification-ready: "You can purify a bottle of water again."
   changed: "The thirst of <player> is now <amount>."
 
+nest:
+  group:
+    welcome: "<green>Welcome to the nest <gold><nest></gold>."
+    joined: "<gold><player></gold> joined the group."
+    left: "<gold><player></gold> is no longer in the group."
+    leader: "<gold><player></gold> now leads the group."
+    minutes-left: "You have <gold><minutes> min</gold> left before leaving the nest."
+  expedition:
+    started: "<green>The expedition starts!"
+    won: "<green>Expedition complete! You have <gold><minutes> min</gold> to open the chests."
+    side-mission: "Side mission: the countdown before leaving stops."
+  closed:
+    hall: "<red>The expedition did not start in time, so you are back at the entrance."
+    chests: "Time is up, so you are back at the entrance."
+    too-long: "<red>The expedition lasted too long, so you are back at the entrance."
+    by-staff: "<red>The nest is closing, so you are back at the entrance."
+  reward:
+    tokens: "You receive <gold><tokens> tokens</gold>."
+    item: "You receive the trophy of this nest."
+    pet: "You unlock the pet of this nest!"
+    later: "Only the chests reward you this time."
+
 combat:
   started: "You are in combat for <seconds> s. If you disconnect, you will die and lose your items."
   bar: "<red><bold>In combat for <seconds> s"
@@ -791,3 +855,27 @@ zone:
     name-invalid: "The name of a zone only has small letters, digits and dashes, 32 at most."
     unknown-value: "The value <value> does not exist."
     too-small: "The value <value> is at least <minimum>."
+
+bounty:
+  offer:
+    done: "You offer <gold>$<money></gold> for the head of <player>."
+    received: "A bounty of <gold>$<money></gold> was put on your head."
+  paid:
+    killer: "You receive a bounty of <gold>$<money></gold> for killing <target>."
+    target: "<killer> receives a bounty of <gold>$<money></gold> for killing you."
+    everyone: "<killer> receives a bounty of <gold>$<money></gold> for killing <target>."
+  refused:
+    yourself: "You cannot put a bounty on yourself."
+    same-faction: "You cannot put a bounty on a member of your faction."
+    away: "This player is not connected any more."
+  menu:
+    title: "<dark_red>Bounties"
+    add: "<red>Add a bounty"
+    list: "<yellow>See the bounties"
+    player: "<yellow><player>"
+    amount: "<gray>Amount: <gold>$<money>"
+    end: "<gray>Until <white><date>"
+    empty: "<gray>There is nobody here"
+    more: "<yellow>Add $<money>"
+    less: "<red>Remove $<money>"
+    confirm: "<green>Offer $<money>"

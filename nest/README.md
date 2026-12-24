@@ -1,10 +1,10 @@
 # nest
 
-The group expeditions, called "essaims" in the French game. This module will use `core`, `common`, `items`, `economy`,
-`progression` and `faction`.
+The group expeditions, called "essaims" in the French game. This module uses `core`, `common`, `items` and
+`economy`. What it needs from `faction`, `progression` and `world` is given by the plugin as functions.
 
-The module moves here one pull request at a time. The files are done, but the plugin does not read them yet: the game still
-runs the code of `src`, in the package `faction.essaim`.
+The module moves here one pull request at a time. The files, the waves and the expeditions are done, but the plugin does not
+use them yet: the game still runs the code of `src`, in the package `faction.essaim`.
 
 - Design: [RFC 0001, the nest module](docs/rfc/0001-nest-module.md)
 - Decisions: [ADR 0001, one file for each nest](docs/adr/0001-one-file-for-each-nest.md)
@@ -61,3 +61,35 @@ warning.
 
 At the first start, the plugin creates the folder with the nests it ships. If `essaim.yml` is there, its values replace the
 shipped ones, except the name, the icon and the rating that it did not have. What could not be copied is listed.
+
+## The waves
+
+`WaveSpawner` holds every running wave and moves them forward at each tick, without any other task. A wave is stopped by
+removing it, so nothing can appear afterwards.
+
+1. The monsters appear one by one, one tick apart at least. Their number is multiplied by 0.8, 1.2, 1.6 or 2 for a group of one
+   to four players, when `follows-group-size` is true.
+2. A monster that is killed, that disappears or that cannot appear is counted in the same way, so a door never stays closed.
+3. When nothing is left to appear or to kill, the actions run in order.
+
+The monsters are never saved with the world, so a crash leaves none behind.
+
+## The groups and the expeditions
+
+The values common to all the nests are in the part `nest` of `config.yml`: the limits of time, the number of monsters, and what
+each difficulty adds.
+
+| Class | Role |
+|---|---|
+| `EntryRules` | Who may enter, from what is known about the player. No rule depends on the server |
+| `Invitations` | One player, one group, two minutes, once |
+| `Expedition` | The state of one group. It keeps the nest as it was on arrival, so a file can change while a group is inside |
+| `ExpeditionService` | The only class that starts, finishes and stops an expedition. Every way out cleans the nest in one method |
+| `Exits` | The way back to the entrance, with five seconds of protection |
+| `Rewards` | The tokens, the experience and the trophy once a week, the pet once |
+
+The success and its rewards are saved with the world, in the table `nest_completions` and with the tokens. After a crash, either
+all of them stay or none.
+
+`ExpeditionStartedEvent`, `ExpeditionWonEvent` and `ExpeditionLostEvent` tell the other modules what happened. A group that never
+left the hall publishes nothing.

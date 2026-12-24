@@ -7,8 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import fr.byxis.fireland.survival.SurvivalServer;
 import fr.byxis.fireland.survival.equipment.Durability;
 import fr.byxis.fireland.survival.infection.InfectionKind;
+import fr.byxis.fireland.survival.infection.InfectionSettings;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import net.kyori.adventure.key.Key;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
@@ -26,6 +31,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
@@ -44,7 +50,8 @@ class MasksTest
         m_server = new SurvivalServer();
         m_anna = m_server.join("Anna");
         m_inventory = m_anna.getInventory();
-        Masks masks = new Masks(m_server.items(), 0.5);
+        Masks masks = new Masks(m_server.items(),
+                InfectionSettings.from(SurvivalServer.shippedFile("infections.yml")).maskWear(), player -> false);
         m_listener = new MaskListener(masks, m_server.infections());
         m_task = new MaskTask(masks, m_server.infections());
         m_spores = new SporeTask(new SporeCloud(), masks, m_server.infections(), 1);
@@ -131,7 +138,7 @@ class MasksTest
         m_inventory.setHelmet(SurvivalServer.item("gas_mask", 1));
 
         assertTrue(poison().isCancelled());
-        assertEquals(99.5, Durability.of(m_inventory.getHelmet()));
+        assertEquals(99.8, Durability.of(m_inventory.getHelmet()), 1e-9);
     }
 
     @Test
@@ -163,7 +170,22 @@ class MasksTest
         m_spores.run(List.of(m_anna));
 
         assertEquals(20, m_anna.getHealth());
-        assertEquals(99.5, Durability.of(m_inventory.getHelmet()));
+        assertEquals(99.8, Durability.of(m_inventory.getHelmet()), 1e-9);
+    }
+
+    @Test
+    void aNewGasMaskLasts500SecondsInTheSpores()
+    {
+        placeBlossom();
+        m_inventory.setHelmet(SurvivalServer.item("gas_mask", 1));
+
+        for (int second = 0; second < 499; second++)
+        {
+            m_spores.run(List.of(m_anna));
+        }
+
+        assertEquals(20, m_anna.getHealth());
+        assertEquals(0.2, Durability.of(m_inventory.getHelmet()), 1e-9);
     }
 
     @Test
@@ -200,5 +222,24 @@ class MasksTest
         m_task.run(List.of(m_anna));
 
         assertTrue(m_anna.hasPotionEffect(PotionEffectType.NIGHT_VISION));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"100, 0", "75.2, 0", "75, 1", "50, 2", "25, 3", "0.2, 3", "0, 4"})
+    void theImageShowsHowWornOutTheGasMaskIs(double _durability, int _cracks)
+    {
+        assertEquals(Key.key("fireland", "misc/gas_mask_" + _cracks), MaskView.imageAt(_durability));
+        assertTrue(Files.exists(Path.of("..", "resource-pack", "assets", "fireland", "textures", "misc",
+                "gas_mask_" + _cracks + ".png")));
+    }
+
+    @Test
+    void aPlayerWithoutTheResourcePackSeesNoGasMask()
+    {
+        m_inventory.setHelmet(SurvivalServer.item("gas_mask", 1));
+
+        m_task.run(List.of(m_anna));
+
+        assertFalse(m_inventory.getHelmet().hasData(DataComponentTypes.EQUIPPABLE));
     }
 }

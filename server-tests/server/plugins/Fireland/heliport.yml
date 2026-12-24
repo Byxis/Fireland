@@ -1,0 +1,8 @@
+travel-seconds: 2
+destinations:
+  port:
+    name: { fr: "Port", en: "Port" }
+    place: { world: world, x: 400.5, y: -60, z: 0.5 }
+    price: 500
+    icon: { item: WHEAT_SEEDS }
+    slots: [11, 12]

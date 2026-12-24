@@ -149,6 +149,7 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
    `/infection cure <player>`. Change them in the command blocks and in the files of the other plugins that use them.
 2. **Infected players:** they start healthy. The part `infected` of `config.yml` is no longer read and can be removed.
 3. **Values:** they are in `infections.yml` and `armor.yml`, created at the first start.
+4. **Hallucinations:** to turn them off, set `enabled` to `false` in the part `hallucinations` of `infections.yml`, then restart.
 4. **Repair kit:** only the kit of WeaponMechanics repairs the weapons. An ordinary iron ingot no longer does.
 
 ## Broken legs
@@ -209,10 +210,22 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
    above the glass.
 5. **WorldGuard:** the regions `zonecapture-...` and `zoneenter-...` are not used any more, so they can be deleted.
 
+## Bounties
+
+1. **Start:** the bounties start from nothing. Delete `plugins/Fireland/prime.yml`, which is not used any more.
+2. **Permission:** `fireland.bounty.self` lets a player put a bounty on themselves, for the tests. Nobody has it, not even the operators.
+
+## Skins
+
+1. **Permission:** give `fireland.skins.manage` to the staff who chooses the skins on sale with `/skins`.
+2. **Time zone:** the date of a rotation uses the time zone of the server. Check that the first date proposed is tomorrow at 18:00 for you.
+
 ## Items
 
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the
    "Thirst", "Infection" and "Broken leg" effects: without it, the players see the vanilla "Unluck", "Infested" and "Oozing" effects.
+   Upload it **before** the plugin starts: with an older pack, purple and black squares hide the whole screen of a player who wears
+   a gas mask.
 2. **PhatLoots:** convert the items made before version 6, such as the plans. The game does not recognize them otherwise.
    1. Copy the folder `plugins/PhatLoots/LootTables`, because the command writes the files.
    2. Wait one minute after the start, then run `/items convert-loots` with the permission `fireland.item.convert`.

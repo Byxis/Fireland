@@ -13,6 +13,7 @@ const WELCOME_ANSWERS = ['fireland:welcome/english', 'fireland:welcome/accept', 
  */
 export class TestPlayer {
   #messages = []
+  #sounds = new Set()
   #dialog
 
   /**
@@ -42,6 +43,7 @@ export class TestPlayer {
       }
     })
     bot._client.on('action_bar', ({ text }) => this.#messages.push(textOf(nbt.simplify(text))))
+    bot._client.on('sound_effect', ({ sound }) => this.#sounds.add(nameOf(sound, bot.registry)))
     bot.on('error', error => { this.error = error })
     bot.on('end', reason => { this.error ??= new Error(`${this.name} is disconnected: ${reason}`) })
     bot.on('kicked', reason => { this.error = new Error(`${this.name} was kicked: ${JSON.stringify(reason)}`) })
@@ -258,6 +260,16 @@ export class TestPlayer {
   }
 
   /**
+   * Tells whether the player has heard a sound since they joined.
+   *
+   * @param {string} name the name of the sound, without its namespace
+   * @returns {boolean} true if it was played at least once
+   */
+  hasHeard(name) {
+    return this.#sounds.has(name)
+  }
+
+  /**
    * Accepts what a dialog asks to confirm.
    */
   async confirm() {
@@ -335,6 +347,14 @@ export class TestPlayer {
   forget() {
     this.bot.end()
   }
+}
+
+/**
+ * Finds the name of a sound, which the game sends as a name or as a number. The numbers of minecraft-data start at 1, and the
+ * ones of the game at 0.
+ */
+function nameOf(sound, registry) {
+  return sound.data?.soundName.replace('minecraft:', '') ?? registry.sounds[sound.soundId + 1]?.name
 }
 
 function buttonsOf(dialog) {

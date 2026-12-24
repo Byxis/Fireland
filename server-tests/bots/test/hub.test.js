@@ -99,3 +99,11 @@ test('a message with @everyone is highlighted for the staff only', async () => {
   reader.bot.chat('Hello @Herald')
   await staff.waitForMessage(/Hello @Herald/)
 })
+
+async function answer(player, title, button) {
+  const dialog = await player.readDialog()
+  assert.equal(dialog.title, title)
+  const label = dialog.buttons.find(text => button instanceof RegExp ? button.test(text) : text === button)
+  assert.notEqual(label, undefined, `${button} is not in ${dialog.buttons}`)
+  player.clickDialog(label)
+}

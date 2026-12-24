@@ -1,0 +1,3 @@
+restart:
+  # When a planned restart is announced, in seconds before it happens.
+  announced-at: [600, 300, 60, 15]

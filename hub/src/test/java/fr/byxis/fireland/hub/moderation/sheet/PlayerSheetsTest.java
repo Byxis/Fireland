@@ -27,6 +27,7 @@ class PlayerSheetsTest
     private static final int STATE_SLOT = 46;
     private static final int COMBAT_SLOT = 47;
     private static final int BACKPACK_SLOT = 50;
+    private static final int GIVE_SLOT = 51;
     private static final int GO_SLOT = 52;
 
     @TempDir
@@ -64,6 +65,11 @@ class PlayerSheetsTest
         CommandRunner.messages(m_anna);
     }
 
+    private void click(ClickType _type, int _slot)
+    {
+        m_anna.simulateInventoryClick(m_anna.getOpenInventory(), _type, _slot);
+    }
+
     private boolean isSheetOpen()
     {
         Inventory opened = m_anna.getOpenInventory().getTopInventory();
@@ -94,14 +100,117 @@ class PlayerSheetsTest
     }
 
     @Test
-    void theItemsCannotBeTaken()
+    void aLeftClickTakesTheStackAndClosesItsBackpackFirst()
     {
+        m_ben.getInventory().setItem(0, ItemStack.of(Material.DIAMOND, 5));
         open(m_ben);
 
-        assertTrue(m_anna.simulateInventoryClick(m_anna.getOpenInventory(), ClickType.LEFT, FIRST_HOTBAR_SLOT).isCancelled());
+        click(ClickType.LEFT, FIRST_HOTBAR_SLOT);
+
+        assertTrue(new CarriedItems(m_ben).at(0).isEmpty());
+        assertEquals(ItemStack.of(Material.DIAMOND, 5), m_anna.getInventory().getItem(0));
+        assertEquals(Material.AIR, SheetServer.shown(m_anna, FIRST_HOTBAR_SLOT));
+        assertEquals(List.of(Material.DIAMOND), m_server.closed());
+    }
+
+    @Test
+    void aRightClickTakesOne()
+    {
+        m_ben.getInventory().setItem(0, ItemStack.of(Material.DIAMOND, 5));
+        open(m_ben);
+
+        click(ClickType.RIGHT, FIRST_HOTBAR_SLOT);
+
+        assertEquals(ItemStack.of(Material.DIAMOND, 4), m_ben.getInventory().getItem(0));
+        assertEquals(ItemStack.of(Material.DIAMOND), m_anna.getInventory().getItem(0));
+    }
+
+    @Test
+    void takesNothingWhenThePlayerMovedTheItem()
+    {
+        open(m_ben);
+        m_ben.getInventory().setItem(0, ItemStack.of(Material.EMERALD));
+
+        click(ClickType.LEFT, FIRST_HOTBAR_SLOT);
+
+        assertEquals(ItemStack.of(Material.EMERALD), m_ben.getInventory().getItem(0));
+        assertTrue(m_anna.getInventory().isEmpty());
+        assertEquals(Material.EMERALD, SheetServer.shown(m_anna, FIRST_HOTBAR_SLOT));
+    }
+
+    @Test
+    void takesNothingFromADeadPlayer()
+    {
+        open(m_ben);
+        m_ben.setHealth(0);
+        m_ben.getInventory().setItem(0, ItemStack.of(Material.DIAMOND));
+
+        click(ClickType.LEFT, FIRST_HOTBAR_SLOT);
+
+        assertFalse(isSheetOpen());
+        assertTrue(m_anna.getInventory().isEmpty());
+        assertTrue(CommandRunner.messages(m_anna).contains("staff.sheet.player-dead"));
+    }
+
+    @Test
+    void refusesWhenTheInventoryOfTheModeratorIsFull()
+    {
+        for (int slot = 0; slot < 36; slot++)
+        {
+            m_anna.getInventory().setItem(slot, ItemStack.of(Material.DIRT, 64));
+        }
+        open(m_ben);
+
+        click(ClickType.LEFT, FIRST_HOTBAR_SLOT);
 
         assertEquals(ItemStack.of(Material.DIAMOND), m_ben.getInventory().getItem(0));
-        assertTrue(m_anna.getInventory().isEmpty());
+        assertEquals(List.of("staff.sheet.full-moderator"), CommandRunner.messages(m_anna));
+    }
+
+    @Test
+    void givesAnItemOfTheModerator()
+    {
+        m_anna.getInventory().setItem(0, ItemStack.of(Material.EMERALD, 2));
+        open(m_ben);
+        click(ClickType.LEFT, GIVE_SLOT);
+
+        click(ClickType.LEFT, FIRST_HOTBAR_SLOT);
+
+        assertTrue(new CarriedItems(m_anna).at(0).isEmpty());
+        assertEquals(ItemStack.of(Material.EMERALD, 2), m_ben.getInventory().getItem(1));
+    }
+
+    @Test
+    void aPlayerWhoIsAwayFindsTheChanges()
+    {
+        m_ben.getInventory().setItem(39, ItemStack.of(Material.IRON_HELMET));
+        m_anna.getInventory().setItem(8, ItemStack.of(Material.EMERALD));
+        leaveWithAFile();
+        open(m_ben);
+        click(ClickType.LEFT, FIRST_HOTBAR_SLOT);
+        click(ClickType.LEFT, SECOND_HOTBAR_SLOT);
+        open(m_ben);
+        assertEquals(Material.AIR, SheetServer.shown(m_anna, FIRST_HOTBAR_SLOT));
+        click(ClickType.LEFT, GIVE_SLOT);
+        click(ClickType.LEFT, 35);
+
+        m_ben.reconnect();
+
+        assertFalse(isSheetOpen());
+        assertEquals(ItemStack.of(Material.DIAMOND), m_anna.getInventory().getItem(0));
+        assertTrue(new CarriedItems(m_anna).at(8).isEmpty());
+        assertEquals(ItemStack.of(Material.EMERALD), m_ben.getInventory().getItem(0));
+    }
+
+    @Test
+    void aFastReconnectionClosesTheSheet()
+    {
+        open(m_ben);
+        m_ben.disconnect();
+
+        m_ben.reconnect();
+
+        assertFalse(isSheetOpen());
     }
 
     @Test
@@ -151,11 +260,9 @@ class PlayerSheetsTest
         open(m_ben);
 
         m_ben.reconnect();
-        CommandRunner.messages(m_anna);
-        m_server.sheets().run();
 
         assertFalse(isSheetOpen());
-        assertEquals(List.of("staff.sheet.player-back"), CommandRunner.messages(m_anna));
+        assertTrue(CommandRunner.messages(m_anna).contains("staff.sheet.player-back"));
     }
 
     @Test

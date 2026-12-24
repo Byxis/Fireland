@@ -372,6 +372,17 @@ public class SurvivalModule
     }
 
     /**
+     * Close a backpack that a player looks at, before it leaves their inventory.
+     *
+     * @param _player   the player
+     * @param _backpack any item. Nothing happens if it is not the open backpack
+     */
+    public void closeBackpack(Player _player, ItemStack _backpack)
+    {
+        m_backpacks.close(_player, _backpack);
+    }
+
+    /**
      * Let a player leave the game for a moment: their combat ends without a winner, and their parachute closes. The combat of
      * their opponents goes on.
      *

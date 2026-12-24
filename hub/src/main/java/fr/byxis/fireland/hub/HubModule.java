@@ -83,6 +83,7 @@ public class HubModule
     private static final long TICKS_PER_SECOND = 20;
 
     private final Plugin m_plugin;
+    private final Database m_database;
     private final CommandSupport m_support;
     private final ItemCatalog m_items;
     private final SessionStore<HubPlayer> m_choices;
@@ -112,6 +113,7 @@ public class HubModule
                      PlayerDirectory _players, Sessions _sessions, ItemCatalog _items)
     {
         this.m_plugin = _plugin;
+        this.m_database = _database;
         this.m_support = new CommandSupport(_messages, _players);
         this.m_items = _items;
         HubPlayerRepository repository = new HubPlayerRepository(_database);
@@ -167,7 +169,7 @@ public class HubModule
      */
     public void startStaffMode(Travels _travels, GameModules _modules)
     {
-        m_moderation = new ModerationPart(m_plugin, m_support, _travels, _modules);
+        m_moderation = new ModerationPart(m_plugin, m_database, m_support, _travels, _modules);
         m_moderation.start();
     }
 
@@ -206,11 +208,16 @@ public class HubModule
     }
 
     /**
-     * Stop waiting for the players who did not answer the first questions. Call it when the plugin stops.
+     * Stop waiting for the players who did not answer the first questions, and save what waits for the others. Call it when the
+     * plugin stops.
      */
     public void stop()
     {
         m_answers.cancelAll();
+        if (m_moderation != null)
+        {
+            m_moderation.stop();
+        }
     }
 
     /**

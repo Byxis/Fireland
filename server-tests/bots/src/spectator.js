@@ -3,6 +3,40 @@ import { waitUntil } from './wait.js'
 const RIGHT_CLICK = 0
 const LEFT_CLICK = 1
 
+/** Where the moderators and the players of the scenarios start. */
+export const PLACE = { x: 60.5, y: -60, z: 60.5 }
+/** A place too far to be seen from the other one. */
+export const FAR_PLACE = { x: 460.5, y: -60, z: 60.5 }
+/** The slot of a sheet that shows the first item of the hotbar. */
+export const FIRST_HOTBAR_SLOT = 27
+
+/**
+ * Connects a moderator and a player at the same place.
+ *
+ * @param {import('./test-server.js').TestServer} server the server
+ * @param {string} moderatorName the name of the moderator
+ * @param {string} playerName the name of the player
+ * @returns {Promise<{player: import('./test-player.js').TestPlayer, spectator: Spectator}>} both
+ */
+export async function joinBoth(server, moderatorName, playerName) {
+  const moderator = await server.join(moderatorName)
+  const player = await server.join(playerName)
+  await server.runAndWait(`op ${moderatorName}`, new RegExp(`Made ${moderatorName} a server operator`))
+  await server.teleport(moderator, PLACE)
+  await server.teleport(player, PLACE)
+  return { player, spectator: new Spectator(moderator) }
+}
+
+/**
+ * Gets everything that an item says, to search a text in it.
+ *
+ * @param {object} item the item
+ * @returns {string} its name, its lines and its data
+ */
+export function textOf(item) {
+  return JSON.stringify(item)
+}
+
 /**
  * Remembers through whose eyes a player looks, from the camera that the server sends.
  */
@@ -14,6 +48,34 @@ export class Spectator {
     this.player = player
     this.camera = null
     player.bot._client.on('camera', packet => { this.camera = packet.cameraId })
+  }
+
+  /**
+   * Enters the staff mode.
+   */
+  async enter() {
+    await this.player.type('/mod', /Staff mode on/)
+    await waitUntil(() => this.player.bot.game.gameMode === 'spectator', `${this.player.name} as a spectator`)
+  }
+
+  /**
+   * Opens the sheet of a player, connected or not.
+   *
+   * @param {string} name the name of the player
+   * @returns {Promise<import('prismarine-windows').Window>} the sheet
+   */
+  async see(name) {
+    return this.player.openMenu(() => this.player.bot.chat(`/mod see ${name}`))
+  }
+
+  /**
+   * Reads a slot of the open sheet.
+   *
+   * @param {number} slot the slot, from the top left
+   * @returns {object|null} the item
+   */
+  shown(slot) {
+    return this.player.bot.currentWindow?.slots[slot]
   }
 
   /**

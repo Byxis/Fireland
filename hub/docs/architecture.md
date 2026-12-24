@@ -9,11 +9,15 @@ flowchart TD
     staff(["<b>Staff</b><br/>[Person]"]):::person
     paper["<b>Paper</b><br/>[External system]<br/>Restarts with its own script"]:::outside
     subgraph hub ["hub [Container]"]
+        mentionListener["<b>MentionListener</b><br/>[Component: Paper]<br/>Colors the names, plays the note"]:::inside
+        mentions["<b>Mentions</b><br/>[Component: Java]<br/>Finds the names, without Paper"]:::inside
         restartCommand["<b>RestartCommand</b><br/>[Component: Brigadier]<br/>/frestart"]:::inside
         restart["<b>PlannedRestart</b><br/>[Component: Paper]<br/>Announcements, bars, restart"]:::inside
         countdown["<b>Countdown</b><br/>[Component: Java]<br/>What to announce and when, without Paper"]:::inside
     end
 
+    player -- Writes in the chat --> mentionListener
+    mentionListener -- Asks --> mentions
     staff -- Types --> restartCommand
     restartCommand -- Plans or cancels --> restart
     restart -- Asks every second --> countdown

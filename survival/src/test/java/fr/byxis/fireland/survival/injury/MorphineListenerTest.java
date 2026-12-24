@@ -178,6 +178,20 @@ class MorphineListenerTest
     }
 
     @Test
+    void aSpectatorUsesNothing()
+    {
+        breakLeg(m_anna);
+        breakLeg(m_boris);
+        m_anna.setGameMode(GameMode.SPECTATOR);
+
+        clickOn(m_boris);
+
+        assertTrue(m_fixture.isLegBroken(m_anna));
+        assertTrue(m_fixture.isLegBroken(m_boris));
+        assertEquals(0, used());
+    }
+
+    @Test
     void aCharacterOfAnotherPluginIsLeftAlone()
     {
         PlayerMock character = m_fixture.server().addPlayer("Guard");

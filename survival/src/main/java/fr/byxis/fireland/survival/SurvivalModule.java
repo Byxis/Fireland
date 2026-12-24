@@ -9,6 +9,19 @@ import fr.byxis.fireland.core.player.PlayerDirectory;
 import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.items.ItemCatalog;
+import fr.byxis.fireland.survival.backpack.BackpackPart;
+import fr.byxis.fireland.survival.backpack.BackpackSettings;
+import fr.byxis.fireland.survival.combat.ArmorListener;
+import fr.byxis.fireland.survival.combat.CombatBars;
+import fr.byxis.fireland.survival.combat.CombatSettings;
+import fr.byxis.fireland.survival.combat.CombatTask;
+import fr.byxis.fireland.survival.combat.Combats;
+import fr.byxis.fireland.survival.combat.DamageReduction;
+import fr.byxis.fireland.survival.combat.FightListener;
+import fr.byxis.fireland.survival.combat.FightReferee;
+import fr.byxis.fireland.survival.combat.FightRules;
+import fr.byxis.fireland.survival.combat.RefusalNotices;
+import fr.byxis.fireland.survival.combat.WeaponFightListener;
 import fr.byxis.fireland.survival.effect.BodyEffectListener;
 import fr.byxis.fireland.survival.equipment.Equipment;
 import fr.byxis.fireland.survival.equipment.EquipmentSettings;
@@ -70,20 +83,20 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 
 /**
- * What acts on the body of a player. This is the only class that the plugin has to know: it creates the others. For now
- * it holds the thirst, the infection, the broken legs, the stealth, the lamp, the parachute and the compass. The other parts
- * of the RFC follow, one at a time.
+ * What acts on the body of a player. This is the only class that the plugin has to know: it creates the others.
  */
 public class SurvivalModule
 {
     private static final String THIRST_FILE = "thirst.yml";
     private static final String EQUIPMENT_FILE = "equipment.yml";
+    private static final String BACKPACK_FILE = "backpacks.yml";
     private static final String INFECTION_FILE = "infections.yml";
     private static final String ARMOR_FILE = "armor.yml";
     private static final String MYTHIC_MOBS = "MythicMobs";
     private static final String INJURY_FILE = "injuries.yml";
     private static final String STEALTH_FILE = "stealth.yml";
     private static final String WEAPONMECHANICS = "WeaponMechanics";
+    private static final String COMBAT_FILE = "combat.yml";
 
     private final Plugin m_plugin;
     private final Messages m_messages;
@@ -104,7 +117,10 @@ public class SurvivalModule
     private final Traces m_traces;
     private final SeasonCalendar m_seasons;
     private final StealthReader m_stealth;
+    private final CombatSettings m_combatSettings;
+    private final Combats m_combats;
     private final CommandSupport m_support;
+    private final BackpackPart m_backpacks;
 
     /**
      * Create the module. Call it when the main world is loaded, before the first player joins.
@@ -143,7 +159,11 @@ public class SurvivalModule
         this.m_seasons = new SeasonCalendar(_plugin.getServer().getWorlds().getFirst());
         this.m_stealth = new StealthReader(m_stealthRules, m_stealthSettings.camouflage(), m_traces, _items,
                 m_seasons::current);
+        this.m_combatSettings = CombatSettings.from(load(COMBAT_FILE));
+        this.m_combats = new Combats(m_combatSettings.length(), m_clock);
         this.m_support = new CommandSupport(_messages, _players);
+        this.m_backpacks = new BackpackPart(_plugin, _database, m_support, _items,
+                BackpackSettings.from(load(BACKPACK_FILE)), _links.isBunkerChest());
     }
 
     private ConfigurationSection load(String _file)
@@ -163,8 +183,10 @@ public class SurvivalModule
         startInfection(_redScreen);
         startMasks();
         m_equipment.start();
+        m_backpacks.start();
         startInjuries();
         startStealth();
+        startCombat();
     }
 
     private void startThirst()
@@ -228,12 +250,30 @@ public class SurvivalModule
         }
     }
 
+    private void startCombat()
+    {
+        CombatBars bars = new CombatBars(m_messages, m_combatSettings.length());
+        FightReferee referee = new FightReferee(new FightRules(m_combatSettings.minimumLevel()), m_links.fights(),
+                new RefusalNotices(m_messages, m_clock));
+        PluginManager plugins = m_plugin.getServer().getPluginManager();
+        register(new FightListener(m_combats, referee, bars, m_messages, plugins::callEvent));
+        if (plugins.isPluginEnabled(WEAPONMECHANICS))
+        {
+            register(new WeaponFightListener(referee));
+        }
+        repeat(CombatTask.PERIOD_TICKS, new CombatTask(m_combats, bars, m_messages)::run);
+        ConfigurationSection armor = load(ARMOR_FILE);
+        register(new ArmorListener(DamageReduction.from(armor, "fire"), DamageReduction.from(armor, "wither")));
+    }
+
     /**
-     * Put the equipment away. Call it when the server stops, before the inventories are saved.
+     * Put the equipment away, then close and save the backpacks. Call it when the server stops, before the inventories are
+     * saved and before the database closes.
      */
     public void stop()
     {
         m_equipment.stop();
+        m_backpacks.stop();
     }
 
     /**
@@ -245,6 +285,17 @@ public class SurvivalModule
     public boolean isThirsty(UUID _player)
     {
         return m_thirst.find(_player).filter(m_thirstRules::isThirsty).isPresent();
+    }
+
+    /**
+     * Tell if a player is in combat: they cannot travel, and leaving the server kills them.
+     *
+     * @param _player the player
+     * @return whether a fight with another player is not over
+     */
+    public boolean isInCombat(UUID _player)
+    {
+        return m_combats.isFighting(_player);
     }
 
     /**
@@ -286,6 +337,6 @@ public class SurvivalModule
     public List<CommandProvider> commands()
     {
         return List.of(new ThirstCommand(m_support, m_thirst), new InfectionCommand(m_support, m_infections),
-                new SeasonCommand(m_messages, m_seasons));
+                new SeasonCommand(m_messages, m_seasons), m_backpacks.command());
     }
 }

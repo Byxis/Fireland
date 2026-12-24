@@ -114,3 +114,4 @@ The server needs a `restart-script` to start again, see [Upgrade to version 6](.
 | `RANK_REACHED` | The nation | The rank |
 | `QUEST_COMPLETED` | The quest, by its identifier | |
 | `INFECTION_CAUGHT`, `INFECTION_CURED` | The infection, such as `MYCELIAL` | |
+| `LEG_BROKEN` | | |

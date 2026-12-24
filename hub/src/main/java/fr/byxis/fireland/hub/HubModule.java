@@ -39,6 +39,8 @@ import fr.byxis.fireland.hub.statistics.EconomyFactListener;
 import fr.byxis.fireland.hub.statistics.EconomyFactType;
 import fr.byxis.fireland.hub.statistics.InfectionFactListener;
 import fr.byxis.fireland.hub.statistics.InfectionFactType;
+import fr.byxis.fireland.hub.statistics.InjuryFactListener;
+import fr.byxis.fireland.hub.statistics.InjuryFactType;
 import fr.byxis.fireland.hub.statistics.ProgressionFactListener;
 import fr.byxis.fireland.hub.statistics.ProgressionFactType;
 import fr.byxis.fireland.hub.welcome.AgeCommand;
@@ -136,6 +138,7 @@ public class HubModule
         m_plugin.getServer().getPluginManager().registerEvents(new EconomyFactListener(_facts), m_plugin);
         m_plugin.getServer().getPluginManager().registerEvents(new ProgressionFactListener(_facts), m_plugin);
         m_plugin.getServer().getPluginManager().registerEvents(new InfectionFactListener(_facts), m_plugin);
+        m_plugin.getServer().getPluginManager().registerEvents(new InjuryFactListener(_facts), m_plugin);
         createMenu(_economy, _progression, _factions, _menus);
         startSidebars(new SidebarReader(_economy, _progression, _survival, _isWanted));
         Server server = m_plugin.getServer();
@@ -196,8 +199,8 @@ public class HubModule
      */
     public static FactType[] factTypes()
     {
-        return Stream.<FactType[]>of(EconomyFactType.values(), ProgressionFactType.values(), InfectionFactType.values())
-                .flatMap(Stream::of).toArray(FactType[]::new);
+        return Stream.<FactType[]>of(EconomyFactType.values(), ProgressionFactType.values(), InfectionFactType.values(),
+                        InjuryFactType.values()).flatMap(Stream::of).toArray(FactType[]::new);
     }
 
     /**

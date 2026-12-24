@@ -3,8 +3,8 @@
 What keeps a player alive or kills them: infection, thirst, broken legs, discretion, combat and equipment. This module uses
 `core`, `common` and `items`.
 
-The parts move here one pull request at a time. The thirst, the infection and the stealth are done. The rest is still in `src`, in
-the package `player.items`.
+The parts move here one pull request at a time. The thirst, the infection, the broken legs and the stealth are done. The rest is
+still in `src`, in the package `player.items`.
 
 - Design: [RFC 0001, the survival module](docs/rfc/0001-survival-module.md)
 - Diagrams: [architecture](docs/architecture.md)
@@ -83,6 +83,20 @@ closed roof stops the spores.
 
 A right click exchanges a mask with the helmet.
 
+## Broken legs
+
+A fall hurts 25 % more than in the vanilla game, and half of that on leaves or on wheat. Each point of damage gives 10 % of
+chances to break a leg, so ten points always break it. The armor lowers the damage, not this chance. A fall in a nest stays the
+vanilla one and breaks nothing.
+
+A broken leg slows the player a lot, shakes their screen every second and shows the "Broken leg" effect. It stays until a
+morphine syringe or a death. It is saved with the world, in `survival_players`.
+
+A right click with the morphine heals oneself, or the friend that is aimed at. A healer with a broken leg comes first, unless they
+sneak. The morphine is kept when there is nothing to heal.
+
+Every value is in `injuries.yml`. The module does not know the nests: the plugin tells it who is in one.
+
 ## Stealth
 
 The stealth goes from 0 to 100 and is shown on the right of the screen. The higher it is, the closer a monster must be to notice
@@ -114,9 +128,8 @@ Every value is in `stealth.yml`. The score is calculated when it is needed, neve
 
 ## States of the body
 
-The thirst and the infection are shown as effects of the player, with their own name and icon from the
-[resource pack](../resource-pack/README.md). The broken leg has its effect ready in `BodyEffect`, and gets its name and icon when it
-moves here.
+The thirst, the infection and the broken leg are shown as effects of the player, with their own name and icon from the
+[resource pack](../resource-pack/README.md).
 
 | State | Vanilla effect used | What the module stops |
 |---|---|---|
@@ -129,7 +142,9 @@ moves here.
 ```java
 boolean isThirsty = survival.isThirsty(player.getUniqueId());
 boolean isInfected = survival.infections().isInfected(player.getUniqueId());
+boolean isLegBroken = survival.injuries().isLegBroken(player.getUniqueId());
 Stealth stealth = survival.stealthOf(player);
 ```
 
 `PlayerInfectedEvent` and `PlayerCuredEvent` tell who catches an infection and who is healed. A death publishes neither.
+`LegBrokenEvent` tells who breaks a leg.

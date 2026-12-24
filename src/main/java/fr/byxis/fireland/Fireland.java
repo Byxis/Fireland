@@ -3,7 +3,6 @@ package fr.byxis.fireland;
 //import com.sk89q.worldguard.bukkit.WorldGuardPlugin;
 
 import static fr.byxis.fireland.Save.saveAll;
-import static fr.byxis.player.items.morphine.FallDamage.hasLegsBroken;
 import static fr.byxis.player.packet.PacketFunctions.sendWorldBorderWarningDistancePacket;
 
 import com.comphenix.protocol.ProtocolLibrary;
@@ -71,7 +70,6 @@ import fr.byxis.player.PlayerAddonsEnabler;
 import fr.byxis.player.intendant.Manager;
 import fr.byxis.player.intendant.OldMenus;
 import fr.byxis.player.items.RepairKit;
-import fr.byxis.player.items.morphine.FallDamage;
 import fr.byxis.player.packet.PacketFunctions;
 import fr.byxis.player.primes.PrimeEvent;
 import fr.byxis.player.pvpmanager.PvPManager;
@@ -88,8 +86,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.fusesource.jansi.Ansi;
 
@@ -141,7 +137,6 @@ public class Fireland extends JavaPlugin
     {
         getServer().getPluginManager().registerEvents(new UtilitaryMerchantHandler(this), this);
         getServer().getPluginManager().registerEvents(new VillagerInteraction(), this);
-        getServer().getPluginManager().registerEvents(new FallDamage(this), this);
         getServer().getPluginManager().registerEvents(new TimeAlive(this), this);
         getServer().getPluginManager().registerEvents(new PlayerManager(this), this);
         getServer().getPluginManager().registerEvents(new WorkshopManagerEvent(this), this);
@@ -198,7 +193,8 @@ public class Fireland extends JavaPlugin
                 player -> survival.infections().isKilling(player));
         progression.start();
         survival = new SurvivalModule(this, database, messages, players, sessions, items.catalog());
-        survival.start(PacketFunctions::sendWorldBorderWarningDistancePacket);
+        survival.start(PacketFunctions::sendWorldBorderWarningDistancePacket,
+                player -> "essaim".equals(player.getWorld().getName()));
         Protections protections = new Protections(messages, InstantSource.system());
         registerCoreListeners(protections);
         getServer().getScheduler().runTaskTimer(this, () -> protections.run(getServer().getOnlinePlayers()),
@@ -282,27 +278,6 @@ public class Fireland extends JavaPlugin
         enableEvent();
 
         // changeItemsStackSize();
-
-        new BukkitRunnable()
-        {
-            @Override
-            public void run()
-            {
-                for (Player p : getServer().getOnlinePlayers())
-                {
-                    if (p.getGameMode().equals(GameMode.SURVIVAL) || p.getGameMode().equals(GameMode.ADVENTURE))
-                    {
-
-                        if (hasLegsBroken(p))
-                        {
-                            p.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 30, 3, false, false));
-                            p.damage(0.00001f);
-                        }
-                    }
-
-                }
-            }
-        }.runTaskTimer(this, 0, 40);
 
         new BukkitRunnable()
         {

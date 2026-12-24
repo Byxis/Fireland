@@ -57,6 +57,17 @@ public class WaveSpawner
     }
 
     /**
+     * Get the running waves of a nest.
+     *
+     * @param _nest the identifier of the nest
+     * @return the names of the waves, sorted
+     */
+    public List<String> running(String _nest)
+    {
+        return m_waves.keySet().stream().filter(id -> id.nest().equals(_nest)).map(WaveId::wave).sorted().toList();
+    }
+
+    /**
      * Stop a wave: nothing more appears, its monsters are removed and its actions never run.
      *
      * @param _id which one

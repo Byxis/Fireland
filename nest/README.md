@@ -3,9 +3,10 @@
 The group expeditions, called "essaims" in the French game. This module uses `core`, `common`, `items` and
 `economy`. What it needs from `faction`, `progression` and `world` is given by the plugin as functions.
 
-The module moves here one pull request at a time. The files, the waves and the expeditions are done, but the plugin does not
-use them yet: the game still runs the code of `src`, in the package `faction.essaim`.
+The module is complete, but the plugin does not start it yet: the game still runs the code of `src`, in the package
+`faction.essaim`.
 
+- Components: [architecture](docs/architecture.md)
 - Design: [RFC 0001, the nest module](docs/rfc/0001-nest-module.md)
 - Decisions: [ADR 0001, one file for each nest](docs/adr/0001-one-file-for-each-nest.md)
 
@@ -82,8 +83,7 @@ each difficulty adds.
 | Class | Role |
 |---|---|
 | `EntryRules` | Who may enter, from what is known about the player. No rule depends on the server |
-| `Invitations` | One player, one group, two minutes, once |
-| `Expedition` | The state of one group. It keeps the nest as it was on arrival, so a file can change while a group is inside |
+| `Expedition` | The state of one group and its invited players. It keeps the nest as it was on arrival, so a file can change while a group is inside |
 | `ExpeditionService` | The only class that starts, finishes and stops an expedition. Every way out cleans the nest in one method |
 | `Exits` | The way back to the entrance, with five seconds of protection |
 | `Rewards` | The tokens, the experience and the trophy once a week, the pet once |
@@ -93,3 +93,23 @@ all of them stay or none.
 
 `ExpeditionStartedEvent`, `ExpeditionWonEvent` and `ExpeditionLostEvent` tell the other modules what happened. A group that never
 left the hall publishes nothing.
+
+## The ways in and out
+
+- `Doorway` checks the rules at the click, each second of the wait, and just before the teleport. `NestLinks` holds what the other
+  modules know: the faction, the level, the fights, the blood moon and the respawn point.
+- A frame opens a nest thanks to the hidden data written by `NestFrames`. An item renamed with an anvil does nothing.
+- `PresenceListener` follows the members who die, disconnect or leave the world. Only a disconnection in the middle of an
+  expedition kills.
+- `KeyListener` opens the side room, and `ChestListener` adds the points of the difficulty to the chests of PhatLoots.
+- The menus are `NestMenu` for the group, `InviteMenu`, `DifficultyMenu`, and `CalendarMenu` for the intendant.
+
+## The command
+
+`/essaim`, or `/nest`, is for the command blocks of the map and for the staff, with the permission `fireland.nest.manage`. The
+table of the [RFC](docs/rfc/0001-nest-module.md#commands) lists everything. The lines used by the map never change.
+
+- A command that changes a file reads it again at once, and lists what is still wrong. The comments of the file stay.
+- A group that is inside keeps its nest until it leaves, whatever happens to the file.
+- `/essaim info <nest>` shows the group, the running waves and the mistakes of the file.
+- Without MythicMobs, as on a development server, the waves are empty and end at once.

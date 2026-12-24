@@ -197,8 +197,8 @@ final class LegacyNest
 
     private Optional<String> position(String _path)
     {
-        List<String> axes = new ArrayList<>();
-        for (String axis : List.of("x", "y", "z"))
+        List<String> axes = List.of("x", "y", "z");
+        for (String axis : axes)
         {
             String path = _path + "." + axis;
             if (!m_old.isInt(path) && !m_old.isDouble(path))
@@ -206,10 +206,9 @@ final class LegacyNest
                 doubt(path + " is not a number, so the position is not copied: " + m_old.get(path));
                 return Optional.empty();
             }
-            double value = m_old.getDouble(path);
-            axes.add(value == Math.rint(value) ? Long.toString((long) value) : Double.toString(value));
         }
-        return Optional.of(String.join(" ", axes));
+        return Optional.of(NestText.format(
+                axes.stream().mapToDouble(axis -> m_old.getDouble(_path + "." + axis)).toArray()));
     }
 
     private void doubt(String _text)

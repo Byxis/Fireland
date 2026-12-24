@@ -13,8 +13,8 @@ The staff comes before the game: nothing refuses the mode to a moderator who pla
 Left out:
 
 - `/build`, which will have its own RFC;
+- changing what is in the bank or in a backpack: a moderator reads the first, and can take the second as a whole;
 - the sanctions: ban, mute, kick and freeze.
-- changing what is in the bank or in a backpack. A moderator reads the first, and can take the second as a whole;
 
 The choices of Alexis are in [Decisions of the review](#decisions-of-the-review).
 
@@ -217,7 +217,8 @@ sequenceDiagram
     Save->>Save: writes the player and the change that is gone together
 ```
 
-- The waiting changes are in memory, read when the server starts, and saved with the world like the rest. The sheet shows the file with them.
+- The waiting changes are in memory, read when the server starts, and saved with the world like the rest. The sheet shows the file
+  with them.
 - Nobody else can touch the inventory of a player who is away, so the slot is still the same at the connection.
 - **Crash before the save:** the moderator no longer has the item, and the change does not exist. Nothing happened.
 - **Crash after the save:** the moderator has the item, and the change still waits.

@@ -6,7 +6,8 @@
 ## Goal
 
 Each player has a notebook that fills itself while they play: the infected they kill, the places they discover, the notes they read.
-A complete page gives a reward and a piece of the story of the island, written by Fyrelix.
+A complete page gives a piece of the story of the island, written by Fyrelix. It is also the guide of the game, to read without
+leaving it.
 
 It gives a reason to explore the new map and to read the notes, and it tells the story without a cutscene or a wall of text.
 
@@ -24,8 +25,13 @@ Left out:
 
 ### Opening the notebook
 
-`/notebook`, or `/carnet`, and a button in the main menu. It opens like a book of Minecraft, with its sound and its pages to turn.
-The game goes on behind it, so a player who reads outside takes a risk.
+With the button of the recipes in the inventory, which is of no use here because the crafts of Minecraft are refused. The resource pack
+draws a notebook on it. `/notebook`, or `/carnet`, does the same, for the creative mode, which has no such button.
+
+![The button in the inventory, and the notebook it opens](images/notebook-button.png)
+
+It opens like a book of Minecraft, with its sound and its pages to turn. The game goes on behind it, so a player who reads outside
+takes a risk.
 
 The notebook is not an item. It takes no slot, and it cannot be lost, sold, stolen or copied. A death changes nothing in it.
 
@@ -34,6 +40,7 @@ The notebook is not an item. It takes no slot, and it cannot be lost, sold, stol
 | Page | Appears | Fills with | Complete when |
 |---|---|---|---|
 | Summary | Always | One line for each page, with a tick when it is complete. A click goes to the page | Never |
+| Guide | Always, proposed | A rule of the game in a few lines: thirst, infection, broken legs, stealth, passes, bunkers | Never |
 | Creature | At the first kill | A sketch, the number of kills, then a remark at each threshold | The last threshold is reached |
 | Place | When the player enters its region | A sketch, a remark, the papers found there, the nest if there is one | Every paper is read, and the nest is won |
 | Letter | When its page is complete | The text of Fyrelix | Never |
@@ -42,7 +49,7 @@ The notebook is not an item. It takes no slot, and it cannot be lost, sold, stol
 - An unknown page is a line `? ? ?` in the summary. It says that something is missing, never what.
 - A remark still missing is an unreadable scribble. The player sees that there is more to learn, but not the number of kills needed.
 - A discovery shows one line above the hotbar, with the sound of a pencil: "New page: the power plant". Nothing opens by itself.
-- A complete page shows a title, once, and gives the reward at once.
+- A complete page shows a title, once, and its letter appears.
 
 ### First pages
 
@@ -55,7 +62,7 @@ A rare creature asks for less: 100 kills for an infected, 3 for a Chimera. Each 
 
 ### Reward
 
-Proposed: 5 tokens for a page. A quest of the day gives 0 to 3 of them, and a page is won only once.
+None for now, decided by Alexis on 2026-12-24. The letter is the reward. Money, tokens or a title can come later.
 
 ### Look
 
@@ -67,7 +74,7 @@ Proposed: 5 tokens for a page. A quest of the day gives 0 to 3 of them, and a pa
 ### Border with the achievements
 
 The achievements reward what a player does, such as 1000 kills without dying. The notebook rewards what a player learns. When both
-exist, a kill counts in both, but the notebook only pays for a complete page. A complete notebook is a good achievement, with its title.
+exist, a kill counts in both, but the notebook gives no title. A complete notebook is a good achievement, with its title.
 
 ## Design
 
@@ -82,16 +89,34 @@ A new module `notebook`. It listens to facts and never asks the other modules fo
 | A note is read | `NoteReadEvent`, new, published by `world` |
 | A nest is won | `ExpeditionWonEvent` of `nest` |
 
-So `notebook` uses `core`, `common`, `economy`, `world` and `nest`, and only the class that starts the modules uses `notebook`.
+So `notebook` uses `core`, `common`, `world` and `nest`, and only the class that starts the modules uses `notebook`.
 The rules of the pages do not depend on Bukkit.
 
 | Class | Role |
 |---|---|
 | `NotebookFile` | Reads the pages and their conditions. A mistake stops the start and names the wrong value |
-| `Progress` | What a player knows: kills, places, notes, nests, paid pages. Immutable |
+| `Progress` | What a player knows: kills, places, notes, nests. Immutable |
 | `Pages` | From the file and a `Progress`: what is visible, what is complete. No Bukkit |
-| `Notebooks` | Records a fact, announces a discovery, pays a complete page |
+| `Notebooks` | Records a fact, announces a discovery or a complete page |
 | `NotebookBook` | Turns the visible pages into a book |
+| `RecipeButtonListener` | Opens the notebook in place of the recipes |
+
+### The button of the recipes
+
+A click on the button tells the server that the recipes are open, and Paper announces it with `PlayerRecipeBookSettingsChangeEvent`.
+At the next tick, the listener:
+
+1. says to the client that the recipes are closed, so the button works again and the inventory stays in its place;
+2. closes the inventory, which puts back the item held by the cursor;
+3. opens the notebook.
+
+Step 1 has no method in the API of Paper, so it sends one packet of the game. Tried with the real client on Paper 1.21.10-130:
+
+| Checked | Result |
+|---|---|
+| Click on the button | The notebook opens. The panel of the recipes shows for an instant, the time of the answer of the server |
+| Inventory opened again | In its place, without the panel, and the button still works |
+| Click with 10 breads on the cursor | The 10 breads are back in the inventory |
 
 ### Names of the notes
 
@@ -106,8 +131,6 @@ The notebook keeps the name, and `world` gives the text. A corrected text is the
 `notebook.yml` has the conditions, `notebook_fr.yml` and `notebook_en.yml` have the texts, like the quests.
 
 ```yaml
-reward: { tokens: 5 }
-
 pages:
   infected: { creature: Infecte, thresholds: [1, 25, 100], sketch: infected }
   power-plant: { region: centrale, notes: [plant-1, plant-2, plant-3], nest: centrale-nucleaire, sketch: power_plant }
@@ -121,11 +144,9 @@ The name of a page is stored for the players, so it never changes.
 |---|---|
 | `notebook_kills` | Player, creature, number |
 | `notebook_discoveries` | Player, kind (place, note, nest), name, date |
-| `notebook_rewards` | Player, page, date |
 
-They are a session of `core`, saved with the world. The tokens won are saved at the same moment
-([ADR 0004 of economy](../../../economy/docs/adr/0004-won-tokens-are-saved-with-the-world.md)). A crash brings the page and its reward
-back together: the reward is neither lost nor paid twice.
+They are a session of `core`, saved with the world, so a crash brings the notebook back to the same moment as the rest. Whether a page is
+complete is never stored: it comes from these facts.
 
 ### Drawing a page
 
@@ -155,17 +176,19 @@ flowchart TD
     fact["A kill, a region, a note or a nest"] --> known{"Does it change a page?"}
     known -- no --> stop["Nothing"]
     known -- yes --> record["Kept in the session of the player"]
-    record --> complete{"Page complete, and not paid?"}
+    record --> complete{"Page complete with this fact?"}
     complete -- no --> hint["A line above the hotbar if something new is visible"]
-    complete -- yes --> pay["Title, letter and tokens in the same tick"]
+    complete -- yes --> letter["Title, and the letter appears"]
 ```
 
 ## Edge cases
 
 | Case | What happens |
 |---|---|
-| A page changes in the file after being paid | It stays paid. The new content appears, without a second reward |
-| A page is made easier, and a player already meets the condition | It is paid at their next connection |
+| A page becomes harder in the file | It can be incomplete again, and its letter disappears until it is complete |
+| A page becomes easier, and a player already meets the condition | It is complete, without a title on the screen |
+| A player clicks on the button many times | The notebook opens again, nothing else |
+| The button is clicked in a crafting table | The notebook opens too, and the items left on the table go back to the inventory |
 | A nest is won with a group | Each member still in the nest at the victory has it |
 | A creature is killed by two players | It counts for the one of the last hit, as for the quests |
 | The staff watches with `/mod`, or plays in creative mode | Nothing is recorded |
@@ -178,24 +201,27 @@ flowchart TD
 
 1. `Pages`: hidden, visible, each threshold, complete, for a creature and for a place.
 2. `NotebookFile`: each wrong value stops the start with its name.
-3. A complete page pays once, also after a new connection.
-4. A crash before the save brings back the page and the tokens together.
+3. The title of a complete page shows once, also after a new connection.
+4. The button opens the notebook, and the item of the cursor goes back to the inventory.
 5. Every line of the texts, in both languages, fits in 114 pixels, and every page in 14 lines.
-6. Bots: read a named note, enter a region, open the notebook, follow a link.
+6. Bots: read a named note, enter a region, open the notebook with the button, follow a link.
 
 ## Steps
 
 1. Names of the notes and `NoteReadEvent` in `world`.
-2. The module, its file, its tables and the creatures.
+2. The module, its file, its tables, the button, the guide and the creatures.
 3. The places, the papers and the nests.
 4. The paper, the handwriting and the sketches in the resource pack.
 
 The trial of the drawings is ready for step 4. The places wait for the regions of the new map.
 
+## Decisions of the review
+
+- The notebook opens with the button of the recipes, and a complete page has no reward (Alexis, 2026-12-24).
+
 ## Open questions
 
-1. **Command or item?** Proposed: a command and a button in the main menu. An item in the hand is more real, but it takes a slot, and it
-   has to survive death, trade and chests.
-2. **Reward?** Proposed: 5 tokens for a page.
-3. **Paper for every book?** Proposed: yes, the notes of the map have the same old paper.
-4. **When?** Proposed: after 6.0.0, with the new map, because the places and the notes depend on it.
+1. **Guide?** Proposed: its pages are visible from the start, because a new player needs them at once. The story, the creatures and the
+   places are the only things to discover.
+2. **Paper for every book?** Proposed: yes, the notes of the map have the same old paper.
+3. **When?** Proposed: after 6.0.0, with the new map, because the places and the notes depend on it.

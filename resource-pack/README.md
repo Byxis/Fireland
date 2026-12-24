@@ -10,7 +10,8 @@ The texts and the icons that the resource pack of the server needs. Copy the `as
 - `assets/minecraft/textures/mob_effect/`: their icons.
 
 - `assets/fireland/font/`, `assets/fireland/textures/font/` and `assets/fireland/items/empty.json`: the main menu drawn over the chest,
-  see [ADR 0001 of hub](../hub/docs/adr/0001-menu-drawn-in-the-title.md). `menu_fr.png` and `menu_en.png` hold the names of the cards.
+  see [ADR 0001 of hub](../hub/docs/adr/0001-menu-drawn-in-the-title.md). The panel and the buttons of every other menu are there too, see
+  [ADR 0011 of core](../core/docs/adr/0011-menus-drawn-by-the-resource-pack.md). `menu_fr.png` and `menu_en.png` hold the names of the cards.
   `token.png` is the symbol `⛁` of the tokens, to replace by the one of the pack of the server.
 
 A player without the resource pack sees the French names of the items, and the vanilla names and icons of the effects.

@@ -5,6 +5,7 @@ import fr.byxis.fireland.core.menu.MenuButton;
 import fr.byxis.fireland.core.menu.MenuClick;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
+import fr.byxis.fireland.core.menu.MenuModel;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.faction.FactionTexts;
 import fr.byxis.fireland.faction.bunker.BunkerActions;
@@ -78,13 +79,13 @@ class InviteMenu
             {
                 menu.set(PREVIOUS_SLOT, new MenuButton(MenuIcon.of(Material.PAPER,
                         m_messages.text(_player, BunkerMessage.INVITE_PREVIOUS)),
-                        click -> open(click.player(), _page - 1, _back)));
+                        click -> open(click.player(), _page - 1, _back), MenuModel.PREVIOUS_PAGE));
             }
             if (last < players.size())
             {
                 menu.set(NEXT_SLOT, new MenuButton(MenuIcon.of(Material.PAPER,
                         m_messages.text(_player, BunkerMessage.INVITE_NEXT)),
-                        click -> open(click.player(), _page + 1, _back)));
+                        click -> open(click.player(), _page + 1, _back), MenuModel.NEXT_PAGE));
             }
             menu.open(_player);
         });

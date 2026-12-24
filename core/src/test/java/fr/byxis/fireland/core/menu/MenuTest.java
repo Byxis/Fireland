@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -20,6 +21,7 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
@@ -41,7 +43,8 @@ class MenuTest
 
     private final List<ClickType> m_clicks = new ArrayList<>();
     private final Queue<Runnable> m_nextTick = new ArrayDeque<>();
-    private final MenuListener m_listener = new MenuListener(m_nextTick::add);
+    private boolean m_hasPack;
+    private final MenuListener m_listener = new MenuListener(m_nextTick::add, player -> m_hasPack);
     private ServerMock m_server;
     private PlayerMock m_player;
     private Menu m_menu;
@@ -147,6 +150,32 @@ class MenuTest
 
         assertFalse(event.isCancelled());
         assertEquals(List.of(), m_clicks);
+    }
+
+    private Component titleShownFor(Menu _menu)
+    {
+        _menu.open(m_player);
+        InventoryOpenEvent event = new InventoryOpenEvent(m_player.getOpenInventory());
+        m_listener.onOpen(event);
+        return event.titleOverride();
+    }
+
+    @Test
+    void drawsThePanelOnlyForAPlayerWithTheResourcePack()
+    {
+        assertNull(titleShownFor(m_menu));
+
+        m_hasPack = true;
+
+        assertEquals(MenuPanel.of(Component.text("Shop"), 3), titleShownFor(m_menu));
+    }
+
+    @Test
+    void keepsTheTitleOfAMenuThatDrawsItself()
+    {
+        m_hasPack = true;
+
+        assertEquals(Component.text("Drawn"), titleShownFor(new Menu(Component.text("Drawn"), 3, false)));
     }
 
     @Test

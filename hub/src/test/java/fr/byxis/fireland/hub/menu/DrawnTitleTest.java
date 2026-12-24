@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import fr.byxis.fireland.core.menu.TitleSpace;
 import fr.byxis.fireland.core.message.Language;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -31,7 +32,6 @@ import org.junit.jupiter.params.provider.EnumSource;
 class DrawnTitleTest
 {
     private static final Path PACK = Path.of("..", "resource-pack", "assets", "fireland");
-    private static final int TITLE_X = 8;
 
     /**
      * A text of the title and where the game writes it.
@@ -40,15 +40,15 @@ class DrawnTitleTest
     {
     }
 
-    private static JsonObject menuFont() throws IOException
+    private static JsonObject font(String _name) throws IOException
     {
-        return new Gson().fromJson(Files.readString(PACK.resolve("font/menu.json")), JsonObject.class);
+        return new Gson().fromJson(Files.readString(PACK.resolve("font/" + _name + ".json")), JsonObject.class);
     }
 
     private static Map<Integer, Integer> spaces() throws IOException
     {
         Map<Integer, Integer> advances = new HashMap<>();
-        for (Map.Entry<String, JsonElement> space : menuFont().getAsJsonArray("providers").get(0).getAsJsonObject()
+        for (Map.Entry<String, JsonElement> space : font("space").getAsJsonArray("providers").get(0).getAsJsonObject()
                 .getAsJsonObject("advances").entrySet())
         {
             advances.put(space.getKey().codePointAt(0), space.getValue().getAsInt());
@@ -65,11 +65,11 @@ class DrawnTitleTest
     {
         Map<Integer, Integer> spaces = spaces();
         List<Written> written = new ArrayList<>();
-        int position = TITLE_X;
+        int position = TitleSpace.TITLE_X;
         for (Component child : _title.children())
         {
             String text = ((TextComponent) child).content();
-            boolean isSpace = DrawnTitle.FONT.equals(child.font()) && text.chars().allMatch(spaces::containsKey);
+            boolean isSpace = TitleSpace.FONT.equals(child.font());
             if (isSpace)
             {
                 position += text.chars().map(spaces::get).sum();
@@ -123,7 +123,7 @@ class DrawnTitleTest
                 .max().orElseThrow();
 
         assertEquals(DrawnTitle.DRAWING_ADVANCE, lastColumn + 2);
-        JsonObject drawing = menuFont().getAsJsonArray("providers").get(1 + _language.ordinal()).getAsJsonObject();
+        JsonObject drawing = font("menu").getAsJsonArray("providers").get(_language.ordinal()).getAsJsonObject();
         assertEquals("fireland:font/menu_" + _language.code() + ".png", drawing.get("file").getAsString());
         assertEquals(image.getHeight(), drawing.get("height").getAsInt());
         Component title = DrawnTitle.of(_language, new MenuFigures(BigDecimal.ZERO, Optional.of(0), 1));

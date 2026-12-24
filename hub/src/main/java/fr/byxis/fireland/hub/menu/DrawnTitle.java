@@ -1,5 +1,6 @@
 package fr.byxis.fireland.hub.menu;
 
+import fr.byxis.fireland.core.menu.TitleSpace;
 import fr.byxis.fireland.core.message.Language;
 import java.math.RoundingMode;
 import net.kyori.adventure.key.Key;
@@ -14,7 +15,7 @@ import net.kyori.adventure.text.format.TextColor;
  */
 public final class DrawnTitle
 {
-    /** The font of the drawings and of the spaces that move the text. */
+    /** The font of the drawings. */
     static final Key FONT = Key.key("fireland", "menu");
     /** The font of the level, at the height of its card. */
     static final Key LEVEL_FONT = Key.key("fireland", "menu_level");
@@ -25,10 +26,7 @@ public final class DrawnTitle
 
     private static final String FRENCH_DRAWING = "\uE000";
     private static final String ENGLISH_DRAWING = "\uE001";
-    private static final char FIRST_SPACE_BACK = '\uF800';
-    private static final char FIRST_SPACE_FORWARD = '\uF810';
 
-    private static final int TITLE_X = 8;
     private static final int DRAWING_X = -28;
     private static final int LEVEL_CENTER_X = 149;
     private static final int MONEY_X = 11;
@@ -63,13 +61,13 @@ public final class DrawnTitle
         String money = _figures.money().setScale(0, RoundingMode.DOWN).toPlainString() + MONEY_SYMBOL;
         String tokens = _figures.tokens().map(String::valueOf).orElse(UNKNOWN);
         return Component.textOfChildren(
-                move(DRAWING_X - TITLE_X),
+                TitleSpace.move(DRAWING_X - TitleSpace.TITLE_X),
                 Component.text(drawing(_language), NamedTextColor.WHITE).font(FONT),
-                move(levelX - DRAWING_X - DRAWING_ADVANCE),
+                TitleSpace.move(levelX - DRAWING_X - DRAWING_ADVANCE),
                 Component.text(level, LEVEL_COLOR).font(LEVEL_FONT),
-                move(MONEY_X - levelX - levelWidth),
+                TitleSpace.move(MONEY_X - levelX - levelWidth),
                 Component.text(money, MONEY_COLOR).font(BAR_FONT),
-                move(TOKENS_X - MONEY_X - money.length() * BAR_LETTER_WIDTH),
+                TitleSpace.move(TOKENS_X - MONEY_X - money.length() * BAR_LETTER_WIDTH),
                 Component.text(tokens, TOKENS_COLOR).font(BAR_FONT),
                 Component.text(TOKEN_SYMBOL, NamedTextColor.WHITE).font(BAR_FONT));
     }
@@ -81,26 +79,5 @@ public final class DrawnTitle
             case FRENCH -> FRENCH_DRAWING;
             case ENGLISH -> ENGLISH_DRAWING;
         };
-    }
-
-    /**
-     * Move what follows. Each space of the font moves by a power of two, so any distance under 256 is a sum of them.
-     *
-     * @param _pixels how far, negative to go back
-     * @return the spaces
-     */
-    private static Component move(int _pixels)
-    {
-        char first = _pixels < 0 ? FIRST_SPACE_BACK : FIRST_SPACE_FORWARD;
-        int distance = Math.abs(_pixels);
-        StringBuilder spaces = new StringBuilder();
-        for (int power = 0; power < Byte.SIZE; power++)
-        {
-            if ((distance >> power & 1) == 1)
-            {
-                spaces.append((char) (first + power));
-            }
-        }
-        return Component.text(spaces.toString()).font(FONT);
     }
 }

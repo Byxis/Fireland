@@ -48,8 +48,7 @@ resource pack translates them. It is stored in `hub_players` and saved with the 
 | `/hub`, `/intendant` | `fireland.hub.open` | Opens the main menu for the staff |
 | `/hub open <player>` | `fireland.hub.open` | Opens it for a player. The console types it when they click on the steward |
 
-It leads to the quests, the boosters, the auctions, the nests, the bounties, the faction and the levels. The nests still
-open the old menu of `src`.
+It leads to the quests, the boosters, the auctions, the nests, the bounties, the faction and the levels.
 
 - A player who loaded the resource pack sees the menu drawn: each card covers several slots, all clickable. The drawing also shows the
   money, the tokens and the level. Any other player sees a plain chest with the same buttons, see

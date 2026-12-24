@@ -48,7 +48,7 @@ public class MainMenuEntries
      * @param _progression the quests and the levels
      * @param _factions    the faction of the player
      * @param _bounties    the bounties
-     * @param _nestMenu    opens the calendar of the nests, which is still in the old code
+     * @param _nestMenu    opens the calendar of the nests
      * @param _auctions    the auctions, or nothing if their plugin is missing
      */
     public MainMenuEntries(EconomyModule _economy, ProgressionModule _progression, FactionModule _factions,

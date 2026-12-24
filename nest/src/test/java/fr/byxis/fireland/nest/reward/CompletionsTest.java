@@ -17,7 +17,7 @@ class CompletionsTest
     @Test
     void theRewardComesBackOnTheSeventhDay()
     {
-        Completions once = Completions.NONE.withSuccess("crypte", true, NOW);
+        Completions once = Completions.NONE.withSuccess("crypte", true, null, NOW);
 
         assertTrue(Completions.NONE.isRewardDue("crypte", WEEK, NOW));
         assertFalse(once.isRewardDue("crypte", WEEK, NOW.plus(Duration.ofDays(6))));
@@ -31,8 +31,8 @@ class CompletionsTest
     {
         Instant later = NOW.plusSeconds(3600);
 
-        Completions twice = Completions.NONE.withSuccess("crypte", true, NOW).withSuccess("crypte", false, later);
+        Completions twice = Completions.NONE.withSuccess("crypte", true, "pet", NOW).withSuccess("crypte", false, null, later);
 
-        assertEquals(Optional.of(new Completion(later, NOW, 2)), twice.in("crypte"));
+        assertEquals(Optional.of(new Completion(later, NOW, 2, "pet")), twice.in("crypte"));
     }
 }

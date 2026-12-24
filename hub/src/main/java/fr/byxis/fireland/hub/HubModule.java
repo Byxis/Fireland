@@ -119,7 +119,7 @@ public class HubModule
      * @param _survival    the thirst, the infection and the stealth
      * @param _factions    the menu of the faction
      * @param _bounties    the players with a bounty, and their menu
-     * @param _nestMenu    opens the calendar of the nests, which is still in the old code
+     * @param _nestMenu    opens the calendar of the nests
      */
     public void start(EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival,
                       FactionModule _factions, BountyModule _bounties, Consumer<Player> _nestMenu)

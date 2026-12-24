@@ -210,14 +210,27 @@ public final class EconomyServer implements AutoCloseable
      */
     public PlayerMock join(String _name)
     {
-        PlayerMock player = m_server.addPlayer(_name);
-        m_players.register(player.getUniqueId(), _name);
-        m_tokens.connect(player.getUniqueId());
+        return join(new PlayerMock(m_server, _name));
+    }
+
+    /**
+     * Connect a player that a test prepared.
+     *
+     * @param _player the player
+     * @param <T>     the class of the player
+     * @return the same player
+     */
+    public <T extends PlayerMock> T join(T _player)
+    {
+        m_server.addPlayer(_player);
+        String name = _player.getName();
+        m_players.register(_player.getUniqueId(), name);
+        m_tokens.connect(_player.getUniqueId());
         InetAddress address = InetAddress.getLoopbackAddress();
-        m_listener.onPreLogin(new AsyncPlayerPreLoginEvent(_name, address, address, player.getUniqueId(), false,
-                m_server.createProfile(player.getUniqueId(), _name), "localhost", null));
-        m_listener.onJoin(new PlayerJoinEvent(player, Component.empty()));
-        return player;
+        m_listener.onPreLogin(new AsyncPlayerPreLoginEvent(name, address, address, _player.getUniqueId(), false,
+                m_server.createProfile(_player.getUniqueId(), name), "localhost", null));
+        m_listener.onJoin(new PlayerJoinEvent(_player, Component.empty()));
+        return _player;
     }
 
     /**

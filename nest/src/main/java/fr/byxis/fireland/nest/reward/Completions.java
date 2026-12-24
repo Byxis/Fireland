@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What a player did in every nest.
@@ -53,15 +54,18 @@ public record Completions(Map<String, Completion> nests)
      *
      * @param _nest       the identifier of the nest
      * @param _isRewarded whether the player receives the rewards that have a delay
+     * @param _pet        the permission of the pet that the player wins, or null
      * @param _now        the current date
      * @return the new data
      */
-    public Completions withSuccess(String _nest, boolean _isRewarded, Instant _now)
+    public Completions withSuccess(String _nest, boolean _isRewarded, @Nullable String _pet, Instant _now)
     {
         Completion last = nests.get(_nest);
         Instant reward = last == null ? null : last.lastReward();
+        String pet = _pet == null && last != null ? last.pet() : _pet;
         Map<String, Completion> changed = new HashMap<>(nests);
-        changed.put(_nest, new Completion(_now, _isRewarded ? _now : reward, last == null ? 1 : last.successes() + 1));
+        changed.put(_nest,
+                new Completion(_now, _isRewarded ? _now : reward, last == null ? 1 : last.successes() + 1, pet));
         return new Completions(changed);
     }
 }

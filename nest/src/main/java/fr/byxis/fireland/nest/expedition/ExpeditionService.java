@@ -37,6 +37,7 @@ public class ExpeditionService
     private final BooleanSupplier m_isBloodMoon;
     private final InstantSource m_clock;
     private final Map<String, Expedition> m_expeditions = new HashMap<>();
+    private boolean m_hasLeftovers;
 
     /**
      * Create the service, without any group.
@@ -126,6 +127,18 @@ public class ExpeditionService
     }
 
     /**
+     * Invite a player into a group. The invitation lasts as long as the group, and works once.
+     *
+     * @param _guest the player
+     * @param _group the group
+     * @return false if the player is already invited
+     */
+    public boolean invite(Player _guest, Expedition _group)
+    {
+        return _group.invite(_guest.getUniqueId());
+    }
+
+    /**
      * Add a player who arrives in the hall.
      *
      * @param _player the player, who is in no group
@@ -137,10 +150,30 @@ public class ExpeditionService
         Optional<Refusal> refusal = refuseGuest(_group);
         if (refusal.isEmpty())
         {
-            _group.add(_player.getUniqueId());
-            m_messages.tell(_group, NestMessage.GROUP_JOINED, _player);
+            add(_player, _group);
         }
         return refusal;
+    }
+
+    /**
+     * Add a player by the will of the staff, even after the start. They follow the rules of the expedition like the others.
+     *
+     * @param _player the player, who is in no group
+     * @param _group  the group
+     * @return why it is refused, or empty if the player is a member
+     */
+    public Optional<Refusal> forceJoin(Player _player, Expedition _group)
+    {
+        if (_group.isFull())
+        {
+            return Optional.of(Refusal.Reason.FULL);
+        }
+        add(_player, _group);
+        if (_group.isInProgress())
+        {
+            forbidRevival(_group);
+        }
+        return Optional.empty();
     }
 
     /**
@@ -165,7 +198,7 @@ public class ExpeditionService
         m_world.start(_group.nest(), _difficulty);
         forbidRevival(_group);
         m_messages.tell(_group, NestMessage.EXPEDITION_STARTED);
-        m_events.publish(new ExpeditionStartedEvent(_group));
+        m_events.publish(new ExpeditionStartedEvent(_group.nest(), _difficulty, _group.participants()));
         return Optional.empty();
     }
 
@@ -195,7 +228,8 @@ public class ExpeditionService
                 rewards.put(member.getUniqueId(), reward);
                 m_messages.reward(member, reward);
             }
-            m_events.publish(new ExpeditionWonEvent(group, group.duration(now), rewards));
+            m_events.publish(new ExpeditionWonEvent(group.nest(), group.difficulty().orElseThrow(), group.participants(),
+                    group.duration(now), rewards));
         }
         return true;
     }
@@ -314,10 +348,16 @@ public class ExpeditionService
     }
 
     /**
-     * Announce the time left, and close the groups that stayed too long. Call it each second.
+     * Announce the time left, close the groups that stayed too long and erase what the finished groups left on the ground. Call
+     * it each second.
      */
     public void tick()
     {
+        if (m_hasLeftovers)
+        {
+            m_hasLeftovers = false;
+            m_world.removeItemsAwayFrom(m_expeditions.values().stream().flatMap(group -> online(group).stream()).toList());
+        }
         Instant now = m_clock.instant();
         for (Expedition group : List.copyOf(m_expeditions.values()))
         {
@@ -338,6 +378,12 @@ public class ExpeditionService
         }
     }
 
+    private void add(Player _player, Expedition _group)
+    {
+        _group.add(_player.getUniqueId());
+        m_messages.tell(_group, NestMessage.GROUP_JOINED, _player);
+    }
+
     private void close(Expedition _group, NestMessage _reason)
     {
         m_messages.tell(_group, _reason);
@@ -355,9 +401,11 @@ public class ExpeditionService
         m_expeditions.remove(_group.nest().id());
         if (_group.isLost())
         {
-            m_events.publish(new ExpeditionLostEvent(_group, _group.duration(m_clock.instant())));
+            m_events.publish(new ExpeditionLostEvent(_group.nest(), _group.difficulty().orElseThrow(), _group.participants(),
+                    _group.duration(m_clock.instant())));
         }
         _group.close();
+        m_hasLeftovers = true;
         reset(_group.nest());
     }
 

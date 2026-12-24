@@ -70,9 +70,7 @@ public class NestFiles
         }
         try
         {
-            YamlConfiguration values = new YamlConfiguration();
-            values.loadFromString(Files.readString(m_folder.resolve(_id + EXTENSION)));
-            return m_reader.read(_id, values);
+            return m_reader.read(_id, load(_id));
         }
         catch (InvalidConfigurationException e)
         {
@@ -82,6 +80,28 @@ public class NestFiles
         {
             return NestReading.unreadable(_id, "the file cannot be read: " + e);
         }
+    }
+
+    YamlConfiguration load(String _id) throws IOException, InvalidConfigurationException
+    {
+        YamlConfiguration values = new YamlConfiguration();
+        values.loadFromString(Files.readString(fileOf(_id)));
+        return values;
+    }
+
+    void save(String _id, YamlConfiguration _values) throws IOException
+    {
+        Files.writeString(fileOf(_id), _values.saveToString());
+    }
+
+    void delete(String _id) throws IOException
+    {
+        Files.delete(fileOf(_id));
+    }
+
+    private Path fileOf(String _id)
+    {
+        return m_folder.resolve(_id + EXTENSION);
     }
 
     static boolean isValidId(String _id)

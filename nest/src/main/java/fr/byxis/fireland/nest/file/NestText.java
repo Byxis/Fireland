@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * The values that a file writes as a text: a position such as {@code 12 -6 40.5}, and a duration such as {@code 1h}. A
@@ -31,6 +32,19 @@ final class NestText
         }
         double[] axes = Arrays.stream(_text.split(" ")).mapToDouble(Double::parseDouble).toArray();
         return Optional.of(Position.fine(axes[0], axes[1], axes[2]));
+    }
+
+    /**
+     * Write a position as {@link #position(String)} and {@link #block(String)} read it.
+     *
+     * @param _axes the three axes
+     * @return the text, without a useless {@code .0}
+     */
+    static String format(double... _axes)
+    {
+        return Arrays.stream(_axes)
+                .mapToObj(axis -> axis == Math.rint(axis) ? Long.toString((long) axis) : Double.toString(axis))
+                .collect(Collectors.joining(" "));
     }
 
     static Optional<BlockPosition> block(String _text)

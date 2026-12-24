@@ -12,7 +12,6 @@ import fr.byxis.fireland.faction.bunker.BunkerActions;
 import fr.byxis.fireland.faction.bunker.BunkerMessage;
 import fr.byxis.fireland.faction.bunker.BunkerRefusal;
 import fr.byxis.fireland.faction.bunker.BunkerRules;
-import fr.byxis.fireland.faction.bunker.Bunkers;
 import fr.byxis.fireland.faction.bunker.Visits;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -25,7 +24,6 @@ public class ChestMenu
     private static final int CHESTS_IN_ROW = 5;
     private static final int FIRST_COLUMN = 2;
 
-    private final Bunkers m_bunkers;
     private final BunkerRules m_rules;
     private final Visits m_visits;
     private final BunkerActions m_actions;
@@ -35,15 +33,13 @@ public class ChestMenu
     /**
      * Create the menu.
      *
-     * @param _bunkers  the bunkers
      * @param _rules    how many chests each level opens
      * @param _visits   who is inside
      * @param _actions  what the buttons do
      * @param _messages the texts
      */
-    public ChestMenu(Bunkers _bunkers, BunkerRules _rules, Visits _visits, BunkerActions _actions, Messages _messages)
+    public ChestMenu(BunkerRules _rules, Visits _visits, BunkerActions _actions, Messages _messages)
     {
-        this.m_bunkers = _bunkers;
         this.m_rules = _rules;
         this.m_visits = _visits;
         this.m_actions = _actions;
@@ -58,13 +54,8 @@ public class ChestMenu
      */
     public void open(Player _player)
     {
-        if (!m_actions.canUseChests(_player))
-        {
-            m_actions.refuse(_player, BunkerRefusal.VISITOR);
-            return;
-        }
-        m_visits.visitOf(_player).flatMap(visit -> m_bunkers.find(visit.faction()))
-                .ifPresent(bunker -> open(_player, bunker));
+        m_visits.usableBunkerOf(_player).ifPresentOrElse(bunker -> open(_player, bunker),
+                () -> m_actions.refuse(_player, BunkerRefusal.VISITOR));
     }
 
     private void open(Player _player, Bunker _bunker)

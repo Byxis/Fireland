@@ -1,6 +1,7 @@
 package fr.byxis.fireland.faction;
 
 import fr.byxis.fireland.common.task.Background;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -48,7 +49,7 @@ public class Factions
     {
         StoredFactions stored = m_repository.load();
         stored.factions().forEach(this::index);
-        m_departures.load(stored.unread());
+        m_departures.load(stored.departures());
         m_lastNumber = stored.lastNumber();
     }
 
@@ -86,6 +87,19 @@ public class Factions
         return !_first.equals(_second) && factionOf(_first)
                 .filter(faction -> !faction.hasFriendlyFire() && faction.members().containsKey(_second))
                 .isPresent();
+    }
+
+    /**
+     * Tell whether two players are in the same faction, or stopped to be together a short time ago, whoever left.
+     *
+     * @param _first  a player
+     * @param _second another player
+     * @param _date   when a separation starts to be recent
+     * @return true if they are together, or if one left the other after this date
+     */
+    public boolean wereTogether(UUID _first, UUID _second, Instant _date)
+    {
+        return membersOf(_first).contains(_second) || hasLeft(_first, _second, _date) || hasLeft(_second, _first, _date);
     }
 
     /**
@@ -190,6 +204,15 @@ public class Factions
     public List<Departure> takeUnreadDepartures(UUID _player)
     {
         return m_departures.takeUnread(_player);
+    }
+
+    private boolean hasLeft(UUID _player, UUID _other, Instant _date)
+    {
+        List<Departure> others = m_departures.of(_other, _date);
+        return m_departures.of(_player, _date).stream().anyMatch(departure -> find(departure.faction())
+                .map(faction -> faction.members().get(_other))
+                .filter(member -> !member.since().isAfter(departure.date())).isPresent()
+                || others.stream().anyMatch(other -> other.faction() == departure.faction()));
     }
 
     /**

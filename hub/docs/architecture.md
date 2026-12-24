@@ -1,0 +1,26 @@
+# Architecture of hub
+
+The C4 component diagram. The context and the other modules are in the [general architecture](../../docs/architecture.md).
+Only the parts already moved here are drawn.
+
+```mermaid
+flowchart TD
+    player(["<b>Player</b><br/>[Person]"]):::person
+    staff(["<b>Staff</b><br/>[Person]"]):::person
+    paper["<b>Paper</b><br/>[External system]<br/>Restarts with its own script"]:::outside
+    subgraph hub ["hub [Container]"]
+        restartCommand["<b>RestartCommand</b><br/>[Component: Brigadier]<br/>/frestart"]:::inside
+        restart["<b>PlannedRestart</b><br/>[Component: Paper]<br/>Announcements, bars, restart"]:::inside
+        countdown["<b>Countdown</b><br/>[Component: Java]<br/>What to announce and when, without Paper"]:::inside
+    end
+
+    staff -- Types --> restartCommand
+    restartCommand -- Plans or cancels --> restart
+    restart -- Asks every second --> countdown
+    restart -- Informs, then disconnects --> player
+    restart -- Asks to restart --> paper
+
+    classDef person fill:#08427b,stroke:#052e56,color:#fff
+    classDef inside fill:#1168bd,stroke:#0b4884,color:#fff
+    classDef outside fill:#6b6b6b,stroke:#4d4d4d,color:#fff
+```

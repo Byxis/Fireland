@@ -6,7 +6,6 @@ import static fr.byxis.player.packet.PacketFunctions.sendWorldBorderWarningDista
 
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
-import fr.byxis.command.FirelandCommand;
 import fr.byxis.db.DatabaseManager;
 import fr.byxis.event.*;
 import fr.byxis.fireland.analytics.AnalyticsModule;
@@ -85,7 +84,6 @@ import fr.byxis.player.intendant.IntendantCommand;
 import fr.byxis.player.intendant.Manager;
 import fr.byxis.player.items.RepairKit;
 import fr.byxis.player.packet.PacketFunctions;
-import fr.byxis.player.scoreboard.PlayerScoreboardManager;
 import fr.byxis.player.shop.ShopCommandManager;
 import fr.byxis.player.shop.ShopEventManager;
 import fr.byxis.player.workshop.WorkshopManager;
@@ -239,7 +237,7 @@ public class Fireland extends JavaPlugin
         trade.start();
 
         hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
-        hub.start();
+        hub.start(economy, progression, survival, bounties);
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         Stream<PermissionNode> nodes = Stream.<PermissionNode[]>of(AnalyticsPermission.values(),
@@ -321,7 +319,6 @@ public class Fireland extends JavaPlugin
         protocolManager = ProtocolLibrary.getProtocolManager();
 
         permissionUtilities = new PermissionUtilities(this);
-        getServer().getPluginManager().registerEvents(new PlayerScoreboardManager(this), this);
 
         enableCommand();
         enableEvent();

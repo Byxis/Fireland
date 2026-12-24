@@ -580,6 +580,21 @@ age:
   not-blocked: "<player> n'est pas bloqué à cause de son âge."
   unavailable: "La base de données n'est pas disponible, rien n'a changé. Réessayez dans quelques minutes."
 
+sidebar:
+  title: "<white><bold>Statistiques"
+  money: "<dark_gray>Monnaie : <gold><money>$</gold>  | <aqua><tokens></aqua><white>⛁"
+  bank: "<dark_gray>Banque : <gold><money>$"
+  state: "<dark_gray>État : <state>"
+  infected: "<dark_green>Infection <infection>"
+  thirsty: "<dark_aqua>assoiffé"
+  hungry: "<red>affamé"
+  healthy: "<gray>sain"
+  stealth: "<dark_gray>Discrétion : <score>"
+  wanted: "<red> (Recherché)"
+  level: "<dark_gray>Niveau : <gray><rank></gray> (Niv. <level>)"
+  shown: "Le tableau de droite est affiché."
+  hidden: "Le tableau de droite est masqué. Refaites /sidebar pour l'afficher."
+
 language:
   changed: "Fireland vous parle maintenant en français. Le nom des objets suit la langue de votre jeu."
   automatic: "Fireland suit de nouveau la langue de votre jeu."

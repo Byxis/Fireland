@@ -42,6 +42,10 @@ the language of the game, as for a player who never chose.
 The choice changes the messages, the menus and the texts of the quests at once. It does not change the names of the items, because the
 resource pack translates them. It is stored in `hub_players` and saved with the world.
 
+## Discord
+
+`/discord` gives everyone the link of the Discord server. The link is in `messages_fr.yml` and `messages_en.yml`.
+
 ## Mentions in the chat
 
 The name of a player in a message warns them: it is shown in color as `@Name`, and they hear a note.

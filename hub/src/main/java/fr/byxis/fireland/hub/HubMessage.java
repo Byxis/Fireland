@@ -7,6 +7,8 @@ import fr.byxis.fireland.core.message.MessageKey;
  */
 public enum HubMessage implements MessageKey
 {
+    /** The link of the Discord server. */
+    DISCORD_INVITATION("discord.invitation"),
     /** The title of the choice of the language. */
     WELCOME_LANGUAGE_TITLE("welcome.language.title"),
     /** The choice of the language. */

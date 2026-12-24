@@ -217,6 +217,8 @@ public enum HubMessage implements MessageKey
     ZONE_USED("map-zone.used"),
     /** A zone is refused. */
     ZONE_GIVEN_BACK("map-zone.given-back"),
+    /** A zone is deleted. */
+    ZONE_DELETED("map-zone.deleted"),
     /** The builder reads why their zone is refused. */
     ZONE_TO_CHANGE("map-zone.to-change"),
     /** A zone could not be read or written. */

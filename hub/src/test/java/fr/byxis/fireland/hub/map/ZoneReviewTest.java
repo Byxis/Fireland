@@ -176,6 +176,20 @@ class ZoneReviewTest
     }
 
     @Test
+    void aDeletedZoneFreesItsPlaceEvenAfterARestart() throws CommandSyntaxException
+    {
+        submit();
+        type("approve harbor");
+
+        m_review.delete(m_reviewer, harbor());
+
+        assertEquals(List.of("map-zone.deleted"), CommandRunner.messages(m_reviewer));
+        assertFalse(Files.exists(m_files.approved("harbor")));
+        assertTrue(m_zones.all().isEmpty());
+        assertTrue(new MapZones(m_files).all().isEmpty());
+    }
+
+    @Test
     void aZoneIsReadOnlyOnceAtTheSameTime() throws CommandSyntaxException
     {
         submit();
@@ -185,6 +199,8 @@ class ZoneReviewTest
 
         assertEquals(List.of("map-zone.busy"), type("approve harbor"));
         assertEquals(List.of("map-zone.busy"), type("refuse harbor no"));
+        m_review.delete(m_reviewer, harbor());
+        assertEquals(List.of("map-zone.busy"), CommandRunner.messages(m_reviewer));
         m_review.submit(m_builder, harbor());
         assertEquals(List.of("map-zone.busy"), CommandRunner.messages(m_builder));
 

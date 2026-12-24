@@ -82,4 +82,15 @@ public class MapZones
         m_files.write(_zone);
         m_zones.put(_zone.name(), _zone);
     }
+
+    /**
+     * Forget a zone and its approval. The blocks do not change.
+     *
+     * @param _name its name
+     */
+    public void remove(String _name)
+    {
+        m_files.delete(_name);
+        m_zones.remove(_name);
+    }
 }

@@ -691,6 +691,7 @@ map-zone:
   freezing: "Copie de la zone <gold><zone></gold>..."
   frozen: "La zone <gold><zone></gold> est validée telle quelle. Les prochains changements demanderont une nouvelle validation."
   used: "Un builder était dedans pendant la copie. S'il construisait, validez-la à nouveau."
+  deleted: "La zone <gold><zone></gold> est supprimée. Les blocs ne changent pas."
   given-back: "La zone <gold><zone></gold> retourne aux builders."
   to-change: "Votre zone <gold><zone></gold> est à retoucher : <white><reason></white>"
   failed: "La zone <gold><zone></gold> n'a pas pu être lue ou écrite. La cause est dans les journaux du serveur."

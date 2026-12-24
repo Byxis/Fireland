@@ -185,6 +185,24 @@ public class ZoneReview
     }
 
     /**
+     * Forget a zone, which frees its place. Its approval leaves the next update, and the blocks do not change.
+     *
+     * @param _sender the reviewer
+     * @param _zone   the zone
+     */
+    public void delete(CommandSender _sender, MapZone _zone)
+    {
+        TagResolver name = MapZone.placeholder(_zone.name());
+        if (isBusy(_zone.name()))
+        {
+            m_messages.error(_sender, HubMessage.ZONE_BUSY, name);
+            return;
+        }
+        m_zones.remove(_zone.name());
+        m_messages.success(_sender, HubMessage.ZONE_DELETED, name);
+    }
+
+    /**
      * Remind a player who connects of what waits for them: the zones to review, and their own refused ones.
      *
      * @param _player the player

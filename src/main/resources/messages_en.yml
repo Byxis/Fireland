@@ -691,6 +691,7 @@ map-zone:
   freezing: "Copying the zone <gold><zone></gold>..."
   frozen: "The zone <gold><zone></gold> is approved as it is now. The next changes need a new approval."
   used: "A builder was inside during the copy. If they were working, approve it again."
+  deleted: "The zone <gold><zone></gold> is deleted. The blocks do not change."
   given-back: "The zone <gold><zone></gold> goes back to the builders."
   to-change: "Your zone <gold><zone></gold> must change: <white><reason></white>"
   failed: "The zone <gold><zone></gold> could not be read or written. The cause is in the log."

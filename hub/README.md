@@ -150,6 +150,7 @@ stand. Outside any zone, nothing reaches the players.
 | `/build zone go <zone>` | `fireland.build.use` | Goes to its middle |
 | `/build zone check <zone>` | `fireland.build.use` | Counts the blocks that differ from the real map, inside and within 16 blocks around |
 | `/build zone submit <zone>` | `fireland.build.use` | Asks for the review. The reviewers are told now, or at their next connection |
+| `/build zone delete <zone>` | `fireland.map.publish` | Forgets the zone and its approval, which frees its place. The blocks do not change |
 | `/map approve <zone>` | `fireland.map.publish` | Freezes the zone in a file, for the next update |
 | `/map refuse <zone> <reason>` | `fireland.map.publish` | Gives it back. Its builder reads the reason now, or at their next connection |
 

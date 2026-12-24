@@ -8,6 +8,7 @@ import com.mojang.brigadier.context.CommandContext;
 import fr.byxis.fireland.common.command.CommandSupport;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.hub.HubMessage;
+import fr.byxis.fireland.hub.HubPermission;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import java.util.Locale;
@@ -61,7 +62,8 @@ public class ZoneCommand
                 .then(action("resize", m_editor::resize))
                 .then(action("go", m_editor::go))
                 .then(action("check", m_review::check))
-                .then(action("submit", m_review::submit));
+                .then(action("submit", m_review::submit))
+                .then(action("delete", m_review::delete).requires(CommandSupport.requires(HubPermission.MAP_PUBLISH)));
     }
 
     private LiteralArgumentBuilder<CommandSourceStack> action(String _name, BiConsumer<Player, MapZone> _action)

@@ -1,12 +1,14 @@
 package fr.byxis.fireland.hub.map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.byxis.fireland.common.command.CommandSupport;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.message.TestMessages;
 import fr.byxis.fireland.hub.CommandRunner;
+import fr.byxis.fireland.hub.HubPermission;
 import fr.byxis.fireland.hub.building.BuildCommand;
 import fr.byxis.fireland.hub.building.BuildServer;
 import java.nio.file.Path;
@@ -118,6 +120,18 @@ class ZoneEditorTest
         assertEquals(List.of("build.outside"), type("zone resize harbor"));
         assertEquals(List.of("build.outside"), type("zone go harbor"));
         assertEquals(m_server.map(), m_builder.getWorld());
+    }
+
+    @Test
+    void onlyAReviewerDeletesAZone() throws CommandSyntaxException
+    {
+        type("zone create harbor");
+        assertThrows(CommandSyntaxException.class, () -> type("zone delete harbor"));
+        m_builder.addAttachment(m_server.plugin(), HubPermission.MAP_PUBLISH.path(), true);
+
+        assertEquals(List.of("map-zone.deleted"), type("zone delete harbor"));
+
+        assertEquals(List.of("map-zone.created"), type("zone create market"));
     }
 
     @Test

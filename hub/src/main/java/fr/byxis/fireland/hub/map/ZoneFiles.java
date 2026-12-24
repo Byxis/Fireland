@@ -111,6 +111,29 @@ public class ZoneFiles
     }
 
     /**
+     * Delete a zone with its approval. The approval goes first, so a crash never leaves one that belongs to no zone.
+     *
+     * @param _name the name of the zone
+     */
+    public void delete(String _name)
+    {
+        removeApproved(_name);
+        delete(m_zones.resolve(_name + YAML));
+    }
+
+    private static void delete(Path _file)
+    {
+        try
+        {
+            Files.deleteIfExists(_file);
+        }
+        catch (IOException e)
+        {
+            throw new UncheckedIOException(_file + " cannot be deleted", e);
+        }
+    }
+
+    /**
      * Get the file of an approved zone.
      *
      * @param _name the name of the zone
@@ -139,14 +162,7 @@ public class ZoneFiles
      */
     public void removeApproved(String _name)
     {
-        try
-        {
-            Files.deleteIfExists(approved(_name));
-        }
-        catch (IOException e)
-        {
-            throw new UncheckedIOException("The approved zone " + _name + " cannot be deleted", e);
-        }
+        delete(approved(_name));
     }
 
     private static void replace(Path _file, FileWriter _writer)

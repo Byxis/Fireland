@@ -3,6 +3,7 @@ package fr.byxis.fireland.survival.mask;
 import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.survival.equipment.Durability;
 import java.util.Optional;
+import java.util.function.Predicate;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -18,17 +19,20 @@ public class Masks
 
     private final ItemCatalog m_items;
     private final double m_wear;
+    private final Predicate<Player> m_hasImages;
 
     /**
      * Create the service.
      *
-     * @param _items recognizes the masks
-     * @param _wear  what a gas mask loses for each damage it stops, in percent
+     * @param _items     recognizes the masks
+     * @param _wear      what a gas mask loses for each damage it stops, in percent
+     * @param _hasImages tells if a player loaded the resource pack, which holds the images of the gas mask
      */
-    public Masks(ItemCatalog _items, double _wear)
+    public Masks(ItemCatalog _items, double _wear, Predicate<Player> _hasImages)
     {
         this.m_items = _items;
         this.m_wear = _wear;
+        this.m_hasImages = _hasImages;
     }
 
     /**
@@ -77,6 +81,21 @@ public class Masks
         if (isGasMask(helmet))
         {
             Durability.lower(helmet, m_wear);
+            MaskView.update(helmet, m_hasImages.test(_player));
+            _player.getInventory().setHelmet(helmet);
+        }
+    }
+
+    /**
+     * Show the edge of the gas mask around the screen of the player who wears it, with its cracks.
+     *
+     * @param _player the player
+     */
+    public void updateView(Player _player)
+    {
+        ItemStack helmet = _player.getInventory().getHelmet();
+        if (isGasMask(helmet) && MaskView.update(helmet, m_hasImages.test(_player)))
+        {
             _player.getInventory().setHelmet(helmet);
         }
     }

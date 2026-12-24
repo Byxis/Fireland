@@ -551,6 +551,35 @@ progression:
     no-space: "Make some space in your inventory, the reward stays available."
     unavailable: "This reward is not available for now, try again later."
 
+welcome:
+  language:
+    title: "Language"
+    text: "In which language do you want to read the texts of the server? The names of the items follow the language of your game. You can change it later with the command /language."
+  rules:
+    title: "Rules of the server"
+  age:
+    title: "Your age"
+    text: "Fireland is a violent survival game, only for players of <age> or older. Your exact age is neither asked nor kept."
+    warning: "<red>If you confirm that you are under <age>, you will not be able to enter the server any more.</red> If this is a mistake, go back."
+  button:
+    french: "Français"
+    english: "English"
+    accept: "<green>I accept the rules"
+    refuse: "<red>I refuse"
+    old-enough: "I am <age> or older"
+    too-young: "I am under <age>"
+    back: "Go back"
+    confirm: "<red>I confirm"
+  outcome:
+    rules-refused: "<red>You must accept the rules to play on Fireland. You can come back whenever you want."
+    blocked: "<red>Fireland is only for players of <age> or older.</red><newline><newline>A mistake? Contact the staff on the Discord: https://discord.gg/GagAyGEbNF"
+    too-late: "<red>You took too long to answer. Connect again to continue."
+
+age:
+  unblocked: "<player> is no longer blocked. The question about the age will be asked again."
+  not-blocked: "<player> is not blocked because of their age."
+  unavailable: "The database is not available, and nothing changed. Try again in a few minutes."
+
 language:
   changed: "Fireland now speaks English to you. The names of the items follow the language of your game."
   automatic: "Fireland follows the language of your game again."

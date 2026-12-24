@@ -82,6 +82,11 @@ The first value stops the save of each chunk on its own. Never set it to `0`, wh
 in memory a little longer than the time between two saves, which costs some memory. Check that no file
 `paper-world.yml` in the folder of a world changes them.
 
+## Rules and first connection
+
+Fireland has its own `/rules`. In `plugins/Essentials/config.yml`, add `rules` to `disabled-commands`. Every player answers the language,
+the rules and the age at their next connection, the old ones too. To change a rule, see [hub](../hub/README.md#first-connection).
+
 ## Planned restart
 
 `/frestart` asks the server to restart. For that, `settings.restart-script` of `spigot.yml` must name a script that starts the server.

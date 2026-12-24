@@ -131,6 +131,7 @@ public class Fireland extends JavaPlugin
 
     private AnalyticsModule analytics;
     private PermissionRegistrar permissions;
+    private HubModule hub;
 
     @SuppressWarnings("ConstantConditions")
     public void enableCommand()
@@ -234,7 +235,7 @@ public class Fireland extends JavaPlugin
         trade = new TradeModule(this, database, messages, players);
         trade.start();
 
-        HubModule hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
+        hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
         hub.start();
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
@@ -377,6 +378,10 @@ public class Fireland extends JavaPlugin
         if (economy == null)
         {
             return;
+        }
+        if (hub != null)
+        {
+            hub.stop();
         }
         economy.stop();
         survival.stop();

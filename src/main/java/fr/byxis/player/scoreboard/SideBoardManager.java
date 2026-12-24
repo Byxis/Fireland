@@ -1,8 +1,8 @@
 package fr.byxis.player.scoreboard;
 
 import fr.byxis.fireland.Fireland;
-import fr.byxis.player.discretion.DiscretionManager;
-import fr.byxis.player.items.infection.virus.InfectionManager;
+import fr.byxis.fireland.survival.infection.Infection;
+import fr.byxis.fireland.survival.stealth.Stealth;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.*;
@@ -11,14 +11,10 @@ public class SideBoardManager
 {
 
     private final Fireland m_main;
-    private final InfectionManager m_manager;
-    private final DiscretionManager m_discretionManager;
 
-    public SideBoardManager(Fireland _main, InfectionManager _manager, DiscretionManager _discretionManager)
+    public SideBoardManager(Fireland _main)
     {
         m_main = _main;
-        m_manager = _manager;
-        this.m_discretionManager = _discretionManager;
     }
 
     public void updateSideBoard(Player _p, Scoreboard _mainBoard, Scoreboard _playerBoard)
@@ -102,9 +98,11 @@ public class SideBoardManager
     private String getStateText(Player p)
     {
         String state = "";
-        if (m_manager.isInfected(p))
+        Infection infection = Fireland.getSurvival().infections().find(p.getUniqueId()).orElse(null);
+        if (infection != null)
         {
-            state += "§2Infection " + m_manager.getInfectionName(p);
+            state += "§2Infection " + LegacyComponentSerializer.legacySection()
+                    .serialize(Fireland.getMessages().text(p, infection.kind()));
         }
         if (Fireland.getSurvival().isThirsty(p.getUniqueId()))
         {
@@ -131,8 +129,7 @@ public class SideBoardManager
 
     private String getDiscretionText(Player p)
     {
-        double numDiscretion = m_discretionManager.getDiscretion(p.getUniqueId()).getScore();
-        String color = m_discretionManager.getDiscretionColor(p.getUniqueId());
+        Stealth stealth = Fireland.getSurvival().stealthOf(p);
 
         String prime = "";
         if (Fireland.getBounties().bounties().amountOn(p.getUniqueId()) > 0)
@@ -140,7 +137,20 @@ public class SideBoardManager
             prime = " §c(Recherché)";
         }
 
-        return "§8Discretion : " + color + numDiscretion + "%" + prime;
+        return "§8Discretion : " + colorOf(stealth) + Math.round(stealth.score()) + "%" + prime;
+    }
+
+    private static String colorOf(Stealth _stealth)
+    {
+        if (_stealth.hasFired())
+        {
+            return "§4";
+        }
+        if (_stealth.isCamouflaged())
+        {
+            return "§2";
+        }
+        return _stealth.hasLamp() ? "§e" : "§7";
     }
 
     private String getRankText(Player p)

@@ -120,6 +120,16 @@ class RespawnListenerTest
     }
 
     @Test
+    void aDyingPlayerHearsTheirDeath()
+    {
+        PlayerMock player = join();
+
+        player.setHealth(0);
+
+        player.assertSoundHeard("minecraft:gun.hud.death");
+    }
+
+    @Test
     void theLastVisitReplacesTheOneBefore()
     {
         PlayerMock player = join();

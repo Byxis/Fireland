@@ -1,0 +1,20 @@
+# The special equipment of the players.
+
+lamp:
+  # How long a lamp stays on with a full battery. It only uses it in one of the two hands.
+  seconds: 1000
+
+# The items of items.yml that a battery refills.
+rechargeable:
+  - flashlight
+  - night_vision_goggles
+
+parachute:
+  # It breaks when it lands for the last time.
+  openings: 20
+  # What a player needs under them to open it.
+  empty-blocks: 2
+
+compass:
+  # The time between two uses.
+  delay-seconds: 10

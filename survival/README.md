@@ -1,10 +1,9 @@
 # survival
 
 What keeps a player alive or kills them: infection, thirst, broken legs, discretion, combat and equipment. This module uses
-`core` and `common`.
+`core`, `common` and `items`.
 
-The parts move here one pull request at a time. The thirst is done. The rest is still in `src`, in the packages
-`player.items` and `player.discretion`.
+Every part of the design is here.
 
 - Design: [RFC 0001, the survival module](docs/rfc/0001-survival-module.md)
 - Diagrams: [architecture](docs/architecture.md)
@@ -38,11 +37,167 @@ Every value is in `thirst.yml`. The thirst is saved with the world, in `survival
 While a player cannot sprint, their hunger bar shows three drumsticks at most. Their real hunger does not change: this is how
 the game of the player is told to refuse the sprint, see [ADR 0002](docs/adr/0002-states-shown-as-vanilla-effects.md).
 
+## Combat
+
+A player who hurts another one puts both in combat for 30 seconds, and each new hit starts the time again. A red bar shows the time
+left. It counts for a blow, an arrow, a shot of WeaponMechanics and an explosion. A creature puts nobody in combat, and neither does
+a player who hurts themselves.
+
+| Leaving the server during a combat | Result |
+|---|---|
+| The player disconnects, or loses the connection | They die, and the last player who hit them during this combat is their killer |
+| The player is kicked | They stay alive. The combat goes on, and still counts if they come back before its end |
+| The server stops or restarts | They stay alive, and the combat is forgotten |
+
+One rule, `FightRules`, says whether two players can fight. It refuses the damage in this order:
+
+1. One of the two is in a safe zone, or protected for a moment.
+2. They are in the same faction, whose friendly fire is off.
+3. One of the two is below level 10. The attacker is told why, at most once every three seconds.
+
+This module knows neither the levels, nor the factions, nor the safe zones. The plugin puts their answers together in a
+`CombatPermission`, given with `SurvivalLinks`. A module that protects a player adds its answer there, and never cancels a hit itself.
+
+A refused shot of WeaponMechanics is stopped before it becomes damage, so the statistics do not count it as a hit.
+
+The armor also protects from other damage:
+
+| Full set | Fire, lava and hot blocks | Wither effect |
+|---|---|---|
+| Chainmail | −40 % | |
+| Iron | | −12 % |
+| Diamond | | −18 % |
+| Copper | | −25 % |
+| Netherite | | −30 % |
+
+Every piece counts alone. The values are in `combat.yml` and `armor.yml`. Nothing is saved.
+
+## Equipment
+
+| Object | A right click | Limit |
+|---|---|---|
+| Lamp | Turns it on or off | Lasts 1000 seconds with a full battery, used only in one of the two hands |
+| Parachute | Opens it until the ground, the water or a ladder. It needs two empty blocks under the player | Breaks when it lands for the 20th time. Does not open in a nest |
+| Compass | Shows the position to the player and to the connected members of their faction | Once every 10 seconds |
+
+A click on a lamp or on night vision goggles with a battery in the inventory refills them. A full one keeps the battery. What
+remains of an object is hidden in the item and shown in its description, see `Durability`. Every value is in `equipment.yml`.
+
+The module does not know the nests and the factions: the plugin links them with `SurvivalLinks`.
+
+## Backpacks
+
+A right click with the main hand opens a backpack. How many places each one has is in `backpacks.yml`.
+
+- **The content follows the number of the backpack**, which is hidden in its item, whoever carries it. It is saved with the world,
+  in `survival_backpacks`.
+- A player opens a backpack only when they carry a single one, and a backpack never goes in another one.
+- A filled backpack goes in no chest, except the ones of a bunker. It can always be taken out.
+- A copy, for example made in creative mode, becomes a new and empty backpack when it opens.
+- Fewer places in `backpacks.yml` never delete what is already inside.
+
+An open backpack counts as filled until it closes. Its description then shows how many places are
+used, and its preview shows the items as a vanilla bundle does. The preview only holds copies: they never leave the bundle, even
+when it burns, and the real items are lost with it.
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/backpack <player> [position]` | `fireland.backpack.see` | Shows a backpack of a connected player, live, without taking anything |
+
+The module does not know the bunkers: the plugin links them with `SurvivalLinks`.
+
+## Infection
+
+An infection hurts every five seconds, never the last points, and kills at its end. Its time continues while the player is away. Who
+comes back too late still has one minute, once for each infection.
+
+| Infection | Death after | Damage | Effects | Given by | Creature at the death |
+|---|---|---|---|---|---|
+| Primary | 5 min | 1 | None | Infecte, dirty water | Infecte |
+| Bubonic | 5 min | 1 | Weakness, poison | Exploseur, Hurleur, Putrifieur | Putrifieur |
+| Keratinic | 4 min | 2 | Slowness, mining fatigue | Blinde, Malabar | Blinde |
+| Necrophagic | 3 min | 2 | Weakness, hunger, blindness | Vautour | Vautour |
+| Mycelial | 4 min | 3 | Poison, blindness, nausea | Mycoris, Rejeton, spores | Mycoris |
+| Brutal | 2 min | 4 | Wither, slowness, blindness | Failed serum, vaccine on a mycelial infection | Malabar |
+
+Each hit has 33 % of chances to infect, reduced by the armor. A hit with bare hands exposes both players to the infection of the
+other. The values are in `infections.yml` and `armor.yml`. The infection is saved with the world, in `survival_players`.
+
+| Remedy | Effect |
+|---|---|
+| Antidote syringe | Heals everything except the mycelial infection |
+| Antifungal syringe | Heals only the mycelial infection |
+| Vaccine | Ten minutes of immunity. An infected player gets the next infection of the table instead, and the brutal one does not change |
+| Berserker serum | One chance in four of a great strength, otherwise the brutal infection. Kills an infected player |
+| Combat stimulant | Speed for twelve seconds and a short regeneration |
+
+A right click uses a remedy on oneself, or on the friend that is aimed at. A healer whom the syringe would heal comes first, unless
+they sneak. A remedy that would do nothing is kept.
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/infection give <player> <kind>` | `fireland.infection.give` | Infects, even an immune player |
+| `/infection cure <player>` | `fireland.infection.cure` | Heals |
+
+## Spores and masks
+
+A spore blossom within 10 blocks, and up to 20 blocks above, hurts by 1 every second and exposes to the mycelial infection. A
+closed roof stops the spores.
+
+- **Gas mask:** stops the spores, the poison, the blindness and the nausea, and loses 0.5 % for each damage it stops. It does not
+  stop the effects of an infection.
+- **Netherite helmet:** protects as a gas mask, and never wears out.
+- **Night vision goggles:** last about 33 minutes. A click with a battery on them in the inventory recharges them.
+
+A right click exchanges a mask with the helmet.
+
+## Broken legs
+
+A fall hurts 25 % more than in the vanilla game, and half of that on leaves or on wheat. Each point of damage gives 10 % of
+chances to break a leg, so ten points always break it. The armor lowers the damage, not this chance. A fall in a nest stays the
+vanilla one and breaks nothing.
+
+A broken leg slows the player a lot, shakes their screen every second and shows the "Broken leg" effect. It stays until a
+morphine syringe or a death. It is saved with the world, in `survival_players`.
+
+A right click with the morphine heals oneself, or the friend that is aimed at. A healer with a broken leg comes first, unless they
+sneak. The morphine is kept when there is nothing to heal.
+
+Every value is in `injuries.yml`. The module does not know the nests: the plugin tells it who is in one.
+
+## Stealth
+
+The stealth goes from 0 to 100 and is shown on the right of the screen. The higher it is, the closer a monster must be to notice
+the player: 51 blocks when they sprint, 7 when they walk, 1 when they sneak, never when they do nothing.
+
+| Situation | Effect on the stealth |
+|---|---|
+| Moving | −30, or −10 when sneaking |
+| Sprinting, swimming or climbing | −50 more |
+| Not on the ground, also in water | −20 |
+| Eating or drinking | −15 for 1.5 seconds |
+| Holding a lamp that is on | −20 |
+| Camouflage in season | Helmet +10, chestplate +20, leggings +15, boots +5. Half of it when a piece is missing or out of season |
+
+- **Monsters:** the hostile creatures of vanilla, the iron golems and the wild wolves. A creature of MythicMobs follows the vanilla
+  creature that it is made from. A monster always answers the player who hits it.
+- **Seasons:** the ghillie suit hides in spring, summer and autumn, and the snow one in winter. Out of season, a suit hides nothing.
+  The staff chooses the season with `/season`, and `stealth.yml` holds the seasons of each suit. The season is saved with the main
+  world, and is summer at first.
+- **Shots:** a firearm brings the monsters from 100 blocks. With a silencer, with the AS VAL and with the crossbow, from 20. For
+  10 seconds, every monster notices the shooter, whatever they do. A monster that hunts a closer player keeps its prey.
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/season` | `fireland.season.set` | Shows the season |
+| `/season <spring, summer, autumn or winter>` | `fireland.season.set` | Changes it |
+
+Every value is in `stealth.yml`. The score is calculated when it is needed, never saved.
+
 ## States of the body
 
-The thirst is shown as an effect of the player, with its own name and icon from the
-[resource pack](../resource-pack/README.md). The infection and the broken leg have their effect ready in `BodyEffect`, and get
-their name and icon when they move here.
+The thirst, the infection and the broken leg are shown as effects of the player, with their own name and icon from the
+[resource pack](../resource-pack/README.md).
 
 | State | Vanilla effect used | What the module stops |
 |---|---|---|
@@ -54,4 +209,11 @@ their name and icon when they move here.
 
 ```java
 boolean isThirsty = survival.isThirsty(player.getUniqueId());
+boolean isInCombat = survival.isInCombat(player.getUniqueId());
+boolean isInfected = survival.infections().isInfected(player.getUniqueId());
+boolean isLegBroken = survival.injuries().isLegBroken(player.getUniqueId());
+Stealth stealth = survival.stealthOf(player);
 ```
+
+`PlayerInfectedEvent` and `PlayerCuredEvent` tell who catches an infection and who is healed. A death publishes neither.
+`LegBrokenEvent` tells who breaks a leg. `CombatStartedEvent` tells who enters combat.

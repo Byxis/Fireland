@@ -1,0 +1,31 @@
+name:
+  fr: Les Abysses
+  en: The Abyss
+icon: SEA_LANTERN
+rating: 12
+open: false
+rewards:
+  tokens: 18
+  experience: 0
+  pet: fireland.pet.vessel
+places:
+  hall: -291 281 618
+  entrance:
+    world: world
+    at: 60 -59 240
+signals:
+  reset: -255 211 633
+  start: -255 211 631
+  solo: -255 211 629
+  difficulty:
+  - -262 211 631
+  - -262 211 633
+  - -262 211 629
+waves:
+  abysse1:
+    monster: Chimere
+    amount: 1
+    follows-group-size: true
+    at: -336 281 383
+    first-delay: 4
+    delay: 0

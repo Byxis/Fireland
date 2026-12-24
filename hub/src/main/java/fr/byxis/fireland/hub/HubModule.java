@@ -1,18 +1,29 @@
 package fr.byxis.fireland.hub;
 
+import fr.byxis.fireland.common.command.CommandSupport;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.config.ConfigurationFile;
 import fr.byxis.fireland.core.message.Messages;
+import fr.byxis.fireland.core.player.PlayerDirectory;
+import fr.byxis.fireland.hub.chat.MentionListener;
 import fr.byxis.fireland.hub.restart.PlannedRestart;
 import fr.byxis.fireland.hub.restart.RestartCommand;
 import fr.byxis.fireland.hub.restart.RestartSettings;
+import fr.byxis.fireland.hub.staff.ElytraBoost;
+import fr.byxis.fireland.hub.staff.FlySpeedCommand;
+import fr.byxis.fireland.hub.staff.RenameCommand;
+import fr.byxis.fireland.hub.staff.StackCommand;
+import fr.byxis.fireland.hub.staff.VisionCommand;
+import fr.byxis.fireland.items.ItemCatalog;
 import java.time.InstantSource;
 import java.util.List;
+import org.bukkit.Server;
 import org.bukkit.plugin.Plugin;
 
 /**
  * What touches every module, or belongs to none of them. This is the only class that the plugin has to know: it creates
- * the others. For now it holds the planned restart. The other parts of the RFC follow, one at a time.
+ * the others. For now it holds the mentions of the
+ * chat, the planned restart and the commands of the staff. The other parts of the RFC follow, one at a time.
  */
 public class HubModule
 {
@@ -20,20 +31,24 @@ public class HubModule
     private static final long TICKS_PER_SECOND = 20;
 
     private final Plugin m_plugin;
-    private final Messages m_messages;
+    private final CommandSupport m_support;
+    private final ItemCatalog m_items;
     private final PlannedRestart m_restart;
 
     /**
      * Create the module.
      *
-     * @param _plugin   the plugin that owns the tasks
+     * @param _plugin   the plugin that owns the listeners and the tasks
      * @param _messages the texts
+     * @param _players  every known player
+     * @param _items    the items of the game
      * @throws IllegalStateException if the file of the module has a mistake
      */
-    public HubModule(Plugin _plugin, Messages _messages)
+    public HubModule(Plugin _plugin, Messages _messages, PlayerDirectory _players, ItemCatalog _items)
     {
         this.m_plugin = _plugin;
-        this.m_messages = _messages;
+        this.m_support = new CommandSupport(_messages, _players);
+        this.m_items = _items;
         RestartSettings settings = RestartSettings.from(
                 ConfigurationFile.load(_plugin.getDataPath(), FILE, HubModule.class.getClassLoader()));
         this.m_restart = new PlannedRestart(_plugin.getServer(), _plugin.getServer()::restart, _messages, settings,
@@ -41,11 +56,15 @@ public class HubModule
     }
 
     /**
-     * Start the tasks.
+     * Start the listeners and the tasks.
      */
     public void start()
     {
-        m_plugin.getServer().getScheduler().runTaskTimer(m_plugin, m_restart::run, TICKS_PER_SECOND, TICKS_PER_SECOND);
+        Server server = m_plugin.getServer();
+        server.getPluginManager().registerEvents(new MentionListener(server), m_plugin);
+        server.getScheduler().runTaskTimer(m_plugin, m_restart::run, TICKS_PER_SECOND, TICKS_PER_SECOND);
+        ElytraBoost boost = new ElytraBoost();
+        server.getScheduler().runTaskTimer(m_plugin, () -> boost.run(server.getOnlinePlayers()), 1, 1);
     }
 
     /**
@@ -55,6 +74,7 @@ public class HubModule
      */
     public List<CommandProvider> commands()
     {
-        return List.of(new RestartCommand(m_restart, m_messages));
+        return List.of(new RestartCommand(m_restart, m_support.messages()), new VisionCommand(m_support),
+                new FlySpeedCommand(m_support), new RenameCommand(m_support, m_items), new StackCommand(m_support));
     }
 }

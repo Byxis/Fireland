@@ -17,23 +17,9 @@ commands:
   fireland:
     description: Permet de gerer le plugin
     permission: fireland.admin
-  speedfly:
-    description: Permet de changer la vitesse de vol
-    permission: fireland.command.flyspeed
-    aliases: [sf,fs,flyspeed]
   shop:
     description: Permet d'ouvrir les differents shops disponible
     permission: fireland.command.shop
-  rename:
-    description: Permet de renommer les items dans la main
-    permission: fireland.command.Rename
-  stack:
-    description: Permet de stack les items
-    permission: fireland.command.stack
-  n:
-    description: Active et desative la night vision pour les administrateurs
-    permission: fireland.command.n
-    aliases: [nv,nightv,nightvision,vision,vis]
   workshop:
     description: commandes pour le workshop
     aliases: [ ws ]

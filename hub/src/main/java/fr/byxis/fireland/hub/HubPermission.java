@@ -8,8 +8,20 @@ import org.bukkit.permissions.PermissionDefault;
  */
 public enum HubPermission implements PermissionNode
 {
+    /** Warn everyone in the chat. */
+    CHAT_EVERYONE("fireland.chat.everyone", PermissionDefault.OP, "Warn everyone with @everyone in the chat"),
     /** Plan or cancel a restart of the server. */
-    RESTART_MANAGE("fireland.restart.manage", PermissionDefault.OP, "Plan or cancel a restart with /frestart");
+    RESTART_MANAGE("fireland.restart.manage", PermissionDefault.OP, "Plan or cancel a restart with /frestart"),
+    /** Speed up while gliding. */
+    STAFF_BOOST("fireland.staff.boost", PermissionDefault.OP, "Speed up while gliding with an empty hand"),
+    /** Change the speed of the flight. */
+    STAFF_FLY("fireland.staff.fly", PermissionDefault.OP, "Change the speed of the flight with /speedfly"),
+    /** Rename an item. */
+    STAFF_RENAME("fireland.staff.rename", PermissionDefault.OP, "Rename the item in the hand with /rename"),
+    /** Group the items of the inventory. */
+    STAFF_STACK("fireland.staff.stack", PermissionDefault.OP, "Group the same items with /stack"),
+    /** See at night. */
+    STAFF_VISION("fireland.staff.vision", PermissionDefault.OP, "Turn the night vision on or off with /n");
 
     private final String m_path;
     private final PermissionDefault m_default;

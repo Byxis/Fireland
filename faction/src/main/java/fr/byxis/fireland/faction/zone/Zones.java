@@ -18,7 +18,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Who holds the zones, in memory and saved with the world. Call every method on the main thread.
+ * Who holds the zones and who teleported to one, in memory and saved with the world. Call every method on the main thread.
  */
 public class Zones
 {
@@ -29,7 +29,8 @@ public class Zones
     private final Logger m_logger;
     private final Map<String, Ownership> m_owners = new HashMap<>();
     private final Map<HeldZones.Holding, Long> m_seconds = new HashMap<>();
-    private HeldZones m_saved = new HeldZones(Map.of(), Map.of());
+    private final Map<UUID, Instant> m_travels = new HashMap<>();
+    private HeldZones m_saved = new HeldZones(Map.of(), Map.of(), Map.of());
 
     /**
      * Create the list, which is empty until it is loaded.
@@ -60,6 +61,7 @@ public class Zones
         m_saved = m_repository.load();
         m_owners.putAll(m_saved.owners());
         m_seconds.putAll(m_saved.seconds());
+        m_travels.putAll(m_saved.travels());
         m_owners.values().removeIf(owner -> m_factions.find(owner.faction()).isEmpty());
         m_owners.keySet().stream().filter(id -> _zones.find(id).isEmpty()).forEach(id ->
                 m_logger.log(Level.WARNING, "The zone {0} has an owner, but it is not in zones.yml", id));
@@ -157,11 +159,35 @@ public class Zones
     }
 
     /**
+     * Remember that a player arrived in a zone with the teleport.
+     *
+     * @param _player the player
+     * @param _now    the date
+     */
+    void recordTravel(UUID _player, Instant _now)
+    {
+        m_travels.put(_player, _now.truncatedTo(ChronoUnit.SECONDS));
+    }
+
+    /**
+     * Get when a player last arrived in a zone with the teleport. The older arrivals of everybody are forgotten.
+     *
+     * @param _player the player
+     * @param _after  the date after which an arrival still matters
+     * @return the date, or empty if the player did not teleport since then
+     */
+    Optional<Instant> lastTravelOf(UUID _player, Instant _after)
+    {
+        m_travels.values().removeIf(arrival -> !arrival.isAfter(_after));
+        return Optional.ofNullable(m_travels.get(_player));
+    }
+
+    /**
      * Save what changed. The work is done off the main thread.
      */
     public void save()
     {
-        HeldZones zones = new HeldZones(m_owners, m_seconds);
+        HeldZones zones = new HeldZones(m_owners, m_seconds, m_travels);
         if (!zones.equals(m_saved))
         {
             m_background.run(() -> m_repository.save(zones), () -> m_saved = zones,

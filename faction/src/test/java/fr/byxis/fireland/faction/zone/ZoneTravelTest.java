@@ -35,9 +35,7 @@ class ZoneTravelTest
         m_server.own(m_wolf);
         m_server.factions().set(m_wolf, 1, 0, Perk.ZONE_TELEPORT);
         m_server.file().put(m_server.harbor().withArrival(Place.of(m_server.center())));
-        m_travel = new ZoneTravel(m_server.file(), m_server.zones(), m_server.factions().factions(),
-                m_server.economy().wallet(), new Travels(m_server.economy().plugin(), m_server.messages()),
-                player -> m_isFree, m_server.messages(), m_server.factions().clock());
+        m_travel = create(m_server.zones());
         m_wolf.setGameMode(GameMode.CREATIVE);
         EconomyServer.read(m_wolf);
     }
@@ -68,6 +66,29 @@ class ZoneTravelTest
     }
 
     @Test
+    void aRestartKeepsTheHourBetweenTwoTeleports()
+    {
+        travel();
+        m_server.zones().save();
+        m_travel = create(m_server.reload(m_server.factions().factions()));
+        m_server.factions().wait(Duration.ofMinutes(59));
+        assertEquals(List.of("zone.travel.cooldown"), travel());
+        m_server.factions().wait(Duration.ofMinutes(1));
+        travel();
+        assertEquals(new BigDecimal("998000"), money());
+    }
+
+    @Test
+    void aCrashForgetsTheTeleportThatWasNotSaved()
+    {
+        m_server.zones().save();
+        travel();
+        m_travel = create(m_server.reload(m_server.factions().factions()));
+        travel();
+        assertEquals(new BigDecimal("998000"), money());
+    }
+
+    @Test
     void aZoneThatIsLostCostsNothing()
     {
         m_server.zones().free(ZoneServer.HARBOR, m_server.now());
@@ -92,6 +113,13 @@ class ZoneTravelTest
         EconomyServer.read(bear);
         m_travel.start(bear, m_server.harbor());
         assertEquals(List.of("faction.refused.perk-missing"), EconomyServer.read(bear));
+    }
+
+    private ZoneTravel create(Zones _zones)
+    {
+        return new ZoneTravel(m_server.file(), _zones, m_server.factions().factions(), m_server.economy().wallet(),
+                new Travels(m_server.economy().plugin(), m_server.messages()), player -> m_isFree, m_server.messages(),
+                m_server.factions().clock());
     }
 
     private List<String> travel()

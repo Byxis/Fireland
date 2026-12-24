@@ -16,10 +16,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.function.Predicate;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -37,13 +34,12 @@ class ZoneTravel
     private final Predicate<Player> m_isFree;
     private final Messages m_messages;
     private final Clock m_clock;
-    private final Map<UUID, Instant> m_arrivals = new HashMap<>();
 
     /**
      * Create the teleport.
      *
      * @param _file     the zones
-     * @param _zones    who holds them
+     * @param _zones    who holds them, and who teleported to one
      * @param _factions the factions
      * @param _wallet   the pocket money
      * @param _travels  the players who wait to leave
@@ -77,7 +73,7 @@ class ZoneTravel
                 m_file.settings().travelSeconds(), () -> isAllowed(_player, _zone.id(), price), () ->
                 {
                     m_wallet.pay(_player, price, Reason.TRAVEL);
-                    m_arrivals.put(_player.getUniqueId(), m_clock.instant());
+                    m_zones.recordTravel(_player.getUniqueId(), m_clock.instant());
                 })), () -> m_messages.error(_player, ZoneMessage.TRAVEL_NO_ARRIVAL));
     }
 
@@ -120,8 +116,8 @@ class ZoneTravel
     private Duration waitOf(Player _player)
     {
         Instant now = m_clock.instant();
-        m_arrivals.values().removeIf(arrival -> !now.isBefore(arrival.plus(m_file.settings().cooldown())));
-        return Optional.ofNullable(m_arrivals.get(_player.getUniqueId()))
-                .map(arrival -> Duration.between(now, arrival.plus(m_file.settings().cooldown()))).orElse(Duration.ZERO);
+        Duration cooldown = m_file.settings().cooldown();
+        return m_zones.lastTravelOf(_player.getUniqueId(), now.minus(cooldown))
+                .map(arrival -> Duration.between(now, arrival.plus(cooldown))).orElse(Duration.ZERO);
     }
 }

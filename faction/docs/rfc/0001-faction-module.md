@@ -396,6 +396,7 @@ A mistake in a file stops the start, as in
 | `faction_zone_owners` | Zone, faction, date of the capture, last day paid |
 | `faction_zone_participants` | The players who will receive the tokens |
 | `faction_zone_times` | How long each faction held each zone, shown in the menu |
+| `faction_zone_travels` | When each player last teleported to a zone, for the hour between two teleports |
 | `faction_bounties` | Target, amount, date of the last addition |
 
 A faction is known by its number, so a new name changes one row. Nothing is copied from version 5, because the reset erases the
@@ -574,7 +575,8 @@ Chosen while coding the zones, to be confirmed in the review:
 - A player more than 10 blocks above or below the center is not in the circle. Each zone has its own limit.
 - Only the members in the circle at the end receive the experience.
 - The bar at the top of the screen is shown only while a capture is possible or goes on.
-- The hour between two teleports is forgotten when the server restarts.
+- The hour between two teleports goes on when the server restarts. It is saved with the zones and the pockets, so a crash undoes a
+  teleport, its price and its hour together.
 - A zone deleted by the staff gives nothing to its owner.
 - The mast of a zone still opens the menu of the faction that owns it.
 

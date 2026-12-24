@@ -17,3 +17,8 @@ CREATE TABLE IF NOT EXISTS faction_zone_times (
     seconds BIGINT      NOT NULL,
     PRIMARY KEY (zone, faction)
 );
+
+CREATE TABLE IF NOT EXISTS faction_zone_travels (
+    player     CHAR(36) NOT NULL PRIMARY KEY,
+    arrived_at DATETIME NOT NULL
+);

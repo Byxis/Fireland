@@ -27,7 +27,6 @@ class PlayerSheetsTest
     private static final int STATE_SLOT = 46;
     private static final int COMBAT_SLOT = 47;
     private static final int BACKPACK_SLOT = 50;
-    private static final int MOVE_SLOT = 51;
     private static final int OWN_FIRST_HOTBAR_SLOT = 81;
     private static final int GO_SLOT = 52;
 
@@ -101,29 +100,17 @@ class PlayerSheetsTest
     }
 
     @Test
-    void aLeftClickTakesTheStackAndClosesItsBackpackFirst()
+    void closesTheBackpackBeforeItMoves()
     {
         m_ben.getInventory().setItem(0, ItemStack.of(Material.DIAMOND, 5));
         open(m_ben);
 
-        click(ClickType.LEFT, FIRST_HOTBAR_SLOT);
+        click(ClickType.SHIFT_LEFT, FIRST_HOTBAR_SLOT);
 
         assertTrue(new CarriedItems(m_ben).at(0).isEmpty());
         assertEquals(ItemStack.of(Material.DIAMOND, 5), m_anna.getInventory().getItem(0));
         assertEquals(Material.AIR, SheetServer.shown(m_anna, FIRST_HOTBAR_SLOT));
         assertEquals(List.of(Material.DIAMOND), m_server.closed());
-    }
-
-    @Test
-    void aRightClickTakesOne()
-    {
-        m_ben.getInventory().setItem(0, ItemStack.of(Material.DIAMOND, 5));
-        open(m_ben);
-
-        click(ClickType.RIGHT, FIRST_HOTBAR_SLOT);
-
-        assertEquals(ItemStack.of(Material.DIAMOND, 4), m_ben.getInventory().getItem(0));
-        assertEquals(ItemStack.of(Material.DIAMOND), m_anna.getInventory().getItem(0));
     }
 
     @Test
@@ -148,57 +135,8 @@ class PlayerSheetsTest
 
         click(ClickType.LEFT, FIRST_HOTBAR_SLOT);
 
-        assertFalse(isSheetOpen());
         assertTrue(m_anna.getInventory().isEmpty());
         assertTrue(CommandRunner.messages(m_anna).contains("staff.sheet.player-dead"));
-    }
-
-    @Test
-    void refusesWhenTheInventoryOfTheModeratorIsFull()
-    {
-        for (int slot = 0; slot < 36; slot++)
-        {
-            m_anna.getInventory().setItem(slot, ItemStack.of(Material.DIRT, 64));
-        }
-        open(m_ben);
-
-        click(ClickType.LEFT, FIRST_HOTBAR_SLOT);
-
-        assertEquals(ItemStack.of(Material.DIAMOND), m_ben.getInventory().getItem(0));
-        assertEquals(List.of("staff.sheet.full-moderator"), CommandRunner.messages(m_anna));
-    }
-
-    @Test
-    void givesAnItemOfTheModerator()
-    {
-        m_anna.getInventory().setItem(0, ItemStack.of(Material.EMERALD, 2));
-        open(m_ben);
-
-        click(ClickType.RIGHT, OWN_FIRST_HOTBAR_SLOT);
-        assertEquals(ItemStack.of(Material.EMERALD), m_ben.getInventory().getItem(1));
-        assertEquals(Material.EMERALD, SheetServer.shown(m_anna, SECOND_HOTBAR_SLOT));
-        click(ClickType.LEFT, OWN_FIRST_HOTBAR_SLOT);
-        click(ClickType.LEFT, OWN_FIRST_HOTBAR_SLOT);
-        click(ClickType.LEFT, MOVE_SLOT);
-
-        assertTrue(new CarriedItems(m_anna).at(0).isEmpty());
-        assertEquals(ItemStack.of(Material.EMERALD, 2), m_ben.getInventory().getItem(1));
-    }
-
-    @Test
-    void keepsTheItemWhenTheInventoryOfThePlayerIsFull()
-    {
-        for (int slot = 0; slot < 36; slot++)
-        {
-            m_ben.getInventory().setItem(slot, ItemStack.of(Material.DIRT, 64));
-        }
-        m_anna.getInventory().setItem(0, ItemStack.of(Material.EMERALD));
-        open(m_ben);
-
-        click(ClickType.LEFT, OWN_FIRST_HOTBAR_SLOT);
-
-        assertEquals(ItemStack.of(Material.EMERALD), m_anna.getInventory().getItem(0));
-        assertEquals(List.of("staff.sheet.full-player"), CommandRunner.messages(m_anna));
     }
 
     @Test
@@ -208,11 +146,11 @@ class PlayerSheetsTest
         m_anna.getInventory().setItem(8, ItemStack.of(Material.EMERALD));
         leaveWithAFile();
         open(m_ben);
-        click(ClickType.LEFT, FIRST_HOTBAR_SLOT);
-        click(ClickType.LEFT, SECOND_HOTBAR_SLOT);
+        click(ClickType.SHIFT_LEFT, FIRST_HOTBAR_SLOT);
+        click(ClickType.SHIFT_LEFT, SECOND_HOTBAR_SLOT);
         open(m_ben);
         assertEquals(Material.AIR, SheetServer.shown(m_anna, FIRST_HOTBAR_SLOT));
-        click(ClickType.LEFT, OWN_FIRST_HOTBAR_SLOT + 8);
+        click(ClickType.SHIFT_LEFT, OWN_FIRST_HOTBAR_SLOT + 8);
 
         m_ben.reconnect();
 

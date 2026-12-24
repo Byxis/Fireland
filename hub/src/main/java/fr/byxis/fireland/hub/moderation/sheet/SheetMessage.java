@@ -65,14 +65,6 @@ public enum SheetMessage implements MessageKey
     BANK("staff.sheet.bank"),
     /** The button of the backpack. */
     BACKPACK("staff.sheet.backpack"),
-    /** The icon that explains how to move an item. */
-    MOVE("staff.sheet.move"),
-    /** What a click on an item of the sheet does. */
-    MOVE_TAKE("staff.sheet.move-take"),
-    /** What a click on an item of the moderator does. */
-    MOVE_GIVE("staff.sheet.move-give"),
-    /** How many items each click moves. */
-    MOVE_AMOUNT("staff.sheet.move-amount"),
     /** The inventory of the moderator is full. */
     FULL_MODERATOR("staff.sheet.full-moderator"),
     /** The inventory of the player is full. */

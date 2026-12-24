@@ -129,6 +129,7 @@ public class ModerationPart
      */
     public void stop()
     {
+        m_sheets.clearCursors();
         m_changes.save();
         m_worker.close();
     }

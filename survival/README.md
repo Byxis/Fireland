@@ -10,7 +10,8 @@ Every part of the design is here.
 - Decisions: [ADR 0001, rules apart from the game](docs/adr/0001-rules-apart-from-the-game.md),
   [ADR 0002, states shown as vanilla effects](docs/adr/0002-states-shown-as-vanilla-effects.md),
   [ADR 0003, gas mask drawn by the game](docs/adr/0003-gas-mask-drawn-by-the-game.md),
-  [ADR 0004, phantoms only in packets](docs/adr/0004-phantoms-only-in-packets.md)
+  [ADR 0004, phantoms only in packets](docs/adr/0004-phantoms-only-in-packets.md),
+  [ADR 0005, light of the lamps only in packets](docs/adr/0005-lamp-light-only-in-packets.md)
 
 ## Thirst
 
@@ -81,6 +82,10 @@ Every piece counts alone. The values are in `combat.yml` and `armor.yml`. Nothin
 | Lamp | Turns it on or off | Lasts 1000 seconds with a full battery, used only in one of the two hands |
 | Parachute | Opens it until the ground, the water or a ladder. It needs two empty blocks under the player | Breaks when it lands for the 20th time. Does not open in a nest |
 | Compass | Shows the position to the player and to the connected members of their faction | Once every 10 seconds |
+
+A lamp that is on lights where its holder looks, up to 18 blocks, and stops at the first wall. Every player within 64 blocks sees this
+light, except the light of a hidden player. It only exists in their games: it never changes the map, the monsters or the
+light of a place that is already brighter. See [ADR 0005](docs/adr/0005-lamp-light-only-in-packets.md).
 
 A click on a lamp or on night vision goggles with a battery in the inventory refills them. A full one keeps the battery. What
 remains of an object is hidden in the item and shown in its description, see `Durability`. Every value is in `equipment.yml`.

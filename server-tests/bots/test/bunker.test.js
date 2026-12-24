@@ -296,7 +296,7 @@ test('a disbanded faction empties its bunker, and the next one takes its place',
 })
 
 test('the decoration is never doubled, and the dropped items follow the bunker until its end', async () => {
-  const leader = await server.join('Decorator')
+  const leader = await server.join('Furnisher')
   await createFaction(server, leader, 'Herons', 5)
   await enter(leader, 'Herons')
   assert.deepEqual(await countDecoration(leader), [1, 1])
@@ -306,21 +306,21 @@ test('the decoration is never doubled, and the dropped items follow the bunker u
   await server.stop()
   await server.restart()
 
-  const back = await server.join('Decorator')
+  const back = await server.join('Furnisher')
   await enter(back, 'Herons')
   assert.deepEqual(await countDecoration(back), [1, 1])
   await dropDiamond(back)
   await fillTreasury(server, back, 15_000)
   await askUpgrade(back)
   await back.confirm()
-  await waitUntil(() => isAt(back, SAFE_PLACE), 'Decorator in the safe zone', WORKS_LIMIT_MS)
+  await waitUntil(() => isAt(back, SAFE_PLACE), 'Furnisher in the safe zone', WORKS_LIMIT_MS)
   await enter(back, 'Herons')
   assert.deepEqual(await countDecoration(back), [1, 1])
   assert.equal(await countNear(back, 'item'), 1)
 
   back.bot.chat('/faction disband')
   await back.confirm()
-  await waitUntil(() => isAt(back, SAFE_PLACE), 'Decorator in the safe zone')
+  await waitUntil(() => isAt(back, SAFE_PLACE), 'Furnisher in the safe zone')
   await createFaction(server, back, 'Cygnes', 5)
   await enter(back, 'Cygnes')
   assert.deepEqual(await countDecoration(back), [1, 1])

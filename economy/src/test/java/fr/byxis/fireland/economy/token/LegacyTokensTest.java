@@ -83,7 +83,7 @@ class LegacyTokensTest
     {
         createHistory();
         m_legacy.copy(m_file);
-        m_repository.pay(new TokenChange(ANNA, -50, Reason.SKIN, "", null, null));
+        m_repository.pay(new TokenChange(ANNA, -50, Reason.SKIN, "", null, null), InvoiceState.CONFIRMED);
 
         assertFalse(m_legacy.copy(m_file));
         assertEquals(4, m_repository.findBalance(ANNA));

@@ -20,12 +20,4 @@ public interface LegacyMenus
      * @param _player who reads it
      */
     void openBounties(Player _player);
-
-    /**
-     * Open the faction of a player.
-     *
-     * @param _player who reads it
-     * @return false if they have no faction, so nothing was opened
-     */
-    boolean openFaction(Player _player);
 }

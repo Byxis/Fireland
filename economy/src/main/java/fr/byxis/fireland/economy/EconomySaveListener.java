@@ -4,7 +4,6 @@ import fr.byxis.fireland.core.session.PlayerDataSaveEvent;
 import fr.byxis.fireland.economy.bank.BankChests;
 import fr.byxis.fireland.economy.token.Tokens;
 import fr.byxis.fireland.economy.wallet.Purses;
-import java.util.UUID;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
@@ -32,24 +31,12 @@ class EconomySaveListener implements Listener
     }
 
     /**
-     * Save every player, or the one who leaves.
+     * Save everything that changed.
      *
-     * @param _event the save of the players
+     * @param _event the save of the server
      */
     @EventHandler
     public void onSave(PlayerDataSaveEvent _event)
-    {
-        _event.getPlayerId().ifPresentOrElse(this::save, this::saveAll);
-    }
-
-    private void save(UUID _player)
-    {
-        m_purses.save(_player);
-        m_tokens.save(_player);
-        m_chests.save(_player);
-    }
-
-    private void saveAll()
     {
         m_purses.saveAll();
         m_tokens.saveAll();

@@ -9,14 +9,14 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
 /**
- * Forbid the fights between players below a level.
+ * Forbid the fights between players below a level, or if one of them is in a safe zone or protected.
  */
 public class PvpLevel implements Listener
 {
     private static final int MINIMUM = 10;
 
     /**
-     * Cancel the damage if one of the two players is too low.
+     * Cancel the damage if one of the two players cannot fight.
      *
      * @param _event the damage
      */
@@ -25,6 +25,11 @@ public class PvpLevel implements Listener
     {
         if (!(_event.getDamager() instanceof Player damager) || !(_event.getEntity() instanceof Player target))
         {
+            return;
+        }
+        if (Fireland.getWorld().isSheltered(damager) || Fireland.getWorld().isSheltered(target))
+        {
+            _event.setCancelled(true);
             return;
         }
         Levels levels = Fireland.getProgression().levels();

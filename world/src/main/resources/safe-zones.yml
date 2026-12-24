@@ -1,0 +1,23 @@
+# The safe zones, the protection at their exit, and the places where the players come back to life.
+# A region of WorldGuard whose name starts with safe-zone_ is a safe zone, even if it is not written here.
+# A place has a world, a position, and the direction of the look if yaw and pitch are written.
+
+# Leaving a safe zone protects the player only in these worlds.
+worlds: [world]
+protection-seconds: 30
+
+# The zones where a player can come back to life. Each one has the name of its region, and an arrival inside it. A zone that
+# belongs to a nation is refused to the other one. Without a nation, it is open to everybody, and new players can arrive there.
+#   safe-zone_harbor:
+#     nation: outcasts
+#     arrival: { world: world, x: 120.5, y: 64, z: -30.5, yaw: 90, pitch: 0 }
+zones: {}
+
+# Where a player comes back to life before their first safe zone, or when the last one belongs to the enemy.
+bases:
+  state: { world: world, x: -447.5, y: 65, z: -447.5 }
+  outcasts: { world: world, x: 341.5, y: 72, z: -209.5 }
+  neutral: { world: world, x: -447.5, y: 65, z: -447.5 }
+
+# Where a player arrives the first time they join.
+first-join: { world: tutorial, x: 0.5, y: -51, z: -0.5 }

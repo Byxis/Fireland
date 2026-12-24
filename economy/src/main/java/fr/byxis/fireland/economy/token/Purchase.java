@@ -10,17 +10,22 @@ import org.jetbrains.annotations.Nullable;
  * @param reason    why the player pays
  * @param detail    what the player buys
  * @param operation the name shared by the payments that go on the same invoice, or null for an invoice of its own
+ * @param isPending whether a crash before the next save of the world gives the tokens back
  */
-public record Purchase(int price, Reason reason, String detail, @Nullable String operation)
+public record Purchase(int price, Reason reason, String detail, @Nullable String operation, boolean isPending)
 {
     /**
-     * Check the price.
+     * Check the price, and that a shared invoice does not wait for the world.
      */
     public Purchase
     {
         if (price <= 0)
         {
             throw new IllegalArgumentException("A price must be above zero, not " + price);
+        }
+        if (isPending && operation != null)
+        {
+            throw new IllegalArgumentException("A shared invoice cannot wait for the save of the world: " + operation);
         }
     }
 
@@ -34,7 +39,7 @@ public record Purchase(int price, Reason reason, String detail, @Nullable String
      */
     public static Purchase of(int _price, Reason _reason, String _detail)
     {
-        return new Purchase(_price, _reason, _detail, null);
+        return new Purchase(_price, _reason, _detail, null, false);
     }
 
     /**
@@ -45,6 +50,17 @@ public record Purchase(int price, Reason reason, String detail, @Nullable String
      */
     public Purchase groupedAs(String _operation)
     {
-        return new Purchase(price, reason, detail, _operation);
+        return new Purchase(price, reason, detail, _operation, isPending);
+    }
+
+    /**
+     * Save this payment with the world, like what it buys. A crash before that cancels the invoice and gives the tokens
+     * back.
+     *
+     * @return the purchase, whose invoice waits for the save of the world
+     */
+    public Purchase savedWithWorld()
+    {
+        return new Purchase(price, reason, detail, operation, true);
     }
 }

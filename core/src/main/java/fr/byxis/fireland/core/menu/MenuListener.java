@@ -10,13 +10,13 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
-import org.bukkit.inventory.Inventory;
 
 /**
  * Draw every menu and every {@link MenuStorage} for the players with the resource pack, and run the buttons. While a menu is
- * open, no item can move, even in the inventory of the player.
+ * open, no item can move, even in the inventory of the player, unless the menu has {@link MenuItems}.
  */
 public class MenuListener implements Listener
 {
@@ -65,8 +65,8 @@ public class MenuListener implements Listener
     }
 
     /**
-     * Block the click, then run what it does at the next tick, if the menu is still open: the button under it, or the action of the
-     * menu for the inventory of the player.
+     * Block the click. Then let the items of the menu answer it, or run the button under it at the next tick, if the menu is still
+     * open.
      *
      * @param _event the click
      */
@@ -78,45 +78,59 @@ public class MenuListener implements Listener
             return;
         }
         _event.setCancelled(true);
-        Inventory clicked = _event.getClickedInventory();
-        if (clicked != null && BUTTON_CLICKS.contains(_event.getClick()) && _event.getWhoClicked() instanceof Player player)
+        if (menu.items().filter(items -> items.click(_event)).isPresent())
+        {
+            return;
+        }
+        boolean isInMenu = menu.getInventory().equals(_event.getClickedInventory());
+        if (isInMenu && BUTTON_CLICKS.contains(_event.getClick()) && _event.getWhoClicked() instanceof Player player)
         {
             int slot = _event.getSlot();
             MenuClick click = new MenuClick(player, _event.getClick());
-            boolean isInMenu = menu.getInventory().equals(clicked);
-            m_nextTick.execute(() -> run(menu, click, () ->
-            {
-                if (isInMenu)
-                {
-                    menu.click(slot, click);
-                }
-                else
-                {
-                    menu.clickInventory(slot, click);
-                }
-            }));
+            m_nextTick.execute(() -> run(menu, slot, click));
         }
     }
 
     /**
-     * Block an item spread over several slots.
+     * Block an item spread over several slots, and let the items of the menu do it at the next tick, if the menu is still open.
      *
      * @param _event the drag
      */
     @EventHandler
     public void onDrag(InventoryDragEvent _event)
     {
-        if (_event.getView().getTopInventory().getHolder() instanceof Menu)
+        if (_event.getView().getTopInventory().getHolder() instanceof Menu menu)
         {
             _event.setCancelled(true);
+            menu.items().ifPresent(items -> m_nextTick.execute(() ->
+            {
+                if (menu.getInventory().getViewers().contains(_event.getWhoClicked()))
+                {
+                    items.drag(_event);
+                }
+            }));
         }
     }
 
-    private static void run(Menu _menu, MenuClick _click, Runnable _action)
+    /**
+     * Let the items of the menu put away the cursor, before the game drops it.
+     *
+     * @param _event the menu that closes, for any reason
+     */
+    @EventHandler
+    public void onClose(InventoryCloseEvent _event)
+    {
+        if (_event.getInventory().getHolder() instanceof Menu menu)
+        {
+            menu.clearCursor();
+        }
+    }
+
+    private static void run(Menu _menu, int _slot, MenuClick _click)
     {
         if (_menu.getInventory().getViewers().contains(_click.player()))
         {
-            _action.run();
+            _menu.click(_slot, _click);
         }
     }
 }

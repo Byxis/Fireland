@@ -51,7 +51,7 @@ test('the statistics keep what a moderator does', async () => {
   await giveDiamond(server, player)
   await spectator.enter()
   await spectator.see('Searched')
-  await spectator.player.click(FIRST_HOTBAR_SLOT)
+  await spectator.send(FIRST_HOTBAR_SLOT)
   await waitUntil(() => player.count('diamond') === 0, 'the diamond taken')
 
   spectator.player.closeMenu()

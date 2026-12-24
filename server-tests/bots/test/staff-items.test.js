@@ -8,28 +8,51 @@ import { waitUntil } from '../src/wait.js'
 
 const BACKPACK = 'bundle'
 const RIGHT_BUTTON = 1
+const CHOSEN_SLOT = 64
+const HELMET_SLOT = 36
+const CHESTPLATE_SLOT = 37
 
 let server
 
 before(async () => { server = await TestServer.start() })
 after(async () => { await server.close() })
 
-test('a moderator takes one item, then the stack, and gives it back, without a word in the chat', async () => {
+test('a moderator moves the items of a player with the clicks of a chest, without a word in the chat', async () => {
   const { player, spectator } = await joinBoth(server, 'Taker', 'Owner')
   await server.runAndWait('give Owner diamond 5', /Gave 5/)
   await spectator.enter()
   await spectator.see('Owner')
 
   await spectator.player.bot.clickWindow(FIRST_HOTBAR_SLOT, RIGHT_BUTTON, 0)
-  await waitUntil(() => player.count('diamond') === 4, 'one diamond taken')
-  await spectator.player.click(FIRST_HOTBAR_SLOT)
+  await waitUntil(() => player.count('diamond') === 2, 'the half of the diamonds on the cursor')
+  await spectator.player.click(CHOSEN_SLOT)
+  await waitUntil(() => diamondsOf(spectator.player) === 3, 'the half in the chosen slot')
+  await server.runAndWait('clear Taker diamond 0', /Found 3 matching/)
+  await spectator.send(FIRST_HOTBAR_SLOT)
   await waitUntil(() => player.count('diamond') === 0, 'every diamond taken')
   await waitUntil(() => diamondsOf(spectator.player) === 5, 'the diamonds of the moderator')
   await assert.rejects(player.waitForMessage(/Taker/, 1000))
+  assert.equal(spectator.shown(CHOSEN_SLOT).count, 5)
 
   await spectator.give('diamond')
   await waitUntil(() => player.count('diamond') === 5, 'the diamonds back')
   await waitUntil(() => diamondsOf(spectator.player) === 0, 'nothing left')
+})
+
+test('a moderator puts a piece of armor on a player, in its own slot only', async () => {
+  const { spectator } = await joinBoth(server, 'Squire', 'Knight')
+  await server.runAndWait('give Knight iron_helmet', /Gave 1/)
+  await spectator.enter()
+  await spectator.see('Knight')
+
+  await spectator.player.click(FIRST_HOTBAR_SLOT)
+  await spectator.player.click(CHESTPLATE_SLOT)
+  await server.settle()
+  await server.runAndWait('execute if items entity Knight armor.chest iron_helmet', /Test failed/)
+  await spectator.player.click(HELMET_SLOT)
+  await server.settle()
+
+  await server.runAndWait('execute if items entity Knight armor.head iron_helmet', /Test passed/)
 })
 
 test('an open backpack closes before a moderator takes it, and keeps its content', async () => {
@@ -41,7 +64,7 @@ test('an open backpack closes before a moderator takes it, and keeps its content
   await spectator.enter()
   await spectator.see('Smuggler')
 
-  await spectator.player.click(FIRST_HOTBAR_SLOT)
+  await spectator.send(FIRST_HOTBAR_SLOT)
   await waitUntil(() => player.count(BACKPACK) === 0, 'the backpack taken')
   await waitUntil(() => !player.bot.currentWindow, 'a closed backpack')
   await server.runAndWait('clear Smuggler diamond 0', /No items were found on player Smuggler/)
@@ -111,6 +134,37 @@ test('a crash just after the connection of the player applies the change again',
   await assertDiamonds('LastClerk', 1)
 })
 
+test('a save with an item on the cursor keeps it in one place after a crash', async () => {
+  const { player, spectator } = await joinBoth(server, 'HeldClerk', 'HeldOwner')
+  await giveDiamond(server, player)
+  await spectator.enter()
+  await hold(player, spectator)
+  await server.save()
+
+  await server.crashAndRestart()
+
+  await assertDiamonds('HeldClerk', 1)
+  await assertDiamonds('HeldOwner', 0)
+})
+
+test('a moderator who disconnects with an item on the cursor keeps it', async () => {
+  const { player, spectator } = await joinBoth(server, 'GoneClerk', 'GoneOwner')
+  await giveDiamond(server, player)
+  await spectator.enter()
+  await hold(player, spectator)
+
+  await spectator.player.leave()
+
+  await assertDiamonds('GoneClerk', 1)
+  assert.equal(player.count('diamond'), 0)
+})
+
+async function hold(player, spectator) {
+  await spectator.see(player.name)
+  await spectator.player.click(FIRST_HOTBAR_SLOT)
+  await waitUntil(() => player.count('diamond') === 0, 'the diamond on the cursor')
+}
+
 async function leaveAndSee(player, spectator) {
   await player.leave()
   await server.settle()
@@ -119,7 +173,7 @@ async function leaveAndSee(player, spectator) {
 }
 
 async function take(spectator, amount) {
-  await spectator.player.click(FIRST_HOTBAR_SLOT)
+  await spectator.send(FIRST_HOTBAR_SLOT)
   await waitUntil(() => diamondsOf(spectator.player) === amount, `${amount} diamonds taken`)
 }
 

@@ -160,6 +160,7 @@ public class ModerationPart
      */
     public void stop()
     {
+        m_sheets.clearCursors();
         m_mode.quitAll();
         m_changes.save();
         m_worker.close();

@@ -22,6 +22,7 @@ import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
@@ -43,7 +44,6 @@ class MenuTest
     private static final int BUTTON = 4;
     private static final int EMPTY = 5;
     private static final int PLAYER_INVENTORY = 30;
-    private static final int FIRST_HOTBAR_SLOT = 54;
 
     private final List<ClickType> m_clicks = new ArrayList<>();
     private final Queue<Runnable> m_nextTick = new ArrayDeque<>();
@@ -122,18 +122,40 @@ class MenuTest
     }
 
     @Test
-    void runsTheActionOfTheInventoryWithTheSlotOfThePlayer()
+    void theItemsAnswerFirstAndLeaveTheButtons()
     {
-        List<Integer> slots = new ArrayList<>();
-        m_menu.onInventoryClick((click, slot) -> slots.add(slot));
+        List<String> answers = new ArrayList<>();
+        m_menu.setItems(new MenuItems()
+        {
+            @Override
+            public boolean click(InventoryClickEvent _event)
+            {
+                answers.add("click " + _event.getRawSlot());
+                return _event.getRawSlot() != BUTTON;
+            }
+
+            @Override
+            public void drag(InventoryDragEvent _event)
+            {
+                answers.add("drag");
+            }
+
+            @Override
+            public void close()
+            {
+                answers.add("close");
+            }
+        });
         m_menu.open(m_player);
+        ItemStack stone = ItemStack.of(Material.STONE);
 
-        assertTrue(clickAndWait(PLAYER_INVENTORY, ClickType.LEFT).isCancelled());
-        clickAndWait(FIRST_HOTBAR_SLOT, ClickType.RIGHT);
-        clickAndWait(FIRST_HOTBAR_SLOT, ClickType.DOUBLE_CLICK);
+        assertTrue(clickAndWait(PLAYER_INVENTORY, ClickType.NUMBER_KEY).isCancelled());
         clickAndWait(BUTTON, ClickType.LEFT);
+        m_listener.onDrag(new InventoryDragEvent(m_player.getOpenInventory(), null, stone, false, Map.of(EMPTY, stone)));
+        m_nextTick.remove().run();
+        m_listener.onClose(new InventoryCloseEvent(m_player.getOpenInventory()));
 
-        assertEquals(List.of(12, 0), slots);
+        assertEquals(List.of("click 30", "click " + BUTTON, "drag", "close"), answers);
         assertEquals(List.of(ClickType.LEFT), m_clicks);
     }
 

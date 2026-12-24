@@ -3,7 +3,7 @@ package fr.byxis.fireland.core.menu;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.ObjIntConsumer;
+import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -24,9 +24,7 @@ public class Menu implements InventoryHolder
     private final Map<Integer, MenuButton> m_plain = new HashMap<>();
     private final Map<Integer, MenuButton> m_drawn = new HashMap<>();
     private boolean m_isDrawn;
-    private ObjIntConsumer<MenuClick> m_inventoryAction = (click, slot) ->
-    {
-    };
+    private MenuItems m_items;
 
     /**
      * Create an empty menu with the common panel.
@@ -102,14 +100,13 @@ public class Menu implements InventoryHolder
     }
 
     /**
-     * Choose what a click in the inventory of the player does, under the menu. Without it, such a click does nothing. The items
-     * never move by themselves.
+     * Let the player move real items in this menu.
      *
-     * @param _action receives the click and the slot of the inventory, with 0 to 8 for the hotbar
+     * @param _items moves them
      */
-    public void onInventoryClick(ObjIntConsumer<MenuClick> _action)
+    public void setItems(MenuItems _items)
     {
-        this.m_inventoryAction = _action;
+        this.m_items = _items;
     }
 
     /**
@@ -178,8 +175,16 @@ public class Menu implements InventoryHolder
         }
     }
 
-    void clickInventory(int _slot, MenuClick _click)
+    /**
+     * Put away the real item that a player has on the cursor, if this menu moves some. Call it before a save.
+     */
+    public void clearCursor()
     {
-        m_inventoryAction.accept(_click, _slot);
+        items().ifPresent(MenuItems::close);
+    }
+
+    Optional<MenuItems> items()
+    {
+        return Optional.ofNullable(m_items);
     }
 }

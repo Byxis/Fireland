@@ -127,6 +127,18 @@ public class ExpeditionService
     }
 
     /**
+     * Invite a player into a group. The invitation lasts as long as the group, and works once.
+     *
+     * @param _guest the player
+     * @param _group the group
+     * @return false if the player is already invited
+     */
+    public boolean invite(Player _guest, Expedition _group)
+    {
+        return _group.invite(_guest.getUniqueId());
+    }
+
+    /**
      * Add a player who arrives in the hall.
      *
      * @param _player the player, who is in no group

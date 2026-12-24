@@ -16,7 +16,25 @@ public enum HubMessage implements MessageKey
     /** There is no restart to cancel. */
     RESTART_NOT_PLANNED("restart.not-planned"),
     /** Why the players are disconnected at the end. */
-    RESTART_KICK("restart.kick");
+    RESTART_KICK("restart.kick"),
+    /** The night vision is on. */
+    VISION_ON("staff.vision.enabled"),
+    /** The night vision is off. */
+    VISION_OFF("staff.vision.disabled"),
+    /** The speed of the flight changed. */
+    FLY_CHANGED("staff.fly.changed"),
+    /** The player cannot fly. */
+    FLY_NOT_ALLOWED("staff.fly.not-allowed"),
+    /** The item has a new name. */
+    RENAME_DONE("staff.rename.done"),
+    /** The item has its original name again. */
+    RENAME_RESET("staff.rename.reset"),
+    /** There is no item to rename. */
+    RENAME_EMPTY_HAND("staff.rename.empty-hand"),
+    /** The items are grouped. */
+    STACK_DONE("staff.stack.done"),
+    /** There is nothing to group. */
+    STACK_NOTHING("staff.stack.nothing");
 
     private final String m_path;
 

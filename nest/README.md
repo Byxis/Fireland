@@ -3,7 +3,61 @@
 The group expeditions, called "essaims" in the French game. This module will use `core`, `common`, `items`, `economy`,
 `progression` and `faction`.
 
-The code is still in `src`, in the package `faction.essaim`.
+The module moves here one pull request at a time. The files are done, but the plugin does not read them yet: the game still
+runs the code of `src`, in the package `faction.essaim`.
 
-- Design: [RFC 0001, the nest module](docs/rfc/0001-nest-module.md), a draft
-- Decisions: [ADR 0001, one file for each nest](docs/adr/0001-one-file-for-each-nest.md), proposed
+- Design: [RFC 0001, the nest module](docs/rfc/0001-nest-module.md)
+- Decisions: [ADR 0001, one file for each nest](docs/adr/0001-one-file-for-each-nest.md)
+
+## The files
+
+Each nest is one file of `plugins/Fireland/nests`. The name of the file is the identifier of the nest, in small letters without
+accents, numbers and dashes.
+
+```yaml
+name: { fr: Bunker de Latus, en: Latus Bunker }
+icon: DEEPSLATE_BRICKS
+rating: 9
+open: true
+opening: { days: [SUNDAY], wait: 180d }
+conditions:
+  - { type: level, minimum: 10, who: leader }
+  - { type: item, item: latus_bunker_key, who: all }
+rewards: { tokens: 12, experience: 500, item: toxic_secretion, pet: fireland.pet.aberration }
+key: { item: latus_bunker_key, door: -35 -6 -291 }
+places:
+  hall: -55.5 -6 -137.5
+  entrance: { world: world, at: 32 58 574 }
+signals:
+  reset: -64 11 -177
+  start: -61 11 -177
+  solo: -58 11 -177
+  difficulty: [-46 14 -217, -44 14 -217, -42 14 -217]
+waves:
+  bunker1:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: -56 -6 -188
+    first-delay: 3
+    delay: 0.5
+    delay-factor: 0.9
+    actions: [essaim setblock -55 11 -183 redstone_block, wait 1s, say Next room]
+```
+
+| Value | Meaning |
+|---|---|
+| `rating` | From 1 to 12, the skulls of the calendar |
+| `opening` | Optional. The days, in Paris time, and the wait after a success, such as `30m`, `12h` or `180d` |
+| `conditions` | Optional. An item is an identifier of the catalog or a material. `who` is `leader` or `all` |
+| `rewards` | Each value is optional |
+| `key` | Optional, for a nest with a side room. `door` is one of the two blocks of the iron door |
+| `signals` | `solo` and `difficulty` are optional, because some maps do not use them |
+| `first-delay`, `delay` | In seconds. `delay-factor` multiplies the delay after each monster |
+| `actions` | A command of the console without slash, or a pause such as `wait 1s` |
+
+A nest with a mistake stays closed, and the reading lists everything that is wrong at once. A missing key or signal is only a
+warning.
+
+At the first start, the plugin creates the folder with the nests it ships. If `essaim.yml` is there, its values replace the
+shipped ones, except the name, the icon and the rating that it did not have. What could not be copied is listed.

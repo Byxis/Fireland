@@ -37,6 +37,7 @@ dependencies {
     compileOnly(libs.wgregionevents)
     compileOnly(libs.worldguard)
 
+    testImplementation(project(":nest"))
     testImplementation(libs.mockbukkit)
 }
 

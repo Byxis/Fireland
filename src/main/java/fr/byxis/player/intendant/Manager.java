@@ -2,17 +2,11 @@ package fr.byxis.player.intendant;
 
 import static fr.byxis.player.primes.PrimeEvent.addPrime;
 
-import fr.byxis.faction.FactionLink;
-import fr.byxis.faction.zone.ZoneConfigFileManager;
-import fr.byxis.faction.zone.zoneclass.FactionZoneInformation;
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.economy.Reason;
-import fr.byxis.fireland.faction.Faction;
-import fr.byxis.fireland.faction.Perk;
 import fr.byxis.fireland.utilities.*;
 import fr.byxis.player.intendant.menu.*;
 import java.math.BigDecimal;
-import java.util.List;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -31,69 +25,13 @@ public class Manager implements Listener
         this.main = _main;
     }
 
-    private void openFaction(Player _player)
-    {
-        Fireland.getFactions().menu().open(_player, click -> main.getHub().openMenu(click.player()));
-    }
-
     @EventHandler
     public void clickInventoryEvent(InventoryClickEvent e)
     {
         InventoryView inv = e.getView();
         if (e.getView().getPlayer() instanceof Player p)
         {
-            if (inv.getTitle().contains("Zones"))
-            {
-
-                /** Click check **/
-                InventoryUtilities.clickManager(e);
-
-                ItemStack itemclicked = e.getCurrentItem();
-                if (itemclicked == null)
-                {
-                    return;
-                }
-
-                /** Click check **/
-
-                if (itemclicked.getType().toString().endsWith("_BANNER"))
-                {
-                    Faction faction = FactionLink.factionOf(p).orElse(null);
-                    if (faction == null)
-                    {
-                        return;
-                    }
-                    List<FactionZoneInformation> list = main.getZoneManager().getFactionData(faction.name());
-                    FactionZoneInformation zoneinfo = null;
-                    for (FactionZoneInformation fz : list)
-                    {
-                        if (itemclicked.getItemMeta().getDisplayName().contains(fz.getFormattedName()))
-                        {
-                            zoneinfo = fz;
-                            break;
-                        }
-                    }
-                    if (zoneinfo != null && zoneinfo.getClaimedAt() != null && faction.owns(Perk.ZONE_TELEPORT)
-                            && !main.getHashMapManager().isTeleporting(p.getUniqueId()))
-                    {
-                        ZoneConfigFileManager configManager = new ZoneConfigFileManager(main);
-                        configManager.notSafeSetup();
-                        Location loc = new Location(Bukkit.getWorld("world"),
-                                configManager.getConfig().getDouble("zone." + zoneinfo.getZoneName() + ".teleportation.x"),
-                                configManager.getConfig().getDouble("zone." + zoneinfo.getZoneName() + ".teleportation.y"),
-                                configManager.getConfig().getDouble("zone." + zoneinfo.getZoneName() + ".teleportation.z"));
-
-                        InGameUtilities.teleportPlayer(p, loc, 15, "gun.hub.helico", 3600);
-                    }
-                }
-
-                if (itemclicked.getType() == Material.RED_STAINED_GLASS_PANE
-                        && itemclicked.getItemMeta().getDisplayName().contains("Retour au menu Faction"))
-                {
-                    openFaction(p);
-                }
-            }
-            else if (inv.getTitle().equalsIgnoreCase("§4Primes"))
+            if (inv.getTitle().equalsIgnoreCase("§4Primes"))
             {
                 /** Click check **/
 

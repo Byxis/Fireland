@@ -64,6 +64,7 @@ public class MaskListener implements Listener
         player.getWorld().playSound(player.getLocation(), m_masks.isGoggles(held) ? GOGGLES_SOUND : MASK_SOUND,
                 SoundCategory.PLAYERS, 1, 1);
         exchange(player, _event, held);
+        m_masks.updateView(player);
     }
 
     private static void exchange(Player _player, PlayerInteractEvent _event, ItemStack _held)

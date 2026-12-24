@@ -16,7 +16,7 @@ This is a new part of `world`, the package `stash`. Every value is in `stashes.y
 
 ### Where the stashes are
 
-- A stash is a cross on the ground. It is a display, not a block, so the map is not changed.
+- A stash is a cross of red paint on the ground, drawn by the resource pack. It is a display, not a block, so the map is not changed.
 - Each world of the file has a number of stashes, the same ones for everybody: **300** in a square of 6000 blocks.
 - When one is missing, the game tries a random place every 5 seconds. It is accepted when:
   - the 5 by 5 blocks around it are earth, under the sky or under leaves, and almost flat. The parks of the cities count too;
@@ -104,7 +104,7 @@ Both need `fireland.stash.manage`.
 Taken by the maintainer on 2026-12-24:
 
 - The shovel is created, sold in a shop and found in loot.
-- The stash is a cross on the ground, in earth only, at random places, also in the parks.
+- The stash is a cross of red paint on the ground, chosen among three drawings, in earth only, at random places, also in the parks.
 - A stash that nobody digs for several days is worth more, then disappears.
 - The content follows chances, as a table of PhatLoots does.
 - The digging makes noise.

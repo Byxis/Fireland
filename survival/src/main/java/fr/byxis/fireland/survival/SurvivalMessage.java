@@ -15,6 +15,18 @@ public enum SurvivalMessage implements MessageKey
     PURIFICATION_READY("thirst.purification-ready"),
     /** The staff changed the thirst of a player. */
     THIRST_CHANGED("thirst.changed"),
+    /** The player enters combat. */
+    COMBAT_STARTED("combat.started"),
+    /** The time left in combat. */
+    COMBAT_BAR("combat.bar"),
+    /** The player is no longer in combat. */
+    COMBAT_ENDED("combat.ended"),
+    /** A player left the server during a combat, and died. */
+    COMBAT_FLED("combat.fled"),
+    /** The level of the attacker is too low to fight. */
+    COMBAT_ATTACKER_LEVEL("combat.attacker-level"),
+    /** The level of the victim is too low to fight. */
+    COMBAT_VICTIM_LEVEL("combat.victim-level"),
     /** The battery of the lamp is empty. */
     LAMP_EMPTY("equipment.lamp-empty"),
     /** No parachute opens here. */

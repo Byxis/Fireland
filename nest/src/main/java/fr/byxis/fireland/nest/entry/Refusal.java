@@ -29,7 +29,7 @@ public sealed interface Refusal
         FIGHTING,
         /** The player is already in a group. */
         ALREADY_INSIDE,
-        /** The group does not exist any more, or the invitation is old or used. */
+        /** The group does not exist any more, so its invitations are over. */
         INVITATION_OVER,
         /** The group has no place left. */
         FULL,

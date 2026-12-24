@@ -39,7 +39,8 @@ The functions are linked by the `plugin` module, like the infection given to `pr
 1. A player right clicks the frame in front of the nest. They need a faction, the permission of this nest, and its conditions: a
    level or an item. A player in combat is refused, an infected one is not.
 2. They wait ten seconds without moving, then arrive in the hall as the leader of a new group.
-3. The leader invites connected members of the faction. Each one checks the same rules, and also waits ten seconds.
+3. The leader invites connected members of the faction. Each one clicks the same frame in front of the nest, checks the same
+   rules, and also waits ten seconds.
 4. The leader chooses a difficulty, and the expedition starts. A group that has not started after 15 minutes is brought back to
    the entrance.
 
@@ -127,8 +128,7 @@ A group that is already inside when the day ends can finish.
 | `Nest` | What the file says: places, conditions, waves, rewards, opening. An immutable record |
 | `Nests` | Every nest, and whether it is open, closed or occupied |
 | `EntryRules` | Who may enter, and the reason of a refusal. Knows nothing of Paper |
-| `Invitations` | Who invited whom, for which group, until when |
-| `Expedition` | One group: members, leader, difficulty, state |
+| `Expedition` | One group: members, invited players, leader, difficulty, state |
 | `ExpeditionService` | The only class that starts, finishes and stops an expedition |
 | `WaveProgress` | What is left in one wave, and when the next monster appears. Knows nothing of Paper |
 | `WaveSpawner` | Makes the monsters appear, and follows their death |
@@ -254,7 +254,7 @@ block and from the console. `/nest` is another name of the same command.
 | `forcekick <player>` | Administrators | Brings a player back to the entrance |
 | `reload` | Administrators | Reads the files again. A nest with a group inside waits until it is empty. New |
 
-`/essaim join <nest> <code>` disappears: a click on the invitation calls the service, only for the invited player, once.
+`/essaim join <nest> <code>` disappears: the invited player clicks the frame in front of the nest, and joins the group once.
 
 | Permission | Who | Before |
 |---|---|---|
@@ -272,7 +272,9 @@ does it, **proposed** when it is new in this document.
 |---|---|---|
 | The invited player has no permission, is waiting, or lacks a condition for all | Refused, with the reason for both players | Decided |
 | The invited player is in another faction | Refused. Only `forcejoin` allows it | Decided |
-| The invitation is old, was used, or its group is gone | Refused with a clear message. It ends after two minutes | Decided, two minutes proposed |
+| The invited player is far away | They walk to the frame of the nest. The invitation never teleports | Decided |
+| The invited player comes too late | Refused after the start. If the group is gone, they lead a new one. An invitation lasts as long as the group waits in the hall, 15 minutes at most | Proposed |
+| The invited player joined, then left | They need a new invitation | Decided |
 | The group is full, or started, during the ten seconds | Refused, and the player does not move | Decided |
 | A member of the faction is away | Shown as disconnected, cannot be invited | Decided |
 | Two leaders arrive at the same moment | The second one is refused and does not move | Today |
@@ -380,7 +382,7 @@ Found by reading the code, not tried in the game. The first four can touch the w
 Written before the code:
 
 - **Entry:** each refusal alone, for the leader and for an invited player, then again after the ten seconds.
-- **Invitations:** another player, a second use, an old one, a full group.
+- **Invitations:** another player, a second use, a click after the start or the end, a full group.
 - **Expedition:** each arrow of the diagram, and that every one that ends clears the waves, the monsters and the group.
 - **Waves:** the number for one to four players, the factor of the delay, a stop before the last monster, and a last monster
   that cannot appear.

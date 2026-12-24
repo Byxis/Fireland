@@ -585,8 +585,8 @@ nest:
     no-blood-moon: "This difficulty needs a blood moon."
     must-stay: "Nobody leaves before the end with this difficulty."
   invitation:
-    received: "<gold><player></gold> invites you to the nest <gold><nest></gold>. <accept><green><bold>[Join]</bold></green></accept>"
-    sent: "<gold><player></gold> received your invitation, which lasts two minutes."
+    received: "<gold><player></gold> invites you to the nest <gold><nest></gold>. Click the frame at its entrance to join the group."
+    sent: "<gold><player></gold> received your invitation, which lasts until the expedition starts."
     pending: "<gold><player></gold> already has an invitation."
     refused: "<gold><player></gold> cannot come: <reason>"
   menu:

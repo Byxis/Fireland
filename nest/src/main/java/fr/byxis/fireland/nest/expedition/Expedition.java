@@ -5,6 +5,7 @@ import fr.byxis.fireland.nest.definition.Nest;
 import fr.byxis.fireland.nest.file.NestSettings;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +26,7 @@ public class Expedition
     private final NestSettings m_settings;
     private final Set<UUID> m_members = new LinkedHashSet<>();
     private final Set<UUID> m_participants = new LinkedHashSet<>();
+    private final Set<UUID> m_guests = new HashSet<>();
     private State m_state = State.HALL;
     private Difficulty m_difficulty;
     private Instant m_start;
@@ -112,6 +114,17 @@ public class Expedition
     }
 
     /**
+     * Tell if a player is invited and has not come yet.
+     *
+     * @param _player the player
+     * @return whether the group waits for the player
+     */
+    public boolean isInvited(UUID _player)
+    {
+        return m_guests.contains(_player);
+    }
+
+    /**
      * Tell if the group is fighting, side mission included.
      *
      * @return false in the hall and while the group opens the chests
@@ -156,8 +169,14 @@ public class Expedition
         return Duration.between(m_start, _now);
     }
 
+    boolean invite(UUID _player)
+    {
+        return m_guests.add(_player);
+    }
+
     void add(UUID _player)
     {
+        m_guests.remove(_player);
         m_members.add(_player);
         if (m_start != null)
         {

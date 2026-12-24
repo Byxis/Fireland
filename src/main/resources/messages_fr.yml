@@ -585,8 +585,8 @@ nest:
     no-blood-moon: "Cette difficulté demande une lune de sang."
     must-stay: "Impossible de partir avant la fin avec cette difficulté."
   invitation:
-    received: "<gold><player></gold> vous invite dans l'essaim <gold><nest></gold>. <accept><green><bold>[Rejoindre]</bold></green></accept>"
-    sent: "<gold><player></gold> a reçu votre invitation, valable deux minutes."
+    received: "<gold><player></gold> vous invite dans l'essaim <gold><nest></gold>. Cliquez sur le cadre à son entrée pour rejoindre le groupe."
+    sent: "<gold><player></gold> a reçu votre invitation, valable jusqu'au lancement de l'expédition."
     pending: "<gold><player></gold> a déjà une invitation."
     refused: "<gold><player></gold> ne peut pas venir : <reason>"
   menu:

@@ -34,7 +34,7 @@ Commands and their permissions are declared in [plugin.yml](src/main/resources/p
 - [analytics](analytics): statistics, maps and heatmaps.
 - [hub](hub): what touches every module, or belongs to none of them. For now, the planned restart.
 - [items](items): every item of the game, by its identifier.
-- [survival](survival): what acts on the body of a player. For now, the thirst.
+- [survival](survival): what acts on the body of a player. For now, the thirst and the infection.
 - [world](world): the notes, the ambience and the protected blocks of the map.
 - [src](src): the code that is not split into modules yet.
 

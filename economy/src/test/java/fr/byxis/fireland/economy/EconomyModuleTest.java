@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.core.permission.PermissionRegistrar;
-import fr.byxis.fireland.core.session.PlayerDataSaveEvent;
 import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.economy.token.TokenRepository;
 import fr.byxis.fireland.economy.wallet.PurseRepository;
@@ -20,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,7 +44,8 @@ class EconomyModuleTest
         m_server = new EconomyServer();
         m_sessions = new Sessions(m_server.get().getPluginManager()::callEvent, EconomyServer.logger());
         m_module = new EconomyModule(m_server.plugin(), m_server.database().get(), m_server.messages(),
-                m_server.players(), m_sessions, m_vault);
+                m_server.players(), m_sessions, m_vault,
+                (player, permission) -> CompletableFuture.completedFuture(null));
     }
 
     @AfterEach
@@ -105,16 +106,13 @@ class EconomyModuleTest
     }
 
     @Test
-    void savesWithTheWorldAndWhenAPlayerLeaves() throws InterruptedException
+    void savesEveryPlayerTogether() throws InterruptedException
     {
         PlayerMock anna = m_server.join("Anna");
         PlayerMock boris = m_server.join("Boris");
         m_module.start(m_folder.resolve("jetonsdb.yml"), m_folder);
         m_vault.depositPlayer(anna, 5);
         m_vault.depositPlayer(boris, 7);
-
-        m_server.get().getPluginManager().callEvent(new PlayerDataSaveEvent(anna.getUniqueId()));
-        waitForStoredMoney(Map.of(anna.getUniqueId(), new BigDecimal("5.00")));
 
         m_sessions.saveAll();
         waitForStoredMoney(Map.of(anna.getUniqueId(), new BigDecimal("5.00"),

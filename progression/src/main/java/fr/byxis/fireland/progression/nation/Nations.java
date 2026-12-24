@@ -147,13 +147,12 @@ public class Nations
             return false;
         }
         change(_player.getUniqueId(), allegiance -> allegiance.choose(_nation));
-        m_players.saveNow(_player.getUniqueId());
         m_events.publish(new NationChangedEvent(_player, previous.nation(), _nation));
         return true;
     }
 
     /**
-     * Give the right to choose to a player who paid. It is saved at once.
+     * Give the right to choose to a player who paid. It is saved with the world, like the payment.
      *
      * @param _player the player
      * @return false if the player left or already has the right
@@ -165,7 +164,6 @@ public class Nations
             return false;
         }
         change(_player.getUniqueId(), Allegiance::buyChoice);
-        m_players.saveNow(_player.getUniqueId());
         return true;
     }
 

@@ -140,7 +140,7 @@ public class BountyMenu
     private void openPlayers(Player _player, int _page, Consumer<MenuClick> _back)
     {
         Consumer<MenuClick> reopen = click -> openPlayers(click.player(), _page, _back);
-        List<MenuButton> players = Bukkit.getOnlinePlayers().stream()
+        List<MenuButton> players = Bukkit.getOnlinePlayers().stream().filter(_player::canSee)
                 .filter(target -> m_bounties.refuse(_player, target.getUniqueId()).isEmpty())
                 .sorted(Comparator.comparing(Player::getName, String.CASE_INSENSITIVE_ORDER))
                 .map(target -> new MenuButton(PlayerHead.of(target.getUniqueId(), m_messages.text(_player,

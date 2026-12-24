@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class BunkerMenusTest
@@ -168,6 +169,17 @@ class BunkerMenusTest
         assertEquals(List.of("bunker.invitation.sent"), EconomyServer.read(m_leader));
         EconomyServer.click(m_leader, 48, ClickType.LEFT);
         assertEquals(45, EconomyServer.countIcons(m_leader, "bunker.invite.player"));
+    }
+
+    @Test
+    void aHiddenPlayerCannotBeInvited()
+    {
+        m_server.join("Carl");
+        m_leader.hidePlayer(MockBukkit.createMockPlugin(), m_server.join("Dora"));
+        click(m_leader, Material.DEAD_HORN_CORAL_WALL_FAN);
+        EconomyServer.click(m_leader, INVITE, ClickType.LEFT);
+
+        assertEquals(1, EconomyServer.countIcons(m_leader, "bunker.invite.player"));
     }
 
     @Test

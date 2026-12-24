@@ -25,8 +25,7 @@ flowchart TD
         countdown["<b>Countdown</b><br/>[Component: Java]<br/>What to announce and when, without Paper"]:::inside
         staffCommands["<b>Commands of the staff and ElytraBoost</b><br/>[Component: Brigadier, Paper]<br/>/n, /speedfly, /rename, /stack"]:::inside
     end
-    modules["<b>economy, faction, progression, survival</b><br/>[Containers: Java]<br/>Money, bounties, rank and level, thirst, infection, stealth, menus"]:::outside
-    oldMenu["<b>MenuEssaim</b> in src<br/>[Component: Java]<br/>The nests"]:::outside
+    modules["<b>economy, faction, nest, progression, survival</b><br/>[Containers: Java]<br/>Money, bounties, rank and level, thirst, infection, stealth, menus"]:::outside
     auctions["<b>CrazyAuctions</b><br/>[External system]<br/>The auctions"]:::outside
     languages["<b>Languages</b> in core<br/>[Component: Java]<br/>The language of each reader"]:::outside
     database[("<b>MariaDB</b><br/>[External system]<br/>hub_players")]:::outside
@@ -48,7 +47,6 @@ flowchart TD
     hubCommand -- Opens --> mainMenu
     player -- Clicks --> mainMenu
     mainMenu -- Opens the menus --> modules
-    mainMenu -- Opens the menu --> oldMenu
     mainMenu -- Types /ah for the player --> auctions
     sidebars -- Shows the lines that changed --> player
     sidebars -- Asks if it is hidden --> players

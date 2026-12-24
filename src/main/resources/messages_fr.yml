@@ -889,6 +889,7 @@ note:
   edit-title: "Écrire une note"
   french: "Texte en français"
   english: "Texte en anglais (facultatif)"
+  name: "Nom pour le carnet (facultatif), comme centrale-1"
   save: "<green>Enregistrer"
   cancel: "<gray>Annuler"
   saved: "La note est enregistrée."

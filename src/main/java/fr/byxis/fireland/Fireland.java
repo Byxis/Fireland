@@ -59,10 +59,6 @@ import fr.byxis.fireland.nest.NestSchema;
 import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.progression.ProgressionPermission;
 import fr.byxis.fireland.progression.ProgressionSchema;
-import fr.byxis.fireland.survival.SurvivalModule;
-import fr.byxis.fireland.survival.SurvivalPermission;
-import fr.byxis.fireland.survival.SurvivalSchema;
-import fr.byxis.fireland.survival.SurvivalLinks;
 import fr.byxis.fireland.statistics.EconomyFactListener;
 import fr.byxis.fireland.statistics.EconomyFactType;
 import fr.byxis.fireland.statistics.InfectionFactListener;
@@ -71,12 +67,16 @@ import fr.byxis.fireland.statistics.InjuryFactListener;
 import fr.byxis.fireland.statistics.InjuryFactType;
 import fr.byxis.fireland.statistics.NestFactListener;
 import fr.byxis.fireland.statistics.NestFactType;
-import fr.byxis.fireland.utilities.InGameUtilities;
-import fr.byxis.fireland.utilities.PermissionUtilities;
-import fr.byxis.fireland.utilities.WorldUtilities;
+import fr.byxis.fireland.survival.SurvivalLinks;
+import fr.byxis.fireland.survival.SurvivalModule;
+import fr.byxis.fireland.survival.SurvivalPermission;
+import fr.byxis.fireland.survival.SurvivalSchema;
 import fr.byxis.fireland.trade.TradeModule;
 import fr.byxis.fireland.trade.TradePermission;
 import fr.byxis.fireland.trade.TradeSchema;
+import fr.byxis.fireland.utilities.InGameUtilities;
+import fr.byxis.fireland.utilities.PermissionUtilities;
+import fr.byxis.fireland.utilities.WorldUtilities;
 import fr.byxis.fireland.world.WorldModule;
 import fr.byxis.fireland.world.WorldPermission;
 import fr.byxis.fireland.world.WorldSchema;
@@ -168,8 +168,8 @@ public class Fireland extends JavaPlugin
         SurvivalSchema.migrate(migrations);
         WorldSchema.migrate(migrations);
         FactionSchema.migrate(migrations);
-        HubSchema.migrate(migrations);
         NestSchema.migrate(migrations);
+        HubSchema.migrate(migrations);
         TradeSchema.migrate(migrations);
         databaseManager = new DatabaseManager(database);
 
@@ -233,8 +233,7 @@ public class Fireland extends JavaPlugin
         trade.start();
 
         hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
-        hub.start(economy, progression, survival, factions, bounties,
-                player -> nests.calendar().open(player, click -> hub.openMenu(click.player())));
+        hub.start(economy, progression, survival, factions, bounties, nests);
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         Stream<PermissionNode> nodes = Stream.<PermissionNode[]>of(AnalyticsPermission.values(),
@@ -375,13 +374,13 @@ public class Fireland extends JavaPlugin
         {
             return;
         }
-        if (hub != null)
-        {
-            hub.stop();
-        }
         if (nests != null)
         {
             nests.stop();
+        }
+        if (hub != null)
+        {
+            hub.stop();
         }
         economy.stop();
         survival.stop();
@@ -501,26 +500,6 @@ public class Fireland extends JavaPlugin
     }
 
     /**
-     * Get the nests.
-     *
-     * @return the nests
-     */
-    public static NestModule getNests()
-    {
-        return nests;
-    }
-
-    /**
-     * Get the bounties.
-     *
-     * @return the module
-     */
-    public static BountyModule getBounties()
-    {
-        return bounties;
-    }
-
-    /**
      * Get the places of the map.
      *
      * @return the module
@@ -529,20 +508,4 @@ public class Fireland extends JavaPlugin
     {
         return world;
     }
-
-    /**
-     * Get the factions.
-     *
-     * @return the module
-     */
-    public static FactionModule getFactions()
-    {
-        return factions;
-    }
-
-    public HubModule getHub()
-    {
-        return hub;
-    }
-
 }

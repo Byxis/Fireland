@@ -7,7 +7,8 @@ the others, and none of them uses it.
 The parts move here one pull request at a time. The last one is the facts sent to the statistics, still in
 `fireland.statistics` of `src`.
 
-- Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md), [RFC 0002, the staff mode](docs/rfc/0002-staff-mode.md)
+- Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md), [RFC 0002, the staff mode](docs/rfc/0002-staff-mode.md),
+  [RFC 0003, the build mode and the map updates](docs/rfc/0003-build-mode-and-map-updates.md)
 - Decision: [ADR 0001, the main menu is drawn in the title](docs/adr/0001-menu-drawn-in-the-title.md)
 - Diagrams: [architecture](docs/architecture.md)
 

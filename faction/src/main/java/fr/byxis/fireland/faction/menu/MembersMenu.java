@@ -76,9 +76,10 @@ class MembersMenu
     private ItemStack icon(Player _reader, Faction _faction, UUID _player)
     {
         Member member = _faction.members().get(_player);
-        FactionMessage name = Bukkit.getPlayer(_player) == null
-                ? FactionMessage.MEMBERS_OFFLINE
-                : FactionMessage.MEMBERS_ONLINE;
+        Player connected = Bukkit.getPlayer(_player);
+        FactionMessage name = connected != null && _reader.canSee(connected)
+                ? FactionMessage.MEMBERS_ONLINE
+                : FactionMessage.MEMBERS_OFFLINE;
         return PlayerHead.of(_player, m_messages.text(_reader, name, m_texts.player(_player)),
                 m_messages.text(_reader, new RoleName(member.role())),
                 m_messages.text(_reader, FactionMessage.MEMBERS_SINCE, FactionTexts.date(member.since())));

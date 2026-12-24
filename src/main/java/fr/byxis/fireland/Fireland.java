@@ -19,6 +19,7 @@ import fr.byxis.faction.zone.ZoneManager;
 import fr.byxis.fireland.analytics.AnalyticsModule;
 import fr.byxis.fireland.analytics.AnalyticsPermission;
 import fr.byxis.fireland.analytics.AnalyticsSchema;
+import fr.byxis.fireland.analytics.fact.FactType;
 import fr.byxis.fireland.common.protection.Protections;
 import fr.byxis.fireland.common.travel.Travels;
 import fr.byxis.fireland.core.command.CommandCase;
@@ -63,6 +64,8 @@ import fr.byxis.fireland.survival.SurvivalPermission;
 import fr.byxis.fireland.survival.SurvivalSchema;
 import fr.byxis.fireland.statistics.EconomyFactListener;
 import fr.byxis.fireland.statistics.EconomyFactType;
+import fr.byxis.fireland.statistics.InfectionFactListener;
+import fr.byxis.fireland.statistics.InfectionFactType;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.fireland.utilities.WorldUtilities;
@@ -70,11 +73,11 @@ import fr.byxis.fireland.world.WorldModule;
 import fr.byxis.fireland.world.WorldPermission;
 import fr.byxis.fireland.world.WorldSchema;
 import fr.byxis.player.PlayerAddonsEnabler;
-import fr.byxis.player.discretion.*;
 import fr.byxis.player.intendant.IntendantCommand;
 import fr.byxis.player.intendant.Manager;
-import fr.byxis.player.items.infection.Mask;
+import fr.byxis.player.items.RepairKit;
 import fr.byxis.player.items.morphine.FallDamage;
+import fr.byxis.player.packet.PacketFunctions;
 import fr.byxis.player.pvpmanager.PvPManager;
 import fr.byxis.player.shop.ShopCommandManager;
 import fr.byxis.player.shop.ShopEventManager;
@@ -121,7 +124,6 @@ public class Fireland extends JavaPlugin
     private PermissionUtilities permissionUtilities;
     private PlayerAddonsEnabler playerAddonsEnabler;
 
-    private DiscretionManager discretionManager;
     private AnalyticsModule analytics;
     private PermissionRegistrar permissions;
     private HubModule hub;
@@ -132,7 +134,6 @@ public class Fireland extends JavaPlugin
         getCommand("fireland").setExecutor(new FirelandCommand(this));
         getCommand("shop").setExecutor(new ShopCommandManager(this));
         getCommand("shop").setTabCompleter(new ShopCommandManager(this));
-        getCommand("rally").setExecutor(new RallyCommand(this, discretionManager));
         getCommand("workshop").setExecutor(new WorkshopManager(this));
         getCommand("workshop").setTabCompleter(new WorkshopManagerTabCompleter(this));
         getCommand("intendant").setExecutor(new IntendantCommand(this));
@@ -146,8 +147,6 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new UtilitaryMerchantHandler(this), this);
         getServer().getPluginManager().registerEvents(new VillagerInteraction(), this);
         getServer().getPluginManager().registerEvents(new FallDamage(this), this);
-        getServer().getPluginManager().registerEvents(new ZombieDetectionListener(discretionManager), this);
-        getServer().getPluginManager().registerEvents(new DiscretionEventListener(this, discretionManager), this);
         getServer().getPluginManager().registerEvents(new TimeAlive(this), this);
         getServer().getPluginManager().registerEvents(new PlayerManager(this), this);
         getServer().getPluginManager().registerEvents(new WorkshopManagerEvent(this), this);
@@ -198,20 +197,21 @@ public class Fireland extends JavaPlugin
         economy = new EconomyModule(this, database, messages, players, sessions, vaultEconomy,
                 PermissionUtilities::storePermission);
         economy.start(getDataPath().resolve("jetonsdb.yml"), getDataPath().resolveSibling(ESSENTIALS_PLAYERS));
-        registerCoreListeners(new EconomyFactListener(analytics.facts()));
+        registerCoreListeners(new EconomyFactListener(analytics.facts()),
+                new InfectionFactListener(analytics.facts()), new RepairKit(items.catalog()));
         progression = new ProgressionModule(this, database, messages, players, sessions, economy, items.catalog(),
                 PermissionUtilities::addPermission,
-                player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().isInfected(player));
+                player -> survival.infections().isKilling(player));
         progression.start();
-        survival = new SurvivalModule(this, database, messages, players, sessions);
-        survival.start(player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().tryInfect(player, 1));
+        survival = new SurvivalModule(this, database, messages, players, sessions, items.catalog());
+        survival.start(PacketFunctions::sendWorldBorderWarningDistancePacket);
         Protections protections = new Protections(messages, InstantSource.system());
         registerCoreListeners(protections);
         getServer().getScheduler().runTaskTimer(this, () -> protections.run(getServer().getOnlinePlayers()),
                 Protections.PERIOD_TICKS, Protections.PERIOD_TICKS);
         world = new WorldModule(this, database, messages, players, sessions, economy.wallet(), items.catalog(),
                 WorldLinkFactory.create(protections, new Travels(this, messages), progression, items.catalog(),
-                        player -> playerAddonsEnabler.getItemEnabler().getInfectionManager().isInfected(player)));
+                        player -> survival.infections().isInfected(player.getUniqueId())));
         world.start();
 
         factions = new FactionModule(this, database, messages, players, economy.wallet(), progression.levels());
@@ -232,7 +232,8 @@ public class Fireland extends JavaPlugin
         CommandCase commandCase = new CommandCase();
         registerCoreListeners(new CommandCaseListener(commandCase));
         CommandRegistrar commands = new CommandRegistrar(this, commandCase);
-        commands.register(analytics.command(EconomyFactType.values()));
+        commands.register(analytics.command(Stream.<FactType[]>of(EconomyFactType.values(), InfectionFactType.values())
+                .flatMap(Stream::of).toArray(FactType[]::new)));
         economy.commands().forEach(commands::register);
         survival.commands().forEach(commands::register);
         world.commands().forEach(commands::register);
@@ -278,8 +279,6 @@ public class Fireland extends JavaPlugin
 
         protocolManager = ProtocolLibrary.getProtocolManager();
 
-        discretionManager = new DiscretionManager(this);
-
         zoneManager = new ZoneManager(this);
         this.essaimManager = new EssaimManager(this);
         permissionUtilities = new PermissionUtilities(this);
@@ -305,8 +304,6 @@ public class Fireland extends JavaPlugin
                             p.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 30, 3, false, false));
                             p.damage(0.00001f);
                         }
-
-                        Mask.addEffects(p);
                     }
 
                 }
@@ -334,14 +331,14 @@ public class Fireland extends JavaPlugin
 
                             final double borderDistance = 10 * WorldUtilities.getWorldBorderDistance(p.getLocation(),
                                     Bukkit.getWorld(p.getLocation().getWorld().getName()).getWorldBorder().getCenter());
-                            if (!playerAddonsEnabler.getItemEnabler().getInfectionManager().isInfected(p))
+                            if (!survival.infections().isInfected(p.getUniqueId()))
                             {
                                 sendWorldBorderWarningDistancePacket(p, (float) ((7 - p.getHealth()) / 7), borderDistance);
                             }
                         }
                         else
                         {
-                            if (!playerAddonsEnabler.getItemEnabler().getInfectionManager().isInfected(p))
+                            if (!survival.infections().isInfected(p.getUniqueId()))
                             {
                                 sendWorldBorderWarningDistancePacket(p, 0);
                             }
@@ -513,9 +510,5 @@ public class Fireland extends JavaPlugin
         return playerAddonsEnabler;
     }
 
-    public DiscretionManager getDiscretionManager()
-    {
-        return discretionManager;
-    }
 
 }

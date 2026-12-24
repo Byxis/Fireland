@@ -8,8 +8,6 @@ dependencies {
     implementation(project(":economy"))
     implementation(project(":items"))
     implementation(project(":progression"))
-    compileOnly(libs.mechanicscore)
-    compileOnly(libs.weaponmechanics)
     compileOnly(libs.worldguard)
 
     testImplementation(testFixtures(project(":core")))

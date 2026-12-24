@@ -19,7 +19,7 @@ Call the services on the main thread. A `Faction` never changes: ask again to se
 ```java
 Optional<Faction> faction = module.factions().factionOf(playerId);
 Set<UUID> members = module.factions().membersOf(playerId);
-boolean isProtected = module.factions().areAllies(victimId, attackerId);
+boolean areAllies = module.factions().areAllies(victimId, attackerId);
 ```
 
 | Service | What it does |

@@ -37,7 +37,7 @@ flowchart TD
         items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::inside
         economy["<b>economy</b><br/>[Container: Java]<br/>Money, tokens, bank and boosters"]:::inside
         progression["<b>progression</b><br/>[Container: Java]<br/>Levels, nations, quests and paid ranks"]:::inside
-        faction["<b>faction</b><br/>[Container: Java]<br/>Factions, then bunkers, zones and bounties"]:::inside
+        faction["<b>faction</b><br/>[Container: Java]<br/>Factions and bunkers, then zones and bounties"]:::inside
         survival["<b>survival</b><br/>[Container: Java]<br/>Thirst, then the rest of the body"]:::inside
         world["<b>world</b><br/>[Container: Java]<br/>Safe zones, respawn, pass doors, heliport, notes, ambience and protected blocks"]:::inside
         common["<b>common</b><br/>[Container: Java]<br/>Helpers shared by the modules"]:::inside
@@ -71,6 +71,7 @@ flowchart TD
     faction -- Uses --> common
     faction -- Uses --> core
     faction -- Uses --> economy
+    faction -- Uses --> items
     faction -- Uses --> progression
     common -- Uses --> core
     core -- JDBC --> database

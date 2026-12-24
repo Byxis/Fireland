@@ -54,8 +54,6 @@ commands:
   essaim:
     description: commande pour l essaim
     permission: fireland.command.essaim
-  bunker:
-    description: permet de rejoindre les bunkers
   frestart:
     description: commande pour redemarrer le serveur
     aliases: [restart, frs, rs]

@@ -1,6 +1,7 @@
 package fr.byxis.fireland.survival.equipment;
 
 import fr.byxis.fireland.items.ItemCatalog;
+import fr.byxis.fireland.survival.effect.Mortals;
 import java.util.Optional;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -27,7 +28,7 @@ record ItemUse(Player player, EquipmentSlot hand, ItemStack item)
      */
     static Optional<ItemUse> of(PlayerInteractEvent _event, ItemCatalog _items, String _id)
     {
-        if (!_event.getAction().isRightClick() || _event.getHand() == null
+        if (!_event.getAction().isRightClick() || _event.getHand() == null || !Mortals.canUseItems(_event.getPlayer())
                 || _items.identify(_event.getItem()).filter(_id::equals).isEmpty())
         {
             return Optional.empty();

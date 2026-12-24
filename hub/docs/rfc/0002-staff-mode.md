@@ -232,11 +232,11 @@ sequenceDiagram
 | `survival` | Closes the parachute of a player on request |
 | `nest` | Removes a player from their group without moving them, and gives where its exit leads |
 | `faction` | Gives where the exit of the bunker leads |
-| `survival` | The items used with a click (remedies, morphine, backpack, mask, lamp, parachute) ignore a click that was refused. Today they do not look at it |
+| `survival` | The items used with a click (remedies, morphine, backpack, mask, lamp, parachute, bottle) ignore the click of a spectator. Today they accept it |
 | `progression` | The messages of arrival and departure only reach the players who can see the person |
 | `common` | `Travels` can cancel a trip |
 | `common` | A command does not suggest a hidden player, and answers that they are not connected |
-| `faction` | The menu of the members shows a hidden member as away |
+| `faction` | The menu of the members shows a hidden member as away, and the menus of the bounties and of the invitations leave them out |
 | `hub` | The board of a moderator has its own teams: one for each player, always visible |
 
 Nobody asks "is this a moderator?". They ask Paper if one player can see the other, as the mentions of the chat already do, so these
@@ -374,7 +374,7 @@ or in none. The same with a player who is away, killed before the save, after it
 One pull request for each step. The first one does not need the others of the hub. The next ones come after them, because the names use the
 boards of the sidebar.
 
-1. The changes of the other modules, except the nests and the bunkers.
+1. What the players see of a hidden player, and the clicks of a spectator, in the other modules.
 2. The mode: entering, leaving, hidden, refused actions, and what ends at the entrance. The bots play the crash.
 3. The list, the sheet, and the sheet of a player who is not connected.
 4. Taking and giving an item, to a connected player, then to one who is away.

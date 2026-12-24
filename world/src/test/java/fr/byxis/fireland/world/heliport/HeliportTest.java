@@ -7,15 +7,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuListener;
 import fr.byxis.fireland.core.message.Language;
+import fr.byxis.fireland.core.message.Languages;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.message.TestMessages;
 import fr.byxis.fireland.economy.wallet.MemoryWallet;
 import fr.byxis.fireland.world.Place;
+import fr.byxis.fireland.world.ReaderPlayer;
 import fr.byxis.fireland.world.TestLinks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.GameMode;
@@ -43,6 +46,7 @@ class HeliportTest
 
     private final TestLinks m_links = new TestLinks();
     private final MemoryWallet m_wallet = new MemoryWallet();
+    private final Languages m_languages = new Languages();
     private ServerMock m_server;
     private PluginMock m_plugin;
     private PlayerMock m_player;
@@ -65,7 +69,7 @@ class HeliportTest
         m_server.addPlayer(m_player);
         m_player.setGameMode(GameMode.SURVIVAL);
         m_wallet.set(m_player, "500");
-        Messages messages = TestMessages.create();
+        Messages messages = TestMessages.create(m_languages);
         m_heliport = new Heliport(SECONDS, m_wallet, m_links.create(m_plugin, messages), messages, m_plugin.getLogger());
         m_menu = new HeliportMenu(List.of(SOUTH), m_heliport, messages);
         m_server.getPluginManager().registerEvents(new MenuListener(Runnable::run), m_plugin);
@@ -230,6 +234,15 @@ class HeliportTest
         assertEquals("South", nameIn(m_menu.create(m_player)));
     }
 
+    @Test
+    void theMenuShowsTheNameInTheChosenLanguage()
+    {
+        m_player.setLocale(Locale.FRENCH);
+        m_languages.follow(player -> Optional.of(Language.ENGLISH));
+
+        assertEquals("South", nameIn(m_menu.create(m_player)));
+    }
+
     private static String nameIn(Menu _menu)
     {
         ItemStack first = _menu.getInventory().getItem(48);
@@ -253,11 +266,11 @@ class HeliportTest
         assertTrue(hasArrived());
     }
 
-    private static final class ConnectedPlayer extends PlayerMock
+    private static final class ConnectedPlayer extends ReaderPlayer
     {
         private ConnectedPlayer(ServerMock _server)
         {
-            super(_server, "Anna");
+            super(_server);
         }
 
         @Override

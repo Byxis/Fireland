@@ -35,7 +35,8 @@ class MessagesTest
         YamlConfiguration english = new YamlConfiguration();
         english.set("prefix", "<gold>F</gold> ");
         english.set("greeting", "Hello <name>");
-        m_messages = new Messages(new Translations(Map.of(Language.FRENCH, french, Language.ENGLISH, english)));
+        m_messages = new Messages(new Translations(Map.of(Language.FRENCH, french, Language.ENGLISH, english)),
+                new Languages());
     }
 
     private static final class Reader implements Audience

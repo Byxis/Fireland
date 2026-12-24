@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { createFaction, giveMoney, joinFaction, reachLevelTen } from '../src/factions.js'
+import { openMainMenu } from '../src/main-menu.js'
 import { TestServer } from '../src/test-server.js'
 
 const ADD_SLOT = 12
@@ -134,8 +135,7 @@ test('a crash gives back a bounty whose payment was not saved', async () => {
 })
 
 async function openMenu(player) {
-  await server.runAndWait(`lp user ${player.name} permission set fireland.hub.open true`, /Set fireland|already has/)
-  await player.openMenu(() => player.bot.chat('/hub'))
+  await openMainMenu(server, player)
   await player.follow('player_head')
 }
 

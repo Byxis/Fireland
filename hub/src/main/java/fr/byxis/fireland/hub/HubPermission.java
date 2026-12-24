@@ -10,6 +10,10 @@ public enum HubPermission implements PermissionNode
 {
     /** Unblock a player who is too young. */
     AGE_MANAGE("fireland.age.manage", PermissionDefault.OP, "Unblock a player who is too young with /age"),
+    /** Build in the copy of the map. */
+    BUILD_USE("fireland.build.use", PermissionDefault.OP, "Build in a copy of the map with /build"),
+    /** Decide what changes on the real map. */
+    MAP_PUBLISH("fireland.map.publish", PermissionDefault.OP, "Open and close the real map to the builders with /map"),
     /** Warn everyone in the chat. */
     CHAT_EVERYONE("fireland.chat.everyone", PermissionDefault.OP, "Warn everyone with @everyone in the chat"),
     /** Choose a language. */

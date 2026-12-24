@@ -118,7 +118,53 @@ public enum HubMessage implements MessageKey
     /** The game refuses every way back. */
     STAFF_MODE_STUCK("staff.mode.stuck"),
     /** The game mode cannot change during the staff mode. */
-    STAFF_MODE_GAME_MODE("staff.mode.game-mode");
+    STAFF_MODE_GAME_MODE("staff.mode.game-mode"),
+    /** The builder is in the build mode. */
+    BUILD_ENTERED("build.entered"),
+    /** The builder is back in the game. */
+    BUILD_LEFT("build.left"),
+    /** The builder is already in the build mode. */
+    BUILD_ALREADY("build.already"),
+    /** The builder is not in the build mode. */
+    BUILD_OUTSIDE("build.outside"),
+    /** The world of the builders does not exist. */
+    BUILD_NO_WORLD("build.no-world"),
+    /** Another plugin refuses the entrance. */
+    BUILD_REFUSED("build.refused"),
+    /** Nobody builds during a combat. */
+    BUILD_COMBAT("build.combat"),
+    /** Nobody builds from a nest or a bunker. */
+    BUILD_CLOSED_PLACE("build.closed-place"),
+    /** Nobody builds during a trip. */
+    BUILD_TRIP("build.trip"),
+    /** The staff mode must end first. */
+    BUILD_STAFF_MODE("build.staff-mode"),
+    /** The inventory put aside cannot be read. */
+    BUILD_INVENTORY_LOST("build.inventory-lost"),
+    /** The game refuses every way back. */
+    BUILD_STUCK("build.stuck"),
+    /** This needs to leave the build mode. */
+    BUILD_LEAVE_FIRST("build.leave-first"),
+    /** This world needs the build mode. */
+    BUILD_ENTER_FIRST("build.enter-first"),
+    /** A command of the game is refused in the build mode. */
+    BUILD_COMMAND("build.command"),
+    /** An ender chest stays closed in the build mode. */
+    BUILD_ENDER_CHEST("build.ender-chest"),
+    /** The real map is closed to the builders. */
+    MAP_CLOSED("map.closed"),
+    /** The maintenance starts. */
+    MAP_OPENED("map.opened"),
+    /** The maintenance ends. */
+    MAP_CLOSED_AGAIN("map.closed-again"),
+    /** The real map is already open. */
+    MAP_ALREADY_OPEN("map.already-open"),
+    /** The real map is already closed. */
+    MAP_ALREADY_CLOSED("map.already-closed"),
+    /** Somebody plays, so the map stays closed. */
+    MAP_PLAYERS("map.players"),
+    /** A reviewer connects during a maintenance. */
+    MAP_STILL_OPEN("map.still-open");
 
     private final String m_path;
 

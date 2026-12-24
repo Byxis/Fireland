@@ -642,6 +642,33 @@ staff:
     stuck: "Impossible de vous ramener en jeu pour le moment. Réessayez avec <gold>/mod off</gold>."
     game-mode: "Le mode de jeu ne change pas en mode staff. <gold>/mod off</gold> d'abord."
 
+build:
+  entered: "Mode build activé : votre inventaire vous attend. Un objet reçu maintenant serait perdu. <click:run_command:'/build off'><gold>/build off</gold></click> pour revenir."
+  left: "Mode build terminé, vous revoilà en jeu avec votre inventaire."
+  already: "Vous êtes déjà en mode build. <gold>/build off</gold> pour en sortir."
+  outside: "Vous n'êtes pas en mode build."
+  no-world: "Le monde des builders n'existe pas."
+  refused: "Une autre extension refuse le mode build."
+  combat: "Impossible de construire pendant un combat."
+  closed-place: "Sortez d'abord d'ici pour construire."
+  trip: "Attendez la fin de votre voyage."
+  staff-mode: "Quittez d'abord le mode staff avec <gold>/mod off</gold>."
+  inventory-lost: "Votre inventaire est illisible. Rien n'est perdu : il reste dans votre fichier, prévenez un administrateur."
+  stuck: "Impossible de vous ramener en jeu pour le moment. Réessayez avec <gold>/build off</gold>."
+  leave-first: "Quittez d'abord le mode build avec <gold>/build off</gold>."
+  enter-first: "Ce monde est réservé aux builders. <gold>/build</gold> pour y aller."
+  command: "Cette commande ne marche pas en mode build."
+  ender-chest: "Les coffres de l'Ender restent fermés en mode build."
+
+map:
+  closed: "La vraie map est fermée. Construisez avec <gold>/build</gold>."
+  opened: "Maintenance : la vraie map est ouverte aux builders. <gold>/map close</gold> à la fin."
+  closed-again: "La vraie map est fermée. La copie des builders n'a pas ce qui y a changé."
+  already-open: "La vraie map est déjà ouverte."
+  already-closed: "La vraie map est déjà fermée."
+  players: "La map ne s'ouvre que sans joueur. Encore connectés : <gold><players></gold>."
+  still-open: "La vraie map est ouverte pour une maintenance. <gold>/map close</gold> à la fin."
+
 thirst:
   thirsty: "<dark_gray>Vous avez soif !"
   purified: "Votre expérience de la survie vous a permis de purifier cette bouteille d'eau."

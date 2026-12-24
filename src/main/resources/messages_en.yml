@@ -642,6 +642,33 @@ staff:
     stuck: "You cannot be brought back for now. Try again with <gold>/mod off</gold>."
     game-mode: "The game mode does not change in the staff mode. <gold>/mod off</gold> first."
 
+build:
+  entered: "Build mode on: your inventory waits for you. An item received now would be lost. <click:run_command:'/build off'><gold>/build off</gold></click> to come back."
+  left: "Build mode over, you are back in the game with your inventory."
+  already: "You are already in the build mode. <gold>/build off</gold> to leave it."
+  outside: "You are not in the build mode."
+  no-world: "The world of the builders does not exist."
+  refused: "Another plugin refuses the build mode."
+  combat: "You cannot build during a combat."
+  closed-place: "Leave this place before building."
+  trip: "Wait for the end of your trip."
+  staff-mode: "Leave the staff mode first with <gold>/mod off</gold>."
+  inventory-lost: "Your inventory cannot be read. Nothing is lost: it stays in your file, warn an administrator."
+  stuck: "You cannot be brought back for now. Try again with <gold>/build off</gold>."
+  leave-first: "Leave the build mode first with <gold>/build off</gold>."
+  enter-first: "This world is for the builders. <gold>/build</gold> to go there."
+  command: "This command does not work in the build mode."
+  ender-chest: "The ender chests stay closed in the build mode."
+
+map:
+  closed: "The real map is closed. Build with <gold>/build</gold>."
+  opened: "Maintenance: the real map is open to the builders. <gold>/map close</gold> at the end."
+  closed-again: "The real map is closed. The copy of the builders does not have what changed there."
+  already-open: "The real map is already open."
+  already-closed: "The real map is already closed."
+  players: "The map only opens without any player. Still connected: <gold><players></gold>."
+  still-open: "The real map is open for a maintenance. <gold>/map close</gold> at the end."
+
 thirst:
   thirsty: "<dark_gray>You are thirsty!"
   purified: "Your survival skills let you purify this bottle of water."

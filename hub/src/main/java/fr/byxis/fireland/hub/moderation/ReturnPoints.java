@@ -32,10 +32,11 @@ public class ReturnPoints
      * Create the access.
      *
      * @param _plugin the plugin that owns the data
+     * @param _name   the name of the data on the players, one for each mode
      */
-    public ReturnPoints(Plugin _plugin)
+    public ReturnPoints(Plugin _plugin, String _name)
     {
-        this.m_key = new NamespacedKey(_plugin, "staff-mode");
+        this.m_key = new NamespacedKey(_plugin, _name);
         this.m_world = new NamespacedKey(_plugin, "world");
         this.m_x = new NamespacedKey(_plugin, "x");
         this.m_y = new NamespacedKey(_plugin, "y");
@@ -72,7 +73,7 @@ public class ReturnPoints
      * Tell if a player has a return point, readable or not.
      *
      * @param _player the player
-     * @return whether the staff mode is not finished for them
+     * @return whether the mode is not finished for them
      */
     public boolean isKept(Player _player)
     {

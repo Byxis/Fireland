@@ -3,6 +3,10 @@ import { join } from 'node:path'
 import nbt from 'prismarine-nbt'
 import { schematic } from './schematic.js'
 import { FOLDER } from './test-server.js'
+import { waitUntil } from './wait.js'
+
+/** A place where a bunker can be entered. */
+export const SAFE_PLACE = { x: 120.5, y: -60, z: 5.5 }
 
 const SCHEMATICS = join(FOLDER, 'plugins', 'Fireland', 'bunker')
 const SIZE = { x: 101, y: 40, z: 101 }
@@ -28,6 +32,10 @@ const DECORATION = [
     data: { Facing: nbt.byte(3), block_pos: nbt.intArray([48, 15, 46]) }
   }
 ]
+const LEAVE_SLOT = 10
+const UPGRADE_SLOT = 12
+const FIRST_CHEST = 2
+const BUILD_LIMIT_MS = 30_000
 
 /**
  * Writes the schematics of a small bunker: a floor whose color tells the level, the furniture in front of the entrance,
@@ -86,6 +94,84 @@ export async function useFurniture(player, name) {
 export function clickFurniture(player, name) {
   const block = player.bot.blockAt(player.bot.entity.position.offset(FURNITURE[name].x, 0, -2))
   return player.bot.activateBlock(block)
+}
+
+/**
+ * Brings a player to the safe place, then into the bunker of a faction, and waits until it is built.
+ *
+ * @param {import('./test-server.js').TestServer} server the server
+ * @param {import('./test-player.js').TestPlayer} player the player
+ * @param {string} faction the name of the faction
+ */
+export async function enterBunker(server, player, faction) {
+  await server.teleport(player, SAFE_PLACE)
+  await player.type('/bunker', /You are in the bunker of|is being prepared/)
+  await player.waitForMessage(new RegExp(`You are in the bunker of ${faction}`), BUILD_LIMIT_MS)
+  await waitUntil(() => levelOfFloor(player) > 0, () => `the floor of the bunker under ${player.name}, at ${player.position}`)
+}
+
+/**
+ * Leaves the bunker with its panel, and waits for the return to the safe place.
+ *
+ * @param {import('./test-player.js').TestPlayer} player a player who stands at the entrance
+ */
+export async function leaveBunker(player) {
+  await useFurniture(player, 'panel')
+  await player.click(LEAVE_SLOT)
+  await player.waitForMessage(/You left the bunker/)
+  await waitUntil(() => isAt(player, SAFE_PLACE), `${player.name} in the safe zone`)
+}
+
+/**
+ * Asks for the next level of the bunker with its panel. The leader must still confirm.
+ *
+ * @param {import('./test-player.js').TestPlayer} leader the leader, at the entrance
+ */
+export async function askUpgrade(leader) {
+  await useFurniture(leader, 'panel')
+  await leader.click(UPGRADE_SLOT)
+}
+
+/**
+ * Opens the first chest of the bunker.
+ *
+ * @param {import('./test-player.js').TestPlayer} player a player who stands at the entrance
+ */
+export async function openFirstChest(player) {
+  await useFurniture(player, 'chest')
+  await player.openMenu(() => player.click(FIRST_CHEST))
+}
+
+/**
+ * Counts the diamonds of the open chest.
+ *
+ * @param {import('./test-player.js').TestPlayer} player the player who opened the chest
+ * @returns {number} the slots that hold a diamond
+ */
+export function storedDiamonds(player) {
+  const window = player.bot.currentWindow
+  return window.slots.slice(0, window.inventoryStart).filter(slot => slot?.name === 'diamond').length
+}
+
+/**
+ * Gives one diamond to a player.
+ *
+ * @param {import('./test-server.js').TestServer} server the server
+ * @param {import('./test-player.js').TestPlayer} player the player
+ */
+export async function giveDiamond(server, player) {
+  await server.runAndWait(`give ${player.name} diamond`, /Gave 1 \[Diamond\]/)
+}
+
+/**
+ * Tells whether a player stands at a place.
+ *
+ * @param {import('./test-player.js').TestPlayer} player the player
+ * @param {{ x: number, y: number, z: number }} place the place
+ * @returns {boolean} true within one block
+ */
+export function isAt(player, place) {
+  return Math.hypot(player.position.x - place.x, player.position.y - place.y, player.position.z - place.z) < 1
 }
 
 function blockAt(floor, x, y, z) {

@@ -39,7 +39,7 @@ flowchart TD
         economy["<b>economy</b><br/>[Container: Java]<br/>Money, tokens, bank and boosters"]:::inside
         progression["<b>progression</b><br/>[Container: Java]<br/>Levels, nations, quests and paid ranks"]:::inside
         faction["<b>faction</b><br/>[Container: Java]<br/>Factions and bunkers, then zones and bounties"]:::inside
-        survival["<b>survival</b><br/>[Container: Java]<br/>Thirst and infection, then the rest of the body"]:::inside
+        survival["<b>survival</b><br/>[Container: Java]<br/>Thirst, infection and stealth, then the rest of the body"]:::inside
         world["<b>world</b><br/>[Container: Java]<br/>Safe zones, respawn, pass doors, heliport, notes, ambience and protected blocks"]:::inside
         common["<b>common</b><br/>[Container: Java]<br/>Helpers shared by the modules"]:::inside
         core["<b>core</b><br/>[Container: Java]<br/>Database, messages, commands, known players"]:::inside

@@ -29,7 +29,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.command.faction.color` | `fireland.faction.color`, for the ranks Strategist and Veteran |
 | `fireland.admin.faction` | `fireland.faction.manage` |
 | `fireland.command.faction.create`, `.join`, `.invite`... | Remove them: everyone has `fireland.faction.use` |
-| `fireland.command.facture`, `fireland.command.booster`, `fireland.command.ambientsound` | Remove them |
+| `fireland.command.facture`, `fireland.command.booster`, `fireland.command.ambientsound`, `fireland.command.rally.admin`, `fireland.admin.rally` | Remove them |
 
 `fireland.bank.bonus.1`, `.2` and `.3` keep their names, and so do `fireland.thirst.1`, `.2` and `.3`. The moderators also have `fireland.command.jeton.admin`.
 
@@ -44,6 +44,12 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `EliteLootbox/lootbox/test1.yml` | The same change, if this test box is kept |
 | `CommandNPC/commands.yml` | For the sixteen bankers, `bank` typed by the player as an operator becomes `bank open %name` typed by the console |
 | `CommandNPC/commands.yml` | For the nine heliports, `heliport` typed by the player as an operator becomes `heliport open %name` typed by the console |
+
+## Noise of the shots
+
+`/rally` does not exist any more: the plugin listens to the shots itself. In the files of `plugins/WeaponMechanics/weapons`, remove
+every line that runs `rally`, otherwise each shot sends an unknown command. In `plugins/Fireland/config.yml`, the section
+`discretion` is not read any more: the values are in `stealth.yml`.
 
 ## Shop of the website
 

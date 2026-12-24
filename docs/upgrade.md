@@ -22,6 +22,10 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin.level` | `fireland.level.manage` |
 | `fireland.admin`, for `/rank` | `fireland.rank.manage` |
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
+| `fireland.command.backpack` | `fireland.backpack.see` |
+
+| `fireland.command.infect` | `fireland.infection.give` |
+| `fireland.command.cure` | `fireland.infection.cure` |
 | `fireland.command.notes` | `fireland.note.edit` |
 | `fireland.command.heliport` | `fireland.heliport.open` |
 | `fireland.command.faction.color` | `fireland.faction.color`, for the ranks Strategist and Veteran |
@@ -29,7 +33,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.command.faction.create`, `.join`, `.invite`... | Remove them: everyone has `fireland.faction.use` |
 | `fireland.essaim.admin`, `fireland.command.essaim` | `fireland.nest.manage` |
 | `fireland.essaim.access.<nest>` | `fireland.nest.access.<nest>`, the same nests, with `yokai` instead of `yōkai` |
-| `fireland.command.facture`, `fireland.command.booster`, `fireland.command.ambientsound` | Remove them |
+| `fireland.command.facture`, `fireland.command.booster`, `fireland.command.ambientsound`, `fireland.command.rally.admin`, `fireland.admin.rally` | Remove them |
 
 `fireland.bank.bonus.1`, `.2` and `.3` keep their names, and so do `fireland.thirst.1`, `.2` and `.3`. The moderators also have `fireland.command.jeton.admin`.
 
@@ -44,6 +48,12 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `EliteLootbox/lootbox/test1.yml` | The same change, if this test box is kept |
 | `CommandNPC/commands.yml` | For the sixteen bankers, `bank` typed by the player as an operator becomes `bank open %name` typed by the console |
 | `CommandNPC/commands.yml` | For the nine heliports, `heliport` typed by the player as an operator becomes `heliport open %name` typed by the console |
+
+## Noise of the shots
+
+`/rally` does not exist any more: the plugin listens to the shots itself. In the files of `plugins/WeaponMechanics/weapons`, remove
+every line that runs `rally`, otherwise each shot sends an unknown command. In `plugins/Fireland/config.yml`, the section
+`discretion` is not read any more: the values are in `stealth.yml`.
 
 ## Shop of the website
 
@@ -100,6 +110,30 @@ booster that is still active is not copied.
    server, write them again there. `§` codes become tags such as `<red>`, and `{player}` becomes `<player>`.
 3. **Places of the quests:** the "Radio tower" and "Wandering" quests of `quests.yml` use the places of the old map. Change them
    before the opening.
+
+## Backpacks
+
+The content of the backpacks made before version 6 is not copied: they are empty when they open. `/backpack` no longer gives a
+backpack, it shows the ones of a player. Use the command of WeaponMechanics to give one. The places are in `backpacks.yml`,
+created at the first start.
+
+## Equipment
+
+The values of the lamp, the parachute and the compass are in `equipment.yml`, created at the first start. Only the objects of
+WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does nothing special any more.
+
+## Infection
+
+1. **Commands:** `/infect <player> <kind>` becomes `/infection give <player> <kind>`, and `/cure <player>` becomes
+   `/infection cure <player>`. Change them in the command blocks and in the files of the other plugins that use them.
+2. **Infected players:** they start healthy. The part `infected` of `config.yml` is no longer read and can be removed.
+3. **Values:** they are in `infections.yml` and `armor.yml`, created at the first start.
+4. **Repair kit:** only the kit of WeaponMechanics repairs the weapons. An ordinary iron ingot no longer does.
+
+## Broken legs
+
+1. **Injured players:** they start with healthy legs. The part `legs` of `playerdb.yml` is no longer read and can be removed.
+2. **Values:** they are in `injuries.yml`, created at the first start.
 
 ## World
 
@@ -163,7 +197,7 @@ booster that is still active is not copied.
 ## Items
 
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the
-   "Thirst" effect: without it, a thirsty player sees the vanilla "Unluck" effect.
+   "Thirst", "Infection" and "Broken leg" effects: without it, the players see the vanilla "Unluck", "Infested" and "Oozing" effects.
 2. **PhatLoots:** convert the items made before version 6, such as the plans. The game does not recognize them otherwise.
    1. Copy the folder `plugins/PhatLoots/LootTables`, because the command writes the files.
    2. Wait one minute after the start, then run `/items convert-loots` with the permission `fireland.item.convert`.

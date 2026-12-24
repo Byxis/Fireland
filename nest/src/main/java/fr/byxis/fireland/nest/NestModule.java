@@ -50,6 +50,7 @@ import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Server;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 
@@ -134,6 +135,17 @@ public class NestModule
         installer.install().forEach(doubt -> _plugin.getLogger().log(Level.WARNING,
                 "To check by hand in the files of the nests, {0}", doubt));
         return installer.folder();
+    }
+
+    /**
+     * Tell if a player is in a nest, with or without a group.
+     *
+     * @param _player the player
+     * @return whether they are in the world of the nests
+     */
+    public boolean isInNest(Player _player)
+    {
+        return m_world.is(_player.getWorld());
     }
 
     /**

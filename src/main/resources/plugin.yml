@@ -21,14 +21,6 @@ commands:
     description: Permet de changer la vitesse de vol
     permission: fireland.command.flyspeed
     aliases: [sf,fs,flyspeed]
-  cure:
-    description: Permet d'enlever l'infection
-    permission: fireland.command.cure
-  infect:
-    description: Permet d'ajouter  une infection
-    permission: fireland.command.infect
-  rally:
-    description: Permet de rallier tous les zombies proche de 50 block sur un joueur
   shop:
     description: Permet d'ouvrir les differents shops disponible
     permission: fireland.command.shop
@@ -48,9 +40,6 @@ commands:
   intendant:
     description: commande pour l intendant
     permission: fireland.command.intendant
-  backpack:
-    description: donne un sac a dos
-    permission: fireland.command.backpack
   frestart:
     description: commande pour redemarrer le serveur
     aliases: [restart, frs, rs]

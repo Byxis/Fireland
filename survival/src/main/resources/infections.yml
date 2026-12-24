@@ -68,3 +68,18 @@ kinds:
       wither: { 0: 1, 1: 3 }
       slowness: { 0: 2, 1: 3 }
       blindness: { 1: 1 }
+
+# What an infected player imagines: footsteps behind them, or a creature that nobody else sees. Nothing of it is real: it never
+# hurts, never stops a shot, and vanishes before the player can touch it.
+hallucinations:
+  enabled: true
+  # How far the infection is when they begin, from 0 at its start to 1 at the death.
+  start: 0.4
+  # The chance every five seconds, at that moment and just before the death.
+  first-chance: 0.1
+  last-chance: 0.35
+  # The part of the hallucinations that are a creature. The others are footsteps.
+  creature-share: 0.35
+  # A creature of the game, not of MythicMobs, and how long it stays at most.
+  creature: zombie
+  creature-seconds: 4

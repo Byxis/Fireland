@@ -1,0 +1,227 @@
+import mineflayer from 'mineflayer'
+import nbt from 'prismarine-nbt'
+import { waitUntil } from './wait.js'
+
+const PROTOCOL_VERSION = '1.21.9'
+const PORT = 25599
+
+/**
+ * A bot that plays like a person: it types commands, reads the chat and clicks in the menus.
+ */
+export class TestPlayer {
+  #messages = []
+  #dialog
+
+  /**
+   * Connects a bot and waits until it is in the world.
+   *
+   * @param {string} name the name of the player
+   * @returns {Promise<TestPlayer>} the player
+   */
+  static async join(name) {
+    const bot = mineflayer.createBot({
+      host: '127.0.0.1',
+      port: PORT,
+      username: name,
+      auth: 'offline',
+      version: PROTOCOL_VERSION
+    })
+    const player = new TestPlayer(bot, name)
+    await waitUntil(() => player.error || bot.player?.entity, `${name} in the world`, 30_000)
+    if (player.error) {
+      throw player.error
+    }
+    await bot.waitForChunksToLoad()
+    return player
+  }
+
+  constructor(bot, name) {
+    this.bot = bot
+    this.name = name
+    bot.on('messagestr', message => this.#messages.push(message))
+    bot.on('error', error => { this.error = error })
+    bot.on('end', reason => { this.error ??= new Error(`${this.name} is disconnected: ${reason}`) })
+    bot.on('kicked', reason => { this.error = new Error(`${this.name} was kicked: ${JSON.stringify(reason)}`) })
+    bot._client.on('show_dialog', packet => { this.#dialog = packet.dialog.data })
+  }
+
+  /**
+   * Types a command and waits for its answer in the chat.
+   *
+   * @param {string} command the command, with its slash
+   * @param {RegExp} answer the expected message
+   * @returns {Promise<string>} the message
+   */
+  async type(command, answer) {
+    this.#messages = []
+    this.bot.chat(command)
+    return this.waitForMessage(answer)
+  }
+
+  /**
+   * Waits for a message received since the last command or click.
+   *
+   * @param {RegExp} pattern the expected text
+   * @param {number} [limit] the longest wait, in milliseconds
+   * @returns {Promise<string>} the message
+   */
+  waitForMessage(pattern, limit) {
+    return waitUntil(() => this.#messages.find(message => pattern.test(message)),
+      `${pattern} for ${this.name}`, limit)
+  }
+
+  /**
+   * Reads the pocket money, like the player does.
+   *
+   * @returns {Promise<string>} the amount as it is written
+   */
+  async money() {
+    return (await this.type('/balance', /Your money:/)).match(/money: (.+) \$/)[1]
+  }
+
+  /**
+   * Reads the tokens, like the player does.
+   *
+   * @returns {Promise<number>} the balance
+   */
+  async tokens() {
+    return Number((await this.type('/tokens', /Your tokens:/)).match(/tokens: (-?\d+)/)[1])
+  }
+
+  /**
+   * Runs what opens a menu, and waits for the menu.
+   *
+   * @param {() => void} action opens the menu
+   * @returns {Promise<import('prismarine-windows').Window>} the menu
+   */
+  async openMenu(action) {
+    const previous = this.bot.currentWindow
+    action()
+    return waitUntil(() => this.bot.currentWindow !== previous && this.bot.currentWindow, `a menu for ${this.name}`)
+  }
+
+  /**
+   * Clicks a slot of the open menu.
+   *
+   * @param {number} slot the slot, from the top left
+   */
+  async click(slot) {
+    this.#messages = []
+    await this.bot.clickWindow(slot, 0, 0)
+  }
+
+  /**
+   * Moves an item from the inventory to the open chest with Shift and a click.
+   *
+   * @param {string} item the material
+   */
+  async store(item) {
+    const window = this.bot.currentWindow
+    const found = window.slots.findIndex((slot, index) => index >= window.inventoryStart && slot?.name === item)
+    await this.bot.clickWindow(found, 0, 1)
+  }
+
+  /**
+   * Counts the items of a material in the inventory.
+   *
+   * @param {string} item the material
+   * @returns {number} the amount
+   */
+  count(item) {
+    return this.bot.inventory.items().filter(found => found.name === item)
+      .reduce((total, found) => total + found.count, 0)
+  }
+
+  /**
+   * Takes an item in hand.
+   *
+   * @param {string} item the material
+   */
+  async hold(item) {
+    const found = await waitUntil(() => this.bot.inventory.items().find(stack => stack.name === item), item)
+    await this.bot.equip(found, 'hand')
+  }
+
+  /**
+   * Drinks the first bottle or bucket of the inventory.
+   */
+  async drink() {
+    await this.hold(this.count('milk_bucket') > 0 ? 'milk_bucket' : 'potion')
+    this.bot.activateItem()
+    await waitUntil(() => this.count('milk_bucket') + this.count('potion') === 0, `${this.name} has drunk`)
+  }
+
+  /**
+   * Waits for a dialog and gives the names of its buttons.
+   *
+   * @returns {Promise<{title: string, buttons: string[]}>} what the player reads
+   */
+  async readDialog() {
+    const dialog = nbt.simplify(await waitUntil(() => this.#dialog, `a dialog for ${this.name}`))
+    return { title: textOf(dialog.title), buttons: dialog.actions.map(button => textOf(button.label)) }
+  }
+
+  /**
+   * Clicks a button of the open dialog.
+   *
+   * @param {string} label the text of the button
+   */
+  clickDialog(label) {
+    const index = nbt.simplify(this.#dialog).actions.findIndex(button => textOf(button.label) === label)
+    const action = this.#dialog.value.actions.value.value[index].action.value
+    this.#dialog = undefined
+    this.#messages = []
+    this.bot._client.writeRaw(customClickPacket(this.bot._client, action.id.value, action.additions))
+  }
+
+  /**
+   * Closes the open dialog without any choice.
+   */
+  closeDialog() {
+    this.#dialog = undefined
+  }
+
+  /**
+   * Tells whether the player has an effect.
+   *
+   * @param {string} name the name of the effect
+   * @returns {boolean} true if the effect is active
+   */
+  hasEffect(name) {
+    const { id } = this.bot.registry.effectsByName[name]
+    return this.bot.entity.effects[id] !== undefined
+  }
+
+  /**
+   * Leaves the server.
+   */
+  async leave() {
+    this.bot.quit()
+    await waitUntil(() => this.bot._client.ended, `${this.name} gone`)
+  }
+
+  /**
+   * Drops the connection of a server that is gone.
+   */
+  forget() {
+    this.bot.end()
+  }
+}
+
+function textOf(component) {
+  if (typeof component === 'string') {
+    return component
+  }
+  return (component.text ?? '') + (component.extra ?? []).map(textOf).join('')
+}
+
+/**
+ * Writes the packet of a click in a dialog. The game expects the length of the data where minecraft-protocol 1.68 writes a
+ * flag, so the flag is replaced. One byte is enough, because the data of a button is shorter than 128 bytes.
+ */
+function customClickPacket(client, id, data) {
+  const packet = client.serializer.createPacketBuffer({ name: 'custom_click_action', params: { id, nbt: data } })
+  const flag = packet.indexOf(id) + id.length
+  packet[flag] = packet.length - flag - 1
+  return packet
+}

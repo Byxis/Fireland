@@ -1,8 +1,8 @@
 package fr.byxis.player.scoreboard;
 
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.survival.infection.Infection;
 import fr.byxis.fireland.survival.stealth.Stealth;
-import fr.byxis.player.items.infection.virus.InfectionManager;
 import fr.byxis.player.primes.PrimeEvent;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Player;
@@ -12,12 +12,10 @@ public class SideBoardManager
 {
 
     private final Fireland m_main;
-    private final InfectionManager m_manager;
 
-    public SideBoardManager(Fireland _main, InfectionManager _manager)
+    public SideBoardManager(Fireland _main)
     {
         m_main = _main;
-        m_manager = _manager;
     }
 
     public void updateSideBoard(Player _p, Scoreboard _mainBoard, Scoreboard _playerBoard)
@@ -101,9 +99,11 @@ public class SideBoardManager
     private String getStateText(Player p)
     {
         String state = "";
-        if (m_manager.isInfected(p))
+        Infection infection = Fireland.getSurvival().infections().find(p.getUniqueId()).orElse(null);
+        if (infection != null)
         {
-            state += "§2Infection " + m_manager.getInfectionName(p);
+            state += "§2Infection " + LegacyComponentSerializer.legacySection()
+                    .serialize(Fireland.getMessages().text(p, infection.kind()));
         }
         if (Fireland.getSurvival().isThirsty(p.getUniqueId()))
         {

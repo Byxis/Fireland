@@ -25,6 +25,8 @@ import fr.byxis.fireland.progression.nation.Nation;
 import fr.byxis.fireland.progression.nation.NationRules;
 import fr.byxis.fireland.progression.nation.RankName;
 import fr.byxis.fireland.survival.SurvivalMessage;
+import fr.byxis.fireland.survival.infection.InfectionKind;
+import fr.byxis.fireland.survival.infection.InfectionWarning;
 import fr.byxis.fireland.survival.stealth.Season;
 import fr.byxis.fireland.world.WorldMessage;
 import fr.byxis.player.shop.ShopMessage;
@@ -83,7 +85,7 @@ class MessageFilesTest
                         CommonMessage.values(), EconomyMessage.values(), Reason.values(), ShopMessage.values(),
                         WorkshopMessage.values(), ItemsMessage.values(),
                         ProgressionMessage.values(), LevelRewards.Result.values(), rankNames(), SurvivalMessage.values(),
-                        Season.values(),
+                        InfectionKind.values(), InfectionWarning.values(), Season.values(),
                         WorldMessage.values(),
                         FactionMessage.values(), Refusal.values(), BunkerMessage.values(), BunkerRefusal.values(),
                         roleNames(), perkTexts())

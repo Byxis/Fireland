@@ -7,14 +7,19 @@ Only the parts already moved here are drawn.
 flowchart TD
     player(["<b>Player</b><br/>[Person]"]):::person
     staff(["<b>Staff</b><br/>[Person]"]):::person
-    legacy["<b>src</b><br/>[Container: Java]<br/>Infection and sidebar, not moved yet"]:::outside
+    legacy["<b>src</b><br/>[Container: Java]<br/>Sidebar, red screen, other parts"]:::outside
     subgraph survival ["survival [Container]"]
         listener["<b>ThirstListener and ThirstTask</b><br/>[Component: Paper]<br/>Bottles, drinks, health, gauge"]:::inside
         rules["<b>ThirstRules</b><br/>[Component: Java]<br/>The rules, without Paper"]:::inside
         sprint["<b>SprintBlock</b><br/>[Component: Paper]<br/>No sprint when thirsty"]:::inside
         effects["<b>BodyEffect and BodyEffectListener</b><br/>[Component: Paper]<br/>Vanilla effects used as states"]:::inside
-        command["<b>ThirstCommand</b><br/>[Component: Brigadier]<br/>/thirst"]:::inside
-        repository["<b>ThirstRepository</b><br/>[Component: JDBC, sessions]<br/>Saved with the world"]:::inside
+        infected["<b>InfectionListener and InfectionTask</b><br/>[Component: Paper]<br/>Hits, deaths, effects"]:::inside
+        infections["<b>Infections</b><br/>[Component: Java]<br/>Infects and heals"]:::inside
+        infectionrules["<b>InfectionRules and ArmorProtection</b><br/>[Component: Java]<br/>The rules, without Paper"]:::inside
+        remedies["<b>RemedyListener and Remedies</b><br/>[Component: Paper]<br/>Syringes, vaccine, serum"]:::inside
+        masks["<b>MaskListener, MaskTask and SporeTask</b><br/>[Component: Paper]<br/>Masks, goggles, spores"]:::inside
+        command["<b>ThirstCommand and InfectionCommand</b><br/>[Component: Brigadier]<br/>/thirst and /infection"]:::inside
+        repository["<b>ThirstRepository and InfectionRepository</b><br/>[Component: JDBC, sessions]<br/>Saved with the world"]:::inside
         stealthListener["<b>StealthListener</b><br/>[Component: Paper]<br/>Movements, meals, targets"]:::inside
         shots["<b>ShotListener and ShotNoise</b><br/>[Component: Paper, WeaponMechanics]<br/>Shots that bring the monsters"]:::inside
         traces["<b>Traces</b><br/>[Component: Java]<br/>The last actions, in memory"]:::inside
@@ -22,9 +27,10 @@ flowchart TD
         seasons["<b>SeasonCommand and SeasonCalendar</b><br/>[Component: Brigadier, Paper]<br/>/season, saved in the main world"]:::inside
         stealthRules["<b>StealthRules</b><br/>[Component: Java]<br/>The rules, without a server"]:::inside
     end
-    items["<b>items</b><br/>[Container: Java]<br/>Recognizes the camouflage and the firearms"]:::outside
+    items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::outside
+    mythicmobs["<b>MythicMobs</b><br/>[External system]<br/>The creatures"]:::outside
     weapons["<b>WeaponMechanics</b><br/>[External system]"]:::outside
-    monsters["<b>Monsters</b><br/>[External system]<br/>Paper and MythicMobs"]:::outside
+    monsters["<b>Monsters</b><br/>[External system]<br/>Creatures that choose a target"]:::outside
     database[("<b>MariaDB</b><br/>[External system]<br/>survival_players")]:::outside
 
     player -- Drinks, fills, runs --> listener
@@ -33,9 +39,22 @@ flowchart TD
     listener -- Shows the state --> effects
     sprint -- "Who is thirsty" --> repository
     sprint -- Shows a low hunger --> player
-    listener -- Dirty water infects --> legacy
-    legacy -- Reads the thirst and the stealth --> survival
+    listener -- Dirty water infects --> infections
+    player -- Hits, dies --> infected
+    player -- Injects --> remedies
+    player -- Wears, breathes --> masks
+    infected -- Recognizes and spawns creatures --> mythicmobs
+    infected -- Exposes, kills --> infections
+    remedies -- Heals, infects --> infections
+    masks -- Exposes to the spores --> infections
+    remedies -- Recognizes the remedies --> items
+    masks -- Recognizes the masks --> items
+    infections -- Asks --> infectionrules
+    infections -- Shows the state --> effects
+    infections -- Reads and changes --> repository
+    legacy -- Reads the thirst, the infection and the stealth --> survival
     command -- Changes --> repository
+    command -- Infects, heals --> infections
     listener -- Reads and changes --> repository
     repository -- JDBC --> database
     player -- Moves, eats --> stealthListener

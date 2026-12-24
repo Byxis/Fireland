@@ -515,6 +515,59 @@ thirst:
   purification-ready: "Vous pouvez de nouveau purifier une bouteille d'eau."
   changed: "La soif de <player> est maintenant de <amount>."
 
+infection:
+  infected: "Vous avez attrapé l'infection <kind> ! Trouvez vite un remède avant qu'elle ne vous tue."
+  infected-title: "<dark_gray>Vous avez été infecté !"
+  worse: "Le vaccin a aggravé votre infection."
+  fatal: "Votre infection a causé votre perte..."
+  cured: "Votre infection est soignée !"
+  immune: "Vous êtes immunisé contre l'infection pour un moment."
+  given: "<player> est maintenant infecté."
+  removed: "<player> n'est plus infecté."
+  not-infected: "<player> n'est pas infecté."
+  kind:
+    primary: "Primaire"
+    bubonic: "Bubonique"
+    keratinic: "Kératinienne"
+    necrophagic: "Nécrophage"
+    mycelial: "Mycélienne"
+    brutal: "Brutale"
+  warning:
+    primary:
+      1: "Votre infection commence à se faire sentir..."
+      2: "Votre infection s'aggrave !"
+      3: "Votre infection devient douloureuse !"
+      4: "Votre infection est critique ! Cherchez vite une seringue !"
+    bubonic:
+      1: "Vous sentez une douleur sourde dans vos membres..."
+      2: "L'infection bubonique progresse !"
+      3: "Vos ganglions commencent à enfler !"
+      4: "Vous vous sentez de plus en plus mal ! Trouvez une seringue !"
+    keratinic:
+      1: "Vos membres commencent à se rigidifier..."
+      2: "Vos articulations deviennent douloureuses !"
+      3: "Vous avez du mal à bouger ! Trouvez une seringue !"
+    necrophagic:
+      1: "Vous sentez une faiblesse s'installer..."
+      2: "Votre transformation est bientôt aboutie ! Cherchez vite une seringue !"
+    mycelial:
+      0: "Des spores commencent à envahir vos poumons..."
+      1: "Le mycélium se propage dans votre organisme !"
+      2: "Votre vision se trouble, les spores attaquent vos sens !"
+      3: "L'infection fongique devient critique ! Seule une seringue antifongique peut vous sauver !"
+    brutal:
+      0: "Votre corps commence une transformation horrifiante..."
+      1: "La mutation progresse rapidement ! Cherchez de l'aide immédiatement !"
+
+remedy:
+  useless: "Ce remède n'aurait aucun effet maintenant."
+  given: "Vous avez utilisé <remedy> sur <player>."
+  received: "<player> a utilisé <remedy> sur vous."
+  stimulated: "Le stimulant fait effet !"
+  serum-works: "<bold>Le sérum fonctionne ! Vous ressentez une puissance immense !"
+  serum-fails: "<bold>Le sérum a échoué..."
+  serum-fatal: "En raison de votre infection, le sérum vous a tué..."
+
 season:
   current: "La saison est : <season>."
   changed: "La saison est maintenant : <season>."

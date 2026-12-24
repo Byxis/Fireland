@@ -21,12 +21,6 @@ commands:
     description: Permet de changer la vitesse de vol
     permission: fireland.command.flyspeed
     aliases: [sf,fs,flyspeed]
-  cure:
-    description: Permet d'enlever l'infection
-    permission: fireland.command.cure
-  infect:
-    description: Permet d'ajouter  une infection
-    permission: fireland.command.infect
   shop:
     description: Permet d'ouvrir les differents shops disponible
     permission: fireland.command.shop

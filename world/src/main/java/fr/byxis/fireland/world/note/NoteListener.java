@@ -1,6 +1,5 @@
 package fr.byxis.fireland.world.note;
 
-import fr.byxis.fireland.core.message.Language;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.world.WorldMessage;
 import fr.byxis.fireland.world.WorldPermission;
@@ -78,7 +77,7 @@ public class NoteListener implements Listener
      */
     List<Component> pagesFor(Player _player, Note _note)
     {
-        List<String> pages = NotePages.split(_note.textIn(Language.of(_player.locale())));
+        List<String> pages = NotePages.split(_note.textIn(m_messages.languageOf(_player)));
         return pages.isEmpty()
                 ? List.of(m_messages.text(_player, WorldMessage.NOTE_UNREADABLE))
                 : pages.stream().<Component>map(Component::text).toList();

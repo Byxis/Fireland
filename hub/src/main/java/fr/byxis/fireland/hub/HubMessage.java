@@ -7,6 +7,10 @@ import fr.byxis.fireland.core.message.MessageKey;
  */
 public enum HubMessage implements MessageKey
 {
+    /** The player chose a language. */
+    LANGUAGE_CHANGED("language.changed"),
+    /** The game of the player decides the language again. */
+    LANGUAGE_AUTOMATIC("language.automatic"),
     /** The server restarts in some time. */
     RESTART_ANNOUNCED("restart.announced"),
     /** The title of the bar that shows the time left. */

@@ -35,6 +35,11 @@ item in hand, even renamed or damaged.
 
 It converts the old items of PhatLoots, see [Upgrade to version 6](../docs/upgrade.md).
 
+## Looted chests
+
+PhatLoots writes once a day which chests were looted. This module makes it write them with every save of the players, so a crash
+never lets somebody loot a chest again and keep what it gave.
+
 ## Tests
 
 ```sh

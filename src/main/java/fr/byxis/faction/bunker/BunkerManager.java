@@ -1,7 +1,12 @@
 package fr.byxis.faction.bunker;
 
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.core.persistence.Sql;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.HashMap;
+import java.util.List;
+import java.util.logging.Level;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
@@ -80,6 +85,49 @@ public class BunkerManager
             BunkerClass bunker = new BunkerClass(name, m_main);
             addLoadedBunker(bunker);
         }
+    }
+
+    /**
+     * Destroy the bunker of a faction that no longer exists.
+     *
+     * @param _name the name of the faction
+     */
+    public void destroyBunker(String _name)
+    {
+        BunkerClass bunker = getBunker(_name);
+        empty(bunker);
+        bunker.destroy();
+        m_loadedBunker.remove(_name);
+    }
+
+    /**
+     * Give a bunker the new name of its faction. The players inside have to leave it.
+     *
+     * @param _before the old name
+     * @param _after  the new name
+     */
+    public void renameBunker(String _before, String _after)
+    {
+        BunkerClass bunker = m_loadedBunker.remove(_before);
+        if (bunker != null)
+        {
+            empty(bunker);
+            bunker.getStorage().saveAllItems();
+        }
+        try (Connection connection = m_main.getDatabaseManager().getFirelandConnection().getConnection())
+        {
+            Sql.update(connection, "UPDATE old_bunkers SET faction = ? WHERE faction = ?", _after, _before);
+            Sql.update(connection, "UPDATE old_bunker_items SET faction = ? WHERE faction = ?", _after, _before);
+        }
+        catch (SQLException error)
+        {
+            m_main.getLogger().log(Level.SEVERE, "Cannot rename the bunker of " + _before + " to " + _after, error);
+        }
+    }
+
+    private static void empty(BunkerClass _bunker)
+    {
+        List.copyOf(_bunker.getPlayerInside()).forEach(_bunker::leave);
     }
 
     public void addLoadedBunker(BunkerClass bk)

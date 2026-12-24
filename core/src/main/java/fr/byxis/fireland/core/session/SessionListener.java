@@ -10,10 +10,9 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
 
 /**
- * Load the players who connect and save the players who leave. Nobody plays without their data, because empty data
+ * Load the players who connect. {@link WorldSaveListener} saves them. Nobody plays without their data, because empty data
  * could then replace the real one.
  */
 public class SessionListener implements Listener
@@ -74,16 +73,5 @@ public class SessionListener implements Listener
             m_logger.log(Level.SEVERE, "{0} entered without their data", player.getName());
             player.kick(m_messages.text(player, CoreMessage.SESSION_UNAVAILABLE));
         }
-    }
-
-    /**
-     * Save a player who leaves, after every other listener.
-     *
-     * @param _event the player who leaves the world
-     */
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onQuit(PlayerQuitEvent _event)
-    {
-        m_sessions.leave(_event.getPlayer().getUniqueId());
     }
 }

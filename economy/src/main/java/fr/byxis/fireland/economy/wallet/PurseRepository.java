@@ -53,10 +53,8 @@ public class PurseRepository
     {
         Sql.inTransaction(m_database, "Could not save the pocket money", connection ->
         {
-            for (Map.Entry<UUID, BigDecimal> balance : _balances.entrySet())
-            {
-                Sql.update(connection, WRITE, balance.getKey().toString(), balance.getValue());
-            }
+            Sql.updateAll(connection, WRITE, _balances.entrySet(),
+                    balance -> new Object[] {balance.getKey().toString(), balance.getValue()});
             return _balances.size();
         });
     }

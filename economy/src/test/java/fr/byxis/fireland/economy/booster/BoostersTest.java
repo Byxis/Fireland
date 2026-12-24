@@ -211,6 +211,48 @@ class BoostersTest
     }
 
     @Test
+    void givesTheTokensBackAfterACrashBetweenThePaymentAndTheBooster()
+    {
+        m_server.tokens().give(m_anna, 100, Reason.QUEST, "");
+        m_server.tokens().pay(m_anna, Purchase.of(100, Reason.BOOSTER, ""), result ->
+        {
+        });
+        assertEquals(Optional.of(0), m_server.tokens().balance(m_anna));
+
+        restart();
+        assertEquals(Optional.of(100), m_server.tokens().balance(m_anna));
+        restart();
+        assertEquals(Optional.of(100), m_server.tokens().balance(m_anna));
+    }
+
+    @Test
+    void givesNothingBackForADeliveredBoosterAfterARestart()
+    {
+        buy(m_anna, ONE, 1);
+        buy(m_ben, ONE, 1);
+        assertTrue(m_boosters.cancel(m_ben, m_boosters.waiting().getFirst().id()));
+        wait(1);
+
+        m_boosters = restart();
+        assertEquals(Optional.of(0), m_server.tokens().balance(m_anna));
+        assertEquals(Optional.of(100), m_server.tokens().balance(m_ben));
+    }
+
+    @Test
+    void givesTheTokensBackOnlyOnceTheCancellationIsStored() throws SQLException
+    {
+        buy(m_ben, ONE, 1);
+        buy(m_anna, ONE, 3);
+        m_server.database().hide("economy_boosters");
+        assertTrue(m_boosters.cancel(m_anna, m_boosters.waiting().getFirst().id()));
+        assertEquals(Optional.of(0), m_server.tokens().balance(m_anna));
+
+        m_server.database().show("economy_boosters");
+        m_boosters.retrySaves();
+        assertEquals(Optional.of(300), m_server.tokens().balance(m_anna));
+    }
+
+    @Test
     void savesTheEndLaterWhenTheDatabaseIsDown() throws SQLException
     {
         add(m_anna, ONE, 1);

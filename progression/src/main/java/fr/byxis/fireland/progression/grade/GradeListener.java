@@ -3,9 +3,11 @@ package fr.byxis.fireland.progression.grade;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.progression.ProgressionMessage;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -19,7 +21,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 /**
- * Tell everybody who joins and who leaves, and show the messages of the paid ranks.
+ * Tell who joins and who leaves to the players who can see them, and show the messages of the paid ranks.
  */
 public class GradeListener implements Listener
 {
@@ -111,8 +113,13 @@ public class GradeListener implements Listener
 
     private void announce(Player _player, ProgressionMessage _presence, String _message)
     {
-        Bukkit.getOnlinePlayers().forEach(reader -> reader.sendMessage(
+        List<? extends Player> readers = Bukkit.getOnlinePlayers().stream().filter(reader -> reader.canSee(_player)).toList();
+        readers.forEach(reader -> reader.sendMessage(
                 m_messages.text(reader, _presence, Placeholder.unparsed("player", _player.getName()))));
-        m_grades.find(_player, _message, _player.getName(), "").ifPresent(Bukkit::broadcast);
+        m_grades.find(_player, _message, _player.getName(), "").ifPresent(text ->
+        {
+            Audience.audience(readers).sendMessage(text);
+            Bukkit.getConsoleSender().sendMessage(text);
+        });
     }
 }

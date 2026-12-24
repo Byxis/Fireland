@@ -47,6 +47,10 @@ deletes them, and nobody can break it in another mode.
 
 The notes are in `world_notes`. They are read once at the start, and written at once.
 
+A note can have a name, such as `plant-1`, written in the same window. It is put in small letters, with dashes between the words. Each
+reading of a named note is announced with `NoteReadEvent`, and `WorldModule.notes()` gives its text again. Two notes with the same name
+are two copies of one paper. A note without a name only shows its text.
+
 ## Ambience
 
 | What | Rule |

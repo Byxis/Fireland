@@ -10,6 +10,7 @@ import fr.byxis.fireland.survival.infection.PlayerCuredEvent;
 import java.util.List;
 import java.util.Optional;
 import org.bukkit.block.BlockFace;
+import org.bukkit.GameMode;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -128,6 +129,18 @@ class RemedyListenerTest
         assertEquals(1, used());
         assertTrue(m_boris.hasPotionEffect(PotionEffectType.SPEED));
         assertFalse(m_anna.hasPotionEffect(PotionEffectType.SPEED));
+    }
+
+    @Test
+    void aSpectatorUsesNothing()
+    {
+        m_anna.setGameMode(GameMode.SPECTATOR);
+        hold("combat_stimulant");
+
+        clickOnBoris();
+
+        assertEquals(0, used());
+        assertFalse(m_boris.hasPotionEffect(PotionEffectType.SPEED));
     }
 
     @Test

@@ -67,20 +67,10 @@ class EconomySaveListenerTest
     }
 
     @Test
-    void savesEveryPlayerWithTheWorld()
+    void savesWhatEveryPlayerEarned()
     {
         m_listener.onSave(new PlayerDataSaveEvent());
 
         assertUnsaved(0);
-    }
-
-    @Test
-    void savesOnlyThePlayerWhoLeaves()
-    {
-        m_listener.onSave(new PlayerDataSaveEvent(m_anna));
-
-        assertUnsaved(1);
-        assertEquals(Map.of(m_anna, new BigDecimal("10.00")),
-                new PurseRepository(m_server.database().get()).load());
     }
 }

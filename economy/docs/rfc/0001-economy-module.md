@@ -104,13 +104,14 @@ scoreboard, listens to them.
 | The player leaves between the payment and the delivery | A skin or a booster does not need the player, so it is delivered. Otherwise the tokens are given back, with an invoice |
 | The server crashes between the payment and the delivery | The invoice shows it, and the staff can refund |
 | The database does not answer | The payment is refused, with a message |
-| A quest gives tokens while the database does not answer | The gift is tried again every minute. It is written to the log, so it can be given by hand after a crash |
+| A quest gives tokens while the database does not answer | The gift is tried again at each save of the world. A crash cancels it together with the quest |
 | A player dies | They lose half of their pocket money. A killer receives it, and the booster bonus is paid by the server |
 | A player without money dies | No message |
 | A deposit with cents, or close to the limit | The cents stay in the pocket. What fits is deposited |
 | The bonus permission of the bank ends with items in the extra slots | The items stay, and can be taken out but not put in |
 | The staff looks at a bank while the player uses it | Read only, so nothing can be copied |
 | The server crashes with a bank closed just before | The bank and the inventory both go back to the last save of the world |
+| A player kills a peaceful creature during a booster | No money, only the monsters give some |
 | Same player buys a second booster | It extends the first one when the level is the same. Otherwise it waits in line |
 | A waiting booster is cancelled | Refunded in full. A booster that started is not refunded |
 | `/bank` or `/invoices` with an unknown name | A clear message |

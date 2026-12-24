@@ -271,16 +271,6 @@ class Backpacks
         List.copyOf(m_loaded.values()).forEach(this::save);
     }
 
-    /**
-     * Save the backpacks that a player was the last to open. The work is done off the main thread.
-     *
-     * @param _player the player
-     */
-    void save(UUID _player)
-    {
-        m_loaded.values().stream().filter(backpack -> backpack.holder().equals(_player)).toList().forEach(this::save);
-    }
-
     private void save(Backpack _backpack)
     {
         byte[] items = ItemStack.serializeItemsAsBytes(_backpack.items());

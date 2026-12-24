@@ -167,12 +167,12 @@ class BackpackListener implements Listener
     /**
      * Save the backpacks at the same moment as the inventories.
      *
-     * @param _event the save
+     * @param _event the save, which concerns everybody
      */
     @EventHandler
     public void onSave(PlayerDataSaveEvent _event)
     {
-        _event.getPlayerId().ifPresentOrElse(m_backpacks::save, m_backpacks::saveAll);
+        m_backpacks.saveAll();
     }
 
     private void checkStorage(Cancellable _event, InventoryView _view, ItemStack _item)

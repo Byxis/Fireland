@@ -278,15 +278,11 @@ class BackpacksTest
     }
 
     @Test
-    void savesOnlyThePlayerWhoLeaves()
+    void savesEverybodyWithTheWorld()
     {
         PlayerMock other = m_server.join(BackpackServer.LIGHT);
         fill(m_player);
         fill(other);
-
-        m_server.get().getPluginManager().callEvent(new PlayerDataSaveEvent(other.getUniqueId()));
-        m_server.runBackground();
-        assertEquals(1, m_server.backpacks().countUnsaved());
 
         m_server.get().getPluginManager().callEvent(new PlayerDataSaveEvent());
         m_server.runBackground();

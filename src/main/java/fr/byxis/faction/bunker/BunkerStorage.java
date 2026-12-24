@@ -59,7 +59,7 @@ public class BunkerStorage
         {
 
             final PreparedStatement preparedStatement2 = connection
-                    .prepareStatement("UPDATE faction_storage SET item = ? WHERE faction = ? AND index_item = ?");
+                    .prepareStatement("UPDATE old_bunker_items SET item = ? WHERE faction = ? AND index_item = ?");
             preparedStatement2.setString(2, m_name);
             preparedStatement2.setInt(3, index);
             preparedStatement2.setString(1, ItemSerializer.serialize(item));
@@ -79,7 +79,7 @@ public class BunkerStorage
         {
 
             final PreparedStatement preparedStatement2 = connection
-                    .prepareStatement("INSERT INTO faction_storage(faction,index_item,item) VALUES(?,?,?)");
+                    .prepareStatement("INSERT INTO old_bunker_items(faction,index_item,item) VALUES(?,?,?)");
             preparedStatement2.setString(1, m_name);
             preparedStatement2.setInt(2, index);
             preparedStatement2.setString(3, ItemSerializer.serialize(item));
@@ -99,7 +99,7 @@ public class BunkerStorage
         {
 
             final PreparedStatement preparedStatement2 = connection
-                    .prepareStatement("SELECT index_item FROM faction_storage WHERE faction = ? AND index_item = ?");
+                    .prepareStatement("SELECT index_item FROM old_bunker_items WHERE faction = ? AND index_item = ?");
             preparedStatement2.setString(1, m_name);
             preparedStatement2.setInt(2, index);
             // On exécute la requete SQL
@@ -123,7 +123,7 @@ public class BunkerStorage
         {
 
             final PreparedStatement preparedStatement2 = connection
-                    .prepareStatement("DELETE FROM faction_storage WHERE faction_storage.faction = ? AND faction_storage.index_item = ?;");
+                    .prepareStatement("DELETE FROM old_bunker_items WHERE old_bunker_items.faction = ? AND old_bunker_items.index_item = ?;");
             preparedStatement2.setString(1, m_name);
             preparedStatement2.setInt(2, index);
             // On exécute la requete SQL
@@ -323,7 +323,7 @@ public class BunkerStorage
         try (Connection connection = firelandConnection.getConnection())
         {
             final PreparedStatement preparedStatement2 = connection
-                    .prepareStatement("SELECT index_item, item FROM faction_storage WHERE faction = ?");
+                    .prepareStatement("SELECT index_item, item FROM old_bunker_items WHERE faction = ?");
             preparedStatement2.setString(1, m_name);
             // On exécute la requete SQL
             ResultSet rs = preparedStatement2.executeQuery();

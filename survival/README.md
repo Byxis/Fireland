@@ -8,7 +8,8 @@ Every part of the design is here.
 - Design: [RFC 0001, the survival module](docs/rfc/0001-survival-module.md)
 - Diagrams: [architecture](docs/architecture.md)
 - Decisions: [ADR 0001, rules apart from the game](docs/adr/0001-rules-apart-from-the-game.md),
-  [ADR 0002, states shown as vanilla effects](docs/adr/0002-states-shown-as-vanilla-effects.md)
+  [ADR 0002, states shown as vanilla effects](docs/adr/0002-states-shown-as-vanilla-effects.md),
+  [ADR 0003, gas mask drawn by the game](docs/adr/0003-gas-mask-drawn-by-the-game.md)
 
 ## Thirst
 
@@ -150,6 +151,10 @@ closed roof stops the spores.
 - **Night vision goggles:** last about 33 minutes. A click with a battery on them in the inventory recharges them.
 
 A right click exchanges a mask with the helmet.
+
+The gas mask also shows its edge around the screen of the player who wears it. The glass cracks at 75, 50 and 25 %, and turns green
+at 0 %, when the mask protects no more. The images are in the [resource pack](../resource-pack/README.md): a player who did not load
+it sees nothing, see [ADR 0003](docs/adr/0003-gas-mask-drawn-by-the-game.md).
 
 ## Broken legs
 

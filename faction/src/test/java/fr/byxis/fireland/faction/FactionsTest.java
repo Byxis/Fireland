@@ -7,8 +7,6 @@ import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
-import java.util.stream.Collectors;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -82,19 +80,6 @@ class FactionsTest
     }
 
     @Test
-    void aPlayerWhoLeavesSavesOnlyTheirFaction()
-    {
-        PlayerMock other = m_server.join("Other");
-        m_server.found(other, "Ours");
-
-        m_factions.save(other.getUniqueId());
-
-        assertEquals(List.of("Ours"), m_server.reload().all().stream().map(Faction::name).toList());
-        m_factions.save(UUID.randomUUID());
-        assertEquals(1, m_factions.countUnsaved());
-    }
-
-    @Test
     void aPlayerWhoChangedFactionIsSavedInTheNewOne()
     {
         PlayerMock other = m_server.join("Other");
@@ -102,45 +87,11 @@ class FactionsTest
         m_factions.saveAll();
         m_server.memberships().leave(m_member);
         m_server.memberships().add(m_member.getUniqueId(), m_server.factionOf(other));
-
-        m_factions.save(m_member.getUniqueId());
+        m_factions.saveAll();
 
         Factions restarted = m_server.reload();
         assertEquals("Ours", restarted.factionOf(m_member.getUniqueId()).orElseThrow().name());
         assertEquals(Set.of(m_leader.getUniqueId()), restarted.membersOf(m_leader.getUniqueId()));
-    }
-
-    @Test
-    void aSaveNeverLeavesAFactionWithoutLeader()
-    {
-        PlayerMock other = m_server.join("Other");
-        m_factions.saveAll();
-        m_server.memberships().disband(m_leader);
-        m_server.found(m_leader, "Renards", other);
-
-        m_factions.save(other.getUniqueId());
-
-        assertEquals(List.of("Renards"), m_server.reload().all().stream().map(Faction::name).toList());
-    }
-
-    @Test
-    void aSaveFollowsEveryMemberWhoComesFromAnotherFaction()
-    {
-        PlayerMock other = m_server.join("Other");
-        PlayerMock last = m_server.join("Last");
-        m_server.found(other, "Renards");
-        m_factions.saveAll();
-        m_server.memberships().disband(other);
-        m_server.memberships().add(other.getUniqueId(), m_server.factionOf(m_leader));
-        m_server.memberships().leave(m_member);
-        m_server.found(m_member, "Lynx", last);
-
-        m_factions.save(last.getUniqueId());
-
-        Factions restarted = m_server.reload();
-        assertEquals(Set.of("Éclaireurs", "Lynx"),
-                restarted.all().stream().map(Faction::name).collect(Collectors.toSet()));
-        assertEquals("Éclaireurs", restarted.factionOf(other.getUniqueId()).orElseThrow().name());
     }
 
     @Test

@@ -3,6 +3,7 @@ package fr.byxis.fireland.economy.token;
 import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.core.event.EventPublisher;
 import fr.byxis.fireland.economy.Reason;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -12,6 +13,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -21,7 +23,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The tokens of the players. The database decides, and answers a moment later on the main thread. What a connected player
- * wins in the game waits in memory and is saved with the world, like the quest that gave it.
+ * wins in the game waits in memory and is saved with the world, like the quest that gave it. A payment can also wait for the
+ * world, when what it buys does.
  * Call every method on the main thread.
  */
 public class Tokens
@@ -30,6 +33,7 @@ public class Tokens
     private final Background m_background;
     private final EventPublisher m_events;
     private final Logger m_logger;
+    private final Set<AtomicLong> m_undelivered = new HashSet<>();
     private final Map<UUID, Optional<Integer>> m_balances = new ConcurrentHashMap<>();
     private final Queue<TokenChange> m_waitingGifts = new ConcurrentLinkedQueue<>();
     private final Set<TokenChange> m_unsaved = new LinkedHashSet<>();
@@ -62,7 +66,19 @@ public class Tokens
     {
         TokenChange change = new TokenChange(_player, -_purchase.price(), _purchase.reason(), _purchase.detail(), null,
                 _purchase.operation());
-        change(change, () -> m_repository.pay(change), PaymentResult.Refused.NOT_ENOUGH, _answer);
+        InvoiceState state = _purchase.isPending() ? InvoiceState.PENDING : InvoiceState.CONFIRMED;
+        AtomicLong number = new AtomicLong();
+        m_undelivered.add(number);
+        change(change, () ->
+        {
+            Optional<Invoice> invoice = m_repository.pay(change, state);
+            invoice.ifPresent(written -> number.set(written.number()));
+            return invoice;
+        }, PaymentResult.Refused.NOT_ENOUGH, result ->
+        {
+            m_undelivered.remove(number);
+            _answer.accept(result);
+        });
     }
 
     /**
@@ -94,12 +110,14 @@ public class Tokens
     }
 
     /**
-     * Save every gift that waits, and confirm the invoices. The work is done off the main thread.
+     * Save every gift that waits, and confirm the invoices. A payment whose purchase is not delivered yet waits for the next
+     * save. The work is done off the main thread.
      */
     public void saveAll()
     {
         List.copyOf(m_unsaved).forEach(gift -> write(gift, m_repository::apply));
-        confirm(m_repository::confirmAll);
+        List<AtomicLong> undelivered = List.copyOf(m_undelivered);
+        confirm(() -> m_repository.confirmAllExcept(undelivered.stream().map(AtomicLong::get).toList()));
     }
 
     /**
@@ -114,8 +132,8 @@ public class Tokens
     }
 
     /**
-     * Take back the tokens that were spent before the save of the world, because a crash undid what gave them. Call it when
-     * the server starts, before the first player joins.
+     * Undo the gifts and the payments whose invoice was not saved with the world, because a crash undid what they were for.
+     * Call it when the server starts, before the first player joins.
      */
     public void cancelPending()
     {
@@ -152,7 +170,7 @@ public class Tokens
             return true;
         }, done ->
         {
-        }, () -> m_logger.severe("The invoices of the last gifts are not confirmed yet"));
+        }, () -> m_logger.severe("The last invoices are not confirmed yet"));
     }
 
     private void write(TokenChange _gift, Function<TokenChange, Optional<Invoice>> _writer)
@@ -173,7 +191,8 @@ public class Tokens
      */
     public void refund(UUID _player, int _amount, long _invoice)
     {
-        deliver(new TokenChange(_player, _amount, Reason.REFUND, "#" + _invoice, null, "refund:" + _invoice));
+        deliver(new TokenChange(_player, _amount, Reason.REFUND, "#" + _invoice, null,
+                TokenRepository.REFUND + _invoice));
     }
 
     /**
@@ -211,7 +230,7 @@ public class Tokens
     {
         TokenChange change = new TokenChange(_player, _amount, Reason.STAFF, "", _author, null);
         boolean free = _mayBeNegative || _amount >= 0;
-        change(change, () -> free ? m_repository.apply(change) : m_repository.pay(change),
+        change(change, () -> free ? m_repository.apply(change) : m_repository.pay(change, InvoiceState.CONFIRMED),
                 PaymentResult.Refused.NOT_ENOUGH, _answer);
     }
 

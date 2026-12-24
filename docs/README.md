@@ -28,3 +28,4 @@ libraries are checked. The [upgrade](upgrade.md) page lists what to do on the se
 - [items](../items/README.md)
 - [progression](../progression/README.md)
 - [survival](../survival/README.md)
+- [world](../world/README.md)

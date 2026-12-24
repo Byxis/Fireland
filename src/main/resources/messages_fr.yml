@@ -246,6 +246,7 @@ tokens:
   balance: "Vos jetons : <aqua><amount></aqua> <white>⛁"
   unavailable: "Votre solde de jetons est indisponible pour l'instant."
   paid: "Vous avez payé <aqua><amount></aqua> <white>⛁</white>. Facture n°<number>."
+  late: "Votre achat est bien payé, mais il n'a pas pu être livré. Vous le recevrez au prochain redémarrage du serveur."
   not-enough: "Vous n'avez pas assez de jetons."
   changed: "<player> a maintenant <aqua><amount></aqua> <white>⛁</white>. Facture n°<number>."
   unchanged: "<player> a déjà ce nombre de jetons."
@@ -327,7 +328,7 @@ booster:
   too-late: "Ce booster a déjà commencé."
   level: "<yellow>Niveau <level>"
   experience: "<gray>+<value> % d'expérience"
-  money: "<gray>Jusqu'à <value> $ par créature tuée"
+  money: "<gray>Jusqu'à <value> $ par zombie tué"
   kills: "<gray>+<value> % d'argent sur les joueurs tués"
   loots: "<gray>Meilleurs butins dans les coffres"
   offer: "<yellow>Niveau <level>, <hours> h"
@@ -426,6 +427,36 @@ thirst:
   purified: "Votre expérience de la survie vous a permis de purifier cette bouteille d'eau."
   purification-ready: "Vous pouvez de nouveau purifier une bouteille d'eau."
   changed: "La soif de <player> est maintenant de <amount>."
+
+night:
+  nightfall: "<red>La nuit se lève !"
+  blood-moon: "<dark_red><bold>La lune de sang se lève !"
+  sunrise: "<gold>Le soleil se lève !"
+
+ambient-sounds:
+  "on": "Les sons d'ambiance sont activés."
+  "off": "Les sons d'ambiance sont désactivés."
+
+protection:
+  started: "<red>Vous êtes invincible pendant <seconds> secondes"
+  reminder: "<red>Il vous reste <seconds> secondes d'invincibilité"
+  ended: "Vous n'êtes plus invincible !"
+
+safe-zone:
+  sent: "<player> est maintenant dans une zone sûre."
+  not-sent: "<player> n'a pas pu être téléporté."
+
+note:
+  title: "Note"
+  unreadable: "<dark_red>* Le texte n'est pas lisible *"
+  edit-title: "Écrire une note"
+  french: "Texte en français"
+  english: "Texte en anglais (facultatif)"
+  save: "<green>Enregistrer"
+  cancel: "<gray>Annuler"
+  saved: "La note est enregistrée."
+  not-saved: "La note n'a pas pu être enregistrée. Réessayez dans un instant."
+  not-found: "Regardez une note à moins de 10 blocs."
 
 travel:
   countdown: "Départ dans <seconds> s, ne bougez pas."

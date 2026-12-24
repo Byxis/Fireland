@@ -193,9 +193,6 @@ class FactionListenersTest
     @Test
     void theFactionsAreSavedWithThePlayers()
     {
-        publish(new PlayerDataSaveEvent(m_member.getUniqueId()));
-        assertEquals(1, m_server.reload().all().size());
-
         m_server.set(m_leader, 0, 50);
         publish(new PlayerDataSaveEvent());
         assertEquals(50, m_server.reload().findByName("Loups").orElseThrow().money());

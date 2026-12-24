@@ -50,7 +50,7 @@ test('a player sends money to another one', async () => {
   const receiver = await server.join('Receiver')
   await server.runAndWait('eco give Sender 100', /Sender a maintenant/)
 
-  await sender.type('/pay Receiver 40', /You sent 40 \$ to Receiver/)
+  await sender.type('/pay Receiver 40', /You sent 40\$ to Receiver/)
 
   assert.equal(await receiver.money(), '40')
 })

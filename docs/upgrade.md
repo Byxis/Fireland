@@ -142,6 +142,17 @@ booster that is still active is not copied.
 3. **Prices and limits:** they are in `factions.yml`, created at the first start.
 4. **File:** delete `plugins/Fireland/factiondb.yml`, which is not used any more.
 
+## Bunkers
+
+1. **World:** the bunkers use the world `bunker`, as before. Its name is in `bunkers.yml`. Start from an empty world, because the places
+   are given again from the first one. Building there must stay forbidden by WorldGuard.
+2. **Schematics:** keep them in `plugins/Fireland/bunker`, with the same names: `<skin><level>.schem` such as `tropical3.schem`, and
+   `emptyspace.schem`. When the one of a skin is missing, `default<level>.schem` is used and the log names the file.
+3. **Permissions:** replace `fireland.bunker.mod` with `fireland.bunker.manage`. The permissions of the skins do not change.
+4. **Prices and production:** they are in `bunkers.yml`, created at the first start.
+5. **Items:** the steaks and the medicine of the machines are now items of `items.yml`. If this file already exists on the server, add
+   `steak` and `medicine` there, otherwise the server does not start.
+
 ## Items
 
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the

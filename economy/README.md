@@ -9,6 +9,7 @@ Pocket money, tokens, invoices, bank and boosters. This module only uses `core` 
   - [ADR 0002, pocket money stays in Vault](docs/adr/0002-pocket-money-stays-in-vault.md), replaced by the next one
   - [ADR 0003, Fireland keeps the pocket money](docs/adr/0003-fireland-keeps-the-pocket-money.md)
   - [ADR 0004, the tokens won in the game are saved with the world](docs/adr/0004-won-tokens-are-saved-with-the-world.md)
+  - [ADR 0005, a payment can wait for the save of the world](docs/adr/0005-a-payment-can-wait-for-the-world.md)
 
 ## Use it
 

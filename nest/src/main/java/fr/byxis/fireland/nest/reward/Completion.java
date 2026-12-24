@@ -10,8 +10,9 @@ import org.jetbrains.annotations.Nullable;
  * @param lastSuccess the date of the last success
  * @param lastReward  when the player last received the rewards that have a delay, or null
  * @param successes   how many times the player succeeded
+ * @param pet         the permission of the pet won there, or null
  */
-public record Completion(Instant lastSuccess, @Nullable Instant lastReward, int successes)
+public record Completion(Instant lastSuccess, @Nullable Instant lastReward, int successes, @Nullable String pet)
 {
     /**
      * Tell if the rewards with a delay can be given again.

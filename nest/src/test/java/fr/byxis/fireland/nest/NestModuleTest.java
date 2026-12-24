@@ -1,6 +1,7 @@
 package fr.byxis.fireland.nest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -77,9 +78,11 @@ class NestModuleTest
 
         m_server.economy().run(m_server.economy().get().getConsoleSender(), "essaim forcejoin laboratoire Anna");
         assertEquals(m_server.world(), anna.getWorld());
+        assertTrue(m_module.isInNest(anna));
 
         m_module.stop();
         assertEquals(m_server.overworld(), anna.getWorld());
+        assertFalse(m_module.isInNest(anna));
     }
 
     @Test

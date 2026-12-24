@@ -237,19 +237,6 @@ public class InGameUtilities implements Listener
         p.sendMessage("§6§lFireland§8§l >> §c" + msg);
     }
 
-    public static void sendError(CommandSender _sender, String _msg)
-    {
-        if (_sender instanceof Player p)
-        {
-            sendPlayerError(p, _msg);
-        }
-        else
-        {
-            _sender.sendMessage(
-                    Ansi.ansi().fg(Ansi.Color.RED).toString() + "[Fireland] " + Ansi.ansi().fg(Ansi.Color.WHITE).toString() + _msg);
-        }
-    }
-
     public static void sendInformation(CommandSender _sender, String _msg)
     {
         if (_sender instanceof Player p)

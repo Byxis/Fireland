@@ -209,7 +209,7 @@ public class SurvivalModule
 
     private void startMasks()
     {
-        Masks masks = new Masks(m_items, m_infectionSettings.maskWear());
+        Masks masks = new Masks(m_items, m_infectionSettings.maskWear(), Player::hasResourcePack);
         register(new MaskListener(masks, m_infections));
         repeat(MaskTask.PERIOD_TICKS, new MaskTask(masks, m_infections)::run);
         repeat(SporeTask.PERIOD_TICKS,

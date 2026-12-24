@@ -8,6 +8,8 @@ import org.bukkit.permissions.PermissionDefault;
  */
 public enum HubPermission implements PermissionNode
 {
+    /** Warn everyone in the chat. */
+    CHAT_EVERYONE("fireland.chat.everyone", PermissionDefault.OP, "Warn everyone with @everyone in the chat"),
     /** Plan or cancel a restart of the server. */
     RESTART_MANAGE("fireland.restart.manage", PermissionDefault.OP, "Plan or cancel a restart with /frestart");
 

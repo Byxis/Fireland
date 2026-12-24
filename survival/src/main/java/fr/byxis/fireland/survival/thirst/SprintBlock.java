@@ -1,5 +1,6 @@
 package fr.byxis.fireland.survival.thirst;
 
+import fr.byxis.fireland.survival.effect.Mortals;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
@@ -43,7 +44,7 @@ public class SprintBlock
             {
                 continue;
             }
-            if (ThirstTask.isAffected(player) && m_isThirsty.test(player.getUniqueId()))
+            if (Mortals.isMortal(player) && m_isThirsty.test(player.getUniqueId()))
             {
                 block(player);
                 blocked.add(player.getUniqueId());

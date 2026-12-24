@@ -8,7 +8,6 @@ import fr.byxis.fireland.progression.level.Levels;
 import fr.byxis.fireland.progression.nation.Nation;
 import fr.byxis.fireland.world.WorldLinks;
 import fr.byxis.fireland.world.respawn.Side;
-import fr.byxis.player.pvpmanager.PvPManager;
 import java.util.OptionalInt;
 import java.util.function.Predicate;
 import org.bukkit.entity.Player;
@@ -31,16 +30,17 @@ public final class WorldLinkFactory
      * @param _travels     the players who wait for a teleport
      * @param _progression the levels and the nations of the players
      * @param _items       creates the compass of the new players
+     * @param _isInCombat  tells if a player is in combat
      * @param _isInfected  tells if a player is infected
      * @return the links
      */
     public static WorldLinks create(Protections _protections, Travels _travels, ProgressionModule _progression,
-                                    ItemCatalog _items, Predicate<Player> _isInfected)
+                                    ItemCatalog _items, Predicate<Player> _isInCombat, Predicate<Player> _isInfected)
     {
         return new WorldLinks(_protections, _travels, player -> sideOf(_progression.nations().nationOf(player)),
                 player -> giveCompass(player, _items),
                 (player, shop) -> findMissingLevel(_progression.levels(), player, shop),
-                PvPManager::isOnTimer, _isInfected);
+                _isInCombat, _isInfected);
     }
 
     private static Side sideOf(Nation _nation)

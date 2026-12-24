@@ -1,3 +1,5 @@
 {
-  "effect.minecraft.unluck": "Thirst"
+  "effect.minecraft.unluck": "Thirst",
+  "effect.minecraft.infested": "Infection",
+  "effect.minecraft.oozing": "Broken leg"
 }

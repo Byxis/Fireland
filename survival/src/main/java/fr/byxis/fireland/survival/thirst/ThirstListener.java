@@ -5,6 +5,8 @@ import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.survival.SurvivalMessage;
 import fr.byxis.fireland.survival.SurvivalPermission;
 import fr.byxis.fireland.survival.effect.BodyEffect;
+import fr.byxis.fireland.survival.infection.InfectionKind;
+import fr.byxis.fireland.survival.infection.Infections;
 import java.time.InstantSource;
 import java.util.Optional;
 import org.bukkit.FluidCollisionMode;
@@ -42,7 +44,7 @@ public class ThirstListener implements Listener
 
     private final SessionStore<Thirst> m_store;
     private final ThirstRules m_rules;
-    private final Contamination m_contamination;
+    private final Infections m_infections;
     private final Messages m_messages;
     private final InstantSource m_clock;
 
@@ -51,16 +53,16 @@ public class ThirstListener implements Listener
      *
      * @param _store         the thirst of the connected players
      * @param _rules         the rules
-     * @param _contamination infects a player who drank dirty water
+     * @param _infections    infects a player who drank dirty water
      * @param _messages      the texts
      * @param _clock         the current time
      */
-    public ThirstListener(SessionStore<Thirst> _store, ThirstRules _rules, Contamination _contamination,
+    public ThirstListener(SessionStore<Thirst> _store, ThirstRules _rules, Infections _infections,
                           Messages _messages, InstantSource _clock)
     {
         this.m_store = _store;
         this.m_rules = _rules;
-        this.m_contamination = _contamination;
+        this.m_infections = _infections;
         this.m_messages = _messages;
         this.m_clock = _clock;
     }
@@ -105,7 +107,7 @@ public class ThirstListener implements Listener
         }
         if (effects.isInfected())
         {
-            m_contamination.infect(_player);
+            m_infections.contaminate(_player, InfectionKind.PRIMARY);
         }
     }
 

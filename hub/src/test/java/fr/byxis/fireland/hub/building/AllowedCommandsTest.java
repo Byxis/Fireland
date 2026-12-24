@@ -13,7 +13,7 @@ class AllowedCommandsTest
     private static final Map<String, String> OWNERS = Map.of("/set", "WorldEdit", "brush", "WorldEdit", "shop", "Shops");
 
     private final AllowedCommands m_commands = new AllowedCommands(
-            new BuildSettings("build", Set.of(), Set.of("worldedit"), Set.of("build", "msg"), 1),
+            new BuildSettings("build", "world", Set.of("world"), Set.of("worldedit"), Set.of("build", "msg"), 1, 1),
             label -> Optional.ofNullable(OWNERS.get(label)));
 
     @ParameterizedTest

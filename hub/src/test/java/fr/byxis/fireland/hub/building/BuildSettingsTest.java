@@ -32,12 +32,16 @@ class BuildSettingsTest
         assertEquals(Set.of("world"), settings.closedWorlds());
         assertTrue(settings.plugins().contains("worldedit"));
         assertTrue(settings.commands().contains("build"));
+        assertEquals("world", settings.map());
         assertEquals(100_000, settings.operationLimit());
+        assertEquals(256, settings.zoneLimit());
     }
 
     @ParameterizedTest
     @CsvSource({"'closed-worlds: [world]', 'closed-worlds: [build]', closed-worlds",
             "'operation-limit: 100000', 'operation-limit: 0', operation-limit",
+            "'map: world', 'map: other', map",
+            "'zone-limit: 256', 'zone-limit: 0', zone-limit",
             "'world: build', 'word: build', word"})
     void refusesAMistakeWithTheNameOfTheValue(String _right, String _wrong, String _key) throws IOException
     {

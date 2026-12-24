@@ -5,17 +5,19 @@
 
 ## Goal
 
-`/mod` lets the staff watch the game without playing: nobody sees them, they see every name, they follow a player, read their inventory
-and know if they are in combat. When it ends, the moderator is back where they were, with everything they had.
+`/mod` lets the staff watch the game without playing: nobody sees them, they see every name, they follow a player, read and change their
+inventory, and know if they are in combat. When it ends, the moderator is back where they were, with everything they had.
+
+The staff comes before the game: nothing refuses the mode to a moderator who plays.
 
 Left out:
 
 - `/build`, which will have its own RFC;
 - the sanctions: ban, mute, kick and freeze;
-- changing the inventory of a player, see [question 2](#open-questions);
+- changing what is in the bank or in a backpack. A moderator reads the first, and can take the second as a whole;
 - the inventory of a player who is not connected.
 
-The choices to make are in [Open questions](#open-questions). The rest of the document describes the recommended ones.
+The answers of Alexis are in [Decisions of the review](#decisions-of-the-review), and what is left in [Open questions](#open-questions).
 
 ## In the game
 
@@ -31,16 +33,21 @@ The choices to make are in [Open questions](#open-questions). The rest of the do
 One permission for all: `fireland.staff.mod`.
 
 The moderator becomes a spectator: they fly, go through the walls, and nothing can touch them. They disappear for the players, also from the
-list of the Tab key. A line above the hotbar reminds them that they are in the mode, and who they watch.
+list of the Tab key, but not for the staff. A line above the hotbar reminds them that they are in the mode, and who they watch.
 
-Entering is refused, with the reason:
+A moderator can enter at any moment. What they were doing ends properly first:
 
-| Situation | Why |
+| Situation | What happens |
 |---|---|
-| In combat | It would be a way to flee |
-| In a nest or in a bunker | Leaving this world ends the visit, so there would be no place to come back to |
-| Dead, falling, under a parachute, or in a vehicle | It would cancel the fall |
-| Waiting for a trip | The trip would move them during the mode |
+| In combat | The combat ends for them. The trace says that they were in combat |
+| In a nest | They leave their group, without dying, and stay there to watch. The group goes on without them |
+| In a bunker | They stay there. Their visit, and the one of their guests, ends when they leave this world |
+| Falling, or under a parachute | The parachute closes. The place to come back to is the ground below |
+| In a vehicle | They get off first |
+| Waiting for a trip | The trip is cancelled |
+
+After a nest or a bunker, `/mod off` brings them to where its normal exit leads, because the place inside may not exist any more.
+Everywhere else, it brings them back to where they entered.
 
 ### Watching
 
@@ -71,24 +78,37 @@ One head for each connected player, those in combat first, then by name. Under t
 |---|---|
 | Rows 1 to 4 | The inventory, in the order of the game |
 | Row 5 | The armor and the left hand |
-| Row 6 | State, combat, money, bank, backpack, and the button to go to the player |
+| Row 6 | State, combat, money, bank, backpack, and the buttons to give an item and to go to the player |
 
-- It shows copies, twice a second, so nothing can be taken or lost.
+- It shows copies, read again twice a second. An item only moves with the clicks of the next part.
 - **State:** health, hunger, thirst, infection, broken leg, stealth.
 - **Combat:** the time left and the last attacker, or "not in combat".
 - **Money:** pocket money, tokens, level and bounty.
 - **Bank and backpack** open the views for the staff that exist already, with their own permissions.
 
+### Taking and giving an item
+
+| Gesture in the sheet | Result |
+|---|---|
+| Left click on an item | The whole stack goes to the inventory of the moderator |
+| Right click on an item | Only one goes |
+| Button "Give" | Shows the inventory of the moderator. The same clicks send an item to the player |
+
+- To remove an item from the game, the moderator takes it, and throws it away after the mode.
+- The player reads that the staff took or gave the item, without the name of the moderator, so they do not report a bug.
+- Each move is in the [trace](#trace), with the item and the quantity.
+
 ## Design
 
-### A spectator, with an inventory that never moves
+### A spectator, with an inventory left in place
 
 The game already protects the inventory of a spectator: they cannot use, move, drop or pick up an item. So the mode does not take the
-inventory away, it leaves it in place. There is no copy, so nothing to duplicate, and no moment where a crash finds it empty.
+inventory away, it leaves it in place. There is no copy, so nothing to duplicate, and no moment where a crash finds it empty. Only the
+plugin can add or remove something, when the moderator [takes or gives an item](#taking-and-giving-an-item).
 
 | | Spectator, inventory in place | Spectator, inventory set aside | Creative mode, with tools in the hotbar |
 |---|---|---|---|
-| Risk for the items | None is moved | A mistake in the code loses an inventory | The same, and the creative mode can create items |
+| Risk for the items | The mode moves none | A mistake in the code loses an inventory | The same, and the creative mode can create items |
 | Walls | Goes through | Goes through | Blocked |
 | Body | None | None | Can stop a bullet, press a plate, block the place of a block |
 | Other modules | They already leave a spectator alone | The same | The same |
@@ -100,8 +120,8 @@ it, because its players use the creative mode. The mode of this RFC does not.
 
 ### Crash rule
 
-Only three values are kept: the place, the game mode, and whether the player was flying. They are written in the persistent data of the
-player, which the server saves in the same file as the inventory and the position. One file is always from one moment.
+Only three values are kept: the place to come back to, the game mode, and whether the player was flying. They are written in the persistent
+data of the player, which the server saves in the same file as the inventory and the position. One file is always from one moment.
 
 ```mermaid
 sequenceDiagram
@@ -125,6 +145,8 @@ sequenceDiagram
 - A disconnection, a stop and a crash follow the same path: the next connection finds the place and ends the mode, before any other
   listener reads the player.
 - A crash before the first save of the mode brings the player back to a moment when they had not entered it. Nothing is to repair.
+- An item taken or given leaves one player and arrives at the other in the same tick, and both are saved together. A crash undoes the
+  two sides or none.
 - No table and no immediate save, so the [rule of the saves](../../../CLAUDE.md#saving) does not change.
 
 ### Parts
@@ -136,25 +158,33 @@ flowchart TD
     command["<b>ModCommand</b><br/>/mod"] --> mode
     listener["<b>StaffModeListener</b><br/>Connection, clicks, damage"] --> mode
     listener --> sheet
-    mode["<b>StaffMode</b><br/>Enters, leaves, who is inside"] --> rules["<b>EntryRules</b><br/>Why it is refused"]
+    mode["<b>StaffMode</b><br/>Enters, leaves, who is inside"] --> before["<b>Interruption</b><br/>Ends the combat, the nest, the trip"]
     mode --> place["<b>ReturnPoint</b><br/>The place on the player"]
     mode --> hidden["<b>HiddenStaff</b><br/>Who sees whom"]
     command --> list["<b>PlayerListMenu</b>"]
     list --> sheet["<b>PlayerSheet</b>"]
     sheet --> reader["<b>PlayerReader</b><br/>Reads each module"]
+    sheet --> transfer["<b>ItemTransfer</b><br/>Takes and gives"]
     bar["<b>WatchBar</b><br/>Line above the hotbar"] --> reader
     names["<b>StaffNames</b><br/>Teams of the board of a moderator"] --> reader
 ```
 
-`EntryRules` and the order of the list do not depend on Paper, so they are tested without a server.
+The choice of the place to come back to and the order of the list do not depend on Paper, so they are tested without a server.
+
+`ItemTransfer` compares the item of the inventory with the one on the screen at the moment of the click. If the player moved it in
+between, nothing happens and the sheet is read again, so a click never takes another item.
 
 ### What the other modules change
 
 | Module | Change |
 |---|---|
-| `survival` | Gives the time left and the last attacker of a combat, next to `isInCombat` |
+| `survival` | Gives the time left and the last attacker of a combat, next to `isInCombat`, and can end a combat |
+| `survival` | Closes the parachute of a player on request |
+| `nest` | Removes a player from their group without moving them, and gives where its exit leads |
+| `faction` | Gives where the exit of the bunker leads |
 | `survival` | The items used with a click (remedies, morphine, backpack, mask, lamp, parachute) ignore a click that was refused. Today they do not look at it |
 | `progression` | The messages of arrival and departure only reach the players who can see the person |
+| `common` | `Travels` can cancel a trip |
 | `common` | A command does not suggest a hidden player, and answers that they are not connected |
 | `faction` | The menu of the members shows a hidden member as away |
 | `hub` | The board of a moderator has its own teams: one for each player, always visible |
@@ -164,13 +194,17 @@ modules do not need to know `hub`.
 
 ### Hidden from whom
 
-`HiddenStaff` hides a moderator from everyone except the other moderators who are in the mode. It is applied again when a player arrives.
-The number of players in the list of the servers does not count them.
+`HiddenStaff` hides a moderator from everyone who does not have `fireland.staff.mod`. It is applied again when a player arrives, and when
+someone receives or loses this permission. The number of players in the list of the servers does not count the moderators in the mode.
+
+The staff who plays sees them in the list of the Tab key, where the game writes the name of a spectator in grey italics, and in the
+commands. Their body stays invisible in the world, because the game only draws a spectator for another spectator. In the mode, the
+moderators see each other in the world too.
 
 ### Trace
 
-Each entrance, with its length, each sheet and each player watched is a fact of the statistics, with the name of the moderator. It
-answers a player who says that the staff used the mode to win.
+Each entrance, with its length, each sheet, each player watched and each item moved is a fact of the statistics, with the name of the
+moderator. It answers a player who says that the staff used the mode to win, and tells where a missing item went.
 
 ### What was tried
 
@@ -195,6 +229,10 @@ Tried on 2026-12-24 with two bots on Paper 1.21.10, build 130, and a small test 
 | **Entering and leaving** | |
 | `/mod` while a menu, a chest or a backpack is open | It closes first |
 | `/mod off` outside the mode | A message says it |
+| `/mod` in combat, then a disconnection | They do not die, because their combat is over |
+| The opponent of a moderator who enters | Their own combat ends after its normal time |
+| `/mod` alone in a nest | The group has nobody left, so the nest ends as usual. The moderator stays until they leave |
+| `/mod` while falling above the void or above water | The respawn point for the void, the surface for the water |
 | The world of the place does not exist any more | The respawn point, with a message and a line in the log |
 | A block was built at the place | The first free place above, or else the respawn point |
 | The stored place cannot be read | The respawn point and the survival mode. The inventory did not move, so nothing is lost |
@@ -215,11 +253,20 @@ Tried on 2026-12-24 with two bots on Paper 1.21.10, build 130, and a small test 
 | The watched player dies | The moderator stays there, and watches again with a click |
 | The watched player changes world | The mode watches them again after the arrival |
 | The sheet is open when its player leaves | It closes, with a message |
-| A moderator watches another one | Allowed, and only inside the mode |
+| A moderator watches another one | Allowed |
 | A moderator watches themselves | Refused |
 | A backpack that was never opened | The message that exists already |
+| **Taking and giving** | |
+| The player moved, used or dropped the item before the click | Nothing is taken, and the sheet shows the new content |
+| The inventory of the one who receives is full | Refused. If only a part fits, only this part moves |
+| The player has the item on the cursor of their mouse | It is not in the sheet until they put it down |
+| The player has a chest or a menu open | It works, because only their inventory changes |
+| The player has their backpack open, and it is taken | It closes first, so its content stays with it |
+| The player dies or leaves at the same moment | The sheet closes, and nothing moves |
+| Two moderators click on the same item | The first one takes it, the second one reads the sheet again |
+| A piece of armor is given | It goes in the inventory, never on the body |
 | **Connection** | |
-| A moderator disconnects during the mode | No message of departure, because nobody knew that they were there |
+| A moderator disconnects during the mode | Only the staff reads the message of departure, because the players did not know that they were there |
 | They come back | Normal arrival, visible, at their place, outside the mode |
 | A planned restart | The same as a disconnection |
 | A player arrives while a moderator is in the mode | They never see them |
@@ -240,34 +287,45 @@ moderator, a weapon in the hand must not shoot, and the loot chests must not ope
 
 Written before the code:
 
-- **Entry rules:** each refusal alone, and several at once.
+- **Entering:** each situation of the table alone, and several at once, such as a combat during a fall.
 - **Return point:** written then read, unreadable, with a missing world, and with a block at the place.
-- **Hidden:** a player who arrives, two moderators, and one who leaves the mode while the other stays.
+- **Hidden:** a player who arrives, a staff member who plays, and a permission given or removed during the mode.
 - **Clicks:** each item of the survival module in the hand, on air, on a block and on a player.
-- **List and sheet:** the order, the pages, a player who leaves, and no button that gives an item.
+- **List and sheet:** the order, the pages, and a player who leaves.
+- **Items:** a stack, one item, a full inventory, a part that fits, an item that moved, a backpack that is open. The total of both
+  inventories never changes.
 - **Names:** a faction that hides its names, a combat that starts and ends, and the normal board after the mode.
 - **Other modules:** arrival, departure, suggestions, and the menu of the members with a hidden player.
 
 By the bots, on a real server: a full visit, then a killed server during the mode, before and after a save. The inventory, the money and
-the place must be the same as before `/mod`.
+the place must be the same as before `/mod`. Then a server killed after an item was taken: it must be in one inventory, never in two
+or in none.
 
 ## Order of the work
 
 After the pull requests of the hub, because the names need its boards. One pull request for each step:
 
-1. The mode: entering, leaving, hidden, refused actions, and the changes of the other modules. The bots play the crash.
+1. The mode: entering, leaving, hidden, refused actions, what ends at the entrance, and the changes of the other modules. The bots play
+   the crash.
 2. The list, the sheet, and the combat of `survival`.
-3. The names, the line above the hotbar, and the trace.
+3. Taking and giving an item.
+4. The names, the line above the hotbar, and the trace.
+
+## Decisions of the review
+
+Answered by Alexis on 2026-12-24:
+
+- **The items of a player:** a moderator can take and change them.
+- **Combat, nest and bunker:** the mode is never refused, because the staff is more important than playing.
+- **Who sees a moderator in the mode:** all the staff sees all the staff, in the mode or not.
 
 ## Open questions
 
 | N° | Question | Recommendation |
 |---|---|---|
-| 1 | Spectator with the inventory in place, spectator with the inventory set aside, or creative mode with tools? | Spectator with the inventory in place. It is saved because it never moves |
-| 2 | Can a moderator take or change the items of a player? | No, only read. Taking an item from a cheater can come later, with its own permission |
-| 3 | Where is the moderator after `/mod off`? | Always where they entered. Otherwise the mode is a free teleport for those who also play |
-| 4 | Is `/mod` refused in combat, in a nest and in a bunker? | Yes, for the staff too |
-| 5 | Who sees a moderator in the mode? | Only the others who are in the mode. A staff member who plays sees nothing |
-| 6 | What happens after a disconnection? | The mode is over. Staying hidden from the connection needs another command |
-| 7 | Do the players read a false "has left" message at the entrance? | No. The name only disappears from the list of the Tab key |
-| 8 | Are the entrances, the sheets and the players watched recorded? | Yes, in the statistics, with the name of the moderator |
+| 1 | Spectator with the inventory in place, spectator with the inventory set aside, or creative mode with tools? | Spectator with the inventory in place |
+| 2 | Where is the moderator after `/mod off`? | Where they entered, or at the exit of the nest or of the bunker |
+| 3 | What happens after a disconnection? | The mode is over. Staying hidden from the connection needs another command |
+| 4 | Do the players read a false "has left" message at the entrance? | No. The name only disappears from the list of the Tab key |
+| 5 | Are the entrances, the sheets, the players watched and the items moved recorded? | Yes, in the statistics, with the name of the moderator |
+| 6 | Does a player read that the staff took or gave them an item? | Yes, without the name of the moderator |

@@ -94,14 +94,14 @@ class StaffModeServer implements AutoCloseable
     }
 
     /**
-     * Check that a player reads one message.
+     * Check what a player has read since the last check.
      *
-     * @param _player  the player
-     * @param _message its key
+     * @param _player   the player
+     * @param _messages the keys of the messages, in order
      */
-    static void assertReads(PlayerMock _player, String _message)
+    static void assertReads(PlayerMock _player, String... _messages)
     {
-        assertEquals(List.of(_message), CommandRunner.messages(_player));
+        assertEquals(List.of(_messages), CommandRunner.messages(_player));
     }
 
     Location respawn()

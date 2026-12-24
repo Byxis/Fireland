@@ -27,6 +27,10 @@ flowchart TD
         staffMode["<b>StaffMode, ModCommand and StaffModeListener</b><br/>[Component: Brigadier, Paper]<br/>/mod, who watches the game"]:::inside
         interruption["<b>Interruption</b><br/>[Component: Java]<br/>Ends the combat, the trip, the visit"]:::inside
         returns["<b>ReturnPoints and ReturnPlaces</b><br/>[Component: Paper]<br/>Where the moderator comes back to"]:::inside
+        watches["<b>Watches and WatchListener</b><br/>[Component: Paper]<br/>Through whose eyes a moderator looks"]:::inside
+        sheets["<b>PlayerListMenu and PlayerSheets</b><br/>[Component: Paper]<br/>List and sheets of the players"]:::inside
+        playerReader["<b>PlayerReader</b><br/>[Component: Java]<br/>Reads the state of a player from each module"]:::inside
+        awayInventory["<b>AwayInventory</b><br/>[Component: adventure-nbt]<br/>Reads the file of a player who is not connected"]:::inside
         hiddenStaff["<b>HiddenStaff</b><br/>[Component: Paper]<br/>Who sees whom"]:::inside
         statistics["<b>The fact listeners</b><br/>[Components: Paper]<br/>Turn events into facts"]:::inside
     end
@@ -60,6 +64,12 @@ flowchart TD
     interruption -- Ends what the player does --> modules
     staffMode -- Writes on the player, reads --> returns
     staffMode -- Hides, shows --> hiddenStaff
+    staff -- Clicks on a player --> watches
+    watches -- Enters the mode --> staffMode
+    watches -- Opens --> sheets
+    sheets -- Goes to a player --> watches
+    sheets -- Connected player --> playerReader
+    sheets -- Player who left --> awayInventory
     statistics -- Record --> analytics
     sidebars -- Shows the lines that changed --> player
     sidebars -- Asks if it is hidden --> players

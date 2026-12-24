@@ -93,6 +93,10 @@ public enum SurvivalMessage implements MessageKey
     BACKPACK_UNAVAILABLE("backpack.unavailable"),
     /** How many backpacks a player carries. */
     BACKPACK_COUNT("backpack.count"),
+    /** The reader may not look into the backpacks. */
+    BACKPACK_REFUSED("backpack.refused"),
+    /** The player carries no backpack. */
+    BACKPACK_NONE("backpack.none"),
     /** The backpack was never opened, so it is empty. */
     BACKPACK_NEVER_OPENED("backpack.never-opened");
 

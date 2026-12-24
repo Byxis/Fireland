@@ -1,0 +1,180 @@
+package fr.byxis.fireland.hub.moderation.sheet;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import fr.byxis.fireland.core.menu.Menu;
+import fr.byxis.fireland.core.player.KnownPlayer;
+import fr.byxis.fireland.hub.CommandRunner;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.UUID;
+import org.bukkit.Material;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+
+class PlayerSheetsTest
+{
+    private static final int FIRST_HOTBAR_SLOT = 27;
+    private static final int SECOND_HOTBAR_SLOT = 28;
+    private static final int STATE_SLOT = 46;
+    private static final int COMBAT_SLOT = 47;
+    private static final int BACKPACK_SLOT = 50;
+    private static final int GO_SLOT = 52;
+
+    @TempDir
+    private Path m_files;
+    private SheetServer m_server;
+    private PlayerMock m_anna;
+    private PlayerMock m_ben;
+
+    @BeforeEach
+    void setUp()
+    {
+        m_server = new SheetServer(m_files);
+        m_anna = m_server.join("Anna");
+        m_ben = m_server.join("Ben");
+        m_ben.getInventory().setItem(0, ItemStack.of(Material.DIAMOND));
+    }
+
+    @AfterEach
+    void tearDown()
+    {
+        m_server.close();
+    }
+
+    private void open(PlayerMock _target)
+    {
+        m_server.sheets().open(m_anna, SheetServer.known(_target), click ->
+        {
+        });
+    }
+
+    private void leaveWithAFile()
+    {
+        PlayerFile.write(m_files, m_ben.getUniqueId());
+        m_ben.disconnect();
+        CommandRunner.messages(m_anna);
+    }
+
+    private boolean isSheetOpen()
+    {
+        Inventory opened = m_anna.getOpenInventory().getTopInventory();
+        return opened != null && opened.getHolder() instanceof Menu;
+    }
+
+    @Test
+    void showsTheItemsAndTheState()
+    {
+        open(m_ben);
+
+        assertEquals(Material.DIAMOND, SheetServer.shown(m_anna, FIRST_HOTBAR_SLOT));
+        assertEquals(Material.GOLDEN_APPLE, SheetServer.shown(m_anna, STATE_SLOT));
+        assertEquals(Material.WOODEN_SWORD, SheetServer.shown(m_anna, COMBAT_SLOT));
+    }
+
+    @Test
+    void readsThePlayerAgain()
+    {
+        open(m_ben);
+        m_ben.getInventory().setItem(0, ItemStack.of(Material.EMERALD));
+        m_server.fighters().add(m_ben);
+
+        m_server.sheets().run();
+
+        assertEquals(Material.EMERALD, SheetServer.shown(m_anna, FIRST_HOTBAR_SLOT));
+        assertEquals(Material.IRON_SWORD, SheetServer.shown(m_anna, COMBAT_SLOT));
+    }
+
+    @Test
+    void theItemsCannotBeTaken()
+    {
+        open(m_ben);
+
+        assertTrue(m_anna.simulateInventoryClick(m_anna.getOpenInventory(), ClickType.LEFT, FIRST_HOTBAR_SLOT).isCancelled());
+
+        assertEquals(ItemStack.of(Material.DIAMOND), m_ben.getInventory().getItem(0));
+        assertTrue(m_anna.getInventory().isEmpty());
+    }
+
+    @Test
+    void searchesTheBackpackAndGoesToThePlayer()
+    {
+        open(m_ben);
+        m_anna.simulateInventoryClick(m_anna.getOpenInventory(), ClickType.LEFT, BACKPACK_SLOT);
+        m_anna.simulateInventoryClick(m_anna.getOpenInventory(), ClickType.LEFT, GO_SLOT);
+
+        assertEquals(List.of(Material.DIAMOND), m_server.searched());
+        assertEquals(List.of(m_ben), m_server.watched());
+        assertFalse(isSheetOpen());
+    }
+
+    @Test
+    void closesWhenThePlayerLeaves()
+    {
+        open(m_ben);
+        leaveWithAFile();
+
+        m_server.sheets().run();
+
+        assertFalse(isSheetOpen());
+        assertEquals(List.of("staff.sheet.player-left"), CommandRunner.messages(m_anna));
+    }
+
+    @Test
+    void showsTheItemsOfAPlayerWhoIsAway()
+    {
+        leaveWithAFile();
+
+        open(m_ben);
+        m_server.sheets().run();
+        m_anna.simulateInventoryClick(m_anna.getOpenInventory(), ClickType.LEFT, BACKPACK_SLOT);
+
+        assertEquals(Material.DIAMOND, SheetServer.shown(m_anna, FIRST_HOTBAR_SLOT));
+        assertEquals(Material.BARRIER, SheetServer.shown(m_anna, SECOND_HOTBAR_SLOT));
+        assertEquals(Material.IRON_HELMET, SheetServer.shown(m_anna, 36));
+        assertEquals(Material.CLOCK, SheetServer.shown(m_anna, STATE_SLOT));
+        assertEquals(List.of(Material.DIAMOND, Material.IRON_HELMET), m_server.searched());
+    }
+
+    @Test
+    void closesWhenThePlayerComesBack()
+    {
+        leaveWithAFile();
+        open(m_ben);
+
+        m_ben.reconnect();
+        CommandRunner.messages(m_anna);
+        m_server.sheets().run();
+
+        assertFalse(isSheetOpen());
+        assertEquals(List.of("staff.sheet.player-back"), CommandRunner.messages(m_anna));
+    }
+
+    @Test
+    void theRestOpensWithoutAFile()
+    {
+        m_server.sheets().open(m_anna, new KnownPlayer(new UUID(0, 5), "Dora"), click ->
+        {
+        });
+
+        assertTrue(isSheetOpen());
+        assertEquals(List.of("staff.sheet.no-file"), CommandRunner.messages(m_anna));
+    }
+
+    @Test
+    void refusesTheirOwnSheet()
+    {
+        open(m_anna);
+
+        assertFalse(isSheetOpen());
+        assertEquals(List.of("staff.sheet.self"), CommandRunner.messages(m_anna));
+    }
+}

@@ -94,6 +94,7 @@ the rules and the age at their next connection, the old ones too. To change a ru
 ## Staff mode
 
 - Give `fireland.staff.mod` to the staff. It allows `/mod`, and shows who is in the mode.
+- For the buttons of the sheet of a player, give also `fireland.bank.see`, `fireland.backpack.see` and `fireland.money.others`.
 - Turn off the locator bar in every world with `/gamerule locatorBar false`. It would show where the players are.
 - `/mod` replaces `/vanish` and `/invsee` of EssentialsX. Decide if the staff keeps `essentials.vanish` and `essentials.invsee`: the
   second one can change an inventory without a trace.

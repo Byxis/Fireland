@@ -99,11 +99,13 @@ The server needs a `restart-script` to start again, see [Upgrade to version 6](.
 ## Staff mode
 
 `/mod` lets a moderator watch the game without playing. They become a spectator, hidden from the players, and their inventory stays in
-place. The list and the sheet of the players, the names and the trace follow, see [RFC 0002](docs/rfc/0002-staff-mode.md).
+place. Taking and giving items, the names and the trace follow, see [RFC 0002](docs/rfc/0002-staff-mode.md).
 
 | Command | Permission | What it does |
 |---|---|---|
-| `/mod` | `fireland.staff.mod` | Enters the mode, at any moment |
+| `/mod` | `fireland.staff.mod` | Enters the mode, at any moment. Inside, opens the list of the players |
+| `/mod <player>` | `fireland.staff.mod` | Goes to a connected player and sees through their eyes, and enters the mode if needed |
+| `/mod see <player>` | `fireland.staff.mod` | Inside the mode, opens the sheet of a player, connected or not |
 | `/mod off` | `fireland.staff.mod` | Comes back to the place and to the game mode of before |
 
 - Entering ends what the moderator was doing: combat, trip, parachute, vehicle, open menu, and their place in the group of a nest.
@@ -111,7 +113,14 @@ place. The list and the sheet of the players, the names and the trace follow, se
   place is lost, it is their respawn point.
 - A disconnection, a stop or a crash ends the mode at the next connection.
 - All the staff with the permission sees the moderators in the mode. Without the permission, the mode ends within a second.
+- A left click on a player sees through their eyes, and follows them into the other worlds. Sneaking stops it. A right click opens their
+  sheet.
+- The sheet shows the inventory and the state, read again twice a second. The buttons of the bank and of the backpack need
+  `fireland.bank.see` and `fireland.backpack.see`. The money of a player who is not connected needs `fireland.money.others`.
 - During the mode, the damage, the clicks, the shots and the changes of game mode are refused.
+
+The sheet of a player who is not connected comes from `playerdata/<uuid>.dat`, the file that the server writes when they leave. It is
+read off the main thread and never written. An item that cannot be read shows a barrier, and the log of the server has the details.
 
 The return point is in the persistent data of the player, so the server saves it in the same file as the inventory and the position.
 

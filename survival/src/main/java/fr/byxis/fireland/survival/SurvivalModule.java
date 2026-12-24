@@ -77,9 +77,11 @@ import fr.byxis.fireland.survival.thirst.ThirstRepository;
 import fr.byxis.fireland.survival.thirst.ThirstRules;
 import fr.byxis.fireland.survival.thirst.ThirstSettings;
 import fr.byxis.fireland.survival.thirst.ThirstTask;
+import java.time.Duration;
 import java.time.InstantSource;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.ObjDoubleConsumer;
@@ -87,6 +89,7 @@ import java.util.random.RandomGenerator;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 
@@ -322,6 +325,50 @@ public class SurvivalModule
     public boolean isInCombat(UUID _player)
     {
         return m_combats.isFighting(_player);
+    }
+
+    /**
+     * Get the time left before the end of a combat.
+     *
+     * @param _player the player
+     * @return the time, or zero if the player is not in combat
+     */
+    public Duration remainingCombat(UUID _player)
+    {
+        return m_combats.remaining(_player);
+    }
+
+    /**
+     * Get the last one who hit a player during their combat.
+     *
+     * @param _player the player
+     * @return the attacker, or empty if nobody hit the player or if the combat is over
+     */
+    public Optional<UUID> attackerOf(UUID _player)
+    {
+        return m_combats.attackerOf(_player);
+    }
+
+    /**
+     * Get the thirst of a connected player.
+     *
+     * @param _player the player
+     * @return the thirst, or empty if the player is not connected
+     */
+    public Optional<Thirst> thirstOf(UUID _player)
+    {
+        return m_thirst.find(_player);
+    }
+
+    /**
+     * Show to the staff the first backpack among some items.
+     *
+     * @param _viewer who looks
+     * @param _items  what a player carries, connected or not
+     */
+    public void inspectBackpack(Player _viewer, Collection<ItemStack> _items)
+    {
+        m_backpacks.inspect(_viewer, _items);
     }
 
     /**

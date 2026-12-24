@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.core.message.TestMessages;
 import java.util.List;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
@@ -62,6 +63,16 @@ class CompassListenerTest
         m_player.setCooldown(Material.COMPASS, 0);
         m_listener.onUse(EquipmentFixture.rightClick(m_player));
         assertNotNull(m_player.nextMessage());
+    }
+
+    @Test
+    void aSpectatorUsesNothing()
+    {
+        m_player.setGameMode(GameMode.SPECTATOR);
+
+        m_listener.onUse(EquipmentFixture.rightClick(m_player));
+
+        assertNull(m_teammate.nextMessage());
     }
 
     @Test

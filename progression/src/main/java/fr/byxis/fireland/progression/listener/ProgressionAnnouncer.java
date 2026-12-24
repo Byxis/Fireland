@@ -2,7 +2,6 @@ package fr.byxis.fireland.progression.listener;
 
 import static fr.byxis.fireland.common.message.Placeholders.number;
 
-import fr.byxis.fireland.core.message.Language;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.progression.ProgressionMessage;
 import fr.byxis.fireland.progression.level.LevelReachedEvent;
@@ -99,7 +98,7 @@ public class ProgressionAnnouncer implements Listener
         Player player = _event.getPlayer();
         play(player, JOY_SOUND);
         m_messages.success(player, ProgressionMessage.QUEST_COMPLETED,
-                Placeholder.component("quest", m_quests.title(_event.getQuest(), Language.of(player.locale()))));
+                Placeholder.component("quest", m_quests.title(_event.getQuest(), m_messages.languageOf(player))));
     }
 
     /**

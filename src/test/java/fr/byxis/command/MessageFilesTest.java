@@ -21,6 +21,8 @@ import fr.byxis.fireland.faction.bunker.BunkerMessage;
 import fr.byxis.fireland.faction.bunker.BunkerRefusal;
 import fr.byxis.fireland.faction.zone.ZoneMessage;
 import fr.byxis.fireland.hub.HubMessage;
+import fr.byxis.fireland.hub.welcome.WelcomeAnswer;
+import fr.byxis.fireland.hub.welcome.WelcomeOutcome;
 import fr.byxis.fireland.items.ItemsMessage;
 import fr.byxis.fireland.nest.NestMessage;
 import fr.byxis.fireland.nest.command.NestCommandMessage;
@@ -72,6 +74,12 @@ class MessageFilesTest
         return Stream.concat(ranks, Stream.of(new RankName(Nation.NEUTRAL, 0))).toArray(MessageKey[]::new);
     }
 
+    private static MessageKey[] disconnections()
+    {
+        return Stream.of(WelcomeOutcome.values()).filter(outcome -> outcome != WelcomeOutcome.ADMITTED)
+                .toArray(MessageKey[]::new);
+    }
+
     private static MessageKey[] roleNames()
     {
         return Arrays.stream(Role.values()).map(RoleName::new).toArray(MessageKey[]::new);
@@ -98,7 +106,8 @@ class MessageFilesTest
                         InfectionKind.values(), InfectionWarning.values(), Season.values(),
                         WorldMessage.values(),
                         FactionMessage.values(), Refusal.values(), BunkerMessage.values(), BunkerRefusal.values(),
-                        ZoneMessage.values(), TradeMessage.values(), BountyMessage.values(), roleNames(), perkTexts())
+                        ZoneMessage.values(), TradeMessage.values(), BountyMessage.values(), roleNames(), perkTexts(),
+                        WelcomeAnswer.values(), disconnections())
                 .flatMap(Stream::of)
                 .forEach(key -> assertTrue(texts.isString(key.path()), key.path()));
     }

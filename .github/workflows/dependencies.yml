@@ -40,6 +40,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/v6' }}
 
       - name: Look for newer versions
         run: ./gradlew dependencyUpdates --no-parallel

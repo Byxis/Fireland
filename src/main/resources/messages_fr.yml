@@ -551,6 +551,39 @@ progression:
     no-space: "Faites de la place dans votre inventaire, la récompense reste disponible."
     unavailable: "Cette récompense n'est pas disponible pour le moment, réessayez plus tard."
 
+welcome:
+  language:
+    title: "Langue"
+    text: "Dans quelle langue voulez-vous lire les textes du serveur ? Le nom des objets suit la langue de votre jeu. Vous pourrez changer avec la commande /language."
+  rules:
+    title: "Règles du serveur"
+  age:
+    title: "Votre âge"
+    text: "Fireland est un jeu de survie violent, réservé aux joueurs de <age> ans ou plus. Votre âge exact n'est ni demandé ni conservé."
+    warning: "<red>Si vous confirmez avoir moins de <age> ans, vous ne pourrez plus entrer sur le serveur.</red> En cas d'erreur, revenez en arrière."
+  button:
+    french: "Français"
+    english: "English"
+    accept: "<green>J'accepte les règles"
+    refuse: "<red>Je refuse"
+    old-enough: "J'ai <age> ans ou plus"
+    too-young: "J'ai moins de <age> ans"
+    back: "Revenir en arrière"
+    confirm: "<red>Je confirme"
+  outcome:
+    rules-refused: "<red>Il faut accepter les règles pour jouer sur Fireland. Vous pouvez revenir quand vous voulez."
+    blocked: "<red>Fireland est réservé aux joueurs de <age> ans ou plus.</red><newline><newline>Une erreur ? Contactez le staff sur le Discord : https://discord.gg/GagAyGEbNF"
+    too-late: "<red>Vous avez mis trop de temps à répondre. Reconnectez-vous pour continuer."
+
+age:
+  unblocked: "<player> n'est plus bloqué. La question de l'âge lui sera posée de nouveau."
+  not-blocked: "<player> n'est pas bloqué à cause de son âge."
+  unavailable: "La base de données n'est pas disponible, rien n'a changé. Réessayez dans quelques minutes."
+
+language:
+  changed: "Fireland vous parle maintenant en français. Le nom des objets suit la langue de votre jeu."
+  automatic: "Fireland suit de nouveau la langue de votre jeu."
+
 restart:
   announced: "<red>Le serveur redémarre dans <bold><time></bold>. Veuillez prendre vos dispositions !"
   bar: "<bold>Redémarrage du serveur dans <time>"

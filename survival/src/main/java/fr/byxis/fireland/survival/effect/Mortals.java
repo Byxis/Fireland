@@ -22,4 +22,15 @@ public final class Mortals
     {
         return _player.getGameMode() == GameMode.SURVIVAL || _player.getGameMode() == GameMode.ADVENTURE;
     }
+
+    /**
+     * Tell if a player can use the item in their hand. The game still sends the clicks of a spectator.
+     *
+     * @param _player the player
+     * @return false in spectator mode
+     */
+    public static boolean canUseItems(Player _player)
+    {
+        return _player.getGameMode() != GameMode.SPECTATOR;
+    }
 }

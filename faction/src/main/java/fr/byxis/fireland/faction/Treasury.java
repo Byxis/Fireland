@@ -151,6 +151,20 @@ public class Treasury
     }
 
     /**
+     * Give any level to a faction, higher or lower. Nobody pays.
+     *
+     * @param _faction the faction
+     * @param _level   the new level
+     * @return why it is refused, or empty if it is done
+     */
+    public Optional<Refusal> setLevel(Faction _faction, int _level)
+    {
+        return _level < 0 || m_rules.level(_level).isEmpty()
+                ? Optional.of(Refusal.LEVEL_UNKNOWN)
+                : change(_faction, _faction.withLevel(_level));
+    }
+
+    /**
      * Buy a perk for the faction of the leader. Friendly fire is turned off at once, because this is what the perk is for.
      *
      * @param _player the leader

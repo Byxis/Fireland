@@ -70,7 +70,7 @@ add it under `production`, with an identifier of `items.yml`.
 | `/faction promote, demote <player>` | The leader. Promoting a moderator gives them the faction |
 | `/faction withdraw <amount>`, `upgrade`, `perk <perk>`, `rename <name>` and `disband` | The leader |
 | The color, in the menu | A leader with `fireland.faction.color` |
-| `/faction admin add <player> <faction>`, `kick, promote <player>` and `disband <faction>` | `fireland.faction.manage` |
+| `/faction admin add <player> <faction>`, `kick, promote <player>`, `deposit, withdraw <amount> <faction>`, `level set, add <level> <faction>` and `disband <faction>` | `fireland.faction.manage` |
 
 `/bunker` needs `fireland.faction.use` too.
 
@@ -78,7 +78,7 @@ add it under `production`, with an identifier of `items.yml`.
 |---|---|
 | `/bunker` | A member, enters the bunker of the faction |
 | `/bunker join <faction>` | An invited visitor, or `fireland.bunker.manage` |
-| `/bunker info [faction]` | `fireland.bunker.manage` |
+| `/bunker info [faction]`, `level set, add <level> <faction>` and `invite <player> <faction>` | `fireland.bunker.manage` |
 
 ## Configuration
 

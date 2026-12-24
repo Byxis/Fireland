@@ -13,7 +13,7 @@ public enum FactionPermission implements PermissionNode
     /** Choose the color of a faction. */
     COLOR("fireland.faction.color", PermissionDefault.OP, "Choose the color of your faction"),
     /** Help a faction without its leader. */
-    MANAGE("fireland.faction.manage", PermissionDefault.OP, "Change the members of a faction, or disband it");
+    MANAGE("fireland.faction.manage", PermissionDefault.OP, "Change the members, the money and the level of a faction, or disband it");
 
     private final String m_path;
     private final PermissionDefault m_defaultValue;

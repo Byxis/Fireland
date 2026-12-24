@@ -424,9 +424,12 @@ see [ADR 0002](../adr/0002-bunkers-share-one-world.md).
 | `/faction deposit <amount>` and `/faction withdraw <amount>` | By role | The treasury |
 | `/faction upgrade` and `/faction perk <perk>` | Leader | Buys a level or a perk |
 | `/faction admin add, kick, promote or disband ...` | Staff | Helps a faction without its leader |
+| `/faction admin deposit, withdraw <amount> <faction>` and `/faction admin level set, add <level> <faction>` | Staff | Changes the money or the level of a faction. Nobody pays |
 | `/bunker` | Members | Enters their bunker |
 | `/bunker join <faction>` | Visitors, staff | Enters the named bunker. The staff needs no invitation |
 | `/bunker info [faction]` | Staff | Level, place and players of a bunker |
+| `/bunker level set, add <level> <faction>` | Staff | Changes the level of a bunker. Nobody pays, and the level of the faction does not matter |
+| `/bunker invite <player> <faction>` | Staff | Invites a visitor for one visit, even if no member is inside |
 | `/zone create <zone> <radius>` and `/zone delete <zone>` | Staff | A new zone where the staff member stands |
 | `/zone set <zone> <value> <number>` and `/zone set <zone> teleport` | Staff | Changes a gain or a duration, or the arrival place |
 

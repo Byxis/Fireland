@@ -68,8 +68,8 @@ public class FactionModule
                 new ConfirmationDialog(_messages));
         this.m_menu = new FactionMenu(m_factions, m_rules, actions, m_texts);
         this.m_support = new CommandSupport(_messages, _players);
-        this.m_commands = List.of(new FactionCommand(m_support, m_factions, memberships, m_rules, actions, m_menu,
-                m_texts));
+        this.m_commands = List.of(new FactionCommand(m_support, m_factions, memberships, m_treasury, m_rules,
+                actions, m_menu, m_texts));
     }
 
     /**

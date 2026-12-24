@@ -110,7 +110,13 @@ public enum BunkerMessage implements MessageKey
     /** Who is in a bunker. */
     INFO_PLAYERS("info.players"),
     /** The faction has no bunker yet. */
-    INFO_NONE("info.none");
+    INFO_NONE("info.none"),
+    /** The staff changed the level of a bunker. */
+    STAFF_LEVEL("staff.level"),
+    /** The staff invited a visitor. */
+    STAFF_INVITED("staff.invited"),
+    /** A visitor is invited by the staff. */
+    STAFF_INVITATION("staff.invitation");
 
     private final String m_path;
 

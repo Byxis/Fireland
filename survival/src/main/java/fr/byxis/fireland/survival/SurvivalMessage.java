@@ -14,7 +14,39 @@ public enum SurvivalMessage implements MessageKey
     /** The next free purification is ready. */
     PURIFICATION_READY("thirst.purification-ready"),
     /** The staff changed the thirst of a player. */
-    THIRST_CHANGED("thirst.changed");
+    THIRST_CHANGED("thirst.changed"),
+    /** The player caught an infection. */
+    INFECTED("infection.infected"),
+    /** The large title of a new infection. */
+    INFECTED_TITLE("infection.infected-title"),
+    /** The vaccine made the infection worse. */
+    INFECTION_WORSE("infection.worse"),
+    /** The infection kills the player. */
+    INFECTION_FATAL("infection.fatal"),
+    /** The infection is healed. */
+    CURED("infection.cured"),
+    /** The vaccine protects the player. */
+    IMMUNE("infection.immune"),
+    /** The staff infected a player. */
+    INFECTION_GIVEN("infection.given"),
+    /** The staff healed a player. */
+    INFECTION_REMOVED("infection.removed"),
+    /** The staff wanted to heal a healthy player. */
+    NOT_INFECTED("infection.not-infected"),
+    /** The remedy would do nothing, so it is kept. */
+    REMEDY_USELESS("remedy.useless"),
+    /** The player used a remedy on a friend. */
+    REMEDY_GIVEN("remedy.given"),
+    /** A friend used a remedy on the player. */
+    REMEDY_RECEIVED("remedy.received"),
+    /** The stimulant works. */
+    STIMULATED("remedy.stimulated"),
+    /** The serum gives its strength. */
+    SERUM_WORKS("remedy.serum-works"),
+    /** The serum infects the player. */
+    SERUM_FAILS("remedy.serum-fails"),
+    /** The serum kills an infected player. */
+    SERUM_FATAL("remedy.serum-fatal");
 
     private final String m_path;
 

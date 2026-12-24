@@ -10,6 +10,7 @@ import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuFont;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
+import fr.byxis.fireland.core.menu.MenuModel;
 import fr.byxis.fireland.core.menu.MenuText;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.faction.Faction;
@@ -24,6 +25,7 @@ import fr.byxis.fireland.faction.Role;
 import fr.byxis.fireland.faction.RoleName;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiFunction;
@@ -47,15 +49,15 @@ public class FactionMenu
     private static final int MEMBERS_SLOT = 26;
     private static final int MONEY_SLOT = 30;
     private static final int UPGRADES_SLOT = 35;
-    private static final MenuCard MEMBERS_CARD = new MenuCard(0, 3, 2);
-    private static final MenuCard ROLE_CARD = new MenuCard(3, 3, 2);
-    private static final MenuCard MONEY_CARD = new MenuCard(6, 3, 2);
+    private static final MenuCard MEMBERS_CARD = new MenuCard(0, 4, 2);
+    private static final MenuCard ROLE_CARD = new MenuCard(4, 1, 2, 13);
+    private static final MenuCard MONEY_CARD = new MenuCard(5, 4, 2);
     private static final MenuCard UPGRADES_CARD = new MenuCard(24, 3, 2);
     private static final MenuCard LEAVE_CARD = new MenuCard(39, 3, 1);
-    private static final int MEMBERS_CENTER_X = 41;
+    private static final int MEMBERS_CENTER_X = 58;
     private static final int MEMBERS_Y = 21;
     private static final TextColor MEMBERS_COLOR = TextColor.color(0x3B2A1C);
-    private static final int MONEY_CENTER_X = 142;
+    private static final int MONEY_CENTER_X = 132;
     private static final int MONEY_Y = 43;
     private static final TextColor MONEY_COLOR = TextColor.color(0xF2C860);
     private static final int STEP = 100;
@@ -140,7 +142,7 @@ public class FactionMenu
         }
         Consumer<MenuClick> reopen = click -> open(click.player(), _back);
         menu.set(LEAVE_SLOT, LEAVE_CARD, leaveButton(_player, faction));
-        menu.set(ROLE_SLOT, ROLE_CARD, MenuButton.decoration(roleIcon(_player, faction)));
+        menu.set(ROLE_SLOT, ROLE_CARD, roleButton(_player, faction));
         menu.set(MEMBERS_SLOT, MEMBERS_CARD, new MenuButton(membersIcon(_player, faction),
                 click -> m_members.open(click.player(), reopen)));
         menu.set(MONEY_SLOT, MONEY_CARD, new MenuButton(moneyIcon(_player, faction), click ->
@@ -182,12 +184,13 @@ public class FactionMenu
         });
     }
 
-    private ItemStack roleIcon(Player _player, Faction _faction)
+    private MenuButton roleButton(Player _player, Faction _faction)
     {
         Role role = _faction.roleOf(_player.getUniqueId()).orElseThrow();
-        return MenuIcon.of(Material.BOOK, m_messages.text(_player, FactionMessage.MENU_ROLE,
+        ItemStack icon = MenuIcon.of(Material.BOOK, m_messages.text(_player, FactionMessage.MENU_ROLE,
                 Placeholder.component("role", m_messages.text(_player, new RoleName(role)))),
                 m_messages.text(_player, FactionMessage.INFO_CREATED, FactionTexts.date(_faction.createdAt())));
+        return MenuButton.decoration(icon, new MenuModel("rank_" + role.name().toLowerCase(Locale.ROOT)));
     }
 
     private ItemStack membersIcon(Player _player, Faction _faction)

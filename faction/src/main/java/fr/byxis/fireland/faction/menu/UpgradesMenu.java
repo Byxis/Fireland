@@ -128,6 +128,7 @@ class UpgradesMenu
         PerkOffer offer = m_rules.offer(perk);
         List<Component> lines = new ArrayList<>();
         lines.add(m_messages.text(_player, new PerkText(perk, PerkText.Part.ABOUT)));
+        lines.add(m_messages.text(_player, new PerkText(perk, PerkText.Part.DETAILS)));
         if (!_faction.owns(perk))
         {
             lines.add(m_messages.text(_player, FactionMessage.UPGRADES_NEEDS, number("level", offer.level())));
@@ -166,7 +167,7 @@ class UpgradesMenu
         }
         if (_perk == Perk.FRIENDLY_FIRE)
         {
-            return _faction.hasFriendlyFire() ? SWITCH_ON : SWITCH_OFF;
+            return _faction.hasFriendlyFire() ? SWITCH_OFF : SWITCH_ON;
         }
         return MenuModel.DONE;
     }

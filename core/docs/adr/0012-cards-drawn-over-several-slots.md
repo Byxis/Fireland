@@ -14,7 +14,7 @@ a player without the pack.
 - `Menu` keeps two sets of buttons. `set(slot, card, button)` puts the button in one slot of the plain chest, and in every slot of its
   `MenuCard` in the drawn menu. The player sees one of the two sets, chosen when the menu opens.
 - `MenuDrawing` names the drawing of a menu: the font `fireland:menu/<name>`, with one character for each language.
-- `MenuText` writes a number on a drawing. The fonts `menu_text/<y>` and `menu_digits/<y>` put it `<y>` pixels under the top of the chest.
+- `MenuText` writes a number on a drawing. The fonts `menu_text/<y>` and `menu_digits/<y>` put it `<y>` pixels under the top of the chest. `menu_tiles/<y>` draws a colored square behind the item of a slot in the same way.
 - What changes, such as a padlock or a check mark, is a `MenuModel` in one slot of the card. It is never in the drawing.
 
 ## Other options

@@ -13,7 +13,7 @@ The texts and the icons that the resource pack of the server needs. Copy the `as
   [ADR 0012](../core/docs/adr/0012-cards-drawn-over-several-slots.md) of core. In `assets/fireland/`:
   - `font/menu_panel.json`: the panel that the menus share, for each number of rows.
   - `font/menu/`: the menus with their own drawing. The images are in `textures/font/menu/`, one for each language.
-  - `font/menu_text/`, `font/menu_digits/` and `font/space.json`: write a number at a place of the menu. The name of a file is its height.
+  - `font/menu_text/`, `font/menu_digits/`, `font/menu_tiles/` and `font/space.json`: write a number or a colored square at a place of the menu. The name of a file is its height.
   - `items/menu/`, `models/item/menu/` and `textures/item/menu/`: the buttons and the states.
   - `textures/font/token.png`: the symbol `⛁` of the tokens, to replace by the one of the pack of the server.
 

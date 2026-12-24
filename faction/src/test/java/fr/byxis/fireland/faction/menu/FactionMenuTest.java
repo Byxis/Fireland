@@ -126,7 +126,7 @@ class FactionMenuTest
         EconomyServer.click(m_leader, PREFIX, ClickType.LEFT);
         assertTrue(m_server.factionOf(m_leader).owns(Perk.CHAT_PREFIX));
         assertEquals(List.of("faction.perk.chat-prefix.name", "faction.perk.chat-prefix.about",
-                "faction.upgrades.owned"), EconomyServer.icon(m_leader, PREFIX));
+                "faction.perk.chat-prefix.details", "faction.upgrades.owned"), EconomyServer.icon(m_leader, PREFIX));
     }
 
     @Test

@@ -91,22 +91,28 @@ faction:
   perk:
     friendly-fire:
       name: "Protection between members"
-      about: "The members can no longer hurt each other. The leader can turn it off."
+      about: "<gray>The members can no longer hurt each other."
+      details: "<gray>The leader can turn it off and on at any time."
     zone-capture:
       name: "Zone capture"
-      about: "The members can capture zones."
+      about: "<gray>The members can capture the zones of the map."
+      details: "<gray>A zone brings money to the faction every day."
     chat-prefix:
       name: "Faction prefix"
-      about: "The name of the faction is shown in the chat."
+      about: "<gray>The name of the faction is shown before your name."
+      details: "<gray>It is written in the chat, in the color of the faction."
     skins:
       name: "Faction skins"
-      about: "The members can use the faction skins."
+      about: "<gray>Every member can use the faction skins."
+      details: "<gray>A member who leaves can no longer use them."
     names:
       name: "Names of the members"
-      about: "The members see each other's names."
+      about: "<gray>The members see each other's name above the head."
+      details: "<gray>The other players still see nothing."
     zone-teleport:
       name: "Zone teleport"
-      about: "The members can teleport to the zones of the faction."
+      about: "<gray>The members can teleport to your zones."
+      details: "<gray>The trip has a price, and you must wait without moving."
   refused:
     no-faction: "You have no faction. Create one with /faction create <name>, or ask for an invitation."
     not-allowed: "Your role in the faction does not allow it."

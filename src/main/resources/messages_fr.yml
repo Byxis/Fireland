@@ -91,22 +91,28 @@ faction:
   perk:
     friendly-fire:
       name: "Protection entre membres"
-      about: "Les membres ne peuvent plus se blesser entre eux. Le chef peut la couper."
+      about: "<gray>Les membres ne peuvent plus se blesser entre eux."
+      details: "<gray>Le chef peut la couper et la remettre quand il veut."
     zone-capture:
       name: "Capture de zones"
-      about: "Les membres peuvent capturer des zones."
+      about: "<gray>Les membres peuvent capturer les zones de la carte."
+      details: "<gray>Une zone rapporte de l'argent à la faction chaque jour."
     chat-prefix:
       name: "Préfixe de faction"
-      about: "Le nom de la faction s'affiche dans le chat."
+      about: "<gray>Le nom de la faction s'affiche devant votre pseudo."
+      details: "<gray>Il s'écrit dans le chat, à la couleur de la faction."
     skins:
       name: "Skins de faction"
-      about: "Les membres ont accès aux skins de faction."
+      about: "<gray>Tous les membres ont accès aux skins de faction."
+      details: "<gray>Un membre qui part ne peut plus les utiliser."
     names:
       name: "Pseudos des membres"
-      about: "Les membres voient leurs pseudos entre eux."
+      about: "<gray>Les membres voient leurs pseudos au-dessus des têtes."
+      details: "<gray>Les autres joueurs ne voient toujours rien."
     zone-teleport:
       name: "Téléportation aux zones"
-      about: "Les membres peuvent se téléporter aux zones de la faction."
+      about: "<gray>Les membres peuvent se téléporter à vos zones."
+      details: "<gray>Le trajet est payant, et il faut attendre sans bouger."
   refused:
     no-faction: "Vous n'avez pas de faction. Créez-en une avec /faction create <nom>, ou demandez une invitation."
     not-allowed: "Votre rôle dans la faction ne le permet pas."

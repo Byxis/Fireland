@@ -110,6 +110,8 @@ test('two factions in the circle stop the capture', async () => {
   await one.bot.waitForTicks(100)
 
   assert.equal(await barOf(one), before)
+  await one.leave()
+  await other.leave()
 })
 
 test('a member teleports to a zone of the faction once an hour, for a price', async () => {

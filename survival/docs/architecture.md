@@ -12,7 +12,7 @@ flowchart TD
         rules["<b>ThirstRules</b><br/>[Component: Java]<br/>The rules, without Paper"]:::inside
         sprint["<b>SprintBlock</b><br/>[Component: Paper]<br/>No sprint when thirsty"]:::inside
         effects["<b>BodyEffect and BodyEffectListener</b><br/>[Component: Paper]<br/>Vanilla effects used as states"]:::inside
-        equipment["<b>LampListener, LampTask, Parachutes and CompassListener</b><br/>[Component: Paper]<br/>The special objects"]:::inside
+        equipment["<b>LampListener, LampTask, LampLights, Parachutes and CompassListener</b><br/>[Component: Paper]<br/>The special objects"]:::inside
         durability["<b>Durability</b><br/>[Component: Paper]<br/>What remains of an object"]:::inside
         backpackListener["<b>BackpackListener and BackpackCommand</b><br/>[Component: Paper]<br/>Opens a backpack, and decides where it can go"]:::inside
         backpacks["<b>Backpacks</b><br/>[Component: Paper]<br/>One open inventory for each number"]:::inside
@@ -20,8 +20,10 @@ flowchart TD
         infected["<b>InfectionListener and InfectionTask</b><br/>[Component: Paper]<br/>Hits, deaths, effects"]:::inside
         infections["<b>Infections</b><br/>[Component: Java]<br/>Infects and heals"]:::inside
         infectionrules["<b>InfectionRules and ArmorProtection</b><br/>[Component: Java]<br/>The rules, without Paper"]:::inside
+        hallucinations["<b>HallucinationTask, Footsteps and Phantoms</b><br/>[Component: Paper, ProtocolLib]<br/>What an infected player imagines"]:::inside
         remedies["<b>RemedyListener and Remedies</b><br/>[Component: Paper]<br/>Syringes, vaccine, serum"]:::inside
         masks["<b>MaskListener, MaskTask and SporeTask</b><br/>[Component: Paper]<br/>Masks, goggles, spores"]:::inside
+        screen["<b>ScreenListener and ScreenEffects</b><br/>[Component: Paper]<br/>Smoke, blood and white veil on the screen"]:::inside
         injury["<b>FallListener and InjuryTask</b><br/>[Component: Paper]<br/>Falls, slowness, screen"]:::inside
         morphine["<b>MorphineListener</b><br/>[Component: Paper]<br/>Heals oneself or a friend"]:::inside
         injuries["<b>Injuries</b><br/>[Component: Java]<br/>Breaks and heals the legs"]:::inside
@@ -54,6 +56,7 @@ flowchart TD
     backpacks -- Asks --> items
     backpacks -- Reads and saves --> backpackRepository
     backpackRepository -- JDBC --> database
+    equipment -- Lights the lamps --> player
     equipment -- Wears and refills --> durability
     equipment -- Asks --> items
     equipment -- "Is it a nest? Who is in the faction?" --> legacy
@@ -68,10 +71,15 @@ flowchart TD
     player -- Wears, breathes --> masks
     infected -- Recognizes and spawns creatures --> mythicmobs
     infected -- Exposes, kills --> infections
+    hallucinations -- "Who is infected, and since when" --> infections
+    hallucinations -- "Shows a creature, plays steps" --> player
     remedies -- Heals, infects --> infections
     masks -- Exposes to the spores --> infections
     remedies -- Recognizes the remedies --> items
     masks -- Recognizes the masks --> items
+    masks -- "Who breathes spores" --> screen
+    player -- "Is hurt, breathes" --> screen
+    screen -- Shows an image, plays a sound --> player
     infections -- Asks --> infectionrules
     infections -- Shows the state --> effects
     infections -- Reads and changes --> repository

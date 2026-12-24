@@ -21,6 +21,8 @@ public enum BunkerMessage implements MessageKey
     INVITATION_SENT("invitation.sent"),
     /** Those who are inside will be taken out. */
     WORKS_SOON("works.soon"),
+    /** The player waits for the end of the build. */
+    BUILDING("works.building"),
     /** The members learn the new level. */
     UPGRADED("works.upgraded"),
     /** The members learn the new look. */
@@ -110,7 +112,13 @@ public enum BunkerMessage implements MessageKey
     /** Who is in a bunker. */
     INFO_PLAYERS("info.players"),
     /** The faction has no bunker yet. */
-    INFO_NONE("info.none");
+    INFO_NONE("info.none"),
+    /** The staff changed the level of a bunker. */
+    STAFF_LEVEL("staff.level"),
+    /** The staff invited a visitor. */
+    STAFF_INVITED("staff.invited"),
+    /** A visitor is invited by the staff. */
+    STAFF_INVITATION("staff.invitation");
 
     private final String m_path;
 

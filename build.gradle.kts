@@ -22,7 +22,9 @@ dependencies {
     implementation(project(":hub"))
     implementation(project(":survival"))
     implementation(project(":items"))
+    implementation(project(":nest"))
     implementation(project(":progression"))
+    implementation(project(":trade"))
     implementation(project(":world"))
     implementation(libs.commons.io)
     implementation(libs.jansi)
@@ -37,7 +39,6 @@ dependencies {
     compileOnly(libs.wgregionevents)
     compileOnly(libs.worldguard)
 
-    testImplementation(project(":nest"))
     testImplementation(libs.mockbukkit)
 }
 

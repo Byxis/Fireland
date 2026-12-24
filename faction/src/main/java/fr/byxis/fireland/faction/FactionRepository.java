@@ -20,8 +20,8 @@ public class FactionRepository
             + " faction_factions ORDER BY id";
     private static final String READ_MEMBERS = "SELECT player, faction, role, since FROM faction_members";
     private static final String READ_PERKS = "SELECT faction, perk FROM faction_unlocks";
-    private static final String READ_UNREAD = "SELECT player, faction, name, departed_at, unread FROM"
-            + " faction_departures WHERE unread";
+    private static final String READ_DEPARTURES = "SELECT player, faction, name, departed_at, unread FROM"
+            + " faction_departures";
     private static final String READ_LAST = "SELECT GREATEST((SELECT COALESCE(MAX(id), 0) FROM faction_factions),"
             + " (SELECT COALESCE(MAX(faction), 0) FROM faction_departures)) AS number";
     private static final String WRITE = "REPLACE INTO faction_factions (id, name, color, level, money, friendly_fire,"
@@ -66,11 +66,11 @@ public class FactionRepository
                         Sql.readDate(result, "created_at"), members.getOrDefault(id, Map.of()),
                         perks.getOrDefault(id, Set.of()));
             }, READ);
-            List<Departure> unread = Sql.query(connection, result -> new Departure(
+            List<Departure> departures = Sql.query(connection, result -> new Departure(
                     UUID.fromString(result.getString("player")), result.getInt(FACTION), result.getString("name"),
-                    Sql.readDate(result, "departed_at"), result.getBoolean("unread")), READ_UNREAD);
+                    Sql.readDate(result, "departed_at"), result.getBoolean("unread")), READ_DEPARTURES);
             int last = Sql.query(connection, result -> result.getInt("number"), READ_LAST).getFirst();
-            return new StoredFactions(factions, unread, last);
+            return new StoredFactions(factions, departures, last);
         });
     }
 

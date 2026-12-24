@@ -1,7 +1,7 @@
 rootProject.name = "Fireland"
 
 include("analytics", "common", "core", "economy", "faction", "hub", "items", "nest", "progression", "server-tests",
-    "survival", "world")
+    "survival", "trade", "world")
 
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS

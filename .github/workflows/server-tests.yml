@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
 
     steps:
       - name: Checkout code
@@ -38,6 +38,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/v6' }}
 
       - name: Prepare the server
         run: ./gradlew :server-tests:prepareServer
@@ -49,7 +51,10 @@ jobs:
         run: |
           export JAVA_HOME="$JAVA_HOME_25_X64"
           npm ci
-          npm test -- --test-shard=${{ matrix.shard }}/3
+          largest_first=$(ls -S test/*.test.js)
+          files=$(awk 'NR % 5 == ${{ matrix.shard }} % 5' <<< "$largest_first")
+          echo "$files"
+          node --test --test-force-exit --test-concurrency=1 $files
 
       - name: Upload the logs of the server
         if: failure()

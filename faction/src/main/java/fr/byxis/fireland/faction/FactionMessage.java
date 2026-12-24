@@ -49,6 +49,8 @@ public enum FactionMessage implements MessageKey
     UNKNOWN_PERK("unknown-perk"),
     /** The staff changed a faction. */
     STAFF_DONE("staff.done"),
+    /** The staff added money to a faction. */
+    STAFF_DEPOSITED("staff.deposited"),
     /** The first line about a faction. */
     INFO_TITLE("info.title"),
     /** When a faction was created. */

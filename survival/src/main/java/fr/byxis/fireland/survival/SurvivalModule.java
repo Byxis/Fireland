@@ -25,6 +25,14 @@ import fr.byxis.fireland.survival.combat.WeaponFightListener;
 import fr.byxis.fireland.survival.effect.BodyEffectListener;
 import fr.byxis.fireland.survival.equipment.Equipment;
 import fr.byxis.fireland.survival.equipment.EquipmentSettings;
+import fr.byxis.fireland.survival.hallucination.Footsteps;
+import fr.byxis.fireland.survival.hallucination.HallucinationRules;
+import fr.byxis.fireland.survival.hallucination.HallucinationSettings;
+import fr.byxis.fireland.survival.hallucination.HallucinationTask;
+import fr.byxis.fireland.survival.hallucination.Illusions;
+import fr.byxis.fireland.survival.hallucination.PacketIllusions;
+import fr.byxis.fireland.survival.hallucination.PhantomPlaces;
+import fr.byxis.fireland.survival.hallucination.Phantoms;
 import fr.byxis.fireland.survival.infection.ArmorProtection;
 import fr.byxis.fireland.survival.infection.Creatures;
 import fr.byxis.fireland.survival.infection.InfectionCommand;
@@ -50,6 +58,10 @@ import fr.byxis.fireland.survival.mask.SporeCloud;
 import fr.byxis.fireland.survival.mask.SporeTask;
 import fr.byxis.fireland.survival.remedy.Remedies;
 import fr.byxis.fireland.survival.remedy.RemedyListener;
+import fr.byxis.fireland.survival.screen.EquipmentScreen;
+import fr.byxis.fireland.survival.screen.ScreenEffects;
+import fr.byxis.fireland.survival.screen.ScreenListener;
+import fr.byxis.fireland.survival.screen.ScreenSettings;
 import fr.byxis.fireland.survival.stealth.Monsters;
 import fr.byxis.fireland.survival.stealth.SeasonCalendar;
 import fr.byxis.fireland.survival.stealth.SeasonCommand;
@@ -97,6 +109,7 @@ public class SurvivalModule
     private static final String STEALTH_FILE = "stealth.yml";
     private static final String WEAPONMECHANICS = "WeaponMechanics";
     private static final String COMBAT_FILE = "combat.yml";
+    private static final String SCREEN_FILE = "screen.yml";
 
     private final Plugin m_plugin;
     private final Messages m_messages;
@@ -181,7 +194,8 @@ public class SurvivalModule
         register(new BodyEffectListener());
         startThirst();
         startInfection(_redScreen);
-        startMasks();
+        startHallucinations();
+        startMasksAndScreen();
         m_equipment.start();
         m_backpacks.start();
         startInjuries();
@@ -207,13 +221,33 @@ public class SurvivalModule
                 m_messages, m_clock, _redScreen)::run);
     }
 
-    private void startMasks()
+    private void startHallucinations()
     {
-        Masks masks = new Masks(m_items, m_infectionSettings.maskWear());
+        HallucinationSettings settings = HallucinationSettings.from(
+                load(INFECTION_FILE).getConfigurationSection("hallucinations"));
+        Illusions illusions = new PacketIllusions(settings.creature());
+        Footsteps footsteps = new Footsteps(illusions, m_infections::isSuffering);
+        Phantoms phantoms = new Phantoms(illusions,
+                new PhantomPlaces(illusions, RandomGenerator.getDefault()::nextDouble), settings.phantomTime(),
+                m_infections::isSuffering, m_clock);
+        repeat(Footsteps.PERIOD_TICKS, footsteps::run);
+        repeat(Phantoms.PERIOD_TICKS, phantoms::run);
+        repeat(HallucinationTask.PERIOD_TICKS, new HallucinationTask(m_infections, m_infectionRules,
+                new HallucinationRules(settings, RandomGenerator.getDefault()::nextDouble), footsteps, phantoms,
+                m_clock)::run);
+    }
+
+    private void startMasksAndScreen()
+    {
+        ScreenEffects screen = new ScreenEffects(new EquipmentScreen(), Player::hasResourcePack,
+                ScreenSettings.from(load(SCREEN_FILE)));
+        register(new ScreenListener(screen));
+        repeat(ScreenEffects.PERIOD_TICKS, screen::run);
+        Masks masks = new Masks(m_items, m_infectionSettings.maskWear(), Player::hasResourcePack);
         register(new MaskListener(masks, m_infections));
         repeat(MaskTask.PERIOD_TICKS, new MaskTask(masks, m_infections)::run);
-        repeat(SporeTask.PERIOD_TICKS,
-                new SporeTask(new SporeCloud(), masks, m_infections, m_infectionSettings.sporeDamage())::run);
+        repeat(SporeTask.PERIOD_TICKS, new SporeTask(new SporeCloud(), masks, m_infections, screen::breatheSpores,
+                m_infectionSettings.sporeDamage())::run);
     }
 
     private void startInjuries()

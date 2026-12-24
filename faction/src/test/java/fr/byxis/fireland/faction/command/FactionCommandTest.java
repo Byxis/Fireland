@@ -15,6 +15,7 @@ import fr.byxis.fireland.faction.menu.FactionMenu;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.List;
+import org.bukkit.command.CommandSender;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,8 +40,8 @@ class FactionCommandTest
         m_server = new FactionServer(m_folder);
         m_economy = m_server.economy();
         m_economy.register(new FactionCommand(m_economy.commandSupport(), m_server.factions(), m_server.memberships(),
-                m_server.rules(), m_server.actions(), new FactionMenu(m_server.factions(), m_server.rules(),
-                        m_server.actions(), m_server.texts()), m_server.texts()));
+                m_server.treasury(), m_server.rules(), m_server.actions(), new FactionMenu(m_server.factions(),
+                        m_server.rules(), m_server.actions(), m_server.texts()), m_server.texts()));
         m_leader = join("Anna");
         m_member = join("Ben");
     }
@@ -184,6 +185,35 @@ class FactionCommandTest
         m_server.accept();
         assertEquals(List.of("faction.staff.done"), EconomyServer.read(staff));
         assertTrue(m_server.factions().all().isEmpty());
+    }
+
+    @Test
+    void theStaffChangesTheMoneyAndTheLevel() throws CommandSyntaxException
+    {
+        m_server.found(m_leader, "Loups");
+        CommandSender console = m_economy.get().getConsoleSender();
+        int maximum = m_server.rules().levelOf(m_server.factionOf(m_leader)).money();
+
+        assertEquals(List.of("faction.staff.deposited"), m_economy.run(console, "faction admin deposit 100 Loups"));
+        assertEquals(100, m_server.factionOf(m_leader).money());
+        m_economy.run(console, "faction admin deposit 1000000 Loups");
+        assertEquals(maximum, m_server.factionOf(m_leader).money());
+        assertEquals(List.of("faction.refused.treasury-full"),
+                m_economy.run(console, "faction admin deposit 1 Loups"));
+        assertEquals(List.of("faction.staff.done"), m_economy.run(console, "faction admin withdraw 100 Loups"));
+        assertEquals(List.of("faction.refused.treasury-empty"),
+                m_economy.run(console, "faction admin withdraw 1000000 Loups"));
+
+        assertEquals(List.of("faction.staff.done"), m_economy.run(console, "faction admin level add 2 Loups"));
+        assertEquals(2, m_server.factionOf(m_leader).level());
+        assertEquals(maximum - 100, m_server.factionOf(m_leader).money());
+        m_economy.run(console, "faction admin level set 0 Loups");
+        assertEquals(0, m_server.factionOf(m_leader).level());
+        assertEquals(List.of("faction.refused.level-unknown"),
+                m_economy.run(console, "faction admin level set 100 Loups"));
+        assertEquals(List.of("faction.refused.level-unknown"),
+                m_economy.run(console, "faction admin level add 2147483647 Loups"));
+        assertEquals(List.of("faction.unknown"), m_economy.run(console, "faction admin deposit 5 Ours"));
     }
 
     @Test

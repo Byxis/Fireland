@@ -7,7 +7,8 @@ the others, and none of them uses it.
 The parts move here one pull request at a time. The last one is the facts sent to the statistics, still in
 `fireland.statistics` of `src`.
 
-- Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md)
+- Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md), [RFC 0002, the staff mode](docs/rfc/0002-staff-mode.md),
+  [RFC 0003, the build mode and the map updates](docs/rfc/0003-build-mode-and-map-updates.md)
 - Decision: [ADR 0001, the main menu is drawn in the title](docs/adr/0001-menu-drawn-in-the-title.md)
 - Diagrams: [architecture](docs/architecture.md)
 
@@ -48,8 +49,7 @@ resource pack translates them. It is stored in `hub_players` and saved with the 
 | `/hub`, `/intendant` | `fireland.hub.open` | Opens the main menu for the staff |
 | `/hub open <player>` | `fireland.hub.open` | Opens it for a player. The console types it when they click on the steward |
 
-It leads to the quests, the boosters, the auctions, the nests, the bounties, the faction and the levels. The nests and the bounties
-still open the old menus of `src`, through `LegacyMenus`.
+It leads to the quests, the boosters, the auctions, the nests, the bounties, the faction and the levels.
 
 - A player who loaded the resource pack sees the menu drawn: each card covers several slots, all clickable. The drawing also shows the
   money, the tokens and the level. Any other player sees a plain chest with the same buttons, see
@@ -68,7 +68,6 @@ rounded down. Tokens that the database did not give yet are shown as `?`.
 
 Each player has their own board, so it also receives a copy of the teams of the main one, with which
 [faction](../faction/README.md) shows or hides the names above the heads.
-The bounties still come from `src`.
 
 ## Discord
 

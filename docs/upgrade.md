@@ -38,6 +38,8 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.command.faction.color` | `fireland.faction.color`, for the ranks Strategist and Veteran |
 | `fireland.admin.faction` | `fireland.faction.manage` |
 | `fireland.command.faction.create`, `.join`, `.invite`... | Remove them: everyone has `fireland.faction.use` |
+| `fireland.essaim.admin`, `fireland.command.essaim` | `fireland.nest.manage` |
+| `fireland.essaim.access.<nest>` | `fireland.nest.access.<nest>`, the same nests, with `yokai` instead of `yōkai` |
 | `fireland.command.facture`, `fireland.command.booster`, `fireland.command.ambientsound`, `fireland.command.rally.admin`, `fireland.admin.rally` | Remove them |
 
 `fireland.bank.bonus.1`, `.2` and `.3` keep their names, and so do `fireland.thirst.1`, `.2` and `.3`. The moderators also have `fireland.command.jeton.admin`.
@@ -149,6 +151,7 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
    `/infection cure <player>`. Change them in the command blocks and in the files of the other plugins that use them.
 2. **Infected players:** they start healthy. The part `infected` of `config.yml` is no longer read and can be removed.
 3. **Values:** they are in `infections.yml` and `armor.yml`, created at the first start.
+4. **Hallucinations:** to turn them off, set `enabled` to `false` in the part `hallucinations` of `infections.yml`, then restart.
 4. **Repair kit:** only the kit of WeaponMechanics repairs the weapons. An ordinary iron ingot no longer does.
 
 ## Broken legs
@@ -209,10 +212,40 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
    above the glass.
 5. **WorldGuard:** the regions `zonecapture-...` and `zoneenter-...` are not used any more, so they can be deleted.
 
+## Nests
+
+1. **Files:** `essaim.yml` is copied to `plugins/Fireland/nests` at the first start, one file for each nest. Nothing is deleted there.
+   The console lists what to check by hand, and `/essaim reload` reads the files again.
+2. **Map:** the nest `territoire-du-yōkai` is now `territoire-du-yokai`, because a name has no accent. Change its command blocks. The
+   other command blocks do not change.
+3. **Frames:** look at each frame that opens a nest and run `/essaim frame <nest>`, in front of the nests and in their halls. The
+   name of the item inside does nothing any more.
+4. **Nests under construction:** `abysses` and `territoire-du-yokai` are closed by the copy. Run `/essaim open <nest>` when they are
+   ready. `/essaim info <nest>` lists what is missing.
+5. **ReviveMe:** `nest.revival-permission` of `config.yml` must be the permission that lets a player revive another one. Check its
+   name in the plugin.
+6. **Pets:** the reset before the opening clears the pets won in the nests, and keeps those that were bought. For each of
+   `aberration`, `chimerealpha`, `effigie`, `exploseuralpha`, `martyr`,
+   `mycorisalpha`, `pondeuse`, `putrifieuralpha`, `sujetdelta`, `vautouralpha`, `vessel` and `vilerin`:
+   `lp bulkupdate users delete "permission == fireland.pet.<name>"`, then the confirmation that LuckPerms asks for.
+
+## Bounties
+
+1. **Start:** the bounties start from nothing. Delete `plugins/Fireland/prime.yml`, which is not used any more.
+2. **Permission:** `fireland.bounty.self` lets a player put a bounty on themselves, for the tests. Nobody has it, not even the operators.
+
+## Skins
+
+1. **Permission:** give `fireland.skins.manage` to the staff who chooses the skins on sale with `/skins`.
+2. **Time zone:** the date of a rotation uses the time zone of the server. Check that the first date proposed is tomorrow at 18:00 for you.
+
 ## Items
 
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the
    "Thirst", "Infection" and "Broken leg" effects: without it, the players see the vanilla "Unluck", "Infested" and "Oozing" effects.
+   Upload it **before** the plugin starts: with an older pack, purple and black squares hide the whole screen of a player who wears
+   a gas mask, is wounded, or breathes spores. If the pack already has an `assets/fireland/sounds.json`, add `ear_ringing` to it
+   instead of replacing the file.
 2. **PhatLoots:** convert the items made before version 6, such as the plans. The game does not recognize them otherwise.
    1. Copy the folder `plugins/PhatLoots/LootTables`, because the command writes the files.
    2. Wait one minute after the start, then run `/items convert-loots` with the permission `fireland.item.convert`.

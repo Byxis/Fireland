@@ -1,6 +1,6 @@
 # RFC 0001: the nest module
 
-- Status: draft, accepted when its pull request is merged
+- Status: accepted
 - Date: 2026-12-23
 
 ## Goal
@@ -187,26 +187,28 @@ conditions:
   - { type: level, minimum: 10, who: leader }
   - { type: item, item: some_item_id, who: all }
 rewards: { tokens: 12, experience: 500, item: toxic_secretion, pet: fireland.pet.aberration }
-key: { item: latus_bunker_key, door: [-35, -6, -291] }
+key: { item: latus_bunker_key, door: -35 -6 -291 }
 places:
-  hall: [-55.5, -6, -137.5]
-  entrance: { world: world, at: [32, 58, 574] }
+  hall: -55.5 -6 -137.5
+  entrance: { world: world, at: 32 58 574 }
 signals:
-  reset: [-64, 11, -177]
-  solo: [-58, 11, -177]
-  start: [-61, 11, -177]
-  difficulty: [[-46, 14, -217], [-44, 14, -217], [-42, 14, -217]]
+  reset: -64 11 -177
+  solo: -58 11 -177
+  start: -61 11 -177
+  difficulty: [-46 14 -217, -44 14 -217, -42 14 -217]
 waves:
   bunker1:
     monster: Infecte
     amount: 10
     follows-group-size: true
-    at: [-56, -6, -188]
+    at: -56 -6 -188
     first-delay: 0
     delay: 0
     delay-factor: 1
     actions: ["essaim setblock -55 11 -183 redstone_block", "wait 1s", "say Next room"]
 ```
+
+A position is written on one line, as in a command, so the file keeps this shape when the plugin writes it.
 
 `rating` is the difficulty from 1 to 12, shown as skulls. It also gives the order of the calendar, so the carrier hold comes
 just before the Latus bunker. `config.yml` holds the values common to all nests: the 15 and 8

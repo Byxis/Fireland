@@ -1,0 +1,380 @@
+name:
+  fr: Station de traitement des eaux
+  en: Water Treatment Plant
+icon: MOSSY_STONE_BRICKS
+rating: 4
+open: true
+key:
+  item: water_plant_key
+  door: 73 -32 133
+rewards:
+  tokens: 8
+  experience: 0
+  item: tongue_piece
+  pet: fireland.pet.putrifieuralpha
+places:
+  hall: -43.5 -7 115.5
+  entrance:
+    world: world
+    at: -181 49 -536
+signals:
+  reset: 33 4 49
+  start: -42 -2 98
+  solo: 28 -5 -83
+  difficulty:
+  - -13 -5 119
+  - -13 -5 117
+  - -13 -5 115
+waves:
+  station1:
+    monster: Putrifieur
+    amount: 10
+    follows-group-size: true
+    at: -10 -11 89
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock -22 1 108 redstone_block
+  station1-2:
+    monster: Putrifieur
+    amount: 10
+    follows-group-size: true
+    at: -15 -11 64
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock -22 1 106 redstone_block
+  station1-3:
+    monster: Putrifieur
+    amount: 10
+    follows-group-size: true
+    at: -23 -11 136
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock -22 1 104 redstone_block
+  station1-4:
+    monster: Putrifieur
+    amount: 10
+    follows-group-size: true
+    at: 5 -11 64
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock -22 1 102 redstone_block
+  station1-5:
+    monster: Putrifieur
+    amount: 10
+    follows-group-size: true
+    at: 9 -11 104
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock -22 1 100 redstone_block
+  station1-6:
+    monster: Putrifieur
+    amount: 10
+    follows-group-size: true
+    at: 5 -11 128
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock -22 1 98 redstone_block
+  station1-7:
+    monster: Putrifieur
+    amount: 10
+    follows-group-size: true
+    at: 21 -11 132
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock -22 1 96 redstone_block
+  station1-8:
+    monster: Putrifieur
+    amount: 10
+    follows-group-size: true
+    at: 29 -11 64
+    first-delay: 3
+    delay: 1
+    actions:
+    - essaim setblock -22 1 94 redstone_block
+  station1-9:
+    monster: Putrifieur
+    amount: 5
+    follows-group-size: true
+    at: 29 -5 64
+    first-delay: 10
+    delay: 3
+  station1-10:
+    monster: Putrifieur
+    amount: 5
+    follows-group-size: true
+    at: -1 -10 94
+    first-delay: 0
+    delay: 0
+  station2:
+    monster: Blinde
+    amount: 4
+    follows-group-size: true
+    at: 37 -1 103
+    first-delay: 3
+    delay: 3
+    actions:
+    - essaim setblock 37 7 85 redstone_block
+  station2-1:
+    monster: Putrifieur
+    amount: 7
+    follows-group-size: true
+    at: 37 -1 102
+    first-delay: 3
+    delay: 1
+    actions:
+    - essaim setblock 37 7 84 redstone_block
+  station2-2:
+    monster: Exploseur
+    amount: 2
+    follows-group-size: true
+    at: 37 -1 102
+    first-delay: 3
+    delay: 4
+    actions:
+    - essaim setblock 37 7 83 redstone_block
+  station3:
+    monster: Vautour
+    amount: 2
+    follows-group-size: false
+    at: 75 -28 108
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock 81 -29 105 redstone_block
+  station4:
+    monster: Putrifieur
+    amount: 6
+    follows-group-size: true
+    at: 85 -28 123
+    first-delay: 10
+    delay: 1
+    actions:
+    - essaim setblock 69 -19 115 redstone_block
+  station4-1:
+    monster: Exploseur
+    amount: 2
+    follows-group-size: true
+    at: 93 -26 89
+    first-delay: 12
+    delay: 4
+    actions:
+    - essaim setblock 70 -19 115 redstone_block
+  station4-2:
+    monster: Blinde
+    amount: 4
+    follows-group-size: true
+    at: 85 -28 123
+    first-delay: 15
+    delay: 5
+    actions:
+    - essaim setblock 71 -19 115 redstone_block
+  station5:
+    monster: Putrifieur
+    amount: 5
+    follows-group-size: true
+    at: 93 -26 89
+    first-delay: 5
+    delay: 3
+    actions:
+    - essaim setblock 75 -19 115 redstone_block
+  station5-1:
+    monster: Exploseur
+    amount: 2
+    follows-group-size: true
+    at: 93 -26 89
+    first-delay: 7
+    delay: 4
+    actions:
+    - essaim setblock 76 -19 115 redstone_block
+  station5-2:
+    monster: Blinde
+    amount: 4
+    follows-group-size: false
+    at: 85 -28 123
+    first-delay: 7
+    delay: 5
+    actions:
+    - essaim setblock 77 -19 115 redstone_block
+  station5-3:
+    monster: Infecte
+    amount: 4
+    follows-group-size: false
+    at: 93 -26 89
+    first-delay: 5
+    delay: 3
+    actions:
+    - essaim setblock 78 -19 115 redstone_block
+  station6:
+    monster: Putrifieur
+    amount: 5
+    follows-group-size: true
+    at: 85 -28 123
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock 81 -19 115 redstone_block
+  station6-1:
+    monster: Vautour
+    amount: 3
+    follows-group-size: true
+    at: 93 -26 89
+    first-delay: 7
+    delay: 4
+    actions:
+    - essaim setblock 82 -19 115 redstone_block
+  station6-2:
+    monster: Blinde
+    amount: 4
+    follows-group-size: false
+    at: 85 -28 123
+    first-delay: 7
+    delay: 5
+    actions:
+    - essaim setblock 83 -19 115 redstone_block
+  station6-3:
+    monster: Infecte
+    amount: 4
+    follows-group-size: false
+    at: 85 -28 123
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock 84 -19 115 redstone_block
+  station7:
+    monster: Putrifieur
+    amount: 7
+    follows-group-size: true
+    at: 93 -26 89
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock 87 -19 115 redstone_block
+  station7-1:
+    monster: Vautour
+    amount: 3
+    follows-group-size: true
+    at: 85 -28 123
+    first-delay: 7
+    delay: 6
+    actions:
+    - essaim setblock 88 -19 115 redstone_block
+  station7-2:
+    monster: Infecte
+    amount: 7
+    follows-group-size: true
+    at: 85 -28 123
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock 89 -19 115 redstone_block
+  station8:
+    monster: Sujet-Alpha
+    amount: 1
+    follows-group-size: false
+    at: 134 -39 108
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock 120 -14 108 redstone_block
+  station8-1:
+    monster: Putrifieur
+    amount: 30
+    follows-group-size: true
+    at: 134 -39 108
+    first-delay: 12
+    delay: 4
+  station8-2:
+    monster: Vautour
+    amount: 4
+    follows-group-size: true
+    at: 134 -39 108
+    first-delay: 0
+    delay: 5
+  station9:
+    monster: Putrifieur
+    amount: 7
+    follows-group-size: true
+    at: 98 -32 153
+    first-delay: 10
+    delay: 1
+    actions:
+    - essaim setblock 64 -20 140 redstone_block
+  station9-1:
+    monster: Putrifieur
+    amount: 7
+    follows-group-size: true
+    at: 77 -32 176
+    first-delay: 10
+    delay: 1
+    actions:
+    - essaim setblock 65 -20 140 redstone_block
+  station9-2:
+    monster: Putrifieur
+    amount: 7
+    follows-group-size: true
+    at: 55 -32 153
+    first-delay: 10
+    delay: 1
+    actions:
+    - essaim setblock 66 -20 140 redstone_block
+  station10:
+    monster: Putrifieur
+    amount: 7
+    follows-group-size: true
+    at: 98 -32 153
+    first-delay: 10
+    delay: 1
+    actions:
+    - essaim setblock 72 -20 140 redstone_block
+  station10-1:
+    monster: Blinde
+    amount: 5
+    follows-group-size: true
+    at: 77 -32 176
+    first-delay: 13
+    delay: 2
+    actions:
+    - essaim setblock 73 -20 140 redstone_block
+  station10-2:
+    monster: Vautour
+    amount: 5
+    follows-group-size: true
+    at: 55 -32 153
+    first-delay: 15
+    delay: 4
+    actions:
+    - essaim setblock 74 -20 140 redstone_block
+  station11:
+    monster: Putrifieur
+    amount: 5
+    follows-group-size: true
+    at: 98 -32 153
+    first-delay: 10
+    delay: 1
+    actions:
+    - essaim setblock 80 -20 140 redstone_block
+  station11-1:
+    monster: Exploseur
+    amount: 5
+    follows-group-size: true
+    at: 77 -32 176
+    first-delay: 13
+    delay: 4
+    actions:
+    - essaim setblock 81 -20 140 redstone_block
+  station11-2:
+    monster: Chevreau
+    amount: 5
+    follows-group-size: true
+    at: 55 -32 153
+    first-delay: 15
+    delay: 5
+    actions:
+    - essaim setblock 82 -20 140 redstone_block

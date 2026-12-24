@@ -1,0 +1,159 @@
+name:
+  fr: Centrale nucléaire
+  en: Nuclear Power Plant
+icon: WAXED_WEATHERED_COPPER
+rating: 7
+open: false
+key:
+  item: power_plant_key
+  door: 421 -10 -10
+rewards:
+  tokens: 8
+  experience: 0
+  item: mycelian_heart
+  pet: fireland.pet.mycorisalpha
+places:
+  hall: 313 -6 -20
+  entrance:
+    world: world
+    at: -612 66 427
+signals:
+  reset: 362 9 -9
+  start: 362 9 -11
+  solo: 362 9 -7
+  difficulty:
+  - 360 5 -23
+  - 360 5 -25
+  - 360 5 -27
+waves:
+  centrale1:
+    monster: Exploseur
+    amount: 5
+    follows-group-size: true
+    at: 389 -6 -8
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock 355 5 -17 redstone_block
+  centrale1-1:
+    monster: Putrifieur
+    amount: 5
+    follows-group-size: true
+    at: 345 -6 -12
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock 355 5 -16 redstone_block
+  centrale1-2:
+    monster: Blinde
+    amount: 5
+    follows-group-size: true
+    at: 345 -6 -30
+    first-delay: 8
+    delay: 1
+    actions:
+    - essaim setblock 355 5 -15 redstone_block
+  centrale1-3:
+    monster: Infecte
+    amount: 5
+    follows-group-size: true
+    at: 374 -6 -33
+    first-delay: 8
+    delay: 1
+    actions:
+    - essaim setblock 355 5 -14 redstone_block
+  centrale2:
+    monster: Infecte
+    amount: 8
+    follows-group-size: true
+    at: 460 -9 11
+    first-delay: 2
+    delay: 1
+    actions:
+    - essaim setblock 439 -9 -6 redstone_block
+  centrale2-1:
+    monster: Infecte
+    amount: 8
+    follows-group-size: true
+    at: 438 -9 15
+    first-delay: 2
+    delay: 1
+    actions:
+    - essaim setblock 439 -9 -5 redstone_block
+  centrale2-2:
+    monster: Infecte
+    amount: 8
+    follows-group-size: true
+    at: 438 -9 7
+    first-delay: 2
+    delay: 1
+    actions:
+    - essaim setblock 439 -9 -4 redstone_block
+  centrale3:
+    monster: Chimere
+    amount: 1
+    follows-group-size: false
+    at: 411 -40 -3
+    first-delay: 2
+    delay: 1
+    actions:
+    - essaim setblock 413 -29 3 redstone_block
+  centrale3-1:
+    monster: Blinde
+    amount: 7
+    follows-group-size: true
+    at: 404 -40 23
+    first-delay: 2
+    delay: 0
+    actions:
+    - essaim setblock 414 -31 21 redstone_block
+  centrale3-2:
+    monster: Mycoris
+    amount: 7
+    follows-group-size: true
+    at: 436 -40 22
+    first-delay: 5
+    delay: 4
+    actions:
+    - essaim setblock 414 -31 22 redstone_block
+  centrale3-3:
+    monster: Putrifieur
+    amount: 4
+    follows-group-size: true
+    at: 426 -40 21
+    first-delay: 2
+    delay: 0
+    actions:
+    - essaim setblock 414 -31 23 redstone_block
+  centrale3-4:
+    monster: Chimere
+    amount: 1
+    follows-group-size: true
+    at: 436 -40 22
+    first-delay: 0
+    delay: 10
+    actions:
+    - essaim setblock 414 -31 27 redstone_block
+  centrale3-5:
+    monster: Blinde
+    amount: 4
+    follows-group-size: true
+    at: 404 -40 23
+    first-delay: 5
+    delay: 4
+    actions:
+    - essaim setblock 414 -31 28 redstone_block
+  centrale4:
+    monster: Chimere
+    amount: 1
+    follows-group-size: true
+    at: 431 -46 78
+    first-delay: 0
+    delay: 10
+  centrale4-1:
+    monster: Putrifieur
+    amount: 10
+    follows-group-size: true
+    at: 438 -46 100
+    first-delay: 5
+    delay: 5

@@ -1,0 +1,152 @@
+name:
+  fr: Hangar silencieux
+  en: Silent Hangar
+icon: COAL_BLOCK
+rating: 6
+open: true
+key:
+  item: hangar_key
+  door: 338 -32 378
+rewards:
+  tokens: 8
+  experience: 0
+  item: torn_eye
+  pet: fireland.pet.vautouralpha
+places:
+  hall: 335 -7 255
+  entrance:
+    world: world
+    at: -125 66 -406
+signals:
+  reset: 334 4 319
+  start: 332 4 319
+  solo: 336 4 319
+  difficulty:
+  - 332 4 330
+  - 334 4 330
+  - 336 4 330
+waves:
+  hangar1:
+    monster: Vautour
+    amount: 5
+    follows-group-size: true
+    at: 314 -1 347
+    first-delay: 0
+    delay: 3
+    actions:
+    - essaim setblock 303 7 329 redstone_block
+  hangar1-1:
+    monster: Vautour
+    amount: 5
+    follows-group-size: true
+    at: 301 -1 347
+    first-delay: 0
+    delay: 3
+    actions:
+    - essaim setblock 303 7 330 redstone_block
+  hangar1-2:
+    monster: Infecte
+    amount: 7
+    follows-group-size: true
+    at: 295 -7 334
+    first-delay: 0
+    delay: 1
+    actions:
+    - essaim setblock 303 7 331 redstone_block
+  hangar1-3:
+    monster: Vautour
+    amount: 5
+    follows-group-size: true
+    at: 314 -1 347
+    first-delay: 0
+    delay: 3
+    actions:
+    - essaim setblock 303 7 334 redstone_block
+  hangar1-4:
+    monster: Vautour
+    amount: 5
+    follows-group-size: true
+    at: 301 -1 347
+    first-delay: 0
+    delay: 3
+    actions:
+    - essaim setblock 303 7 335 redstone_block
+  hangar1-5:
+    monster: Infecte
+    amount: 7
+    follows-group-size: true
+    at: 295 -7 334
+    first-delay: 0
+    delay: 1
+    actions:
+    - essaim setblock 303 7 336 redstone_block
+  hangar2:
+    monster: Vautour
+    amount: 5
+    follows-group-size: true
+    at: 308 -32 356
+    first-delay: 0
+    delay: 3
+    actions:
+    - essaim setblock 344 -20 370 redstone_block
+  hangar2-1:
+    monster: Exploseur
+    amount: 5
+    follows-group-size: true
+    at: 327 -32 376
+    first-delay: 0
+    delay: 3
+    actions:
+    - essaim setblock 344 -20 369 redstone_block
+  hangar2-2:
+    monster: Hurleur
+    amount: 5
+    follows-group-size: true
+    at: 346 -32 358
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock 344 -20 368 redstone_block
+  hangar2-3:
+    monster: Vautour
+    amount: 5
+    follows-group-size: true
+    at: 302 -32 366
+    first-delay: 0
+    delay: 3
+    actions:
+    - essaim setblock 344 -20 360 redstone_block
+  hangar2-4:
+    monster: Blinde
+    amount: 7
+    follows-group-size: true
+    at: 308 -32 357
+    first-delay: 0
+    delay: 2
+    actions:
+    - essaim setblock 344 -20 359 redstone_block
+  hangar2-5:
+    monster: Infecte
+    amount: 7
+    follows-group-size: true
+    at: 326 -32 376
+    first-delay: 0
+    delay: 2
+    actions:
+    - essaim setblock 344 -20 358 redstone_block
+  hangar2-6:
+    monster: Infecte
+    amount: 7
+    follows-group-size: true
+    at: 345 -32 358
+    first-delay: 0
+    delay: 2
+    actions:
+    - essaim setblock 344 -20 357 redstone_block
+  hangar3:
+    monster: Chimere
+    amount: 1
+    follows-group-size: false
+    at: 292 -32 366
+    first-delay: 3
+    delay: 0

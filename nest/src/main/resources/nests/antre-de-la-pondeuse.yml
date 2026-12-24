@@ -1,0 +1,376 @@
+name:
+  fr: Antre de la Pondeuse
+  en: Broodmother's Lair
+icon: SCULK
+rating: 12
+open: true
+rewards:
+  tokens: 18
+  experience: 0
+  pet: fireland.pet.pondeuse
+places:
+  hall: -410 207 383
+  entrance:
+    world: world
+    at: 71 -59 238
+signals:
+  reset: -388 277 379
+  start: -388 277 382
+  solo: -388 277 385
+  difficulty:
+  - -354 215 384
+  - -354 215 382
+  - -354 215 380
+waves:
+  antre1:
+    monster: Chimere
+    amount: 1
+    follows-group-size: true
+    at: -336 281 383
+    first-delay: 4
+    delay: 0
+  antre1-1:
+    monster: Infecte
+    amount: 5
+    follows-group-size: true
+    at: -291 281 384
+    first-delay: 0
+    delay: 0
+  antre2:
+    monster: Chimere
+    amount: 1
+    follows-group-size: true
+    at: -206 281 385
+    first-delay: 0
+    delay: 6
+    actions:
+    - essaim setblock -245 303 382 redstone_block
+  antre2-1:
+    monster: Blinde
+    amount: 6
+    follows-group-size: true
+    at: -201 281 425
+    first-delay: 0
+    delay: 2
+    actions:
+    - essaim setblock -244 303 382 redstone_block
+  antre2-2:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: -234 281 426
+    first-delay: 0
+    delay: 2
+    actions:
+    - essaim setblock -243 303 382 redstone_block
+  antre2-3:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: -217 281 366
+    first-delay: 0
+    delay: 2
+    actions:
+    - essaim setblock -242 303 382 redstone_block
+  antre2-4:
+    monster: Mycoris
+    amount: 5
+    follows-group-size: true
+    at: -206 281 385
+    first-delay: 0
+    delay: 6
+    actions:
+    - essaim setblock -240 303 382 redstone_block
+  antre2-5:
+    monster: Blinde
+    amount: 6
+    follows-group-size: true
+    at: -201 281 425
+    first-delay: 0
+    delay: 2
+    actions:
+    - essaim setblock -239 303 382 redstone_block
+  antre2-6:
+    monster: Infecte
+    amount: 15
+    follows-group-size: true
+    at: -234 281 426
+    first-delay: 0
+    delay: 2
+    actions:
+    - essaim setblock -238 303 382 redstone_block
+  antre2-7:
+    monster: Infecte
+    amount: 15
+    follows-group-size: true
+    at: -217 281 366
+    first-delay: 0
+    delay: 2
+    actions:
+    - essaim setblock -237 303 382 redstone_block
+  antre2-8:
+    monster: Mycoris
+    amount: 5
+    follows-group-size: true
+    at: -226 299 373
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -239 303 393 redstone_block
+  antre2-9:
+    monster: Mycoris
+    amount: 5
+    follows-group-size: true
+    at: -208 299 391
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -238 303 393 redstone_block
+  antre2-10:
+    monster: Hurleur
+    amount: 10
+    follows-group-size: true
+    at: -206 299 433
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -237 303 393 redstone_block
+  antre2-11:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: -190 299 405
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -237 303 393 redstone_block
+  antre2-12:
+    monster: Putrifieur
+    amount: 8
+    follows-group-size: true
+    at: -181 299 439
+    first-delay: 0
+    delay: 0.5
+    actions:
+    - essaim setblock -190 310 413 redstone_block
+  antre2-13:
+    monster: Exploseur
+    amount: 5
+    follows-group-size: true
+    at: -173 299 403
+    first-delay: 0
+    delay: 2
+    actions:
+    - essaim setblock -190 310 413 redstone_block
+  antre2-14:
+    monster: Rejeton
+    amount: 4
+    follows-group-size: true
+    at: -173 285 397
+    first-delay: 0
+    delay: 0
+  antre2-15:
+    monster: Blinde
+    amount: 20
+    follows-group-size: true
+    at: -197 281 384
+    first-delay: 3
+    delay: 3
+    actions:
+    - essaim setblock -190 293 383 redstone_block
+  antre2-16:
+    monster: Infecte
+    amount: 20
+    follows-group-size: true
+    at: -197 281 384
+    first-delay: 1
+    delay: 4
+    actions:
+    - essaim setblock -190 293 382 redstone_block
+  antre2-17:
+    monster: Malabar
+    amount: 1
+    follows-group-size: false
+    at: -182 299 396
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -189 310 413 redstone_block
+  antre3:
+    monster: Putrifieur
+    amount: 10
+    follows-group-size: true
+    at: -256 281 155
+    first-delay: 0
+    delay: 1
+  antre3-1:
+    monster: Mycoris
+    amount: 12
+    follows-group-size: true
+    at: -245 281 174
+    first-delay: 5
+    delay: 7
+  antre3-2:
+    monster: Mycoris
+    amount: 12
+    follows-group-size: true
+    at: -267 281 174
+    first-delay: 5
+    delay: 7
+  antre3-3:
+    monster: Putrifieur
+    amount: 12
+    follows-group-size: true
+    at: -266 281 174
+    first-delay: 9
+    delay: 7
+  antre3-4:
+    monster: Putrifieur
+    amount: 12
+    follows-group-size: true
+    at: -246 281 174
+    first-delay: 9
+    delay: 7
+  antre4:
+    monster: Chimere
+    amount: 1
+    follows-group-size: true
+    at: -259 281 371
+    first-delay: 0
+    delay: 0
+  antre4-1:
+    monster: Blinde
+    amount: 10
+    follows-group-size: true
+    at: -227 281 457
+    first-delay: 0
+    delay: 2
+    actions:
+    - essaim setblock -210 300 460 redstone_block
+  antre4-2:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: -218 281 448
+    first-delay: 0
+    delay: 2
+    actions:
+    - essaim setblock -210 300 461 redstone_block
+  antre4-3:
+    monster: Chimere
+    amount: 3
+    follows-group-size: true
+    at: -275 215 432
+    first-delay: 0
+    delay: 10
+  antre3-5:
+    monster: Rejeton
+    amount: 10
+    follows-group-size: true
+    at: -256 282 151
+    first-delay: 5
+    delay: 3
+  antre5:
+    monster: Chimere
+    amount: 1
+    follows-group-size: false
+    at: -283 -25 359
+    first-delay: 1
+    delay: 10
+    actions:
+    - essaim setblock -271 29 412 redstone_block
+  antre5-1:
+    monster: Chimere
+    amount: 1
+    follows-group-size: false
+    at: -250 -25 383
+    first-delay: 3
+    delay: 10
+    actions:
+    - essaim setblock -271 29 411 redstone_block
+  antre5-2:
+    monster: Chimere
+    amount: 1
+    follows-group-size: false
+    at: -277 -25 399
+    first-delay: 6
+    delay: 10
+    actions:
+    - essaim setblock -271 29 410 redstone_block
+  antre5-3:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: -300 -25 378
+    first-delay: 5
+    delay: 4
+    actions:
+    - essaim setblock -271 29 409 redstone_block
+  antre5-4:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: -261 -25 362
+    first-delay: 5
+    delay: 4
+    actions:
+    - essaim setblock -271 29 408 redstone_block
+  antre5-5:
+    monster: Chimere
+    amount: 1
+    follows-group-size: false
+    at: -274 -25 372
+    first-delay: 10
+    delay: 10
+    actions:
+    - essaim setblock -271 29 406 redstone_block
+  antre5-6:
+    monster: Chimere
+    amount: 1
+    follows-group-size: false
+    at: -248 -25 374
+    first-delay: 3
+    delay: 10
+    actions:
+    - essaim setblock -271 29 405 redstone_block
+  antre5-7:
+    monster: Chimere
+    amount: 1
+    follows-group-size: false
+    at: -285 -25 399
+    first-delay: 6
+    delay: 10
+    actions:
+    - essaim setblock -271 29 404 redstone_block
+  antre5-8:
+    monster: Putrifieur
+    amount: 10
+    follows-group-size: true
+    at: -249 -25 388
+    first-delay: 5
+    delay: 4
+    actions:
+    - essaim setblock -271 29 403 redstone_block
+  antre5-9:
+    monster: Blinde
+    amount: 6
+    follows-group-size: true
+    at: -299 -25 368
+    first-delay: 5
+    delay: 4
+    actions:
+    - essaim setblock -271 29 402 redstone_block
+  antre4-4:
+    monster: Blinde
+    amount: 10
+    follows-group-size: true
+    at: -304 217 453
+    first-delay: 5
+    delay: 3
+  antre4-5:
+    monster: Blinde
+    amount: 10
+    follows-group-size: true
+    at: -245 217 454
+    first-delay: 5
+    delay: 3

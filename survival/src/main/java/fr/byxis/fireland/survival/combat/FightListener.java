@@ -30,9 +30,7 @@ public class FightListener implements Listener
     private static final double BLOOD_SPEED = 0.1;
 
     private final Combats m_combats;
-    private final FightRules m_rules;
-    private final CombatPermission m_permission;
-    private final RefusalNotices m_notices;
+    private final FightReferee m_referee;
     private final CombatBars m_bars;
     private final Messages m_messages;
     private final EventPublisher m_events;
@@ -40,21 +38,17 @@ public class FightListener implements Listener
     /**
      * Create the listener.
      *
-     * @param _combats    who is in combat
-     * @param _rules      the rules
-     * @param _permission describes two players who fight
-     * @param _notices    tells why a fight is refused
-     * @param _bars       shows the time left
-     * @param _messages   the texts
-     * @param _events     announces the combats that start
+     * @param _combats  who is in combat
+     * @param _referee  decides if a hit goes on
+     * @param _bars     shows the time left
+     * @param _messages the texts
+     * @param _events   announces the combats that start
      */
-    public FightListener(Combats _combats, FightRules _rules, CombatPermission _permission, RefusalNotices _notices,
-                         CombatBars _bars, Messages _messages, EventPublisher _events)
+    public FightListener(Combats _combats, FightReferee _referee, CombatBars _bars, Messages _messages,
+                         EventPublisher _events)
     {
         this.m_combats = _combats;
-        this.m_rules = _rules;
-        this.m_permission = _permission;
-        this.m_notices = _notices;
+        this.m_referee = _referee;
         this.m_bars = _bars;
         this.m_messages = _messages;
         this.m_events = _events;
@@ -68,14 +62,9 @@ public class FightListener implements Listener
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onFight(EntityDamageEvent _event)
     {
-        if (_event.getEntity() instanceof Player victim)
+        if (m_referee.refuses(_event.getDamageSource().getCausingEntity(), _event.getEntity()))
         {
-            attackerOf(_event, victim).ifPresent(attacker ->
-                    m_rules.refusalOf(m_permission.between(attacker, victim)).ifPresent(refusal ->
-                    {
-                        _event.setCancelled(true);
-                        m_notices.tell(attacker, refusal);
-                    }));
+            _event.setCancelled(true);
         }
     }
 
@@ -163,7 +152,7 @@ public class FightListener implements Listener
     public void onQuit(PlayerQuitEvent _event)
     {
         Player player = _event.getPlayer();
-        m_notices.forget(player);
+        m_referee.forget(player);
         m_bars.hide(player);
         if (_event.getReason() != PlayerQuitEvent.QuitReason.KICKED && m_combats.isFighting(player.getUniqueId()))
         {

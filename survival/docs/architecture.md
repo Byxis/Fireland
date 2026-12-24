@@ -15,8 +15,8 @@ flowchart TD
         effects["<b>BodyEffect and BodyEffectListener</b><br/>[Component: Paper]<br/>Vanilla effects used as states"]:::inside
         command["<b>ThirstCommand</b><br/>[Component: Brigadier]<br/>/thirst"]:::inside
         repository["<b>ThirstRepository</b><br/>[Component: JDBC, sessions]<br/>Saved with the world"]:::inside
-        fights["<b>FightListener</b><br/>[Component: Paper]<br/>Hits, deaths, departures"]:::inside
-        fightRules["<b>FightRules</b><br/>[Component: Java]<br/>Can two players fight?"]:::inside
+        fights["<b>FightListener and WeaponFightListener</b><br/>[Component: Paper, WeaponMechanics]<br/>Hits, deaths, departures"]:::inside
+        fightRules["<b>FightReferee and FightRules</b><br/>[Component: Java]<br/>Can two players fight?"]:::inside
         combats["<b>Combats and CombatTask</b><br/>[Component: Java, Paper]<br/>Who is in combat, in memory, and the bar"]:::inside
         armor["<b>ArmorListener</b><br/>[Component: Paper]<br/>Fire and Wither against the armor"]:::inside
     end
@@ -35,7 +35,7 @@ flowchart TD
     repository -- JDBC --> database
     player -- "Hits, dies, leaves" --> fights
     player -- Burns, withers --> armor
-    fights -- "Describe these two players" --> legacy
+    fightRules -- "Describe these two players" --> legacy
     fights -- Asks --> fightRules
     fights -- Starts and ends --> combats
     combats -- Shows the time left --> player

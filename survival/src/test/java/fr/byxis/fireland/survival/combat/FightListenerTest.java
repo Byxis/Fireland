@@ -57,8 +57,8 @@ class FightListenerTest
         Messages messages = TestMessages.create();
         CombatBars bars = new CombatBars(messages, LENGTH);
         m_task = new CombatTask(m_combats, bars, messages);
-        m_server.getPluginManager().registerEvents(new FightListener(m_combats, new FightRules(10),
-                (attacker, victim) -> m_fight, new RefusalNotices(messages, () -> m_now), bars, messages,
+        m_server.getPluginManager().registerEvents(new FightListener(m_combats, new FightReferee(new FightRules(10),
+                (attacker, victim) -> m_fight, new RefusalNotices(messages, () -> m_now)), bars, messages,
                 m_events), MockBukkit.createMockPlugin());
     }
 

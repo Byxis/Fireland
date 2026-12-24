@@ -59,6 +59,8 @@ One rule, `FightRules`, says whether two players can fight. It refuses the damag
 This module knows neither the levels, nor the factions, nor the safe zones. The plugin puts their answers together in a
 `CombatPermission`. A module that protects a player adds its answer there, and never cancels a hit itself.
 
+A refused shot of WeaponMechanics is stopped before it becomes damage, so the statistics do not count it as a hit.
+
 The armor also protects from other damage:
 
 | Full set | Fire, lava and hot blocks | Wither effect |

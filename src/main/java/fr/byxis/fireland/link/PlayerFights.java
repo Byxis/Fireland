@@ -1,10 +1,11 @@
 package fr.byxis.fireland.link;
 
-import fr.byxis.fireland.HashMapManager;
-import fr.byxis.fireland.progression.level.Levels;
 import fr.byxis.fireland.survival.combat.CombatPermission;
 import fr.byxis.fireland.survival.combat.Fight;
-import fr.byxis.fireland.utilities.WGUtilities;
+import java.util.UUID;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import org.bukkit.entity.Player;
 
 /**
@@ -12,38 +13,29 @@ import org.bukkit.entity.Player;
  */
 public class PlayerFights implements CombatPermission
 {
-    private static final String SAFE_ZONE = "safe-zone_";
-
-    private final Levels m_levels;
-    private final HashMapManager m_factions;
+    private final ToIntFunction<Player> m_levels;
+    private final BiPredicate<UUID, UUID> m_allies;
+    private final Predicate<Player> m_sheltered;
 
     /**
      * Create the link.
      *
-     * @param _levels   the levels of the players
-     * @param _factions knows the faction of each player whose faction turned its friendly fire off
+     * @param _levels    gives the level of a player
+     * @param _allies    tells if two players are in the same faction, whose friendly fire is off
+     * @param _sheltered tells if a player is in a safe zone, or protected for a moment
      */
-    public PlayerFights(Levels _levels, HashMapManager _factions)
+    public PlayerFights(ToIntFunction<Player> _levels, BiPredicate<UUID, UUID> _allies, Predicate<Player> _sheltered)
     {
         this.m_levels = _levels;
-        this.m_factions = _factions;
+        this.m_allies = _allies;
+        this.m_sheltered = _sheltered;
     }
 
     @Override
     public Fight between(Player _attacker, Player _victim)
     {
-        return new Fight(isProtected(_attacker) || isProtected(_victim), areAllies(_attacker, _victim),
-                m_levels.levelOf(_attacker), m_levels.levelOf(_victim));
-    }
-
-    private static boolean isProtected(Player _player)
-    {
-        return _player.isInvulnerable() || WGUtilities.isWithinRegion(_player, SAFE_ZONE);
-    }
-
-    private boolean areAllies(Player _attacker, Player _victim)
-    {
-        String faction = m_factions.getFactionMap().get(_attacker.getUniqueId());
-        return faction != null && faction.equals(m_factions.getFactionMap().get(_victim.getUniqueId()));
+        return new Fight(m_sheltered.test(_attacker) || m_sheltered.test(_victim),
+                m_allies.test(_attacker.getUniqueId(), _victim.getUniqueId()),
+                m_levels.applyAsInt(_attacker), m_levels.applyAsInt(_victim));
     }
 }

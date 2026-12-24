@@ -16,8 +16,10 @@ import fr.byxis.fireland.survival.combat.CombatTask;
 import fr.byxis.fireland.survival.combat.Combats;
 import fr.byxis.fireland.survival.combat.DamageReduction;
 import fr.byxis.fireland.survival.combat.FightListener;
+import fr.byxis.fireland.survival.combat.FightReferee;
 import fr.byxis.fireland.survival.combat.FightRules;
 import fr.byxis.fireland.survival.combat.RefusalNotices;
+import fr.byxis.fireland.survival.combat.WeaponFightListener;
 import fr.byxis.fireland.survival.effect.BodyEffectListener;
 import fr.byxis.fireland.survival.thirst.Contamination;
 import fr.byxis.fireland.survival.thirst.SprintBlock;
@@ -45,6 +47,7 @@ public class SurvivalModule
     private static final String THIRST_FILE = "thirst.yml";
     private static final String COMBAT_FILE = "combat.yml";
     private static final String ARMOR_FILE = "armor.yml";
+    private static final String WEAPON_MECHANICS = "WeaponMechanics";
 
     private final Plugin m_plugin;
     private final Messages m_messages;
@@ -106,8 +109,13 @@ public class SurvivalModule
     {
         PluginManager plugins = m_plugin.getServer().getPluginManager();
         CombatBars bars = new CombatBars(m_messages, m_combatSettings.length());
-        plugins.registerEvents(new FightListener(m_combats, new FightRules(m_combatSettings.minimumLevel()), _permission,
-                new RefusalNotices(m_messages, m_clock), bars, m_messages, plugins::callEvent), m_plugin);
+        FightReferee referee = new FightReferee(new FightRules(m_combatSettings.minimumLevel()), _permission,
+                new RefusalNotices(m_messages, m_clock));
+        plugins.registerEvents(new FightListener(m_combats, referee, bars, m_messages, plugins::callEvent), m_plugin);
+        if (plugins.isPluginEnabled(WEAPON_MECHANICS))
+        {
+            plugins.registerEvents(new WeaponFightListener(referee), m_plugin);
+        }
         CombatTask task = new CombatTask(m_combats, bars, m_messages);
         m_plugin.getServer().getScheduler().runTaskTimer(m_plugin,
                 () -> task.run(m_plugin.getServer().getOnlinePlayers()), CombatTask.PERIOD_TICKS, CombatTask.PERIOD_TICKS);

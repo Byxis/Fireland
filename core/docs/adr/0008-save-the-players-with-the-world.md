@@ -1,6 +1,7 @@
 # ADR 0008: save the players with the world
 
-- Status: accepted, completed by [ADR 0009](0009-announce-the-save-with-an-event.md)
+- Status: accepted, completed by [ADR 0009](0009-announce-the-save-with-an-event.md) and
+  [ADR 0010](0010-one-save-for-everyone.md), which replaces the save of one player who leaves
 - Date: 2026-12-14
 
 ## Context

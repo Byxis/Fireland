@@ -1,6 +1,6 @@
 package fr.byxis.fireland.economy.wallet;
 
-import fr.byxis.fireland.economy.task.Background;
+import fr.byxis.fireland.common.task.Background;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Map;
@@ -117,16 +117,6 @@ public class Purses
     public void saveAll()
     {
         write(Map.copyOf(m_unsaved));
-    }
-
-    /**
-     * Save the balance of one player. The work is done off the main thread.
-     *
-     * @param _uuid the player
-     */
-    public void save(UUID _uuid)
-    {
-        Optional.ofNullable(m_unsaved.get(_uuid)).ifPresent(balance -> write(Map.of(_uuid, balance)));
     }
 
     /**

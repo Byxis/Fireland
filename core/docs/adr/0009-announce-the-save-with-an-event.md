@@ -1,6 +1,7 @@
 # ADR 0009: announce the save with an event
 
-- Status: accepted, completes [ADR 0008](0008-save-the-players-with-the-world.md)
+- Status: accepted, completes [ADR 0008](0008-save-the-players-with-the-world.md). Since
+  [ADR 0010](0010-one-save-for-everyone.md), the event never concerns one player alone
 - Date: 2026-12-23
 
 ## Context

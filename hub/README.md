@@ -7,7 +7,8 @@ the others, and none of them uses it.
 The parts move here one pull request at a time. The mentions of the chat, the planned restart and the commands of the staff are done. The rest is still in `src`, in the packages
 `player.intendant`, `player.scoreboard`, `fireland.statistics` and `command`.
 
-- Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md), [RFC 0002, the staff mode](docs/rfc/0002-staff-mode.md)
+- Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md), [RFC 0002, the staff mode](docs/rfc/0002-staff-mode.md),
+  [RFC 0003, the build mode and the map updates](docs/rfc/0003-build-mode-and-map-updates.md)
 - Diagrams: [architecture](docs/architecture.md)
 
 ## Mentions in the chat

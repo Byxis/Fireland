@@ -58,6 +58,8 @@ number in each world, the ground where they appear, and the chances of each find
 - After 3 days, a stash that nobody dug hides something better. After 5 days, it disappears.
 - A find with an item that cannot be created is ignored, for example when WeaponMechanics is missing.
 - A place is tried every 5 seconds until the number of the file is reached. The crosses are displays, so the map does not change.
+- The resource pack draws the cross, on the item `rooted_dirt` with the custom model data 1. A player without the pack sees a flat
+  patch of rooted dirt.
 - The stashes are in `world_stashes`, saved with the world. `StashDugEvent` tells the other modules what was found.
 
 ## Ambience

@@ -169,7 +169,7 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
     `heliport`, `time.doorpass` and `time.handpass` of `config.yml` are no longer read.
 11. **Buried stashes:** in `stashes.yml`, write each world of the map in `worlds`, with the number of stashes and the size of the map. Add
     the item `shovel` of `items.yml` to the loots or to a shop, otherwise nobody can dig. The first stashes take about two hours to
-    appear everywhere.
+    appear everywhere. Upload the resource pack, which draws the red cross on the ground.
 
 ## Factions
 

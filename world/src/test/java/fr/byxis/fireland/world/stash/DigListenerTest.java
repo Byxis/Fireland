@@ -10,6 +10,7 @@ import fr.byxis.fireland.world.ClickPause;
 import fr.byxis.fireland.world.StashSettings;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -19,7 +20,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Item;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
@@ -98,6 +99,11 @@ class DigListenerTest
         return player;
     }
 
+    private Collection<ItemDisplay> crosses()
+    {
+        return m_world.getEntitiesByClass(ItemDisplay.class);
+    }
+
     private static List<String> messages(PlayerMock _player)
     {
         List<String> texts = new ArrayList<>();
@@ -147,7 +153,7 @@ class DigListenerTest
         assertEquals(1, drops());
         assertEquals(List.of("Digger marble"), m_dug);
         assertEquals(List.of("Digger 30.0"), m_noises);
-        assertEquals(0, m_world.getEntitiesByClass(BlockDisplay.class).size());
+        assertEquals(0, crosses().size());
         assertEquals(WEAR, ((Damageable) m_player.getInventory().getItemInMainHand().getItemMeta()).getDamage());
     }
 
@@ -261,16 +267,17 @@ class DigListenerTest
     {
         m_marks.refresh();
 
-        List<BlockDisplay> displays = List.copyOf(m_world.getEntitiesByClass(BlockDisplay.class));
-        assertEquals(2, displays.size());
-        assertEquals(false, displays.getFirst().isPersistent());
+        assertEquals(1, crosses().size());
+        ItemDisplay cross = crosses().iterator().next();
+        assertEquals(false, cross.isPersistent());
+        assertEquals(1, cross.getItemStack().getItemMeta().getCustomModelData());
 
-        displays.getFirst().remove();
+        cross.remove();
         m_marks.refresh();
-        assertEquals(2, m_world.getEntitiesByClass(BlockDisplay.class).size());
+        assertEquals(1, crosses().size());
 
         m_marks.clear();
-        assertEquals(0, m_world.getEntitiesByClass(BlockDisplay.class).size());
+        assertEquals(0, crosses().size());
     }
 
     private final class DugRecorder implements Listener

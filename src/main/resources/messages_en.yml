@@ -142,6 +142,7 @@ bunker:
     received: "<player> invites you into the bunker of <faction>. <join><green>[Enter]</green></join>"
     sent: "<player> can enter as long as you are in the bunker."
   works:
+    building: "The bunker is being prepared, you will enter in a moment."
     soon: "The bunker is about to change, everyone leaves in <seconds> seconds."
     upgraded: "The bunker reaches the level <level>."
     skin: "The bunker has a new look: <skin>."
@@ -201,6 +202,7 @@ bunker:
     not-safe: "You must be in a safe zone."
     in-combat: "You are in a fight."
     under-works: "The bunker is being changed, try again in a few seconds."
+    not-built: "The bunker could not be built, tell a member of the staff."
     unavailable: "The bunker is unavailable, tell a member of the staff."
     already-inside: "You are already in a bunker."
     not-inside: "You are not in your bunker."
@@ -217,7 +219,7 @@ bunker:
     skin-unchanged: "The bunker already has this look."
     skin-locked: "You do not own this look."
     skin-missing: "This look does not exist for this level of the bunker."
-    skin-too-soon: "The look can only change every <days> days."
+    skin-too-soon: "Time between two changes of look: <days> d."
 
 items:
   loots:

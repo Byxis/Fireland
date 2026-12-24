@@ -65,7 +65,8 @@ class BunkerStorageTest
         m_server.restart();
         m_server.services().visits().reconnect(m_leader);
         m_server.services().visits().reconnect(m_member);
-        m_server.services().visits().enter(m_leader);
+        m_server.services().actions().enter(m_leader);
+        EconomyServer.read(m_leader);
         m_server.services().visits().enter(m_member);
         EconomyServer.read(m_leader);
     }

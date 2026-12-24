@@ -63,6 +63,7 @@ class BountyMenuTest
     {
         PlayerMock target = m_server.join("Ben");
         open(ADD);
+        assertEquals(Set.of(), ResourcePack.missingFor(m_hunter));
         click(0);
         assertEquals(List.of(), EconomyServer.icon(m_hunter, CONFIRM));
         click(MORE_THOUSAND);

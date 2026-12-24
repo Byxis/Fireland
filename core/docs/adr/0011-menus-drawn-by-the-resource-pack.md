@@ -13,6 +13,9 @@ Every menu should have the look of the main one, without changing each of them, 
 and the common buttons get their model from `MenuModel`. A module creates its menu as before, and knows nothing about the pack.
 A menu with its own drawing, like the main one, is created without the panel.
 
+The chests of the bank and of the bunkers, and the backpacks, hold real items and are not a `Menu`. They implement `MenuStorage`, and the
+listener draws a metal case for them in the same way. It never blocks their items.
+
 ## Other options
 
 - Ask each menu to draw itself: the same code in every module, and one forgotten menu keeps the grey chest.

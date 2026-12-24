@@ -1,18 +1,18 @@
 package fr.byxis.fireland.faction.bunker;
 
+import fr.byxis.fireland.core.menu.MenuStorage;
 import java.util.Map;
 import java.util.TreeMap;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 
 /**
  * A chest of a bunker. There is only one inventory for each chest, whoever opens it, and its slots only hold items.
  */
-public class BunkerChest implements InventoryHolder
+public class BunkerChest implements MenuStorage
 {
     private static final int SIZE = 54;
 

@@ -2,14 +2,15 @@ package fr.byxis.fireland.nest.menu;
 
 import fr.byxis.fireland.common.message.Placeholders;
 import fr.byxis.fireland.core.menu.Menu;
+import fr.byxis.fireland.core.menu.MenuBoard;
 import fr.byxis.fireland.core.menu.MenuButton;
-import fr.byxis.fireland.core.menu.MenuCard;
 import fr.byxis.fireland.core.menu.MenuClick;
 import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuFont;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
 import fr.byxis.fireland.core.menu.MenuModel;
+import fr.byxis.fireland.core.menu.MenuSign;
 import fr.byxis.fireland.core.menu.MenuText;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.economy.EconomyMessage;
@@ -45,23 +46,10 @@ public class CalendarMenu
 {
     private static final int ROWS = 6;
     private static final int PAGE_SIZE = 15;
-    private static final int CARDS_PER_ROW = 3;
-    private static final int CARD_COLUMNS = 3;
     private static final int PREVIOUS_SLOT = 51;
     private static final int NEXT_SLOT = 52;
-    private static final int BOARD_X = 8;
-    private static final int BOARD_Y = 18;
-    private static final int SKULLS_Y = 20;
-    private static final int TOKENS_Y = 27;
-    private static final int INFO_X = 27;
-    private static final int CARD_WIDTH = 54;
-    private static final int CARD_HEIGHT = 18;
-    private static final String OPEN_BOARD = "\uE000";
-    private static final String CLOSED_BOARD = "\uE001";
-    private static final String OCCUPIED_BOARD = "\uE002";
-    private static final String SKULL_SIGN = "\uE000";
-    private static final String DONE_SIGN = "\uE001";
-    private static final String TOKEN_SIGN = "\uE002";
+    private static final int SKULLS_Y = 2;
+    private static final int TOKENS_Y = 9;
     private static final TextColor TOKENS_COLOR = TextColor.color(0x55FFFF);
     private static final TextColor DONE_COLOR = TextColor.color(0x7ED957);
     private static final TextColor TAKEN_COLOR = TextColor.color(0x7A7A7A);
@@ -123,8 +111,7 @@ public class CalendarMenu
         for (int slot = 0; slot < nests.size(); slot++)
         {
             Nest nest = nests.get(slot);
-            int first = slot * CARD_COLUMNS;
-            menu.set(slot, new MenuCard(first, CARD_COLUMNS, 1, first, true), MenuButton.decoration(MenuIcon.of(nest.icon(),
+            menu.set(slot, MenuBoard.card(slot), MenuButton.decoration(MenuIcon.of(nest.icon(),
                     m_texts.of(_player, NestMessage.CALENDAR_NEST, NestTexts.name(_player, nest)), lines(_player, nest))));
         }
         if (_page > 0)
@@ -144,40 +131,38 @@ public class CalendarMenu
     private List<MenuText> drawing(Player _player, Nest _nest, int _index)
     {
         Instant now = m_clock.instant();
-        int left = _index % CARDS_PER_ROW * CARD_WIDTH;
-        int top = _index / CARDS_PER_ROW * CARD_HEIGHT;
+        int left = MenuBoard.detailsX(_index);
+        int top = MenuBoard.top(_index);
         List<MenuText> texts = new ArrayList<>();
-        texts.add(new MenuText(MenuFont.BOARDS, BOARD_X + left, BOARD_Y + top, boardOf(availability(_nest, now)),
-                NamedTextColor.WHITE));
-        texts.add(new MenuText(MenuFont.SIGNS, INFO_X + left, SKULLS_Y + top, SKULL_SIGN.repeat(skullsOf(_nest.rating())),
-                colorOf(_nest.rating())));
+        texts.add(boardOf(availability(_nest, now)).at(_index));
+        texts.add(MenuSign.SKULL.repeated(skullsOf(_nest.rating()), left, top + SKULLS_Y, colorOf(_nest.rating())));
         boolean isDue = m_rewards.completionsOf(_player.getUniqueId()).isRewardDue(_nest.id(), m_settings.rewardDelay(), now);
-        int signX = INFO_X + left;
+        int signX = left;
         if (_nest.reward().tokens() > 0)
         {
-            MenuText tokens = new MenuText(MenuFont.DIGITS, signX, TOKENS_Y + top, String.valueOf(_nest.reward().tokens()),
+            MenuText tokens = new MenuText(MenuFont.DIGITS, left, top + TOKENS_Y, String.valueOf(_nest.reward().tokens()),
                     isDue ? TOKENS_COLOR : TAKEN_COLOR);
             texts.add(tokens);
             signX = tokens.end();
         }
         if (!isDue)
         {
-            texts.add(new MenuText(MenuFont.SIGNS, signX, TOKENS_Y + top, DONE_SIGN, DONE_COLOR));
+            texts.add(MenuSign.CHECK.at(signX, top + TOKENS_Y, DONE_COLOR));
         }
         else if (_nest.reward().tokens() > 0)
         {
-            texts.add(new MenuText(MenuFont.SIGNS, signX, TOKENS_Y + top, TOKEN_SIGN, NamedTextColor.WHITE));
+            texts.add(MenuSign.TOKEN.at(signX, top + TOKENS_Y, NamedTextColor.WHITE));
         }
         return texts;
     }
 
-    private static String boardOf(NestMessage _availability)
+    private static MenuBoard boardOf(NestMessage _availability)
     {
         return switch (_availability)
         {
-            case CALENDAR_OPEN -> OPEN_BOARD;
-            case CALENDAR_OCCUPIED -> OCCUPIED_BOARD;
-            default -> CLOSED_BOARD;
+            case CALENDAR_OPEN -> MenuBoard.OPEN;
+            case CALENDAR_OCCUPIED -> MenuBoard.OCCUPIED;
+            default -> MenuBoard.CLOSED;
         };
     }
 

@@ -4,6 +4,7 @@ import java.util.EnumSet;
 import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.function.Predicate;
+import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -13,7 +14,8 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 
 /**
- * Draw every menu for the players with the resource pack, and run the buttons. While a menu is open, no item can move, even in the inventory of the player.
+ * Draw every menu and every {@link MenuStorage} for the players with the resource pack, and run the buttons. While a menu is
+ * open, no item can move, even in the inventory of the player.
  */
 public class MenuListener implements Listener
 {
@@ -38,18 +40,26 @@ public class MenuListener implements Listener
     }
 
     /**
-     * Draw the menu before the player sees it. The others keep the plain chest.
+     * Draw the menu or the storage before the player sees it. The others keep the plain chest.
      *
      * @param _event the opening
      */
     @EventHandler
     public void onOpen(InventoryOpenEvent _event)
     {
-        if (_event.getInventory().getHolder() instanceof Menu menu && _event.getPlayer() instanceof Player player
-                && m_hasPack.test(player))
+        if (!(_event.getPlayer() instanceof Player player) || !m_hasPack.test(player))
+        {
+            return;
+        }
+        Component title = _event.getView().title();
+        if (_event.getInventory().getHolder() instanceof Menu menu)
         {
             menu.draw();
-            _event.titleOverride(menu.drawnTitle(_event.getView().title()));
+            _event.titleOverride(menu.drawnTitle(title));
+        }
+        else if (_event.getInventory().getHolder() instanceof MenuStorage)
+        {
+            _event.titleOverride(new StoragePanel(_event.getInventory().getSize() / Menu.ROW_SIZE).behind(title));
         }
     }
 

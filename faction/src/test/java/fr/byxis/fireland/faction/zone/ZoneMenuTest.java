@@ -5,12 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import fr.byxis.fireland.common.travel.Travels;
 import fr.byxis.fireland.core.menu.MenuCard;
+import fr.byxis.fireland.core.menu.ResourcePack;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.faction.Perk;
 import fr.byxis.fireland.faction.menu.FactionMenu;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Set;
 import org.bukkit.event.inventory.ClickType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +22,9 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class ZoneMenuTest
 {
+    private static final int PREVIOUS = 48;
+    private static final int NEXT = 50;
+
     @TempDir
     private Path m_folder;
 
@@ -51,6 +56,7 @@ class ZoneMenuTest
     void theZonesOfTheFactionComeFirst()
     {
         open();
+        assertEquals(Set.of(), ResourcePack.missingFor(m_wolf));
         assertEquals(List.of("zone.menu.name", "zone.menu.owner", "zone.menu.contestable", "zone.menu.end",
                 "zone.menu.daily", "zone.menu.held"), EconomyServer.icon(m_wolf, 10));
         assertEquals(List.of("zone.menu.name", "zone.menu.free", "zone.menu.daily", "zone.menu.held"),
@@ -62,11 +68,30 @@ class ZoneMenuTest
     {
         m_server.factions().set(m_wolf, 1, 0, Perk.ZONE_TELEPORT);
         open();
+        assertEquals(Set.of(), ResourcePack.missingFor(m_wolf));
         assertEquals("zone.menu.travel", EconomyServer.icon(m_wolf, 10).getLast());
         EconomyServer.read(m_wolf);
         EconomyServer.click(m_wolf, 10, ClickType.LEFT);
         assertFalse(EconomyServer.hasMenu(m_wolf));
         assertEquals(List.of("zone.travel.no-arrival"), EconomyServer.read(m_wolf));
+    }
+
+    @Test
+    void theZonesHavePages()
+    {
+        for (int number = 0; number < 15; number++)
+        {
+            m_server.file().create("outpost-" + number, Place.of(m_server.center().add(500, 0, 0)), 5);
+        }
+        open();
+        assertEquals(15, EconomyServer.countIcons(m_wolf, "zone.menu.name"));
+        assertEquals(Set.of(), ResourcePack.missingFor(m_wolf));
+
+        EconomyServer.click(m_wolf, NEXT, ClickType.LEFT);
+        assertEquals(2, EconomyServer.countIcons(m_wolf, "zone.menu.name"));
+
+        EconomyServer.click(m_wolf, PREVIOUS, ClickType.LEFT);
+        assertEquals(15, EconomyServer.countIcons(m_wolf, "zone.menu.name"));
     }
 
     private void open()

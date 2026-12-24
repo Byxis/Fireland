@@ -135,6 +135,7 @@ class NestMenusTest
         dina.disconnect();
         m_menu.open(m_anna, m_group);
         click(m_anna, INVITE, ClickType.LEFT);
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
         assertEquals("nest.invite.click", icon(m_anna, 0).get(1));
         assertEquals("nest.invite.away", icon(m_anna, 1).get(1));
         assertEquals(List.of(), icon(m_anna, 2));

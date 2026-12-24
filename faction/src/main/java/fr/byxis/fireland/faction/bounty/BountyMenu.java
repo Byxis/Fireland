@@ -12,7 +12,6 @@ import fr.byxis.fireland.core.menu.MenuFont;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
 import fr.byxis.fireland.core.menu.MenuModel;
-import fr.byxis.fireland.core.menu.MenuPanel;
 import fr.byxis.fireland.core.menu.MenuText;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
@@ -147,7 +146,7 @@ public class BountyMenu
                 .map(target -> new MenuButton(PlayerHead.of(target.getUniqueId(), m_messages.text(_player,
                         BountyMessage.MENU_PLAYER, m_texts.player(target.getUniqueId()))),
                         click -> openAmount(click.player(), target, 0, reopen))).toList();
-        Menu menu = create(_player, LARGE_ROWS, _back, new MenuPanel(LARGE_ROWS, List.of()));
+        Menu menu = create(_player, LARGE_ROWS, _back, drawing(_player, "people", List.of()));
         List<MenuButton> shown = players.stream().skip((long) _page * PAGE_SIZE).limit(PAGE_SIZE).toList();
         for (int slot = 0; slot < shown.size(); slot++)
         {

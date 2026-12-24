@@ -2,6 +2,7 @@ package fr.byxis.fireland.economy.token;
 
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
+import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
 import fr.byxis.fireland.core.menu.MenuModel;
@@ -31,6 +32,10 @@ public class InvoiceMenu
     private static final int BALANCE_SLOT = PAGE_SIZE + 4;
     private static final int NEXT_SLOT = PAGE_SIZE + 5;
     private static final int EMPTY_SLOT = 22;
+    private static final MenuModel BALANCE = new MenuModel("balance");
+    private static final MenuModel GIVEN = new MenuModel("invoice_given");
+    private static final MenuModel TAKEN = new MenuModel("invoice_taken");
+    private static final MenuModel CANCELLED = new MenuModel("invoice_cancelled");
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final Tokens m_tokens;
@@ -81,10 +86,11 @@ public class InvoiceMenu
     private Menu create(Player _viewer, KnownPlayer _owner, int _offset, InvoicePage _page)
     {
         Menu menu = new Menu(m_messages.text(_viewer, EconomyMessage.INVOICES_TITLE,
-                Placeholder.unparsed("player", _owner.name())), ROWS);
+                Placeholder.unparsed("player", _owner.name())), ROWS,
+                new MenuDrawing("invoices", m_messages.languageOf(_viewer), List.of()));
         m_layout.apply(menu, _viewer);
         menu.set(BALANCE_SLOT, MenuButton.decoration(MenuIcon.of(Material.SUNFLOWER,
-                text(_viewer, EconomyMessage.INVOICES_BALANCE, String.valueOf(_page.balance())))));
+                text(_viewer, EconomyMessage.INVOICES_BALANCE, String.valueOf(_page.balance()))), BALANCE));
         if (_page.invoices().isEmpty())
         {
             menu.set(EMPTY_SLOT, MenuButton.decoration(MenuIcon.of(Material.BARRIER,
@@ -92,7 +98,8 @@ public class InvoiceMenu
         }
         for (int i = 0; i < _page.invoices().size(); i++)
         {
-            menu.set(i, MenuButton.decoration(icon(_viewer, _page.invoices().get(i))));
+            menu.set(i, MenuButton.decoration(icon(_viewer, _page.invoices().get(i)),
+                    model(_page.invoices().get(i))));
         }
         if (_offset > 0)
         {
@@ -155,6 +162,15 @@ public class InvoiceMenu
             return Material.GRAY_DYE;
         }
         return _invoice.amount() >= 0 ? Material.LIME_DYE : Material.RED_DYE;
+    }
+
+    private static MenuModel model(Invoice _invoice)
+    {
+        if (_invoice.state() == InvoiceState.CANCELLED)
+        {
+            return CANCELLED;
+        }
+        return _invoice.amount() >= 0 ? GIVEN : TAKEN;
     }
 
     private Component text(Player _viewer, MessageKey _key, String _value)

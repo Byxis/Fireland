@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.byxis.fireland.common.command.CommandSupport;
+import fr.byxis.fireland.core.menu.ResourcePack;
 import fr.byxis.fireland.economy.EconomyPermission;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.economy.Reason;
@@ -14,6 +15,7 @@ import fr.byxis.fireland.economy.token.InvoiceMenu;
 import java.sql.SQLException;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
 import org.bukkit.event.inventory.ClickType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -103,6 +105,7 @@ class TokenCommandsTest
                 "invoices.balance-after", "invoices.date", "invoices.pending"), EconomyServer.icon(m_player, 0));
         assertEquals(List.of("invoices.number", "invoices.given", "invoices.reason", "invoices.balance-after",
                 "invoices.author", "invoices.date"), EconomyServer.icon(m_player, 1));
+        assertEquals(Set.of(), ResourcePack.missingFor(m_player));
         assertEquals(List.of("invoices.balance"), EconomyServer.icon(m_player, BALANCE));
     }
 
@@ -146,6 +149,7 @@ class TokenCommandsTest
 
         m_server.tokens().cancelPending();
         m_server.run(m_player, "invoices");
+        assertEquals(Set.of(), ResourcePack.missingFor(m_player));
         assertEquals("invoices.cancelled", EconomyServer.icon(m_player, 0).getLast());
     }
 }

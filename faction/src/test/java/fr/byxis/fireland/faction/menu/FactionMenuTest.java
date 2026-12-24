@@ -106,6 +106,7 @@ class FactionMenuTest
         m_menu.open(m_leader);
         EconomyServer.click(m_leader, MEMBERS, ClickType.LEFT);
 
+        assertEquals(Set.of(), ResourcePack.missingFor(m_leader));
         assertEquals(List.of("faction.members.online", "faction.role.leader", "faction.members.since"),
                 EconomyServer.icon(m_leader, 0));
         assertEquals("faction.members.offline", EconomyServer.icon(m_leader, 1).getFirst());

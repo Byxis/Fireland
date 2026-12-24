@@ -12,11 +12,11 @@ public enum MenuFont
     TEXT("menu_text", 6),
     /** Digits of five pixels and the sign {@code $}, for a small place. */
     DIGITS("menu_digits", 4),
-    /** Colored squares that fill a slot, to show its state behind the item. */
+    /** The squares of {@link MenuTile}. */
     TILES("menu_tiles", 17),
-    /** Boards of three slots with a lamp, to show the state of a place: open, closed or occupied. */
+    /** The boards of {@link MenuBoard}. */
     BOARDS("menu_boards", 53),
-    /** Small signs that take the color of their text, except the tokens: a skull, a check mark, the tokens. */
+    /** The signs of {@link MenuSign}. */
     SIGNS("menu_signs", 8);
 
     private static final char TOKEN = '\u26C1';

@@ -57,7 +57,7 @@ flowchart TD
     bunkers -- Pay the upgrades --> treasury
     bunkers -- Take the tokens --> economy
     bunkers -- Create the products --> items
-    bunkers -- Paste --> worldedit
+    bunkers -- Paste, a little at each tick --> worldedit
     bunkers -- Read and save --> core
     file -- Is read at the start by --> module
 

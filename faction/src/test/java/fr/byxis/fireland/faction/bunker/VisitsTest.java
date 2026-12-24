@@ -106,12 +106,11 @@ class VisitsTest
     }
 
     @Test
-    void aBunkerThatCannotBeBuiltKeepsThePlayerOutside()
+    void aBunkerThatIsNotBuiltKeepsThePlayerOutside()
     {
         m_server.restart();
-        m_server.breakSchematics();
 
-        assertEquals(refused(BunkerRefusal.UNAVAILABLE), visits().enter(m_member));
+        assertEquals(refused(BunkerRefusal.NOT_BUILT), visits().enter(m_member));
         assertWentBack(m_member);
     }
 

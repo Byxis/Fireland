@@ -27,7 +27,6 @@ import fr.byxis.fireland.hub.player.HubPlayers;
 import fr.byxis.fireland.hub.restart.PlannedRestart;
 import fr.byxis.fireland.hub.restart.RestartCommand;
 import fr.byxis.fireland.hub.restart.RestartSettings;
-import fr.byxis.fireland.hub.sidebar.PlayerStatus;
 import fr.byxis.fireland.hub.sidebar.SidebarCommand;
 import fr.byxis.fireland.hub.sidebar.SidebarReader;
 import fr.byxis.fireland.hub.sidebar.Sidebars;
@@ -38,6 +37,8 @@ import fr.byxis.fireland.hub.staff.StackCommand;
 import fr.byxis.fireland.hub.staff.VisionCommand;
 import fr.byxis.fireland.hub.statistics.EconomyFactListener;
 import fr.byxis.fireland.hub.statistics.EconomyFactType;
+import fr.byxis.fireland.hub.statistics.InfectionFactListener;
+import fr.byxis.fireland.hub.statistics.InfectionFactType;
 import fr.byxis.fireland.hub.statistics.ProgressionFactListener;
 import fr.byxis.fireland.hub.statistics.ProgressionFactType;
 import fr.byxis.fireland.hub.welcome.AgeCommand;
@@ -56,6 +57,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import org.bukkit.Server;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -123,18 +125,19 @@ public class HubModule
      * @param _facts       where the statistics are recorded
      * @param _economy     the money and the boosters
      * @param _progression the ranks, the levels and the quests
-     * @param _survival    the thirst
+     * @param _survival    the thirst, the infection and the stealth
      * @param _factions    the menu of the faction
-     * @param _status      what the sidebar shows but no module owns yet
+     * @param _isWanted    tells if a player has a bounty, as long as no module knows it
      * @param _menus       the menus that no module owns yet
      */
     public void start(PlayerFacts _facts, EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival,
-                      FactionModule _factions, PlayerStatus _status, LegacyMenus _menus)
+                      FactionModule _factions, Predicate<Player> _isWanted, LegacyMenus _menus)
     {
         m_plugin.getServer().getPluginManager().registerEvents(new EconomyFactListener(_facts), m_plugin);
         m_plugin.getServer().getPluginManager().registerEvents(new ProgressionFactListener(_facts), m_plugin);
+        m_plugin.getServer().getPluginManager().registerEvents(new InfectionFactListener(_facts), m_plugin);
         createMenu(_economy, _progression, _factions, _menus);
-        startSidebars(new SidebarReader(_economy, _progression, _survival, _status));
+        startSidebars(new SidebarReader(_economy, _progression, _survival, _isWanted));
         Server server = m_plugin.getServer();
         Welcome welcome = new Welcome(m_players, m_welcomeSettings.rulesVersion(), m_clock);
         server.getPluginManager().registerEvents(new WelcomeListener(welcome, m_players, m_dialogs, m_answers,
@@ -193,8 +196,8 @@ public class HubModule
      */
     public static FactType[] factTypes()
     {
-        return Stream.<FactType[]>of(EconomyFactType.values(), ProgressionFactType.values()).flatMap(Stream::of)
-                .toArray(FactType[]::new);
+        return Stream.<FactType[]>of(EconomyFactType.values(), ProgressionFactType.values(), InfectionFactType.values())
+                .flatMap(Stream::of).toArray(FactType[]::new);
     }
 
     /**

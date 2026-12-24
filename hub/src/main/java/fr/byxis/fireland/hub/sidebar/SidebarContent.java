@@ -1,9 +1,9 @@
 package fr.byxis.fireland.hub.sidebar;
 
 import fr.byxis.fireland.core.message.MessageKey;
+import fr.byxis.fireland.survival.stealth.Stealth;
 import java.math.BigDecimal;
 import java.util.Optional;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 /**
  * The values of the sidebar of a player at a given moment, without any text.
@@ -35,7 +35,7 @@ public record SidebarContent(Money money, Body body, Stealth stealth, boolean is
      * @param isThirsty whether they are thirsty
      * @param food      their food points
      */
-    public record Body(Optional<String> infection, boolean isThirsty, int food)
+    public record Body(Optional<MessageKey> infection, boolean isThirsty, int food)
     {
         private static final int HUNGRY = 6;
 
@@ -48,15 +48,5 @@ public record SidebarContent(Money money, Body body, Stealth stealth, boolean is
         {
             return food <= HUNGRY;
         }
-    }
-
-    /**
-     * How well a player is hidden.
-     *
-     * @param score from 0 to 100
-     * @param color the color of what changes it
-     */
-    public record Stealth(double score, NamedTextColor color)
-    {
     }
 }

@@ -4,8 +4,7 @@ What a player meets everywhere: the windows of the first connection, the main me
 mentions of the chat. It also holds the planned restart and the commands of the staff. This module may use all
 the others, and none of them uses it.
 
-Two parts wait for their modules: the infection, the stealth and the bounties of the sidebar come from `LegacyStatus` of `src`, and
-the menus of the nests and of the bounties from `OldMenus`.
+Two parts wait for their modules: the bounties of the sidebar and of the menu, and the menu of the nests, still in `src`.
 
 - Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md)
 - Diagrams: [architecture](docs/architecture.md)
@@ -64,7 +63,7 @@ rounded down. Tokens that the database did not give yet are shown as `?`.
 
 Each player has their own board, so it also receives a copy of the teams of the main one, with which
 [faction](../faction/README.md) shows or hides the names above the heads.
-The infection, the stealth and the bounties still come from `src`, through `PlayerStatus`.
+The bounties still come from `src`.
 
 ## Discord
 
@@ -114,3 +113,4 @@ The server needs a `restart-script` to start again, see [Upgrade to version 6](.
 | `NATION_CHOSEN` | The nation, such as `STATE` | |
 | `RANK_REACHED` | The nation | The rank |
 | `QUEST_COMPLETED` | The quest, by its identifier | |
+| `INFECTION_CAUGHT`, `INFECTION_CURED` | The infection, such as `MYCELIAL` | |

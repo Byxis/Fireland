@@ -20,8 +20,9 @@ import org.bukkit.entity.Player;
  */
 public class FactionTexts
 {
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy")
-            .withZone(ZoneId.of("Europe/Paris"));
+    private static final ZoneId TIME_ZONE = ZoneId.of("Europe/Paris");
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy").withZone(TIME_ZONE);
+    private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(TIME_ZONE);
 
     private final Messages m_messages;
     private final PlayerDirectory m_players;
@@ -68,6 +69,17 @@ public class FactionTexts
     public static TagResolver date(Instant _date)
     {
         return Placeholder.unparsed("date", DATE.format(_date));
+    }
+
+    /**
+     * Insert a day with its hour, in the time zone of the server.
+     *
+     * @param _date the date
+     * @return the placeholder {@code date}
+     */
+    public static TagResolver moment(Instant _date)
+    {
+        return Placeholder.unparsed("date", MOMENT.format(_date));
     }
 
     /**

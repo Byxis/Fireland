@@ -22,8 +22,8 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin.level` | `fireland.level.manage` |
 | `fireland.admin`, for `/rank` | `fireland.rank.manage` |
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
+| Operator, for `/frestart` | `fireland.restart.manage` |
 | `fireland.command.backpack` | `fireland.backpack.see` |
-
 | `fireland.command.infect` | `fireland.infection.give` |
 | `fireland.command.cure` | `fireland.infection.cure` |
 | `fireland.command.notes` | `fireland.note.edit` |
@@ -75,6 +75,11 @@ chunks:
 The first value stops the save of each chunk on its own. Never set it to `0`, which stops every save. The second one keeps a chunk
 in memory a little longer than the time between two saves, which costs some memory. Check that no file
 `paper-world.yml` in the folder of a world changes them.
+
+## Planned restart
+
+`/frestart` asks the server to restart. For that, `settings.restart-script` of `spigot.yml` must name a script that starts the server.
+Without it, the server only stops, and what hosts it must start it again. The alias `/restart` is now only the command of the server.
 
 ## Pocket money
 
@@ -174,6 +179,17 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 4. **Prices and production:** they are in `bunkers.yml`, created at the first start.
 5. **Items:** the steaks and the medicine of the machines are now items of `items.yml`. If this file already exists on the server, add
    `steak` and `medicine` there, otherwise the server does not start.
+
+## Capture zones
+
+1. **Permission:** give `fireland.zone.manage` to the staff who places the zones.
+2. **File:** `zones.yml` replaces `zone-capture.yml`, which can be deleted. The capture time of the old file was really divided by
+   1.5: a zone of 7.5 minutes took 5. Now the value is the real time.
+3. **Places:** no zone exists at first. For each one, stand at the foot of its mast and run `/zone create <zone> <radius>`. Then
+   stand where the players must arrive and run `/zone set <zone> teleport`. Change its gains with `/zone set <zone> <value> <number>`.
+4. **Blocks:** the mast keeps its look: stained glass on wool in a square of 7 by 7 blocks around it, and four banners on it, 6 blocks
+   above the glass.
+5. **WorldGuard:** the regions `zonecapture-...` and `zoneenter-...` are not used any more, so they can be deleted.
 
 ## Items
 

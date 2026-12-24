@@ -1,0 +1,438 @@
+name:
+  fr: Usine portuaire
+  en: Harbor Factory
+icon: BRICKS
+rating: 3
+open: false
+key:
+  item: factory_key
+  door: -261 -20 28
+rewards:
+  tokens: 5
+  experience: 0
+  item: keratin_piece
+  pet: fireland.pet.sujetdelta
+places:
+  hall: -190 -28 6
+  entrance:
+    world: world
+    at: -592 65 -630
+signals:
+  reset: -257 -15 14
+  start: -201 -10 5
+  solo: -251 -21 -7
+  difficulty:
+  - -200 -10 12
+  - -200 -10 9
+  - -200 -10 15
+waves:
+  usine1:
+    monster: Infecte
+    amount: 7
+    follows-group-size: true
+    at: -209 -59 9
+    first-delay: 2
+    delay: 1
+    actions:
+    - essaim setblock -215 -10 -7 redstone_block
+  usine1-1:
+    monster: Infecte
+    amount: 7
+    follows-group-size: true
+    at: -206 -28 -12
+    first-delay: 2
+    delay: 1
+    actions:
+    - essaim setblock -215 -10 -8 redstone_block
+  usine1-2:
+    monster: Blinde
+    amount: 5
+    follows-group-size: true
+    at: -229 -28 -13
+    first-delay: 3
+    delay: 1
+    actions:
+    - essaim setblock -215 -10 -9 redstone_block
+  usine1-3:
+    monster: Infecte
+    amount: 7
+    follows-group-size: true
+    at: -218 -28 26
+    first-delay: 2
+    delay: 1
+    actions:
+    - essaim setblock -215 -10 -7 redstone_block
+  usine2:
+    monster: Infecte
+    amount: 13
+    follows-group-size: true
+    at: -207 -28 -13
+    first-delay: 3
+    delay: 1
+    actions:
+    - essaim setblock -215 -10 -2 redstone_block
+  usine2-1:
+    monster: Blinde
+    amount: 4
+    follows-group-size: true
+    at: -232 -28 -13
+    first-delay: 3
+    delay: 1
+    actions:
+    - essaim setblock -215 -10 -1 redstone_block
+  usine2-2:
+    monster: Exploseur
+    amount: 5
+    follows-group-size: true
+    at: -216 -28 26
+    first-delay: 3
+    delay: 1
+    actions:
+    - essaim setblock -215 -10 -0 redstone_block
+  usine3:
+    monster: Infecte
+    amount: 15
+    follows-group-size: true
+    at: -207 -28 -13
+    first-delay: 3
+    delay: 1
+    actions:
+    - essaim setblock -215 -10 5 redstone_block
+  usine3-1:
+    monster: Blinde
+    amount: 5
+    follows-group-size: true
+    at: -232 -28 -13
+    first-delay: 3
+    delay: 1
+    actions:
+    - essaim setblock -215 -10 6 redstone_block
+  usine3-2:
+    monster: Blinde
+    amount: 5
+    follows-group-size: true
+    at: -216 -28 26
+    first-delay: 3
+    delay: 1
+    actions:
+    - essaim setblock -215 -10 7 redstone_block
+  usine4:
+    monster: Infecte
+    amount: 3
+    follows-group-size: true
+    at: -254 -28 9
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock -264 -16 -9 redstone_block
+  usine4-1:
+    monster: Infecte
+    amount: 3
+    follows-group-size: true
+    at: -269 -28 24
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock -264 -16 -8 redstone_block
+  usine4-2:
+    monster: Infecte
+    amount: 3
+    follows-group-size: true
+    at: -267 -28 -5
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock -264 -16 -7 redstone_block
+  usine4-3:
+    monster: Blinde
+    amount: 3
+    follows-group-size: true
+    at: -280 -28 27
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock -264 -16 -6 redstone_block
+  usine4-4:
+    monster: Infecte
+    amount: 3
+    follows-group-size: true
+    at: -286 -28 -1
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock -264 -16 -5 redstone_block
+  usine4-5:
+    monster: Infecte
+    amount: 3
+    follows-group-size: true
+    at: -295 -28 21
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock -264 -16 -4 redstone_block
+  usine5:
+    monster: Infecte
+    amount: 4
+    follows-group-size: true
+    at: -254 -28 9
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock -264 -16 -2 redstone_block
+  usine5-1:
+    monster: Infecte
+    amount: 4
+    follows-group-size: true
+    at: -269 -28 24
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock -264 -16 -1 redstone_block
+  usine5-2:
+    monster: Infecte
+    amount: 4
+    follows-group-size: true
+    at: -267 -28 -5
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock -264 -16 0 redstone_block
+  usine5-3:
+    monster: Blinde
+    amount: 4
+    follows-group-size: true
+    at: -280 -28 27
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock -264 -16 1 redstone_block
+  usine5-4:
+    monster: Infecte
+    amount: 4
+    follows-group-size: true
+    at: -286 -28 -1
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock -264 -16 2 redstone_block
+  usine5-5:
+    monster: Infecte
+    amount: 4
+    follows-group-size: true
+    at: -295 -28 21
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock -264 -16 3 redstone_block
+  usine6:
+    monster: Vautour
+    amount: 3
+    follows-group-size: true
+    at: -298 -28 -8
+    first-delay: 5
+    delay: 4
+    actions:
+    - essaim setblock -264 -16 7 redstone_block
+  usine6-1:
+    monster: Infecte
+    amount: 8
+    follows-group-size: true
+    at: -280 -28 27
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock -264 -16 8 redstone_block
+  usine6-2:
+    monster: Blinde
+    amount: 4
+    follows-group-size: true
+    at: -280 -28 27
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock -264 -16 9 redstone_block
+  usine7:
+    monster: Blinde
+    amount: 3
+    follows-group-size: true
+    at: -316 -28 10
+    first-delay: 4
+    delay: 5
+    actions:
+    - essaim setblock -329 -14 -7 redstone_block
+  usine7-1:
+    monster: Exploseur
+    amount: 1
+    follows-group-size: true
+    at: -336 -27 -12
+    first-delay: 4
+    delay: 5
+    actions:
+    - essaim setblock -328 -14 -7 redstone_block
+  usine7-2:
+    monster: Infecte
+    amount: 7
+    follows-group-size: true
+    at: -305 -29 -26
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock -327 -14 -7 redstone_block
+  usine8:
+    monster: Blinde
+    amount: 3
+    follows-group-size: true
+    at: -316 -28 10
+    first-delay: 4
+    delay: 5
+    actions:
+    - essaim setblock -322 -14 -7 redstone_block
+  usine8-1:
+    monster: Exploseur
+    amount: 1
+    follows-group-size: true
+    at: -336 -27 -12
+    first-delay: 4
+    delay: 5
+    actions:
+    - essaim setblock -321 -14 -7 redstone_block
+  usine8-2:
+    monster: Infecte
+    amount: 7
+    follows-group-size: true
+    at: -305 -29 -26
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock -320 -14 -7 redstone_block
+  usine9:
+    monster: Blinde
+    amount: 3
+    follows-group-size: true
+    at: -316 -28 10
+    first-delay: 4
+    delay: 5
+    actions:
+    - essaim setblock -316 -14 -7 redstone_block
+  usine9-1:
+    monster: Exploseur
+    amount: 1
+    follows-group-size: true
+    at: -336 -27 -12
+    first-delay: 4
+    delay: 5
+    actions:
+    - essaim setblock -315 -14 -7 redstone_block
+  usine9-2:
+    monster: Infecte
+    amount: 6
+    follows-group-size: true
+    at: -305 -29 -26
+    first-delay: 1
+    delay: 1
+    actions:
+    - essaim setblock -314 -14 -7 redstone_block
+  usine10:
+    monster: Sujet-Delta
+    amount: 1
+    follows-group-size: false
+    at: -310 -20 48
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -317 -14 34 redstone_block
+  usine10-1:
+    monster: Blinde
+    amount: 5
+    follows-group-size: false
+    at: -304 -28 38
+    first-delay: 0
+    delay: 5
+  usine10-2:
+    monster: Infecte
+    amount: 10
+    follows-group-size: false
+    at: -326 -29 16
+    first-delay: 0
+    delay: 4
+  usine11:
+    monster: Putrifieur
+    amount: 8
+    follows-group-size: true
+    at: -253 -28 58
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock -272 -14 34 redstone_block
+  usine11-1:
+    monster: Infecte
+    amount: 8
+    follows-group-size: true
+    at: -272 -28 33
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock -271 -14 34 redstone_block
+  usine11-2:
+    monster: Exploseur
+    amount: 2
+    follows-group-size: true
+    at: -272 -28 33
+    first-delay: 5
+    delay: 4
+    actions:
+    - essaim setblock -270 -14 34 redstone_block
+  usine12:
+    monster: Blinde
+    amount: 10
+    follows-group-size: true
+    at: -253 -28 58
+    first-delay: 5
+    delay: 2
+    actions:
+    - essaim setblock -267 -14 34 redstone_block
+  usine12-1:
+    monster: Infecte
+    amount: 8
+    follows-group-size: true
+    at: -272 -28 33
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock -266 -14 34 redstone_block
+  usine12-2:
+    monster: Exploseur
+    amount: 2
+    follows-group-size: true
+    at: -272 -28 33
+    first-delay: 5
+    delay: 4
+    actions:
+    - essaim setblock -265 -14 34 redstone_block
+  usine13:
+    monster: Blinde
+    amount: 4
+    follows-group-size: true
+    at: -253 -28 58
+    first-delay: 7
+    delay: 2
+    actions:
+    - essaim setblock -262 -14 34 redstone_block
+  usine13-1:
+    monster: Vautour
+    amount: 3
+    follows-group-size: true
+    at: -272 -28 33
+    first-delay: 7
+    delay: 4
+    actions:
+    - essaim setblock -261 -14 34 redstone_block
+  usine13-2:
+    monster: Putrifieur
+    amount: 8
+    follows-group-size: true
+    at: -272 -28 33
+    first-delay: 7
+    delay: 1
+    actions:
+    - essaim setblock -260 -14 34 redstone_block

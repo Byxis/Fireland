@@ -30,7 +30,7 @@ node --test --test-name-pattern="a full cauldron" test/thirst.test.js
 The server is in `server-tests/build/server`, and its log in `logs/latest.log`. It uses the port 25599, and the database the port
 13306, so the Docker test server can run at the same time.
 
-The CI also plays every scenario for each pull request, on three machines that share the files, see
+The CI also plays every scenario for each pull request, on four machines that share the files, see
 [server-tests.yml](../.github/workflows/server-tests.yml). When one fails, the logs of the server are in the files of the run.
 
 ## Files

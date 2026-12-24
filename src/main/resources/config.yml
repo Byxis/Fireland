@@ -8,10 +8,6 @@ databases:
 time:
   playerhaskilled: 150
 
-discretion:
-  camo:
-    model-data: 0
-
 analytics:
   map:
     min-x: -3000

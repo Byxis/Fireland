@@ -268,6 +268,19 @@ public class Visits
     }
 
     /**
+     * Get the bunker where a player is, if they can use its chests and its machines.
+     *
+     * @param _player the player
+     * @return the bunker for a member and for the staff, or empty for a visitor or for a player who is not inside
+     */
+    public Optional<Bunker> usableBunkerOf(Player _player)
+    {
+        return visitOf(_player)
+                .filter(visit -> ownBunkerOf(_player).isPresent() || _player.hasPermission(BunkerPermission.MANAGE.path()))
+                .flatMap(visit -> m_bunkers.find(visit.faction()));
+    }
+
+    /**
      * Get who is in a bunker.
      *
      * @param _faction the number of the faction that owns it

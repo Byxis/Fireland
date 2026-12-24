@@ -3,7 +3,6 @@ package fr.byxis.player.scoreboard;
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.survival.infection.Infection;
 import fr.byxis.fireland.survival.stealth.Stealth;
-import fr.byxis.player.primes.PrimeEvent;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.*;
@@ -133,7 +132,7 @@ public class SideBoardManager
         Stealth stealth = Fireland.getSurvival().stealthOf(p);
 
         String prime = "";
-        if (PrimeEvent.getConfig().getConfig().contains(p.getUniqueId().toString()))
+        if (Fireland.getBounties().bounties().amountOn(p.getUniqueId()) > 0)
         {
             prime = " §c(Recherché)";
         }

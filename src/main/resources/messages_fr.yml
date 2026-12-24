@@ -33,6 +33,7 @@ faction:
   unknown-perk: "L'amélioration <name> n'existe pas."
   staff:
     done: "C'est fait pour la faction <faction>."
+    deposited: "<amount> $ ajoutés à la faction <faction>."
   info:
     title: "<dark_gray>------------- <faction> <dark_gray>- <light_purple>Niv. <level> <dark_gray>-------------"
     created: "<dark_gray>Date de création : <gray><date>"
@@ -126,6 +127,7 @@ faction:
     pocket-full: "Vous ne pouvez pas porter plus d'argent."
     treasury-empty: "La faction n'a pas assez d'argent."
     treasury-full: "La faction ne peut pas garder plus d'argent à son niveau."
+    level-unknown: "Ce niveau n'existe pas."
     last-level: "La faction est déjà au dernier niveau."
     perk-owned: "La faction a déjà cette amélioration."
     perk-missing: "La faction n'a pas encore cette amélioration."
@@ -197,6 +199,10 @@ bunker:
     level: "<faction> : niveau <level>, apparence <skin>, en x=<x> z=<z>."
     players: "Joueurs à l'intérieur (<count>) : <players>"
     none: "<faction> n'a pas encore de bunker."
+  staff:
+    level: "Le bunker de <faction> passe au niveau <level>."
+    invited: "<player> peut entrer une fois dans le bunker de <faction>."
+    invitation: "Le staff vous invite dans le bunker de <faction>. <join><green>[Entrer]</green></join>"
   refused:
     faction-level-too-low: "Votre faction doit être au niveau <level>."
     not-safe: "Vous devez être dans une zone sécurisée."
@@ -735,3 +741,27 @@ zone:
     name-invalid: "Le nom d'une zone n'a que des minuscules, des chiffres et des tirets, 32 au maximum."
     unknown-value: "La valeur <value> n'existe pas."
     too-small: "La valeur <value> est au minimum de <minimum>."
+
+bounty:
+  offer:
+    done: "Vous offrez <gold><money> $</gold> pour la tête de <player>."
+    received: "Une prime de <gold><money> $</gold> a été mise sur votre tête."
+  paid:
+    killer: "Vous gagnez <gold><money> $</gold> de prime en tuant <target>."
+    target: "<killer> gagne <gold><money> $</gold> de prime en vous tuant."
+    everyone: "<killer> gagne <gold><money> $</gold> de prime en tuant <target>."
+  refused:
+    yourself: "Vous ne pouvez pas mettre une prime sur vous-même."
+    same-faction: "Vous ne pouvez pas mettre une prime sur un membre de votre faction."
+    away: "Ce joueur n'est plus connecté."
+  menu:
+    title: "<dark_red>Primes"
+    add: "<red>Ajouter une prime"
+    list: "<yellow>Consulter les primes"
+    player: "<yellow><player>"
+    amount: "<gray>Montant : <gold><money> $"
+    end: "<gray>Jusqu'au <white><date>"
+    empty: "<gray>Il n'y a personne ici"
+    more: "<yellow>Ajouter <money> $"
+    less: "<red>Enlever <money> $"
+    confirm: "<green>Offrir <money> $"

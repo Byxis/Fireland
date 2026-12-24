@@ -11,7 +11,7 @@ then the README, RFCs and ADRs of the module you touch.
   Ask the maintainer which branch it is. Never stack a pull request on a branch that is not merged.
 - A new module or a large change starts with an RFC in its own pull request. Code comes after it is merged.
 - Write the failing test first, then the code. What only a running server can show is checked on the Docker test server,
-  see [docker/README.md](docker/README.md).
+  see [docker/README.md](docker/README.md), or by the bots of [server-tests](server-tests/README.md).
 - Ask the maintainer for every product decision instead of choosing. Write the decision in the RFC or an ADR.
 - Every manual step on the server (permissions, files of other plugins, settings) goes in [docs/upgrade.md](docs/upgrade.md).
 - Never run `./gradlew deploy`: it uploads to the production server.
@@ -37,6 +37,7 @@ The arrows of [docs/architecture.md](docs/architecture.md) are the only dependen
 | `common` | Small game helpers that two modules need, such as a player argument |
 | `items` | Every item by its identifier: create, recognize, give |
 | `analytics`, `economy`, ... | One area of the game each |
+| `server-tests` | Bots that play on a real server. Never in `Fireland.jar` |
 | `src` | The code not moved yet, and the plugin class that only starts and links the modules |
 
 - SQL goes through `core.persistence.Sql`. Dates are stored in UTC. A new table is a numbered script in
@@ -47,11 +48,11 @@ The arrows of [docs/architecture.md](docs/architecture.md) are the only dependen
 
 ## Saving
 
-What a player owns is saved in one tick with the world: inventory, money, bank, thirst, experience, quests and crafts. It
-happens on the save of the main world, when any player leaves and when the server stops, always for everybody: a save of one
-player alone would copy or lose what they exchanged with the others. Paper's own player save is off
+What a player owns is saved in one tick with the world: inventory, money, bank, thirst, experience, quests, crafts, factions
+and bunkers. It happens on the save of the main world, when any player leaves and when the server stops, always for everybody:
+a save of one player alone would copy or lose what they exchanged with the others. Paper's own player save is off
 (`player-auto-save.rate: 0`). A spend is saved at the same moment as what it buys. Only tokens spent on something that is not
-an item (skin, pet, booster, bunker), and tokens received from the shop, a vote or the staff, are written at once.
+an item (skin, pet, booster), and tokens received from the shop, a vote or the staff, are written at once.
 
 ## Commands
 

@@ -99,6 +99,31 @@ public class BunkerUpgrades
     }
 
     /**
+     * Give any level to a bunker, higher or lower. Nobody pays, and the level of the faction does not matter.
+     *
+     * @param _faction the faction
+     * @param _level   the new level
+     * @return why it is refused, or empty if the works start
+     */
+    public Optional<MessageKey> setLevel(Faction _faction, int _level)
+    {
+        if (m_bunkers.find(_faction.id()).isEmpty())
+        {
+            return Optional.of(BunkerRefusal.NO_BUNKER);
+        }
+        if (m_sites.isClosed(_faction.id()))
+        {
+            return Optional.of(BunkerRefusal.UNDER_WORKS);
+        }
+        if (_level < 1 || _level > m_rules.lastLevel().number())
+        {
+            return Optional.of(Refusal.LEVEL_UNKNOWN);
+        }
+        build(_faction.id(), _level);
+        return Optional.empty();
+    }
+
+    /**
      * Buy the next level.
      *
      * @param _player    the leader
@@ -135,12 +160,15 @@ public class BunkerUpgrades
         Optional<Refusal> refusal = m_treasury.spend(_faction, _level.money());
         if (refusal.isEmpty())
         {
-            Bunker bunker = m_bunkers.find(_faction).orElseThrow()
-                    .withLevel(_level.number(), m_rules, m_bunkers.now());
-            m_bunkers.put(bunker);
-            m_works.start(_faction);
-            m_events.publish(new BunkerUpgradedEvent(m_factions.find(_faction).orElseThrow(), _level.number()));
+            build(_faction, _level.number());
         }
         return refusal;
+    }
+
+    private void build(int _faction, int _level)
+    {
+        m_bunkers.put(m_bunkers.find(_faction).orElseThrow().withLevel(_level, m_rules, m_bunkers.now()));
+        m_works.start(_faction);
+        m_events.publish(new BunkerUpgradedEvent(m_factions.find(_faction).orElseThrow(), _level));
     }
 }

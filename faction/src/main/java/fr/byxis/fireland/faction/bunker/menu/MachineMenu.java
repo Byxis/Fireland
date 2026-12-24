@@ -13,7 +13,6 @@ import fr.byxis.fireland.faction.bunker.BunkerMachines;
 import fr.byxis.fireland.faction.bunker.BunkerMessage;
 import fr.byxis.fireland.faction.bunker.BunkerRefusal;
 import fr.byxis.fireland.faction.bunker.BunkerRules;
-import fr.byxis.fireland.faction.bunker.Bunkers;
 import fr.byxis.fireland.faction.bunker.Machine;
 import fr.byxis.fireland.faction.bunker.Product;
 import fr.byxis.fireland.faction.bunker.Visits;
@@ -33,7 +32,6 @@ public class MachineMenu
     private static final int ROWS = 4;
     private static final List<List<Integer>> SLOTS = List.of(List.of(), List.of(13), List.of(11, 15), List.of(11, 13, 15));
 
-    private final Bunkers m_bunkers;
     private final BunkerRules m_rules;
     private final BunkerMachines m_machines;
     private final Visits m_visits;
@@ -45,7 +43,6 @@ public class MachineMenu
     /**
      * Create the menu.
      *
-     * @param _bunkers  the bunkers
      * @param _rules    what the machines make
      * @param _machines counts what they hold
      * @param _visits   who is inside
@@ -53,10 +50,9 @@ public class MachineMenu
      * @param _items    creates the icons
      * @param _messages the texts
      */
-    public MachineMenu(Bunkers _bunkers, BunkerRules _rules, BunkerMachines _machines, Visits _visits,
+    public MachineMenu(BunkerRules _rules, BunkerMachines _machines, Visits _visits,
             BunkerActions _actions, ItemCatalog _items, Messages _messages)
     {
-        this.m_bunkers = _bunkers;
         this.m_rules = _rules;
         this.m_machines = _machines;
         this.m_visits = _visits;
@@ -74,7 +70,7 @@ public class MachineMenu
      */
     public void open(Player _player, Machine _machine)
     {
-        Optional<Bunker> found = m_visits.ownBunkerOf(_player).flatMap(faction -> m_bunkers.find(faction.id()));
+        Optional<Bunker> found = m_visits.usableBunkerOf(_player);
         if (found.isEmpty())
         {
             m_actions.refuse(_player, BunkerRefusal.VISITOR);

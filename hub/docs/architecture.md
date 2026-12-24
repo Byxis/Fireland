@@ -23,8 +23,7 @@ flowchart TD
         countdown["<b>Countdown</b><br/>[Component: Java]<br/>What to announce and when, without Paper"]:::inside
         staffCommands["<b>Commands of the staff and ElytraBoost</b><br/>[Component: Brigadier, Paper]<br/>/n, /speedfly, /rename, /stack"]:::inside
     end
-    modules["<b>economy, progression, survival</b><br/>[Containers: Java]<br/>Money, rank and level, thirst, infection, stealth"]:::outside
-    legacy["<b>PrimeEvent</b> in src<br/>[Component: Java]<br/>The bounties"]:::outside
+    modules["<b>economy, faction, progression, survival</b><br/>[Containers: Java]<br/>Money, bounties, rank and level, thirst, infection, stealth"]:::outside
     languages["<b>Languages</b> in core<br/>[Component: Java]<br/>The language of each reader"]:::outside
     database[("<b>MariaDB</b><br/>[External system]<br/>hub_players")]:::outside
     items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::outside
@@ -45,7 +44,6 @@ flowchart TD
     sidebars -- Asks if it is hidden --> players
     sidebars -- Asks twice a second --> reader
     reader -- Reads --> modules
-    reader -- Reads --> legacy
     staff -- Types --> restartCommand
     staff -- Types, glides --> staffCommands
     staffCommands -- Original name of an item --> items

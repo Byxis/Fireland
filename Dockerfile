@@ -9,6 +9,7 @@ COPY common ./common
 COPY core ./core
 COPY economy ./economy
 COPY server-tests ./server-tests
+COPY faction ./faction
 COPY survival ./survival
 COPY items ./items
 COPY progression ./progression

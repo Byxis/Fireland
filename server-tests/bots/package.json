@@ -6,7 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test --test-concurrency=1 test/*.test.js"
+    "test": "node --test --test-force-exit --test-concurrency=1 test/*.test.js"
   },
   "dependencies": {
     "mineflayer": "4.39.1",

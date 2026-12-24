@@ -5,7 +5,6 @@ import { TestServer } from '../src/test-server.js'
 const BOOSTERS_ICON = 'firework_rocket'
 const FIRST_OFFER_SLOT = 20
 const INTENDANT_PERMISSIONS = ['fireland.admin.intendant', 'fireland.command.intendant']
-const PAID_BEFORE_BOOSTER = 'the payment and the booster are written in two transactions'
 
 let server
 
@@ -57,7 +56,7 @@ test('a booster costs its price and starts', async () => {
   await server.runAndWait('booster stop', /Booster/)
 })
 
-test('a crash between the payment and the booster loses neither of them', { todo: PAID_BEFORE_BOOSTER }, async () => {
+test('a crash between the payment and the booster loses neither of them', async () => {
   const player = await server.join('Unlucky')
   await giveTokens(player, 1000)
   await server.save()

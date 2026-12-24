@@ -1,14 +1,9 @@
 package fr.byxis.fireland.core.player;
 
 import fr.byxis.fireland.core.persistence.Database;
-import fr.byxis.fireland.core.persistence.RepositoryException;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Timestamp;
+import fr.byxis.fireland.core.persistence.Sql;
 import java.time.Instant;
-import java.util.ArrayList;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -17,9 +12,10 @@ import java.util.UUID;
  */
 public class PlayerRepository
 {
-    private static final String SELECT_ALL = "SELECT uuid, name FROM players ORDER BY first_joined";
-    private static final String SAVE = "INSERT INTO players (uuid, name, first_joined) VALUES (?, ?, ?)"
-            + " ON DUPLICATE KEY UPDATE name = VALUES(name)";
+    private static final String SELECT_ALL = "SELECT uuid, name FROM players"
+            + " ORDER BY COALESCE(named_at, first_joined)";
+    private static final String SAVE = "INSERT INTO players (uuid, name, first_joined, named_at) VALUES (?, ?, ?, ?)"
+            + " ON DUPLICATE KEY UPDATE name = VALUES(name), named_at = VALUES(named_at)";
 
     private final Database m_database;
 
@@ -36,46 +32,25 @@ public class PlayerRepository
     /**
      * Load every known player.
      *
-     * @return the players, from the first who joined to the last
+     * @return the players, from the oldest name to the newest, so the last player with a name is the current one
      */
     public List<KnownPlayer> findAll()
     {
-        try (Connection connection = m_database.connection();
-                PreparedStatement statement = connection.prepareStatement(SELECT_ALL);
-                ResultSet result = statement.executeQuery())
-        {
-            List<KnownPlayer> players = new ArrayList<>();
-            while (result.next())
-            {
-                players.add(new KnownPlayer(UUID.fromString(result.getString("uuid")), result.getString("name")));
-            }
-            return players;
-        }
-        catch (SQLException e)
-        {
-            throw new RepositoryException("Could not load the known players", e);
-        }
+        return Sql.inTransaction(m_database, "Could not load the known players", connection ->
+                Sql.query(connection, result -> new KnownPlayer(UUID.fromString(result.getString("uuid")),
+                        result.getString("name")), SELECT_ALL));
     }
 
     /**
      * Add a player, or update the name of a player already stored.
      *
-     * @param _player   the player
-     * @param _joinedAt the date to keep as first connection if the player is new
+     * @param _player the player
+     * @param _seenAt when the player was seen with this name, which is also the first connection of a new player
      */
-    public void save(KnownPlayer _player, Instant _joinedAt)
+    public void save(KnownPlayer _player, Instant _seenAt)
     {
-        try (Connection connection = m_database.connection();
-                PreparedStatement statement = connection.prepareStatement(SAVE))
-        {
-            statement.setString(1, _player.uuid().toString());
-            statement.setString(2, _player.name());
-            statement.setTimestamp(3, Timestamp.from(_joinedAt));
-            statement.executeUpdate();
-        }
-        catch (SQLException e)
-        {
-            throw new RepositoryException("Could not save the player " + _player.uuid(), e);
-        }
+        LocalDateTime date = Sql.toStored(_seenAt);
+        Sql.inTransaction(m_database, "Could not save the player " + _player.uuid(), connection ->
+                Sql.update(connection, SAVE, _player.uuid().toString(), _player.name(), date, date));
     }
 }

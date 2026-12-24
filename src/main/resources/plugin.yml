@@ -49,9 +49,6 @@ commands:
     description: Active et desative la night vision pour les administrateurs
     permission: fireland.command.n
     aliases: [nv,nightv,nightvision,vision,vis]
-  faction:
-    description: commandes destinees aux actions des factions
-    aliases: [f,fac]
   workshop:
     description: commandes pour le workshop
     aliases: [ ws ]

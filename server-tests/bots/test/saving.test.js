@@ -66,7 +66,7 @@ test('a locker that is open is saved too', async () => {
   assert.equal(await countStoredDiamonds(back), 1)
 })
 
-test('only the player who left is saved', async () => {
+test('everybody is saved when one player leaves', async () => {
   const leaver = await server.join('FirstOfTwo')
   const stayer = await server.join('SecondOfTwo')
   await server.save()
@@ -78,7 +78,7 @@ test('only the player who left is saved', async () => {
   await server.crashAndRestart()
 
   assert.equal(await (await server.join('FirstOfTwo')).money(), '70')
-  assert.equal(await (await server.join('SecondOfTwo')).money(), '0')
+  assert.equal(await (await server.join('SecondOfTwo')).money(), '70')
 })
 
 test('a normal stop saves everything, even an open locker', async () => {

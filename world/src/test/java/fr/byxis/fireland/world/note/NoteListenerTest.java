@@ -5,17 +5,21 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.common.task.Background;
+import fr.byxis.fireland.core.message.Language;
+import fr.byxis.fireland.core.message.Languages;
 import fr.byxis.fireland.core.message.TestMessages;
 import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.core.persistence.MigrationRunner;
 import fr.byxis.fireland.core.persistence.RepositoryException;
 import fr.byxis.fireland.core.persistence.TestDatabase;
+import fr.byxis.fireland.world.ReaderPlayer;
 import fr.byxis.fireland.world.WorldPermission;
 import fr.byxis.fireland.world.WorldSchema;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
@@ -39,6 +43,7 @@ class NoteListenerTest
     private static final Note NOTE = new Note("Bonjour", "Hello");
 
     private final List<NotePlace> m_edited = new ArrayList<>();
+    private final Languages m_languages = new Languages();
     private ServerMock m_server;
     private Plugin m_plugin;
     private PlayerMock m_player;
@@ -53,7 +58,8 @@ class NoteListenerTest
     {
         m_server = MockBukkit.mock();
         m_plugin = MockBukkit.createMockPlugin();
-        m_player = m_server.addPlayer();
+        m_player = new ReaderPlayer(m_server);
+        m_server.addPlayer(m_player);
         m_block = m_player.getWorld().getBlockAt(3, 70, 4);
         m_block.setType(Material.SMALL_AMETHYST_BUD);
         m_place = NotePlace.of(m_block).orElseThrow();
@@ -62,7 +68,8 @@ class NoteListenerTest
         logger.setLevel(Level.OFF);
         WorldSchema.migrate(new MigrationRunner(m_database, logger));
         m_notes = new Notes(new NoteRepository(m_database), new Background(Runnable::run, Runnable::run, logger));
-        m_listener = new NoteListener(m_notes, (player, place) -> m_edited.add(place), TestMessages.create());
+        m_listener = new NoteListener(m_notes, (player, place) -> m_edited.add(place),
+                TestMessages.create(m_languages));
         m_server.getPluginManager().registerEvents(m_listener, m_plugin);
     }
 
@@ -104,6 +111,15 @@ class NoteListenerTest
         assertEquals(List.of(Component.text("Bonjour")), m_listener.pagesFor(m_player, NOTE));
 
         m_player.setLocale(Locale.GERMAN);
+        assertEquals(List.of(Component.text("Hello")), m_listener.pagesFor(m_player, NOTE));
+    }
+
+    @Test
+    void aReaderSeesTheTextInTheLanguageTheyChose()
+    {
+        m_player.setLocale(Locale.FRENCH);
+        m_languages.follow(player -> Optional.of(Language.ENGLISH));
+
         assertEquals(List.of(Component.text("Hello")), m_listener.pagesFor(m_player, NOTE));
     }
 

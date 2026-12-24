@@ -23,6 +23,7 @@ import fr.byxis.fireland.core.command.CommandCase;
 import fr.byxis.fireland.core.command.CommandCaseListener;
 import fr.byxis.fireland.core.command.CommandRegistrar;
 import fr.byxis.fireland.core.menu.MenuListener;
+import fr.byxis.fireland.core.message.Languages;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.message.Translations;
 import fr.byxis.fireland.core.permission.PermissionNode;
@@ -51,6 +52,7 @@ import fr.byxis.fireland.faction.bunker.BunkerModule;
 import fr.byxis.fireland.faction.zone.ZoneModule;
 import fr.byxis.fireland.hub.HubModule;
 import fr.byxis.fireland.hub.HubPermission;
+import fr.byxis.fireland.hub.HubSchema;
 import fr.byxis.fireland.items.ItemsModule;
 import fr.byxis.fireland.items.ItemsPermission;
 import fr.byxis.fireland.link.PlayerFights;
@@ -175,11 +177,13 @@ public class Fireland extends JavaPlugin
         SurvivalSchema.migrate(migrations);
         WorldSchema.migrate(migrations);
         FactionSchema.migrate(migrations);
+        HubSchema.migrate(migrations);
         TradeSchema.migrate(migrations);
         databaseManager = new DatabaseManager(database);
 
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
-        messages = new Messages(Translations.load(getDataPath(), getClassLoader()));
+        Languages languages = new Languages();
+        messages = new Messages(Translations.load(getDataPath(), getClassLoader()), languages);
         sessions = new Sessions(getServer().getPluginManager()::callEvent, getLogger());
 
         registerCoreListeners(
@@ -233,7 +237,7 @@ public class Fireland extends JavaPlugin
         trade = new TradeModule(this, database, messages, players);
         trade.start();
 
-        HubModule hub = new HubModule(this, messages, players, items.catalog());
+        HubModule hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
         hub.start();
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());

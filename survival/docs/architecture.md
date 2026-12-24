@@ -23,6 +23,7 @@ flowchart TD
         hallucinations["<b>HallucinationTask, Footsteps and Phantoms</b><br/>[Component: Paper, ProtocolLib]<br/>What an infected player imagines"]:::inside
         remedies["<b>RemedyListener and Remedies</b><br/>[Component: Paper]<br/>Syringes, vaccine, serum"]:::inside
         masks["<b>MaskListener, MaskTask and SporeTask</b><br/>[Component: Paper]<br/>Masks, goggles, spores"]:::inside
+        screen["<b>ScreenListener and ScreenEffects</b><br/>[Component: Paper]<br/>Smoke, blood and white veil on the screen"]:::inside
         injury["<b>FallListener and InjuryTask</b><br/>[Component: Paper]<br/>Falls, slowness, screen"]:::inside
         morphine["<b>MorphineListener</b><br/>[Component: Paper]<br/>Heals oneself or a friend"]:::inside
         injuries["<b>Injuries</b><br/>[Component: Java]<br/>Breaks and heals the legs"]:::inside
@@ -75,6 +76,9 @@ flowchart TD
     masks -- Exposes to the spores --> infections
     remedies -- Recognizes the remedies --> items
     masks -- Recognizes the masks --> items
+    masks -- "Who breathes spores" --> screen
+    player -- "Is hurt, breathes" --> screen
+    screen -- Shows an image, plays a sound --> player
     infections -- Asks --> infectionrules
     infections -- Shows the state --> effects
     infections -- Reads and changes --> repository

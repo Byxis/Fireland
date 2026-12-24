@@ -74,7 +74,7 @@ public class HeliportMenu
     {
         Map<Language, String> names = _destination.names();
         ItemStack icon = MenuIcon.of(_destination.icon(),
-                Component.text(names.get(Language.of(_player.locale())), null, TextDecoration.BOLD),
+                Component.text(names.get(m_messages.languageOf(_player)), null, TextDecoration.BOLD),
                 m_messages.text(_player, WorldMessage.HELIPORT_PRICE,
                         Placeholders.money("price", BigDecimal.valueOf(_destination.price()))));
         if (_destination.modelData() > 0)

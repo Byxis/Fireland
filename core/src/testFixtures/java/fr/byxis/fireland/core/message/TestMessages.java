@@ -20,7 +20,29 @@ public final class TestMessages
      */
     public static Messages create()
     {
-        YamlConfiguration empty = new YamlConfiguration();
-        return new Messages(new Translations(Map.of(Language.FRENCH, empty, Language.ENGLISH, empty)));
+        return create(new Languages());
+    }
+
+    /**
+     * Create the messages for readers who can choose their language.
+     *
+     * @param _languages the language of each reader
+     * @return messages where each text is the path of its key
+     */
+    public static Messages create(Languages _languages)
+    {
+        return create(_languages, new YamlConfiguration());
+    }
+
+    /**
+     * Create the messages with some texts, the same in every language.
+     *
+     * @param _languages the language of each reader
+     * @param _texts     the texts by the path of their key. Another text is the path of its key
+     * @return the messages
+     */
+    public static Messages create(Languages _languages, YamlConfiguration _texts)
+    {
+        return new Messages(new Translations(Map.of(Language.FRENCH, _texts, Language.ENGLISH, _texts)), _languages);
     }
 }

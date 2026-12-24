@@ -25,7 +25,6 @@ import fr.byxis.fireland.hub.player.HubPlayers;
 import fr.byxis.fireland.hub.restart.PlannedRestart;
 import fr.byxis.fireland.hub.restart.RestartCommand;
 import fr.byxis.fireland.hub.restart.RestartSettings;
-import fr.byxis.fireland.hub.sidebar.PlayerStatus;
 import fr.byxis.fireland.hub.sidebar.SidebarCommand;
 import fr.byxis.fireland.hub.sidebar.SidebarReader;
 import fr.byxis.fireland.hub.sidebar.Sidebars;
@@ -50,6 +49,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 import org.bukkit.Server;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -115,16 +115,16 @@ public class HubModule
      *
      * @param _economy     the money and the boosters
      * @param _progression the ranks, the levels and the quests
-     * @param _survival    the thirst
+     * @param _survival    the thirst, the infection and the stealth
      * @param _factions    the menu of the faction
-     * @param _status      what the sidebar shows but no module owns yet
+     * @param _isWanted    tells if a player has a bounty, as long as no module knows it
      * @param _menus       the menus that no module owns yet
      */
     public void start(EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival,
-                      FactionModule _factions, PlayerStatus _status, LegacyMenus _menus)
+                      FactionModule _factions, Predicate<Player> _isWanted, LegacyMenus _menus)
     {
         createMenu(_economy, _progression, _factions, _menus);
-        startSidebars(new SidebarReader(_economy, _progression, _survival, _status));
+        startSidebars(new SidebarReader(_economy, _progression, _survival, _isWanted));
         Server server = m_plugin.getServer();
         Welcome welcome = new Welcome(m_players, m_welcomeSettings.rulesVersion(), m_clock);
         server.getPluginManager().registerEvents(new WelcomeListener(welcome, m_players, m_dialogs, m_answers,

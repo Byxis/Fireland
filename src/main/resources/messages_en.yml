@@ -596,6 +596,67 @@ thirst:
   purification-ready: "You can purify a bottle of water again."
   changed: "The thirst of <player> is now <amount>."
 
+infection:
+  infected: "You caught the <kind> infection! Find a remedy quickly before it kills you."
+  infected-title: "<dark_gray>You are infected!"
+  worse: "The vaccine made your infection worse."
+  fatal: "Your infection got the better of you..."
+  cured: "Your infection is healed!"
+  immune: "You are immune to the infection for a while."
+  given: "<player> is now infected."
+  removed: "<player> is no longer infected."
+  not-infected: "<player> is not infected."
+  kind:
+    primary: "Primary"
+    bubonic: "Bubonic"
+    keratinic: "Keratinic"
+    necrophagic: "Necrophagic"
+    mycelial: "Mycelial"
+    brutal: "Brutal"
+  warning:
+    primary:
+      1: "You begin to feel your infection..."
+      2: "Your infection is getting worse!"
+      3: "Your infection is becoming painful!"
+      4: "Your infection is critical! Find a syringe quickly!"
+    bubonic:
+      1: "You feel a dull pain in your limbs..."
+      2: "The bubonic infection is spreading!"
+      3: "Your lymph nodes begin to swell!"
+      4: "You feel worse and worse! Find a syringe!"
+    keratinic:
+      1: "Your limbs begin to stiffen..."
+      2: "Your joints are becoming painful!"
+      3: "You can hardly move! Find a syringe!"
+    necrophagic:
+      1: "You feel a weakness growing..."
+      2: "Your transformation is almost complete! Find a syringe quickly!"
+    mycelial:
+      0: "Spores begin to invade your lungs..."
+      1: "The mycelium is spreading through your body!"
+      2: "Your sight blurs, the spores attack your senses!"
+      3: "The fungal infection is critical! Only an antifungal syringe can save you!"
+    brutal:
+      0: "Your body begins a horrifying transformation..."
+      1: "The mutation is spreading fast! Look for help immediately!"
+
+remedy:
+  useless: "This remedy would do nothing now."
+  given: "You used <remedy> on <player>."
+  received: "<player> used <remedy> on you."
+  stimulated: "The stimulant is working!"
+  serum-works: "<bold>The serum works! You feel an immense power!"
+  serum-fails: "<bold>The serum failed..."
+  serum-fatal: "Because of your infection, the serum killed you..."
+
+season:
+  current: "The season is <season>."
+  changed: "The season is now <season>."
+  spring: "spring"
+  summer: "summer"
+  autumn: "autumn"
+  winter: "winter"
+
 night:
   nightfall: "<red>Night is falling!"
   blood-moon: "<dark_red><bold>The blood moon is rising!"

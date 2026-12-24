@@ -1,0 +1,17 @@
+# What the armor protects from.
+
+# The part of the chance of an infection that a full set removes, between 0 and 1, then the share of each piece.
+infection:
+  materials:
+    leather: 0.10
+    golden: 0.15
+    chainmail: 0.25
+    copper: 0.30
+    iron: 0.40
+    diamond: 0.60
+    netherite: 0.80
+  pieces:
+    helmet: 0.20
+    chestplate: 0.40
+    leggings: 0.25
+    boots: 0.15

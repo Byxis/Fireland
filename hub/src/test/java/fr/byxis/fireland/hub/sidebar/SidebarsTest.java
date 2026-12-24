@@ -11,12 +11,12 @@ import fr.byxis.fireland.core.message.TestMessages;
 import fr.byxis.fireland.hub.CommandRunner;
 import fr.byxis.fireland.hub.HubPermission;
 import fr.byxis.fireland.hub.player.MemoryHubPlayers;
+import fr.byxis.fireland.survival.stealth.Stealth;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scoreboard.Scoreboard;
@@ -70,7 +70,7 @@ class SidebarsTest
     {
         return new SidebarContent(new SidebarContent.Money(BigDecimal.ONE, Optional.of(1), 1),
                 new SidebarContent.Body(Optional.empty(), false, 20),
-                new SidebarContent.Stealth(100, NamedTextColor.GRAY), false, () -> "rank", 1);
+                new Stealth(100, false, false, false), false, () -> "rank", 1);
     }
 
     private void join()

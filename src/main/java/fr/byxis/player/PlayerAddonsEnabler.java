@@ -10,13 +10,9 @@ import fr.byxis.player.pvpmanager.PvpLevel;
 public class PlayerAddonsEnabler
 {
 
-    private final Fireland m_fireland;
-    private final ItemEnabler m_itemEnabler;
-
     public PlayerAddonsEnabler(Fireland _fireland)
     {
-        this.m_fireland = _fireland;
-        m_itemEnabler = new ItemEnabler(_fireland);
+        new ItemEnabler(_fireland);
         _fireland.getServer().getPluginManager().registerEvents(new PrimeEvent(_fireland), _fireland);
         _fireland.getServer().getPluginManager().registerEvents(new PvpLevel(), _fireland);
         _fireland.getServer().getPluginManager().registerEvents(new PvPManager(_fireland), _fireland);
@@ -25,12 +21,6 @@ public class PlayerAddonsEnabler
 
     public void saveAll()
     {
-        m_itemEnabler.saveAll();
         PrimeEvent.savePrime();
-    }
-
-    public ItemEnabler getItemEnabler()
-    {
-        return m_itemEnabler;
     }
 }

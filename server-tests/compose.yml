@@ -1,0 +1,17 @@
+name: fireland-server-tests
+
+services:
+  mariadb:
+    image: mariadb:13.1
+    command: --character-set-server=utf8mb3
+    environment:
+      MARIADB_ROOT_PASSWORD: pass
+      MARIADB_DATABASE: fireland
+    ports:
+      - "127.0.0.1:13306:3306"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 1s
+      retries: 60

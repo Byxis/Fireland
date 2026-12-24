@@ -16,6 +16,8 @@ once two modules need it, not before.
 | `Travels` | The teleports that ask a player to wait without moving, one at a time |
 | `CommonMessage` | The texts of these helpers |
 
+The components are drawn in the [architecture](docs/architecture.md).
+
 ## Protect a player for a moment
 
 ```java

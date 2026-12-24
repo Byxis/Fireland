@@ -16,10 +16,21 @@ public record WaveSizes(List<Double> factors)
     public WaveSizes
     {
         factors = List.copyOf(factors);
-        if (factors.isEmpty() || factors.stream().anyMatch(factor -> factor <= 0))
+        if (!areValid(factors))
         {
             throw new IllegalArgumentException("Each size of group needs a factor above zero, not " + factors);
         }
+    }
+
+    /**
+     * Check factors that come from a file.
+     *
+     * @param _factors the factors
+     * @return whether there is one at least, and all are above zero
+     */
+    public static boolean areValid(List<Double> _factors)
+    {
+        return !_factors.isEmpty() && _factors.stream().allMatch(factor -> factor > 0);
     }
 
     /**

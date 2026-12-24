@@ -25,3 +25,22 @@ economy:
       - "4ae46d4c-c70f-463f-be67-bcf38101a306"
   booster:
     loot-bonus: [1, 2, 3]
+
+nest:
+  world: essaim
+  # A group that stays longer is brought back to the entrance
+  hall-limit: 15m
+  expedition-limit: 2h
+  chests-limit: 8m
+  # After a success, unless the file of the nest says something else
+  cooldown: 1h
+  # The same nest gives its tokens, its experience and its trophy again after this delay
+  reward-delay: 7d
+  # What multiplies the monsters, for one player, then two... The length of the list is the size of the largest group
+  size-factors: [0.8, 1.2, 1.6, 2.0]
+  # The permission of ReviveMe, taken away during the two hardest difficulties
+  revival-permission: reviveme.revive
+  difficulties:
+    escape: { loot-bonus: 0, tokens: 0 }
+    deadly-embrace: { loot-bonus: 2, tokens: 0 }
+    blood-moon: { loot-bonus: 4, tokens: 5 }

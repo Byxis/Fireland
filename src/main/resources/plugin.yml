@@ -21,8 +21,6 @@ commands:
     description: Permet de changer la vitesse de vol
     permission: fireland.command.flyspeed
     aliases: [sf,fs,flyspeed]
-  rally:
-    description: Permet de rallier tous les zombies proche de 50 block sur un joueur
   shop:
     description: Permet d'ouvrir les differents shops disponible
     permission: fireland.command.shop

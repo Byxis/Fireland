@@ -56,7 +56,11 @@ public enum SurvivalMessage implements MessageKey
     /** The player healed the leg of a friend. */
     FRIEND_HEALED("injury.friend-healed"),
     /** A friend healed the leg of the player. */
-    HEALED_BY_FRIEND("injury.healed-by-friend");
+    HEALED_BY_FRIEND("injury.healed-by-friend"),
+    /** The staff asked for the season. */
+    SEASON_CURRENT("season.current"),
+    /** The staff changed the season. */
+    SEASON_CHANGED("season.changed");
 
     private final String m_path;
 

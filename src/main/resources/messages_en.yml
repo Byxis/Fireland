@@ -575,6 +575,14 @@ injury:
   friend-healed: "You healed the leg of <player>!"
   healed-by-friend: "<player> healed your leg!"
 
+season:
+  current: "The season is <season>."
+  changed: "The season is now <season>."
+  spring: "spring"
+  summer: "summer"
+  autumn: "autumn"
+  winter: "winter"
+
 night:
   nightfall: "<red>Night is falling!"
   blood-moon: "<dark_red><bold>The blood moon is rising!"

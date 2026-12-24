@@ -16,7 +16,7 @@ This module needs the [item catalog](../../../items/README.md) to recognize a re
 
 ### Parts
 
-Each part is a package with its own rules and its own listener. They do not call each other, except through the two lines below.
+Each part is a package with its own rules and its own listener. They do not call each other, except through the line below.
 
 | Part | Content |
 |---|---|
@@ -28,7 +28,8 @@ Each part is a package with its own rules and its own listener. They do not call
 | `equipment` | Backpacks, lamp, parachute, compass |
 
 - `thirst` asks `infection` to infect the player, when the water is dirty.
-- `stealth` is told by `combat` that a player fired.
+
+`stealth` listens to the shots of WeaponMechanics itself, because `combat` only needs the hits.
 
 ### A part, from the rule to the game
 
@@ -98,6 +99,7 @@ The rule "no fight before level 10" needs the level, and this module does not kn
 | `/infection give <player> <kind>` | Administrators | Infects |
 | `/infection cure <player>` | Administrators | Heals |
 | `/thirst <player> <amount>` | Administrators | Changes the gauge |
+| `/season <season>` | Administrators | Changes the season, which tells what camouflage hides |
 | `/backpack <player>` | Staff | Shows the backpacks of a player |
 
 The secret code sent by the weapons disappears: the module listens to the shots of WeaponMechanics.
@@ -144,6 +146,7 @@ Choices that this document left open. Each one is easy to change.
 | An empty bottle with a full inventory | It falls on the ground |
 | The server restarts | The purification delay, the infection and the thirst are kept |
 | A partial camouflage | Each piece gives half of its value. The full set gives everything |
+| A camouflage out of season | It hides nothing. The staff chooses the season, and the file holds the seasons of each suit |
 | A shot from far away | Both players are in combat, also with an explosion |
 | A hit from a zombie | No combat |
 | Kicked or restarted during a combat | The player does not die |

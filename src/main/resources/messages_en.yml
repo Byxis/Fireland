@@ -433,7 +433,7 @@ skins:
     cancel: "<red>Cancel the date"
     cancel-about: "<gray>The selection is kept."
     past: "The date must be in the future."
-  price: "<gray>Price: <aqua><price></aqua> <white>⛁"
+  price: "<gray>Price: <aqua><price></aqua><white>⛁"
   none: "<red>The shop has no skin"
   previous: "<yellow>Previous page"
   following: "<yellow>Next page"

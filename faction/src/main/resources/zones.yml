@@ -1,0 +1,34 @@
+# The capture zones. A mistake here stops the start of the server, and the log names the wrong value.
+# The commands /zone create, /zone set and /zone delete write in this file.
+
+# When a capture can start, each day, from the first hour to the second one, in the time of Paris.
+schedule: { opens: 18, closes: 20 }
+
+# The level that a player needs to capture a zone.
+player-level: 10
+
+# How far from a zone a player still sees its capture and helps in it, in blocks.
+near-blocks: 50
+
+# The teleport to a zone: how long the player waits without moving, and the time between two teleports.
+travel: { seconds: 15, cooldown-minutes: 60 }
+
+# The values that /zone create gives to a new zone.
+# radius: the size of the circle, in blocks. height: how far above and below its center a player still counts, in blocks.
+# capture-minutes: how long a capture alone takes. protection-minutes: when a captured zone can be attacked again.
+# duration-days: when an owned zone becomes free again.
+# daily-money: what the treasury gets each midnight. final-money: what it gets at the end of the duration.
+# final-tokens: what each participant gets at the end of the duration. travel-price: what a player pays for the teleport.
+new-zone:
+  radius: 5
+  height: 10
+  capture-minutes: 5
+  protection-minutes: 60
+  duration-days: 7
+  daily-money: 500
+  final-money: 2000
+  final-tokens: 20
+  travel-price: 500
+
+# The zones. Each one has its center, the values above, and the place where the teleport arrives, which can be missing.
+zones: {}

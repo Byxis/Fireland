@@ -153,7 +153,7 @@ flowchart TD
     refund --> refuse
     money -- yes --> level["The money is taken and the new level counts,<br/>at the same moment"]
     level --> warn["Everyone inside is warned:<br/>10 seconds"]
-    warn --> out["Everyone goes back,<br/>and the bunker is pasted"]
+    warn --> out["Everyone goes back,<br/>and the bunker is built,<br/>without stopping the server"]
 ```
 
 ### Chests
@@ -183,7 +183,8 @@ whole faction.
 
 There are 11 skins: default, tropical, aquatic, luxurious, catacombs, mycelial, magmatic, military, futuristic, cave and icy. The
 leader needs the permission of the skin, `fireland.bunker.skin.<skin>`. These permissions keep their French names, because some
-were bought and are kept by the reset. A skin can be changed every 7 days.
+were bought and are kept by the reset. A skin can be changed once a day.
+The delay is `skin-days` in `bunkers.yml`.
 
 ### Edge cases
 
@@ -207,8 +208,11 @@ were bought and are kept by the reset. A skin can be changed every 7 days.
 | A player disconnects inside | They come back to where they were before entering |
 | The server crashes with players inside | The same: the place is saved, and checked when they join |
 | The place to go back to no longer exists | The spawn of the main world |
-| A skin has no schematic for this level | Refused before the 7 days start. The menu shows it as unavailable |
+| A skin has no schematic for this level | Refused, and the delay does not start. The menu shows it as unavailable |
 | A schematic is missing when the bunker is upgraded | The default skin is used, and the log names the file |
+| The bunker is not built yet, or the server just started | The player is told to wait, and enters when it is ready if they still can |
+| Another member comes during the build or an upgrade | The same: they wait, and enter when it is ready |
+| The server crashes during the build | The next visit builds it again from the start |
 | The leadership changes | The skin stays, even if the new leader does not own it |
 | More than 45 connected players | The list of invitations has pages |
 
@@ -395,6 +399,7 @@ A mistake in a file stops the start, as in
 | `faction_zone_owners` | Zone, faction, date of the capture, last day paid |
 | `faction_zone_participants` | The players who will receive the tokens |
 | `faction_zone_times` | How long each faction held each zone, shown in the menu |
+| `faction_zone_travels` | When each player last teleported to a zone, for the hour between two teleports |
 | `faction_bounties` | Target, amount, date of the last addition |
 
 A faction is known by its number, so a new name changes one row. Nothing is copied from version 5, because the reset erases the
@@ -567,6 +572,16 @@ These details are accepted too:
 - A player who crosses the circle must stay in it one minute in total to be a participant.
 - The warning before an upgrade or a new skin lasts 10 seconds.
 - The bunker cannot be entered in combat.
+
+Chosen while coding the zones, to be confirmed in the review:
+
+- A player more than 10 blocks above or below the center is not in the circle. Each zone has its own limit.
+- Only the members in the circle at the end receive the experience.
+- The bar at the top of the screen is shown only while a capture is possible or goes on.
+- The hour between two teleports goes on when the server restarts. It is saved with the zones and the pockets, so a crash undoes a
+  teleport, its price and its hour together.
+- A zone deleted by the staff gives nothing to its owner.
+- The mast of a zone still opens the menu of the faction that owns it.
 
 ## Later
 

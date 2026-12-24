@@ -43,6 +43,3 @@ commands:
   essaim:
     description: commande pour l essaim
     permission: fireland.command.essaim
-  frestart:
-    description: commande pour redemarrer le serveur
-    aliases: [restart, frs, rs]

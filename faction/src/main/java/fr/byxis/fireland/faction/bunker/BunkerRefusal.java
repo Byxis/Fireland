@@ -16,7 +16,9 @@ public enum BunkerRefusal implements MessageKey
     IN_COMBAT,
     /** The bunker is being changed. */
     UNDER_WORKS,
-    /** The bunker cannot be built, and the log says why. */
+    /** The bunker must be built first. If it already failed, the log says why. */
+    NOT_BUILT,
+    /** The player cannot be moved to the bunker. */
     UNAVAILABLE,
     /** The player is already in a bunker. */
     ALREADY_INSIDE,

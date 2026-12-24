@@ -44,12 +44,14 @@ flowchart TD
         world["<b>world</b><br/>[Container: Java]<br/>Safe zones, respawn, pass doors, heliport, notes, ambience and protected blocks"]:::inside
         common["<b>common</b><br/>[Container: Java]<br/>Helpers shared by the modules"]:::inside
         core["<b>core</b><br/>[Container: Java]<br/>Database, messages, commands, known players"]:::inside
+        hub["<b>hub</b><br/>[Container: Java]<br/>What touches every module: restart, chat, menu"]:::inside
     end
     database[("<b>MariaDB</b><br/>[External system]<br/>One database for the whole plugin")]:::outside
 
     legacy -- Uses --> analytics
     legacy -- Uses --> economy
     legacy -- Uses --> faction
+    legacy -- Uses --> hub
     legacy -- Uses --> items
     legacy -- Uses --> progression
     legacy -- Uses --> survival
@@ -59,6 +61,8 @@ flowchart TD
     analytics -- Uses --> core
     economy -- Uses --> common
     economy -- Uses --> core
+    hub -- Uses --> common
+    hub -- Uses --> core
     survival -- Uses --> common
     survival -- Uses --> core
     survival -- Uses --> items

@@ -22,8 +22,8 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin.level` | `fireland.level.manage` |
 | `fireland.admin`, for `/rank` | `fireland.rank.manage` |
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
+| Operator, for `/frestart` | `fireland.restart.manage` |
 | `fireland.command.backpack` | `fireland.backpack.see` |
-
 | `fireland.command.infect` | `fireland.infection.give` |
 | `fireland.command.cure` | `fireland.infection.cure` |
 | `fireland.command.notes` | `fireland.note.edit` |
@@ -75,6 +75,11 @@ chunks:
 The first value stops the save of each chunk on its own. Never set it to `0`, which stops every save. The second one keeps a chunk
 in memory a little longer than the time between two saves, which costs some memory. Check that no file
 `paper-world.yml` in the folder of a world changes them.
+
+## Planned restart
+
+`/frestart` asks the server to restart. For that, `settings.restart-script` of `spigot.yml` must name a script that starts the server.
+Without it, the server only stops, and what hosts it must start it again. The alias `/restart` is now only the command of the server.
 
 ## Pocket money
 

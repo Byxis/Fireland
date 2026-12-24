@@ -10,6 +10,7 @@ COPY core ./core
 COPY economy ./economy
 COPY server-tests ./server-tests
 COPY faction ./faction
+COPY hub ./hub
 COPY survival ./survival
 COPY items ./items
 COPY nest ./nest

@@ -509,6 +509,13 @@ progression:
     no-space: "Faites de la place dans votre inventaire, la récompense reste disponible."
     unavailable: "Cette récompense n'est pas disponible pour le moment, réessayez plus tard."
 
+restart:
+  announced: "<red>Le serveur redémarre dans <bold><time></bold>. Veuillez prendre vos dispositions !"
+  bar: "<bold>Redémarrage du serveur dans <time>"
+  cancelled: "Le redémarrage planifié est annulé."
+  not-planned: "Aucun redémarrage n'est planifié."
+  kick: "<red>Le serveur redémarre. Revenez dans quelques minutes !"
+
 thirst:
   thirsty: "<dark_gray>Vous avez soif !"
   purified: "Votre expérience de la survie vous a permis de purifier cette bouteille d'eau."

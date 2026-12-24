@@ -1,7 +1,7 @@
 package fr.byxis.fireland.economy.bank;
 
+import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.core.session.SessionStore;
-import fr.byxis.fireland.economy.task.Background;
 import fr.byxis.fireland.economy.wallet.Purses;
 import java.math.BigDecimal;
 import java.util.Collection;

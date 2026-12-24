@@ -1,7 +1,7 @@
 package fr.byxis.fireland.economy.booster;
 
+import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.core.event.EventPublisher;
-import fr.byxis.fireland.economy.task.Background;
 import fr.byxis.fireland.economy.token.Tokens;
 import java.time.Instant;
 import java.time.InstantSource;
@@ -58,13 +58,19 @@ public class Boosters
     }
 
     /**
-     * Read the line again after a restart. This blocks, so call it when the server starts.
+     * Read the line again after a restart, and give back the tokens of the boosters that a crash prevented. This blocks, so
+     * call it when the server starts, before the first player joins.
      */
     public void load()
     {
         m_line.clear();
         m_line.addAll(m_repository.findOpen());
         m_line.sort(ORDER);
+        m_repository.findLostPayments().forEach(payment ->
+        {
+            m_logger.log(Level.WARNING, "The server crashed before this booster was stored, so it is refunded: {0}", payment);
+            m_tokens.refund(payment.player(), payment.tokens(), payment.invoice());
+        });
     }
 
     /**
@@ -145,7 +151,7 @@ public class Boosters
     }
 
     /**
-     * Give up a booster that did not start, and give its tokens back.
+     * Give up a booster that did not start. Its tokens are given back once this is stored, so a crash never leaves both.
      *
      * @param _buyer who asks, which must be the player who bought it
      * @param _id    the number of the booster
@@ -159,7 +165,6 @@ public class Boosters
         {
             m_line.remove(booster);
             save(booster.withState(Booster.State.CANCELLED));
-            refund(booster);
         });
         return found.isPresent();
     }
@@ -222,8 +227,14 @@ public class Boosters
 
     private void write(Booster _booster)
     {
-        m_background.run(() -> m_repository.update(_booster), () -> m_unsaved.remove(_booster.id(), _booster),
-                () -> m_logger.log(Level.SEVERE, "A booster is not saved yet: {0}", _booster));
+        m_background.run(() -> m_repository.update(_booster), () ->
+        {
+            m_unsaved.remove(_booster.id(), _booster);
+            if (_booster.state() == Booster.State.CANCELLED)
+            {
+                refund(_booster);
+            }
+        }, () -> m_logger.log(Level.SEVERE, "A booster is not saved yet: {0}", _booster));
     }
 
     private Instant now()

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.economy.token.TokenCashier;
+import fr.byxis.fireland.economy.token.Tokens;
 import fr.byxis.fireland.progression.ProgressionServer;
 import java.math.BigDecimal;
 import java.nio.file.Path;
@@ -92,6 +93,22 @@ class NationsTest
         assertEquals(Optional.of(0), m_server.economy().tokens().balance(m_player.getUniqueId()));
         assertEquals(0, m_server.economy().wallet().balance(m_player).signum());
         assertTrue(m_nations.choose(m_player, Nation.OUTCASTS));
+    }
+
+    @Test
+    void aCrashUndoesTheWholeChange()
+    {
+        Tokens tokens = m_server.economy().tokens();
+        tokens.adjust(m_player.getUniqueId(), 5, null, false, result ->
+        {
+        });
+        buy(0, 1000);
+        assertTrue(m_isDelivered);
+
+        tokens.cancelPending();
+        tokens.connect(m_player.getUniqueId());
+
+        assertEquals(Optional.of(5), tokens.balance(m_player.getUniqueId()));
     }
 
     @Test

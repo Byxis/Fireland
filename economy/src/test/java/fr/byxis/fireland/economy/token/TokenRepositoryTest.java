@@ -67,7 +67,7 @@ class TokenRepositoryTest
     void writesAnInvoiceForEachPayment()
     {
         m_repository.apply(change(ANNA, 300, null));
-        Invoice invoice = m_repository.pay(change(ANNA, -200, null)).orElseThrow();
+        Invoice invoice = m_repository.pay(change(ANNA, -200, null), InvoiceState.CONFIRMED).orElseThrow();
 
         assertEquals(100, m_repository.findBalance(ANNA));
         assertEquals(new Invoice(2, ANNA, -200, 100, Reason.SKIN, "AK-47", null, NOW, InvoiceState.CONFIRMED), invoice);
@@ -79,10 +79,10 @@ class TokenRepositoryTest
     {
         m_repository.apply(change(ANNA, 100, null));
 
-        assertEquals(Optional.empty(), m_repository.pay(change(ANNA, -101, null)));
+        assertEquals(Optional.empty(), m_repository.pay(change(ANNA, -101, null), InvoiceState.CONFIRMED));
         assertEquals(100, m_repository.findBalance(ANNA));
         assertEquals(1, m_repository.findInvoices(ANNA, 0, 10).size());
-        assertTrue(m_repository.pay(change(ANNA, -100, null)).isPresent());
+        assertTrue(m_repository.pay(change(ANNA, -100, null), InvoiceState.CONFIRMED).isPresent());
         assertEquals(0, m_repository.findBalance(ANNA));
     }
 
@@ -90,7 +90,7 @@ class TokenRepositoryTest
     void neverGoesBelowZeroWithFiftyPaymentsAtTheSameTime() throws Exception
     {
         m_repository.apply(change(ANNA, 20, null));
-        Callable<Optional<Invoice>> payment = () -> m_repository.pay(change(ANNA, -1, null));
+        Callable<Optional<Invoice>> payment = () -> m_repository.pay(change(ANNA, -1, null), InvoiceState.CONFIRMED);
         int accepted = 0;
         try (ExecutorService threads = Executors.newFixedThreadPool(25))
         {
@@ -106,12 +106,22 @@ class TokenRepositoryTest
     }
 
     @Test
+    void refusesABalanceThatIsTooHigh()
+    {
+        m_repository.apply(change(ANNA, Integer.MAX_VALUE, null));
+
+        assertThrows(ArithmeticException.class, () -> m_repository.apply(change(ANNA, 1, null)));
+        assertEquals(Integer.MAX_VALUE, m_repository.findBalance(ANNA));
+        assertEquals(1, m_repository.findInvoices(ANNA, 0, 10).size());
+    }
+
+    @Test
     void keepsTheTokensWhenTheInvoiceCannotBeWritten() throws SQLException
     {
         m_repository.apply(change(ANNA, 50, null));
         m_database.hide("economy_invoices");
 
-        assertThrows(RepositoryException.class, () -> m_repository.pay(change(ANNA, -10, null)));
+        assertThrows(RepositoryException.class, () -> m_repository.pay(change(ANNA, -10, null), InvoiceState.CONFIRMED));
         assertThrows(RepositoryException.class, () -> m_repository.apply(change(ANNA, 10, null)));
 
         m_database.show("economy_invoices");
@@ -122,11 +132,11 @@ class TokenRepositoryTest
     void groupsThePaymentsOfOneOperationOnOneInvoice()
     {
         m_repository.apply(change(ANNA, 2, null));
-        long number = m_repository.pay(change(ANNA, -1, "craft")).orElseThrow().number();
-        Invoice second = m_repository.pay(change(ANNA, -1, "craft")).orElseThrow();
+        long number = m_repository.pay(change(ANNA, -1, "craft"), InvoiceState.CONFIRMED).orElseThrow().number();
+        Invoice second = m_repository.pay(change(ANNA, -1, "craft"), InvoiceState.CONFIRMED).orElseThrow();
 
         assertEquals(new Invoice(number, ANNA, -2, 0, Reason.SKIN, "AK-47", null, NOW, InvoiceState.CONFIRMED), second);
-        assertEquals(Optional.empty(), m_repository.pay(change(ANNA, -1, "craft")));
+        assertEquals(Optional.empty(), m_repository.pay(change(ANNA, -1, "craft"), InvoiceState.CONFIRMED));
         assertEquals(List.of(second), m_repository.findInvoices(ANNA, 0, 1));
         assertEquals(2, m_repository.findInvoices(ANNA, 0, 10).size());
     }
@@ -148,7 +158,7 @@ class TokenRepositoryTest
 
         assertEquals(-30, m_repository.findBalance(ANNA));
         assertEquals(ADMIN, invoice.author());
-        assertEquals(Optional.empty(), m_repository.pay(change(ANNA, -1, null)));
+        assertEquals(Optional.empty(), m_repository.pay(change(ANNA, -1, null), InvoiceState.CONFIRMED));
     }
 
     @Test
@@ -186,7 +196,7 @@ class TokenRepositoryTest
     {
         m_repository.apply(change(ANNA, 1, "saved"));
         m_repository.applyPending(change(ANNA, 5, "won"));
-        m_repository.pay(change(ANNA, -6, null));
+        m_repository.pay(change(ANNA, -6, null), InvoiceState.CONFIRMED);
         m_repository.applyPending(change(BEN, 3, "other"));
         m_repository.confirm(BEN);
 
@@ -202,7 +212,7 @@ class TokenRepositoryTest
     {
         m_repository.applyPending(change(ANNA, 5, "won"));
         m_repository.applyPending(change(BEN, 3, "other"));
-        m_repository.confirmAll();
+        m_repository.confirmAllExcept(List.of());
 
         assertEquals(List.of(), m_repository.cancelPending());
         assertEquals(List.of(InvoiceState.CONFIRMED), states(ANNA));

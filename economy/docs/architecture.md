@@ -86,4 +86,5 @@ sequenceDiagram
 | A payment | Refused, and the player is told |
 | A gift, a chest or a booster | Kept in memory and tried again every minute |
 | The balance to show | Shown as unknown, and read again every minute |
+| The server crashes between a payment and its booster | The tokens are given back at the next start |
 | The server stops | One last try, then the log tells what is lost |

@@ -4,13 +4,13 @@ import static fr.byxis.player.intendant.menu.MenuEssaim.openEssaimMenu;
 import static fr.byxis.player.intendant.menu.MenuIntendant.openIntendant;
 import static fr.byxis.player.primes.PrimeEvent.addPrime;
 
-import fr.byxis.faction.faction.FactionFunctions;
-import fr.byxis.faction.faction.FactionInformation;
-import fr.byxis.faction.faction.FactionPlayerInformation;
+import fr.byxis.faction.FactionLink;
 import fr.byxis.faction.zone.ZoneConfigFileManager;
 import fr.byxis.faction.zone.zoneclass.FactionZoneInformation;
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.economy.Reason;
+import fr.byxis.fireland.faction.Faction;
+import fr.byxis.fireland.faction.Perk;
 import fr.byxis.fireland.utilities.*;
 import fr.byxis.player.intendant.menu.*;
 import java.math.BigDecimal;
@@ -31,6 +31,11 @@ public class Manager implements Listener
     public Manager(Fireland _main)
     {
         this.main = _main;
+    }
+
+    private void openFaction(Player _player)
+    {
+        Fireland.getFactions().menu().open(_player, click -> openIntendant(main, click.player()));
     }
 
     @EventHandler
@@ -59,11 +64,7 @@ public class Manager implements Listener
                         InGameUtilities.playPlayerSound(p, "ui.button.click", SoundCategory.BLOCKS, 1, 2);
                     }
                     case NETHERITE_SWORD -> {
-                        FactionFunctions ff = new FactionFunctions(main, p);
-                        if (!ff.playerFactionName(p).equalsIgnoreCase(""))
-                            MenuFaction.openFaction(main, p, true);
-                        else
-                            InGameUtilities.sendPlayerError(p, "Vous n'avez pas de faction.");
+                        openFaction(p);
                     }
                     case FIREWORK_ROCKET -> {
                         Fireland.getEconomy().boosterMenu().openShop(p, click -> openIntendant(main, click.player()));
@@ -85,294 +86,6 @@ public class Manager implements Listener
                     }
                 }
             }
-            else if (inv.getTitle().contains("Votre faction"))
-            {
-                /** Click check **/
-                InventoryUtilities.clickManager(e);
-
-                ItemStack itemclicked = e.getCurrentItem();
-                if (itemclicked == null)
-                {
-                    return;
-                }
-
-                /** Click check **/
-
-                FactionFunctions ff = new FactionFunctions(main, p);
-                FactionPlayerInformation infos = ff.getInformationOfPlayerInAFaction(p.getUniqueId(), p.getName());
-                FactionInformation finfos = ff.getFactionInfo(infos.getFactionName());
-                switch (itemclicked.getType())
-                {
-                    case RED_STAINED_GLASS_PANE -> {
-                        openIntendant(main, p);
-                    }
-                    case ANVIL -> {
-                        MenuPerks.openPerks(main, p);
-                    }
-                    case PLAYER_HEAD -> {
-                        MenuPlayerList.openPlayerList(main, p);
-                    }
-                    case BARRIER -> {
-                        PermissionUtilities.commandExecutor(p, "faction leave", "fireland.command.faction.leave");
-                        InGameUtilities.playPlayerSound(p, "ui.button.click", SoundCategory.BLOCKS, 1, 2);
-                        p.closeInventory();
-                    }
-                    case ENDER_CHEST -> {
-                        if (ff.getAmeliorationsUpgrades(finfos.getCurrentUpgrade())[2] != 0)
-                        {
-
-                            InGameUtilities.playPlayerSound(p, "ui.button.click", SoundCategory.BLOCKS, 1, 2);
-                            p.openInventory(ff.loadStorage(infos.getFactionName(), finfos.getCurrentUpgrade()));
-                        }
-                        else
-                        {
-                            InGameUtilities.playPlayerSound(p, "item.shield.break", SoundCategory.BLOCKS, 1, 0);
-                        }
-                    }
-                    case GOLD_INGOT -> {
-                        if (e.isRightClick() && infos.getRole() == 2)
-                        {
-                            if (e.isShiftClick())
-                            {
-                                PermissionUtilities.commandExecutor(p, "faction withdraw 1000", "fireland.command.faction.withdraw");
-                            }
-                            else
-                            {
-                                PermissionUtilities.commandExecutor(p, "faction withdraw 100", "fireland.command.faction.withdraw");
-                            }
-                        }
-                        else if (e.isLeftClick())
-                        {
-                            if (e.isShiftClick())
-                            {
-                                PermissionUtilities.commandExecutor(p, "faction deposit 1000", "fireland.command.faction.deposit");
-                            }
-                            else
-                            {
-                                PermissionUtilities.commandExecutor(p, "faction deposit 100", "fireland.command.faction.deposit");
-                            }
-                        }
-                        MenuFaction.openFaction(main, p, true);
-                    }
-                    case STONE -> {
-                        if (finfos.getCurrentUpgrade() >= 5)
-                        {
-                            main.getBunkerManager().getBunker(finfos.getName()).join(p);
-                        }
-                    }
-                    case GRASS_BLOCK -> {
-                        MenuZone.openZone(main, p);
-                    }
-                }
-            }
-            else if (inv.getTitle().contains("Membres de "))
-            {
-                /** Click check **/
-                InventoryUtilities.clickManager(e);
-
-                ItemStack itemclicked = e.getCurrentItem();
-                if (itemclicked == null)
-                {
-                    return;
-                }
-
-                /** Click check **/
-
-                switch (itemclicked.getType())
-                {
-                    case RED_STAINED_GLASS_PANE -> {
-                        MenuFaction.openFaction(main, p, true);
-                    }
-                }
-            }
-            else if (inv.getTitle().contains("Améliorations pour"))
-            {
-                /** Click check **/
-                InventoryUtilities.clickManager(e);
-
-                ItemStack itemclicked = e.getCurrentItem();
-                if (itemclicked == null)
-                {
-                    return;
-                }
-
-                /** Click check **/
-
-                FactionFunctions ff = new FactionFunctions(main, p);
-                FactionPlayerInformation pInfos = ff.getInformationOfPlayerInAFaction(p.getUniqueId(), p.getName());
-                FactionInformation finfos = ff.getFactionInfo(pInfos.getFactionName());
-                final Material color = BlockUtilities.getGlassPaneColor(finfos.getColorcode());
-
-                switch (itemclicked.getType())
-                {
-                    case RED_STAINED_GLASS_PANE -> MenuFaction.openFaction(main, p, true);
-                    case LIME_STAINED_GLASS_PANE -> {
-                        PermissionUtilities.commandExecutor(p, "faction upgrade", "fireland.command.faction.upgrade");
-                        InGameUtilities.playPlayerSound(p, "ui.button.click", SoundCategory.BLOCKS, 1, 2);
-                    }
-                    case SHIELD -> {
-                        if (!finfos.hasFriendlyFirePerk())
-                        {
-                            if (finfos.getCurrentUpgrade() < 2)
-                            {
-                                InGameUtilities.playPlayerSound(p, "item.shield.break", SoundCategory.BLOCKS, 1, 0);
-                                InGameUtilities.sendPlayerError(p,
-                                        "Vous devez être niveau de faction 2 pour débloquer cette amélioration.");
-                            }
-                            else
-                            {
-                                PermissionUtilities.commandExecutor(p, "faction perk friendly_fire", "fireland.command.faction.perk");
-                                MenuPerks.openPerks(main, p);
-                            }
-
-                        }
-                        return;
-                    }
-                    case NAME_TAG -> {
-                        if (!finfos.hasNicknameVisibilityPerk())
-                        {
-                            if (finfos.getCurrentUpgrade() < 5)
-                            {
-                                InGameUtilities.playPlayerSound(p, "item.shield.break", SoundCategory.BLOCKS, 1, 0);
-                                InGameUtilities.sendPlayerError(p,
-                                        "Vous devez être niveau de faction 5 pour débloquer cette amélioration.");
-                            }
-                            else
-                            {
-                                PermissionUtilities.commandExecutor(p, "faction perk show_nickname", "fireland.command.faction.perk");
-                                MenuPerks.openPerks(main, p);
-                            }
-
-                        }
-                        else
-                        {
-                            InGameUtilities.playPlayerSound(p, "item.shield.break", SoundCategory.BLOCKS, 1, 0);
-                        }
-                        return;
-                    }
-                    case LEATHER -> {
-                        if (!finfos.hasSkinPerk())
-                        {
-                            if (finfos.getCurrentUpgrade() < 4)
-                            {
-                                InGameUtilities.playPlayerSound(p, "item.shield.break", SoundCategory.BLOCKS, 1, 0);
-                                InGameUtilities.sendPlayerError(p,
-                                        "Vous devez être niveau de faction 4 pour débloquer cette amélioration.");
-                            }
-                            else
-                            {
-                                PermissionUtilities.commandExecutor(p, "faction perk has_skin", "fireland.command.faction.perk");
-                                MenuPerks.openPerks(main, p);
-                            }
-
-                        }
-                        else
-                        {
-                            InGameUtilities.playPlayerSound(p, "item.shield.break", SoundCategory.BLOCKS, 1, 0);
-                        }
-                        return;
-                    }
-                    case FLOWER_BANNER_PATTERN -> {
-                        if (!finfos.doShowPrefix())
-                        {
-                            if (finfos.getCurrentUpgrade() < 3)
-                            {
-                                InGameUtilities.playPlayerSound(p, "item.shield.break", SoundCategory.BLOCKS, 1, 0);
-                                InGameUtilities.sendPlayerError(p,
-                                        "Vous devez être niveau de faction 3 pour débloquer cette amélioration.");
-                            }
-                            else
-                            {
-                                PermissionUtilities.commandExecutor(p, "faction perk show_prefix", "fireland.command.faction.perk");
-                                MenuPerks.openPerks(main, p);
-                            }
-
-                        }
-                        else
-                        {
-                            InGameUtilities.playPlayerSound(p, "item.shield.break", SoundCategory.BLOCKS, 1, 0);
-                        }
-                        return;
-                    }
-                    case GRASS_BLOCK -> {
-                        if (!finfos.hasCapturePerk())
-                        {
-                            if (finfos.getCurrentUpgrade() < 2)
-                            {
-                                InGameUtilities.playPlayerSound(p, "item.shield.break", SoundCategory.BLOCKS, 1, 0);
-                                InGameUtilities.sendPlayerError(p,
-                                        "Vous devez être niveau de faction 2 pour débloquer cette amélioration.");
-                            }
-                            else
-                            {
-                                PermissionUtilities.commandExecutor(p, "faction perk capture_perk", "fireland.command.faction.perk");
-                                MenuPerks.openPerks(main, p);
-                            }
-
-                        }
-                        else
-                        {
-                            InGameUtilities.playPlayerSound(p, "item.shield.break", SoundCategory.BLOCKS, 1, 0);
-                        }
-                        return;
-                    }
-                    case BEACON -> {
-                        if (!finfos.hasZoneTpPerk())
-                        {
-                            if (finfos.getCurrentUpgrade() < 6)
-                            {
-                                InGameUtilities.playPlayerSound(p, "item.shield.break", SoundCategory.BLOCKS, 1, 0);
-                                InGameUtilities.sendPlayerError(p,
-                                        "Vous devez être niveau de faction 6 pour débloquer cette amélioration.");
-                            }
-                            else
-                            {
-                                PermissionUtilities.commandExecutor(p, "faction perk zone_tp", "fireland.command.faction.perk");
-                                MenuPerks.openPerks(main, p);
-                            }
-
-                        }
-                        else
-                        {
-                            InGameUtilities.playPlayerSound(p, "item.shield.break", SoundCategory.BLOCKS, 1, 0);
-                        }
-                        return;
-                    }
-                }
-                if (itemclicked.getType() == color && PermissionUtilities.hasPermission(p.getUniqueId(), "fireland.command.faction.color")
-                        && !itemclicked.getItemMeta().getDisplayName().contains("Améliorer la faction au rang")
-                        && !itemclicked.getItemMeta().getDisplayName().contains("Retour au menu Faction") && pInfos.getRole() == 2)
-                {
-                    MenuColor.openColorMenu(main, p, finfos);
-                }
-            }
-            else if (inv.getTitle().contains("Changement de couleur"))
-            {
-                /** Click check **/
-                InventoryUtilities.clickManager(e);
-
-                ItemStack itemclicked = e.getCurrentItem();
-                if (itemclicked == null)
-                {
-                    return;
-                }
-
-                /** Click check **/
-
-                if (itemclicked.getType() == Material.RED_STAINED_GLASS_PANE
-                        && itemclicked.getItemMeta().getDisplayName().contains("Retour à l'intendant"))
-                {
-                    MenuPerks.openPerks(main, p);
-                }
-                else if (itemclicked.getType() != Material.WHITE_STAINED_GLASS_PANE)
-                {
-                    FactionFunctions ff = new FactionFunctions(main, p);
-                    FactionPlayerInformation pInfos = ff.getInformationOfPlayerInAFaction(p.getUniqueId(), p.getName());
-                    FactionInformation finfos = ff.getFactionInfo(pInfos.getFactionName());
-                    ff.setColorCode(pInfos.getFactionName(), BasicUtilities.getStringColor(itemclicked.getType()));
-                    MenuColor.openColorMenu(main, p, finfos);
-                }
-            }
             else if (inv.getTitle().contains("Zones"))
             {
 
@@ -389,11 +102,12 @@ public class Manager implements Listener
 
                 if (itemclicked.getType().toString().endsWith("_BANNER"))
                 {
-                    FactionFunctions ff = new FactionFunctions(main, p);
-
-                    FactionPlayerInformation pInfos = ff.getInformationOfPlayerInAFaction(p.getUniqueId(), p.getName());
-                    FactionInformation finfos = ff.getFactionInfo(pInfos.getFactionName());
-                    List<FactionZoneInformation> list = main.getZoneManager().getFactionData(finfos.getName());
+                    Faction faction = FactionLink.factionOf(p).orElse(null);
+                    if (faction == null)
+                    {
+                        return;
+                    }
+                    List<FactionZoneInformation> list = main.getZoneManager().getFactionData(faction.name());
                     FactionZoneInformation zoneinfo = null;
                     for (FactionZoneInformation fz : list)
                     {
@@ -403,7 +117,7 @@ public class Manager implements Listener
                             break;
                         }
                     }
-                    if (zoneinfo != null && zoneinfo.getClaimedAt() != null && finfos.hasZoneTpPerk()
+                    if (zoneinfo != null && zoneinfo.getClaimedAt() != null && faction.owns(Perk.ZONE_TELEPORT)
                             && !main.getHashMapManager().isTeleporting(p.getUniqueId()))
                     {
                         ZoneConfigFileManager configManager = new ZoneConfigFileManager(main);
@@ -420,7 +134,7 @@ public class Manager implements Listener
                 if (itemclicked.getType() == Material.RED_STAINED_GLASS_PANE
                         && itemclicked.getItemMeta().getDisplayName().contains("Retour au menu Faction"))
                 {
-                    MenuFaction.openFaction(main, p, true);
+                    openFaction(p);
                 }
             }
             else if (inv.getTitle().equalsIgnoreCase("§4Primes"))

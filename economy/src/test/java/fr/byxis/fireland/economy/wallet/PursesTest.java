@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.economy.Reason;
-import fr.byxis.fireland.economy.task.Background;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -108,8 +108,7 @@ class PursesTest
         assertEquals(Map.of(AWAY, money("5.00")), m_repository.load());
         assertEquals(1, m_purses.countUnsaved());
 
-        m_purses.save(m_player.getUniqueId());
-        m_purses.save(AWAY);
+        m_purses.saveAll();
         runBackground();
         assertEquals(Map.of(AWAY, money("6.00")), m_repository.load());
         assertEquals(0, m_purses.countUnsaved());

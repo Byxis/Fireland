@@ -1,0 +1,126 @@
+name:
+  fr: Immeuble infesté
+  en: Infested Building
+icon: CYAN_TERRACOTTA
+rating: 1
+open: false
+rewards:
+  tokens: 4
+  experience: 0
+places:
+  hall: -277 -19 -338
+  entrance:
+    world: world
+    at: -544 65 -314
+signals:
+  reset: -272 -39 -352
+  start: -272 -39 -343
+  solo: 246 17 -235
+  difficulty:
+  - -286 -39 -350
+  - -286 -39 -348
+  - -286 -39 -346
+waves:
+  immeuble1:
+    monster: Infecte
+    amount: 8
+    follows-group-size: true
+    at: -295 -7 -337
+    first-delay: 0
+    delay: 0
+  immeuble1-1:
+    monster: Exploseur
+    amount: 3
+    follows-group-size: true
+    at: -290 -7 -332
+    first-delay: 0
+    delay: 0
+  immeuble1-2:
+    monster: Infecte
+    amount: 4
+    follows-group-size: true
+    at: -291 -7 -325
+    first-delay: 0
+    delay: 0
+  immeuble2:
+    monster: Blinde
+    amount: 2
+    follows-group-size: true
+    at: -297 -2 -337
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -286 -39 -333 REDSTONE_BLOCK
+  immeuble2-1:
+    monster: Infecte
+    amount: 4
+    follows-group-size: true
+    at: -283 -2 -338
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -286 -39 -334 REDSTONE_BLOCK
+  immeuble2-2:
+    monster: Exploseur
+    amount: 3
+    follows-group-size: true
+    at: -279 -2 -322
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -286 -39 -335 REDSTONE_BLOCK
+  immeuble3:
+    monster: Exploseur
+    amount: 2
+    follows-group-size: true
+    at: -298 3 -352
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -286 -39 -330 REDSTONE_BLOCK
+  immeuble3-1:
+    monster: Infecte
+    amount: 5
+    follows-group-size: true
+    at: -292 3 -335
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -286 -39 -329 REDSTONE_BLOCK
+  immeuble3-2:
+    monster: Blinde
+    amount: 2
+    follows-group-size: true
+    at: -278 3 -334
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -286 -39 -328 REDSTONE_BLOCK
+  immeuble3-3:
+    monster: Infecte
+    amount: 2
+    follows-group-size: true
+    at: -312 3 -327
+    first-delay: 0
+    delay: 0
+  immeuble3-4:
+    monster: Infecte
+    amount: 2
+    follows-group-size: true
+    at: -312 -17 -330
+    first-delay: 0
+    delay: 0
+  immeuble4-1:
+    monster: Infecte
+    amount: 4
+    follows-group-size: true
+    at: -278 -19 -353
+    first-delay: 0
+    delay: 3
+  immeuble4-2:
+    monster: Blinde
+    amount: 1
+    follows-group-size: true
+    at: -305 -19 -321
+    first-delay: 1
+    delay: 5

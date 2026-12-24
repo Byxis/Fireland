@@ -12,12 +12,15 @@ flowchart TD
         memberships["<b>Memberships</b><br/>[Component]<br/>Invitations, members, roles"]:::inside
         treasury["<b>Treasury</b><br/>[Component]<br/>Money, levels, perks"]:::inside
         listeners["<b>Listeners</b><br/>[Component]<br/>Announcements, chat, names, skins"]:::inside
+        bunkers["<b>bunker package</b><br/>[Component]<br/>Visits, upgrades, chests, machines, looks"]:::inside
         factions["<b>Factions</b><br/>[Component]<br/>Every faction, in memory"]:::inside
         repository["<b>FactionRepository</b><br/>[Component]<br/>Reads and writes the tables"]:::inside
     end
-    file[("<b>factions.yml</b>")]:::outside
+    file[("<b>factions.yml, bunkers.yml</b>")]:::outside
     progression["<b>progression</b><br/>[Container]<br/>Levels of the players"]:::outside
     economy["<b>economy</b><br/>[Container]<br/>Pocket money"]:::outside
+    items["<b>items</b><br/>[Container]<br/>What the machines make"]:::outside
+    worldedit["<b>WorldEdit</b><br/>[External system]<br/>Schematics of the bunkers"]:::outside
     core["<b>core</b><br/>[Container]<br/>MariaDB, texts, commands"]:::outside
 
     game --> listeners
@@ -34,6 +37,12 @@ flowchart TD
     memberships -- Take the price of a creation --> economy
     treasury -- Takes and gives money --> economy
     repository --> core
+    bunkers -- Find who can enter --> factions
+    bunkers -- Pay the upgrades --> treasury
+    bunkers -- Take the tokens --> economy
+    bunkers -- Create the products --> items
+    bunkers -- Paste --> worldedit
+    bunkers -- Read and save --> core
     file -- Is read at the start by --> module
 
     classDef inside fill:#1168bd,stroke:#0b4884,color:#fff

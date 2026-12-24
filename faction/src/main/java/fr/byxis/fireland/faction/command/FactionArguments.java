@@ -19,7 +19,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 /**
  * The arguments that name a faction. They are the last ones of a command, because only the last argument accepts accents.
  */
-class FactionArguments
+public class FactionArguments
 {
     private static final String FACTION = "faction";
 
@@ -32,7 +32,7 @@ class FactionArguments
      * @param _factions the factions
      * @param _messages the texts
      */
-    FactionArguments(Factions _factions, Messages _messages)
+    public FactionArguments(Factions _factions, Messages _messages)
     {
         this.m_factions = _factions;
         this.m_messages = _messages;
@@ -44,7 +44,7 @@ class FactionArguments
      * @param _suggested gives the factions to suggest
      * @return the argument
      */
-    RequiredArgumentBuilder<CommandSourceStack, String> faction(
+    public RequiredArgumentBuilder<CommandSourceStack, String> faction(
             Function<CommandSourceStack, Collection<Faction>> _suggested)
     {
         return Commands.argument(FACTION, StringArgumentType.greedyString()).suggests(suggest(
@@ -57,7 +57,7 @@ class FactionArguments
      * @param _names gives the names
      * @return the suggestions
      */
-    static SuggestionProvider<CommandSourceStack> suggest(Function<CommandSourceStack, Collection<String>> _names)
+    public static SuggestionProvider<CommandSourceStack> suggest(Function<CommandSourceStack, Collection<String>> _names)
     {
         return (context, builder) ->
         {
@@ -74,7 +74,7 @@ class FactionArguments
      * @param _context the typed command
      * @return the faction
      */
-    Optional<Faction> find(CommandContext<CommandSourceStack> _context)
+    public Optional<Faction> find(CommandContext<CommandSourceStack> _context)
     {
         String name = StringArgumentType.getString(_context, FACTION);
         Optional<Faction> faction = m_factions.findByName(name);

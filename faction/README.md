@@ -1,7 +1,7 @@
 # faction
 
-The factions: members, roles, treasury, levels and perks. The bunkers, the zones they capture and the bounties will come next. This
-module uses `progression`, `economy`, `common` and `core`.
+The factions: members, roles, treasury, levels and perks, and their bunkers. The zones they capture and the bounties will come next.
+This module uses `progression`, `economy`, `items`, `common` and `core`.
 
 - Design: [RFC 0001, the faction module](docs/rfc/0001-faction-module.md)
 - Diagrams: [architecture](docs/architecture.md)
@@ -9,9 +9,8 @@ module uses `progression`, `economy`, `common` and `core`.
   - [ADR 0001, the factions are saved with the world](docs/adr/0001-factions-are-saved-with-the-world.md)
   - [ADR 0002, the bunkers share one world](docs/adr/0002-bunkers-share-one-world.md)
 
-The code of the bunkers, the zones and the bounties is still in `src`, in the packages `faction.bunker`, `faction.zone` and
-`player.primes`. `FactionLink` connects it to this module, with temporary tables named `old_...`. Each part that moves here removes its
-half.
+The code of the zones and the bounties is still in `src`, in the packages `faction.zone` and `player.primes`. `FactionLink` connects the
+zones to this module, with temporary tables named `old_...`. It goes away with them.
 
 ## Use it
 
@@ -27,12 +26,12 @@ boolean areAllies = module.factions().areAllies(victimId, attackerId);
 |---|---|
 | `Factions` | Finds the factions. They are all in memory |
 | `Treasury.give(factionId, amount)` | Adds what fits in the treasury, for the gains of the zones |
-| `Treasury.spend(leader, price)` | Pays with the treasury, for the bunker |
+| `Treasury.spend(factionId, price)` | Pays with the treasury, for the bunker |
 | `FactionMenu.addButton(slot, button)` | Adds the button of another part to the menu |
 
 Every action answers with a `Refusal`, or with nothing when it is done. The caller shows the refusal.
 
-A faction is saved with the event `PlayerDataSaveEvent`, at the same moment as the inventory and the money of its members.
+The factions are saved with the event `PlayerDataSaveEvent`, at the same moment as the inventory and the money of its members.
 
 ### Add a perk
 
@@ -40,9 +39,22 @@ A faction is saved with the event `PlayerDataSaveEvent`, at the same moment as t
 2. Add its texts under `faction.perk` in both languages, and its icon in `UpgradesMenu`.
 3. Check `faction.owns(...)` where it applies.
 
+### Bunkers
+
+`BunkerModule` is started after `FactionModule`. The factions do not know the bunkers: the module adds its own button to their menu.
+
+- A chest is a `BunkerChest`, one inventory for the whole faction. `BunkerChest.isOpenIn(view)` tells whether a player looks at one, for
+  the rule of the backpacks.
+- The plugin gives a `BunkerAccess`, which tells whether a player is in a safe zone or in a fight.
+- `Stock` counts what a machine made, from a date, without any task.
+
+To add a look, add it under `skins` in `bunkers.yml`, and put one schematic for each level in `plugins/Fireland/bunker`. To add a product,
+add it under `production`, with an identifier of `items.yml`.
+
 ### Events
 
-`FactionCreatedEvent`, `FactionDisbandedEvent`, `FactionChangedEvent`, `MemberJoinedEvent`, `MemberLeftEvent` and `PerkBoughtEvent`.
+`FactionCreatedEvent`, `FactionDisbandedEvent`, `FactionChangedEvent`, `MemberJoinedEvent`, `MemberLeftEvent`, `PerkBoughtEvent` and
+`BunkerUpgradedEvent`.
 
 ## Commands
 
@@ -60,10 +72,19 @@ A faction is saved with the event `PlayerDataSaveEvent`, at the same moment as t
 | The color, in the menu | A leader with `fireland.faction.color` |
 | `/faction admin add <player> <faction>`, `kick, promote <player>` and `disband <faction>` | `fireland.faction.manage` |
 
+`/bunker` needs `fireland.faction.use` too.
+
+| Command | Who |
+|---|---|
+| `/bunker` | A member, enters the bunker of the faction |
+| `/bunker join <faction>` | An invited visitor, or `fireland.bunker.manage` |
+| `/bunker info [faction]` | `fireland.bunker.manage` |
+
 ## Configuration
 
 `factions.yml` has the price of a creation, the level a player needs, the duration of an invitation, the limits of each level, and the
-price of each perk. A mistake stops the start of the server, and the log names the wrong value.
+price of each perk. `bunkers.yml` has the levels, the production and the looks of the bunkers. A mistake stops the start of the server,
+and the log names the wrong value.
 
 ## Tests
 

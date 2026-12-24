@@ -26,7 +26,53 @@ public enum SurvivalMessage implements MessageKey
     /** The level of the attacker is too low to fight. */
     COMBAT_ATTACKER_LEVEL("combat.attacker-level"),
     /** The level of the victim is too low to fight. */
-    COMBAT_VICTIM_LEVEL("combat.victim-level");
+    COMBAT_VICTIM_LEVEL("combat.victim-level"),
+    /** The player caught an infection. */
+    INFECTED("infection.infected"),
+    /** The large title of a new infection. */
+    INFECTED_TITLE("infection.infected-title"),
+    /** The vaccine made the infection worse. */
+    INFECTION_WORSE("infection.worse"),
+    /** The infection kills the player. */
+    INFECTION_FATAL("infection.fatal"),
+    /** The infection is healed. */
+    CURED("infection.cured"),
+    /** The vaccine protects the player. */
+    IMMUNE("infection.immune"),
+    /** The staff infected a player. */
+    INFECTION_GIVEN("infection.given"),
+    /** The staff healed a player. */
+    INFECTION_REMOVED("infection.removed"),
+    /** The staff wanted to heal a healthy player. */
+    NOT_INFECTED("infection.not-infected"),
+    /** The remedy would do nothing, so it is kept. */
+    REMEDY_USELESS("remedy.useless"),
+    /** The player used a remedy on a friend. */
+    REMEDY_GIVEN("remedy.given"),
+    /** A friend used a remedy on the player. */
+    REMEDY_RECEIVED("remedy.received"),
+    /** The stimulant works. */
+    STIMULATED("remedy.stimulated"),
+    /** The serum gives its strength. */
+    SERUM_WORKS("remedy.serum-works"),
+    /** The serum infects the player. */
+    SERUM_FAILS("remedy.serum-fails"),
+    /** The serum kills an infected player. */
+    SERUM_FATAL("remedy.serum-fatal"),
+    /** A fall broke the leg of the player. */
+    LEG_BROKEN("injury.leg-broken"),
+    /** The morphine would do nothing, so it is kept. */
+    LEG_NOT_BROKEN("injury.not-broken"),
+    /** The player healed their own leg. */
+    LEG_HEALED("injury.healed"),
+    /** The player healed the leg of a friend. */
+    FRIEND_HEALED("injury.friend-healed"),
+    /** A friend healed the leg of the player. */
+    HEALED_BY_FRIEND("injury.healed-by-friend"),
+    /** The staff asked for the season. */
+    SEASON_CURRENT("season.current"),
+    /** The staff changed the season. */
+    SEASON_CHANGED("season.changed");
 
     private final String m_path;
 

@@ -5,7 +5,9 @@ plugins {
 dependencies {
     implementation(project(":common"))
     implementation(project(":core"))
+    implementation(project(":items"))
     compileOnly(libs.mechanicscore)
+    compileOnly(libs.mythicmobs)
     compileOnly(libs.weaponmechanics)
 
     testImplementation(testFixtures(project(":core")))

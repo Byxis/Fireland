@@ -25,7 +25,7 @@ Commands and their permissions are declared in [plugin.yml](src/main/resources/p
 
 - Paper 1.21.10
 - Java 22 or newer
-- MariaDB or MySQL
+- MariaDB, see [why](core/docs/adr/0001-mariadb-only.md)
 - Vault, ProtocolLib, WorldGuard and WGRegionEvents
 
 ## Modules
@@ -33,7 +33,8 @@ Commands and their permissions are declared in [plugin.yml](src/main/resources/p
 - [core](core): database, messages, commands and known players. It has no game rule and knows no other module.
 - [analytics](analytics): statistics, maps and heatmaps.
 - [items](items): every item of the game, by its identifier.
-- [survival](survival): what acts on the body of a player. For now, the thirst and the combat.
+- [survival](survival): what acts on the body of a player. For now, the thirst, the infection, the broken legs, the stealth and the
+  combat.
 - [world](world): the notes, the ambience and the protected blocks of the map.
 - [src](src): the code that is not split into modules yet.
 

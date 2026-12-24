@@ -1,6 +1,7 @@
 package fr.byxis.fireland.faction;
 
 import fr.byxis.fireland.common.command.CommandSupport;
+import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.common.task.DatabaseWorker;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.event.EventPublisher;
@@ -35,6 +36,8 @@ public class FactionModule
     private final Factions m_factions;
     private final Treasury m_treasury;
     private final FactionTexts m_texts;
+    private final FactionRules m_rules;
+    private final CommandSupport m_support;
     private final FactionMenu m_menu;
     private final List<CommandProvider> m_commands;
 
@@ -55,17 +58,18 @@ public class FactionModule
         this.m_plugin = _plugin;
         this.m_worker = new DatabaseWorker("faction", _plugin.getLogger());
         EventPublisher events = _plugin.getServer().getPluginManager()::callEvent;
-        FactionRules rules = FactionRules.load(_plugin.getDataPath(), _plugin.getClass().getClassLoader());
+        this.m_rules = FactionRules.load(_plugin.getDataPath(), _plugin.getClass().getClassLoader());
         this.m_factions = new Factions(new FactionRepository(_database), m_worker.background(), _plugin.getLogger());
-        Memberships memberships = new Memberships(m_factions, rules, _wallet, _levels::levelOf, events,
+        Memberships memberships = new Memberships(m_factions, m_rules, _wallet, _levels::levelOf, events,
                 Clock.systemUTC());
-        this.m_treasury = new Treasury(m_factions, rules, _wallet, events);
+        this.m_treasury = new Treasury(m_factions, m_rules, _wallet, events);
         this.m_texts = new FactionTexts(_messages, _players);
-        FactionActions actions = new FactionActions(m_factions, memberships, m_treasury, rules, m_texts,
+        FactionActions actions = new FactionActions(m_factions, memberships, m_treasury, m_rules, m_texts,
                 new ConfirmationDialog(_messages));
-        this.m_menu = new FactionMenu(m_factions, rules, actions, m_texts);
-        this.m_commands = List.of(new FactionCommand(new CommandSupport(_messages, _players), m_factions, memberships,
-                rules, actions, m_menu, m_texts));
+        this.m_menu = new FactionMenu(m_factions, m_rules, actions, m_texts);
+        this.m_support = new CommandSupport(_messages, _players);
+        this.m_commands = List.of(new FactionCommand(m_support, m_factions, memberships, m_rules, actions, m_menu,
+                m_texts));
     }
 
     /**
@@ -113,6 +117,46 @@ public class FactionModule
     public Treasury treasury()
     {
         return m_treasury;
+    }
+
+    /**
+     * Get the prices and the limits, for the other parts of the factions.
+     *
+     * @return the rules
+     */
+    public FactionRules rules()
+    {
+        return m_rules;
+    }
+
+    /**
+     * Get the texts, for the other parts of the factions.
+     *
+     * @return the texts
+     */
+    public FactionTexts texts()
+    {
+        return m_texts;
+    }
+
+    /**
+     * Get what the commands need, for the other parts of the factions.
+     *
+     * @return the support of the commands
+     */
+    public CommandSupport support()
+    {
+        return m_support;
+    }
+
+    /**
+     * Get what uses the database, so the other parts of the factions are saved in the same order.
+     *
+     * @return the runner of the tasks
+     */
+    public Background background()
+    {
+        return m_worker.background();
     }
 
     /**

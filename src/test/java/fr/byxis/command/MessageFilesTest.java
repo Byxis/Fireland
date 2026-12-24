@@ -16,6 +16,8 @@ import fr.byxis.fireland.faction.PerkText;
 import fr.byxis.fireland.faction.Refusal;
 import fr.byxis.fireland.faction.Role;
 import fr.byxis.fireland.faction.RoleName;
+import fr.byxis.fireland.faction.bunker.BunkerMessage;
+import fr.byxis.fireland.faction.bunker.BunkerRefusal;
 import fr.byxis.fireland.items.ItemsMessage;
 import fr.byxis.fireland.progression.ProgressionMessage;
 import fr.byxis.fireland.progression.level.LevelRewards;
@@ -23,6 +25,9 @@ import fr.byxis.fireland.progression.nation.Nation;
 import fr.byxis.fireland.progression.nation.NationRules;
 import fr.byxis.fireland.progression.nation.RankName;
 import fr.byxis.fireland.survival.SurvivalMessage;
+import fr.byxis.fireland.survival.infection.InfectionKind;
+import fr.byxis.fireland.survival.infection.InfectionWarning;
+import fr.byxis.fireland.survival.stealth.Season;
 import fr.byxis.fireland.world.WorldMessage;
 import fr.byxis.player.shop.ShopMessage;
 import fr.byxis.player.workshop.WorkshopMessage;
@@ -80,8 +85,10 @@ class MessageFilesTest
                         CommonMessage.values(), EconomyMessage.values(), Reason.values(), ShopMessage.values(),
                         WorkshopMessage.values(), ItemsMessage.values(),
                         ProgressionMessage.values(), LevelRewards.Result.values(), rankNames(), SurvivalMessage.values(),
+                        InfectionKind.values(), InfectionWarning.values(), Season.values(),
                         WorldMessage.values(),
-                        FactionMessage.values(), Refusal.values(), roleNames(), perkTexts())
+                        FactionMessage.values(), Refusal.values(), BunkerMessage.values(), BunkerRefusal.values(),
+                        roleNames(), perkTexts())
                 .flatMap(Stream::of)
                 .forEach(key -> assertTrue(texts.isString(key.path()), key.path()));
     }

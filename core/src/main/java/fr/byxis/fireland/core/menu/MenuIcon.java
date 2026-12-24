@@ -1,6 +1,7 @@
 package fr.byxis.fireland.core.menu;
 
 import java.util.Arrays;
+import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
@@ -29,9 +30,28 @@ public final class MenuIcon
         icon.editMeta(meta ->
         {
             meta.displayName(withoutItalic(_name));
-            meta.lore(Arrays.stream(_lines).map(MenuIcon::withoutItalic).toList());
+            meta.lore(linesOf(_lines));
         });
         return icon;
+    }
+
+    /**
+     * Show an item of the game as an icon, with its own name.
+     *
+     * @param _item  the item, which is not changed
+     * @param _lines the lines that replace its description
+     * @return the icon
+     */
+    public static ItemStack withLines(ItemStack _item, Component... _lines)
+    {
+        ItemStack icon = _item.clone();
+        icon.editMeta(meta -> meta.lore(linesOf(_lines)));
+        return icon;
+    }
+
+    private static List<Component> linesOf(Component... _lines)
+    {
+        return Arrays.stream(_lines).map(MenuIcon::withoutItalic).toList();
     }
 
     private static Component withoutItalic(Component _text)

@@ -1,0 +1,10 @@
+# The falls and the broken legs.
+
+# What multiplies the damage of a fall.
+fall-damage: 1.25
+
+# What multiplies it again on leaves or on wheat.
+soft-landing: 0.5
+
+# The chance to break a leg for each point of damage, between 0 and 1.
+break-chance-per-damage: 0.1

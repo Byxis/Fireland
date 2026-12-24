@@ -66,6 +66,16 @@ test('the language of the texts changes at once and is kept', async () => {
   await back.type('/tokens', /Your tokens/)
 })
 
+test('the board on the right hides and comes back', async () => {
+  const player = await server.join('Reader')
+  await waitUntil(() => player.bot.scoreboard.sidebar, 'the board')
+
+  await player.type('/sidebar', /The board on the right is hidden/)
+  await waitUntil(() => !player.bot.scoreboard.sidebar, 'no board')
+  await player.type('/sidebar', /The board on the right is shown/)
+  await waitUntil(() => player.bot.scoreboard.sidebar, 'the board')
+})
+
 test('the staff commands group and rename the items', async () => {
   const staff = await server.join('Admin')
   await server.runAndWait('op Admin', /Made Admin a server operator/)

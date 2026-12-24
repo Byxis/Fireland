@@ -83,6 +83,18 @@ class VisitsTest
     }
 
     @Test
+    void theGroundOfTheNextBunkerIsPreparedOnce()
+    {
+        visits().prepareNextSite();
+        visits().enter(m_member);
+        assertEquals(List.of(2), m_server.prepared());
+
+        m_server.settle(m_server.join("Dora"), "Renards");
+
+        assertEquals(List.of(2, 3), m_server.prepared());
+    }
+
+    @Test
     void leavingBringsThePlayerBack()
     {
         assertEquals(DONE, visits().leave(m_leader));

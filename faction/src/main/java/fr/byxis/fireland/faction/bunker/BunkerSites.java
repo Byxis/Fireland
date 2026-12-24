@@ -16,6 +16,7 @@ public class BunkerSites
     private final BunkerBuilder m_builder;
     private final Map<Integer, Location> m_entrances = new HashMap<>();
     private final Set<Integer> m_closed = new HashSet<>();
+    private final Set<Integer> m_prepared = new HashSet<>();
 
     /**
      * Create the sites.
@@ -51,6 +52,19 @@ public class BunkerSites
         Optional<Location> entrance = m_builder.build(_bunker);
         entrance.ifPresent(location -> m_entrances.put(_bunker.faction(), location.clone()));
         return entrance;
+    }
+
+    /**
+     * Prepare the place of the next bunker once, so its first visit does not stop the server.
+     *
+     * @param _place the number of the place
+     */
+    void prepare(int _place)
+    {
+        if (m_prepared.add(_place))
+        {
+            m_builder.prepare(_place);
+        }
     }
 
     /**

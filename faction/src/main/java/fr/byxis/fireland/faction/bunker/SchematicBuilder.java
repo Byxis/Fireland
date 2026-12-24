@@ -69,12 +69,30 @@ public class SchematicBuilder implements BunkerBuilder
             file = fileOf(BunkerSkin.DEFAULT, _bunker.level());
             m_logger.log(Level.WARNING, "The schematic {0} is missing, {1} replaces it", new Object[] {missing, file});
         }
-        return paste(file, _bunker, SiteCleaner::removeDecoration).map(corner ->
+        return paste(file, _bunker, SiteCleaner::removeDecoration).map(SchematicBuilder::entranceOf);
+    }
+
+    private static Location entranceOf(Location _corner)
+    {
+        Location entrance = _corner.clone().add(ENTRANCE_X, ENTRANCE_Y, ENTRANCE_Z);
+        entrance.setYaw(ENTRANCE_YAW);
+        return entrance;
+    }
+
+    @Override
+    public void prepare(int _place)
+    {
+        World world = Bukkit.getWorld(m_world);
+        if (world != null)
         {
-            Location entrance = corner.add(ENTRANCE_X, ENTRANCE_Y, ENTRANCE_Z);
-            entrance.setYaw(ENTRANCE_YAW);
-            return entrance;
-        });
+            SiteGround.load(entranceOf(cornerOf(world, _place)), world::getChunkAtAsync);
+        }
+    }
+
+    private static Location cornerOf(World _world, int _place)
+    {
+        BunkerPlace place = BunkerPlace.of(_place);
+        return new Location(_world, place.x(), 0, place.z());
     }
 
     @Override
@@ -98,8 +116,7 @@ public class SchematicBuilder implements BunkerBuilder
                     new Object[] {m_world, _file});
             return Optional.empty();
         }
-        BunkerPlace place = BunkerPlace.of(_bunker.place());
-        Location corner = new Location(world, place.x(), 0, place.z());
+        Location corner = cornerOf(world, _bunker.place());
         try
         {
             if (!SiteMark.isBuilt(corner, _file))

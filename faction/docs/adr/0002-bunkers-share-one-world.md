@@ -30,6 +30,8 @@ them again. The items on the ground stay. When a faction is disbanded, everythin
 ## Consequences
 
 - A new skin is a set of schematics, one for each level. No code changes, only the list in `bunkers.yml`.
-- The paste runs on the main thread and stops the server: 1.4 s for 404,000 blocks on a small machine, and 2 to 4 s more when the
-  chunks are new. It happens at the creation, at each upgrade and at each new look. Its time must be measured with the real schematics.
+- The paste runs on the main thread and stops the server: about 1 s for 404,000 blocks on a small machine. It happens at the
+  creation, at each upgrade and at each new look. Its time must be measured with the real schematics.
+- New chunks would stop it 2 to 4 s more, so the ground of the next free place is always loaded in the background: when the server
+  starts, and after each visit that uses a place.
 - What a player would build in a bunker stays until the next upgrade or look. Building there must stay forbidden by WorldGuard.

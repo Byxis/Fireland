@@ -26,6 +26,13 @@ public interface BunkerBuilder
     Optional<Location> build(Bunker _bunker);
 
     /**
+     * Load the ground of a place in the background, because the first paste stops the server while it creates it.
+     *
+     * @param _place the number of the place
+     */
+    void prepare(int _place);
+
+    /**
      * Empty the place of a bunker.
      *
      * @param _bunker the bunker

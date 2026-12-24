@@ -42,6 +42,7 @@ public class BunkerModule
 
     private final Plugin m_plugin;
     private final BunkerRules m_rules;
+    private final Visits m_visits;
     private final BunkerChests m_chests;
     private final BunkerSaver m_saver;
     private final BunkerActions m_actions;
@@ -75,6 +76,7 @@ public class BunkerModule
                 new SchematicBuilder(_plugin.getDataPath(), m_rules.world(), _plugin.getLogger()));
         this.m_chests = new BunkerChests(_plugin.getLogger());
         Visits visits = new Visits(factions, bunkers, m_rules, sites, _access, texts);
+        this.m_visits = visits;
         BunkerWorks works = new BunkerWorks(bunkers, sites, visits, this::runLater);
         BunkerUpgrades upgrades = new BunkerUpgrades(factions, bunkers, m_rules, sites, works, _module.treasury(),
                 _economy.cashier(), _economy.tokens(), events);
@@ -102,6 +104,7 @@ public class BunkerModule
     {
         m_saver.load();
         m_listeners.forEach(listener -> m_plugin.getServer().getPluginManager().registerEvents(listener, m_plugin));
+        runLater(Duration.ZERO, m_visits::prepareNextSite);
     }
 
     /**

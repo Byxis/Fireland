@@ -68,6 +68,14 @@ public class Visits
     }
 
     /**
+     * Prepare the place of the next bunker in the background, so its first visit does not stop the server.
+     */
+    void prepareNextSite()
+    {
+        m_sites.prepare(m_bunkers.nextPlace());
+    }
+
+    /**
      * Enter the bunker of the faction of a player. It is created at the first visit.
      *
      * @param _player the member
@@ -329,6 +337,7 @@ public class Visits
         m_returns.put(_player.getUniqueId(), place);
         m_unsaved.put(_player.getUniqueId(), place);
         m_texts.messages().info(_player, BunkerMessage.ENTERED, FactionTexts.faction(_faction));
+        prepareNextSite();
         return Optional.empty();
     }
 

@@ -93,14 +93,23 @@ public class Bunkers
     {
         return find(_faction).orElseGet(() ->
         {
-            Set<Integer> taken = m_byFaction.values().stream().map(Bunker::place).collect(Collectors.toSet());
-            int place = IntStream.iterate(1, number -> number + 1).filter(number -> !taken.contains(number)).findFirst()
-                    .orElseThrow();
-            Bunker bunker = new Bunker(_faction, place, 1, BunkerSkin.DEFAULT, null, Map.of())
+            Bunker bunker = new Bunker(_faction, nextPlace(), 1, BunkerSkin.DEFAULT, null, Map.of())
                     .withEveryStock(m_rules, now());
             put(bunker);
             return bunker;
         });
+    }
+
+    /**
+     * Get the place of the next bunker, which is the lowest free one.
+     *
+     * @return the number of the place
+     */
+    int nextPlace()
+    {
+        Set<Integer> taken = m_byFaction.values().stream().map(Bunker::place).collect(Collectors.toSet());
+        return IntStream.iterate(1, number -> number + 1).filter(number -> !taken.contains(number)).findFirst()
+                .orElseThrow();
     }
 
     /**

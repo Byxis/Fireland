@@ -43,6 +43,7 @@ public final class BunkerServer implements AutoCloseable
 
     private final FactionServer m_factions;
     private final List<String> m_built = new ArrayList<>();
+    private final List<Integer> m_prepared = new ArrayList<>();
     private final Set<String> m_missingSkins = new HashSet<>();
     private final Set<UUID> m_unsafe = new HashSet<>();
     private final Set<UUID> m_fighting = new HashSet<>();
@@ -287,6 +288,16 @@ public final class BunkerServer implements AutoCloseable
     }
 
     /**
+     * Get the places whose ground was loaded in advance.
+     *
+     * @return the numbers of the places
+     */
+    public List<Integer> prepared()
+    {
+        return m_prepared;
+    }
+
+    /**
      * Remove the schematics of a look.
      *
      * @param _skin the look
@@ -382,6 +393,12 @@ public final class BunkerServer implements AutoCloseable
         {
             m_built.add(_bunker.skin() + _bunker.level() + "@" + _bunker.place());
             return m_isBroken ? Optional.empty() : Optional.of(new Location(m_bunkerWorld, 0, 64, 0));
+        }
+
+        @Override
+        public void prepare(int _place)
+        {
+            m_prepared.add(_place);
         }
 
         @Override

@@ -53,6 +53,8 @@ public enum EconomyMessage implements MessageKey
     TOKENS_UNAVAILABLE("tokens.unavailable"),
     /** A payment is done. */
     TOKENS_PAID("tokens.paid"),
+    /** What was paid is given at the next start of the server. */
+    TOKENS_LATE("tokens.late"),
     /** The price is too high. */
     TOKENS_NOT_ENOUGH("tokens.not-enough"),
     /** The staff changed the tokens of a player. */

@@ -60,6 +60,32 @@ class SqlTest
         assertEquals(List.of(), read(row -> row.getString("name")));
     }
 
+    private void insertAll(String... _names)
+    {
+        Sql.inTransaction(m_database, FAILURE, connection ->
+        {
+            Sql.updateAll(connection, INSERT, List.of(_names), name -> new Object[] {name, null});
+            return _names.length;
+        });
+    }
+
+    @Test
+    void changesManyRowsTogether()
+    {
+        insertAll();
+        insertAll("a", "b", "c");
+
+        assertEquals(List.of("a", "b", "c"), read(row -> row.getString("name")));
+    }
+
+    @Test
+    void keepsNoneOfTheRowsWhenOneFails()
+    {
+        assertThrows(RepositoryException.class, () -> insertAll("a", "much too long for this column", "c"));
+
+        assertEquals(List.of(), read(row -> row.getString("name")));
+    }
+
     @Test
     void storesTheDatesInUtc()
     {

@@ -12,7 +12,8 @@ import java.math.BigDecimal;
 import org.bukkit.entity.Player;
 
 /**
- * Sell the right to choose another nation, for tokens and money at the same time.
+ * Sell the right to choose another nation, for tokens and money at the same time. All three are saved together with the
+ * world, so a crash undoes the whole sale or nothing.
  */
 public class NationShop
 {
@@ -55,7 +56,7 @@ public class NationShop
             m_messages.error(_player, ProgressionMessage.NATION_NOT_ENOUGH_MONEY);
             return;
         }
-        m_cashier.charge(_player, Purchase.of(price.tokens(), Reason.NATION, ""),
+        m_cashier.charge(_player, Purchase.of(price.tokens(), Reason.NATION, "").savedWithWorld(),
                 invoice -> deliver(_player, money, invoice, _onBought));
     }
 

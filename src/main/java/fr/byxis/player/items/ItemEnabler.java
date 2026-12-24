@@ -8,7 +8,6 @@ import fr.byxis.player.items.infection.SporeDamage;
 import fr.byxis.player.items.infection.virus.*;
 import fr.byxis.player.items.infection.virus.InfectionTickSystem;
 import fr.byxis.player.items.lamp.Lamp;
-import fr.byxis.player.items.notes.OpenNotes;
 import fr.byxis.player.items.parachute.Parachute;
 
 public class ItemEnabler
@@ -28,7 +27,6 @@ public class ItemEnabler
         lamp();
         parachute();
         boussole();
-        notes();
     }
 
     private void toxic()
@@ -68,14 +66,6 @@ public class ItemEnabler
     private void boussole()
     {
         main.getServer().getPluginManager().registerEvents(new Compass(main), main);
-    }
-
-    private void notes()
-    {
-        OpenNotes openNotes = new OpenNotes(main);
-        main.getServer().getPluginManager().registerEvents(openNotes, main);
-        main.getCommand("fnote").setExecutor(openNotes);
-
     }
 
     public void saveAll()

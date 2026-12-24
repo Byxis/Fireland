@@ -3,6 +3,7 @@ package fr.byxis.fireland.economy.token;
 import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.core.event.EventPublisher;
 import fr.byxis.fireland.economy.Reason;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -12,6 +13,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -21,7 +23,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The tokens of the players. The database decides, and answers a moment later on the main thread. What a connected player
- * wins in the game waits in memory and is saved with the world, like the quest that gave it.
+ * wins in the game waits in memory and is saved with the world, like the quest that gave it. A payment can also wait for the
+ * world, when what it buys does.
  * Call every method on the main thread.
  */
 public class Tokens
@@ -30,9 +33,11 @@ public class Tokens
     private final Background m_background;
     private final EventPublisher m_events;
     private final Logger m_logger;
+    private final Set<AtomicLong> m_undelivered = new HashSet<>();
     private final Map<UUID, Optional<Integer>> m_balances = new ConcurrentHashMap<>();
     private final Queue<TokenChange> m_waitingGifts = new ConcurrentLinkedQueue<>();
     private final Set<TokenChange> m_unsaved = new LinkedHashSet<>();
+    private final Set<TokenChange> m_unannounced = new LinkedHashSet<>();
 
     /**
      * Create the service.
@@ -61,12 +66,24 @@ public class Tokens
     {
         TokenChange change = new TokenChange(_player, -_purchase.price(), _purchase.reason(), _purchase.detail(), null,
                 _purchase.operation());
-        change(change, () -> m_repository.pay(change), PaymentResult.Refused.NOT_ENOUGH, _answer);
+        InvoiceState state = _purchase.isPending() ? InvoiceState.PENDING : InvoiceState.CONFIRMED;
+        AtomicLong number = new AtomicLong();
+        m_undelivered.add(number);
+        change(change, () ->
+        {
+            Optional<Invoice> invoice = m_repository.pay(change, state);
+            invoice.ifPresent(written -> number.set(written.number()));
+            return invoice;
+        }, PaymentResult.Refused.NOT_ENOUGH, result ->
+        {
+            m_undelivered.remove(number);
+            _answer.accept(result);
+        });
     }
 
     /**
      * Give tokens won in the game. They are written with the next save of the world, or before the next change that the
-     * database must accept, and then a crash cancels their invoice. Those of a player who is away are written at once.
+     * database must accept, and then a crash cancels their invoice.
      *
      * @param _player the player, connected or not
      * @param _amount the tokens, zero or more
@@ -79,29 +96,28 @@ public class Tokens
         {
             throw new IllegalArgumentException("A gift cannot be negative: " + _amount);
         }
-        if (_amount > 0)
+        if (_amount == 0)
         {
-            TokenChange gift = new TokenChange(_player, _amount, _reason, _detail, null, "gift:" + UUID.randomUUID());
-            if (balance(_player).isPresent())
-            {
-                m_unsaved.add(gift);
-                balance(_player).ifPresent(balance ->
-                        m_events.publish(new TokensChangedEvent(_player, _amount, balance, _reason)));
-            }
-            else
-            {
-                deliver(gift);
-            }
+            return;
+        }
+        TokenChange gift = new TokenChange(_player, _amount, _reason, _detail, null, "gift:" + UUID.randomUUID());
+        m_unsaved.add(gift);
+        if (m_balances.containsKey(_player))
+        {
+            m_unannounced.add(gift);
+            announceGifts(_player);
         }
     }
 
     /**
-     * Save every gift that waits, and confirm the invoices. The work is done off the main thread.
+     * Save every gift that waits, and confirm the invoices. A payment whose purchase is not delivered yet waits for the next
+     * save. The work is done off the main thread.
      */
     public void saveAll()
     {
         List.copyOf(m_unsaved).forEach(gift -> write(gift, m_repository::apply));
-        confirm(m_repository::confirmAll);
+        List<AtomicLong> undelivered = List.copyOf(m_undelivered);
+        confirm(() -> m_repository.confirmAllExcept(undelivered.stream().map(AtomicLong::get).toList()));
     }
 
     /**
@@ -111,13 +127,13 @@ public class Tokens
      */
     public void save(UUID _uuid)
     {
-        unsaved(_uuid).forEach(gift -> write(gift, m_repository::apply));
+        giftsOf(_uuid, m_unsaved).forEach(gift -> write(gift, m_repository::apply));
         confirm(() -> m_repository.confirm(_uuid));
     }
 
     /**
-     * Take back the tokens that were spent before the save of the world, because a crash undid what gave them. Call it when
-     * the server starts, before the first player joins.
+     * Undo the gifts and the payments whose invoice was not saved with the world, because a crash undid what they were for.
+     * Call it when the server starts, before the first player joins.
      */
     public void cancelPending()
     {
@@ -138,12 +154,12 @@ public class Tokens
 
     private void writeEarly(UUID _player)
     {
-        unsaved(_player).forEach(gift -> write(gift, m_repository::applyPending));
+        giftsOf(_player, m_unsaved).forEach(gift -> write(gift, m_repository::applyPending));
     }
 
-    private List<TokenChange> unsaved(UUID _player)
+    private static List<TokenChange> giftsOf(UUID _player, Set<TokenChange> _gifts)
     {
-        return m_unsaved.stream().filter(gift -> gift.player().equals(_player)).toList();
+        return _gifts.stream().filter(gift -> gift.player().equals(_player)).toList();
     }
 
     private void confirm(Runnable _work)
@@ -154,7 +170,7 @@ public class Tokens
             return true;
         }, done ->
         {
-        }, () -> m_logger.severe("The invoices of the last gifts are not confirmed yet"));
+        }, () -> m_logger.severe("The last invoices are not confirmed yet"));
     }
 
     private void write(TokenChange _gift, Function<TokenChange, Optional<Invoice>> _writer)
@@ -175,7 +191,8 @@ public class Tokens
      */
     public void refund(UUID _player, int _amount, long _invoice)
     {
-        deliver(new TokenChange(_player, _amount, Reason.REFUND, "#" + _invoice, null, "refund:" + _invoice));
+        deliver(new TokenChange(_player, _amount, Reason.REFUND, "#" + _invoice, null,
+                TokenRepository.REFUND + _invoice));
     }
 
     /**
@@ -213,7 +230,7 @@ public class Tokens
     {
         TokenChange change = new TokenChange(_player, _amount, Reason.STAFF, "", _author, null);
         boolean free = _mayBeNegative || _amount >= 0;
-        change(change, () -> free ? m_repository.apply(change) : m_repository.pay(change),
+        change(change, () -> free ? m_repository.apply(change) : m_repository.pay(change, InvoiceState.CONFIRMED),
                 PaymentResult.Refused.NOT_ENOUGH, _answer);
     }
 
@@ -284,7 +301,7 @@ public class Tokens
 
     private int unsavedAmount(UUID _player)
     {
-        return unsaved(_player).stream().mapToInt(TokenChange::amount).sum();
+        return giftsOf(_player, m_unsaved).stream().mapToInt(TokenChange::amount).sum();
     }
 
     /**
@@ -350,5 +367,22 @@ public class Tokens
     private void remember(UUID _player, int _balance)
     {
         m_balances.computeIfPresent(_player, (player, previous) -> Optional.of(_balance));
+        announceGifts(_player);
+    }
+
+    /**
+     * Announce the gifts that waited for the balance of the player, which is only known a moment after the connection.
+     *
+     * @param _player the player
+     */
+    private void announceGifts(UUID _player)
+    {
+        balance(_player).ifPresent(balance ->
+        {
+            List<TokenChange> gifts = giftsOf(_player, m_unannounced);
+            gifts.forEach(m_unannounced::remove);
+            gifts.forEach(gift ->
+                    m_events.publish(new TokensChangedEvent(_player, gift.amount(), balance, gift.reason())));
+        });
     }
 }

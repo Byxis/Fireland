@@ -24,6 +24,7 @@ import fr.byxis.fireland.progression.nation.Nation;
 import fr.byxis.fireland.progression.nation.NationRules;
 import fr.byxis.fireland.progression.nation.RankName;
 import fr.byxis.fireland.survival.SurvivalMessage;
+import fr.byxis.fireland.world.WorldMessage;
 import fr.byxis.player.shop.ShopMessage;
 import fr.byxis.player.workshop.WorkshopMessage;
 import java.io.IOException;
@@ -80,6 +81,7 @@ class MessageFilesTest
                         CommonMessage.values(), EconomyMessage.values(), Reason.values(), ShopMessage.values(),
                         WorkshopMessage.values(), ItemsMessage.values(),
                         ProgressionMessage.values(), LevelRewards.Result.values(), rankNames(), SurvivalMessage.values(),
+                        WorldMessage.values(),
                         FactionMessage.values(), Refusal.values(), roleNames(), perkTexts(), ZoneMessage.values())
                 .flatMap(Stream::of)
                 .forEach(key -> assertTrue(texts.isString(key.path()), key.path()));

@@ -113,21 +113,17 @@ public class SessionStore<T>
     }
 
     /**
-     * Save the data of a player who left, then forget it. The session stays if the player is already coming back.
+     * Mark a player as gone. The next save forgets the data, unless the player is already coming back.
      *
      * @param _uuid the player
      */
     void leave(UUID _uuid)
     {
-        Session<T> session = m_sessions.computeIfPresent(_uuid, (uuid, current) -> current.disconnect());
-        if (session != null)
-        {
-            m_saver.execute(() -> save(_uuid, session.data()));
-        }
+        m_sessions.computeIfPresent(_uuid, (uuid, session) -> session.disconnect());
     }
 
     /**
-     * Save every session that changed, as it is now, and forget the players who never finished their connection.
+     * Save every session that changed, as it is now, and forget the players who left or never finished their connection.
      */
     void saveAll()
     {

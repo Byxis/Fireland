@@ -84,22 +84,6 @@ public class BankItems
     }
 
     /**
-     * Save the chests of one player. The work is done off the main thread.
-     *
-     * @param _uuid the player
-     */
-    public void save(UUID _uuid)
-    {
-        m_unsaved.forEach((chest, items) ->
-        {
-            if (chest.owner().equals(_uuid))
-            {
-                write(chest, items);
-            }
-        });
-    }
-
-    /**
      * Count the chests that are not in the database yet.
      *
      * @return the number of chests

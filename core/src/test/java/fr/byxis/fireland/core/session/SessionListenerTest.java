@@ -2,7 +2,6 @@ package fr.byxis.fireland.core.session;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.core.message.Messages;
@@ -15,7 +14,6 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -100,21 +98,5 @@ class SessionListenerTest
         m_listener.onJoin(new PlayerJoinEvent(m_player, Component.empty()));
 
         assertFalse(m_player.isOnline());
-    }
-
-    @Test
-    void savesAPlayerWhoLeaves() throws InterruptedException
-    {
-        m_listener.onPreLogin(preLogin());
-        m_listener.onJoin(new PlayerJoinEvent(m_player, Component.empty()));
-        m_store.update(m_player.getUniqueId(), value -> 4);
-
-        m_listener.onQuit(new PlayerQuitEvent(m_player, Component.empty(), PlayerQuitEvent.QuitReason.DISCONNECTED));
-
-        for (int i = 0; i < 100 && m_repository.row(m_player.getUniqueId()) == null; i++)
-        {
-            Thread.sleep(20);
-        }
-        assertNotNull(m_repository.row(m_player.getUniqueId()));
     }
 }

@@ -37,6 +37,7 @@ public class Tokens
     private final Map<UUID, Optional<Integer>> m_balances = new ConcurrentHashMap<>();
     private final Queue<TokenChange> m_waitingGifts = new ConcurrentLinkedQueue<>();
     private final Set<TokenChange> m_unsaved = new LinkedHashSet<>();
+    private final Set<TokenChange> m_unannounced = new LinkedHashSet<>();
 
     /**
      * Create the service.
@@ -82,7 +83,7 @@ public class Tokens
 
     /**
      * Give tokens won in the game. They are written with the next save of the world, or before the next change that the
-     * database must accept, and then a crash cancels their invoice. Those of a player who is away are written at once.
+     * database must accept, and then a crash cancels their invoice.
      *
      * @param _player the player, connected or not
      * @param _amount the tokens, zero or more
@@ -95,19 +96,16 @@ public class Tokens
         {
             throw new IllegalArgumentException("A gift cannot be negative: " + _amount);
         }
-        if (_amount > 0)
+        if (_amount == 0)
         {
-            TokenChange gift = new TokenChange(_player, _amount, _reason, _detail, null, "gift:" + UUID.randomUUID());
-            if (balance(_player).isPresent())
-            {
-                m_unsaved.add(gift);
-                balance(_player).ifPresent(balance ->
-                        m_events.publish(new TokensChangedEvent(_player, _amount, balance, _reason)));
-            }
-            else
-            {
-                deliver(gift);
-            }
+            return;
+        }
+        TokenChange gift = new TokenChange(_player, _amount, _reason, _detail, null, "gift:" + UUID.randomUUID());
+        m_unsaved.add(gift);
+        if (m_balances.containsKey(_player))
+        {
+            m_unannounced.add(gift);
+            announceGifts(_player);
         }
     }
 
@@ -129,7 +127,7 @@ public class Tokens
      */
     public void save(UUID _uuid)
     {
-        unsaved(_uuid).forEach(gift -> write(gift, m_repository::apply));
+        giftsOf(_uuid, m_unsaved).forEach(gift -> write(gift, m_repository::apply));
         confirm(() -> m_repository.confirm(_uuid));
     }
 
@@ -156,12 +154,12 @@ public class Tokens
 
     private void writeEarly(UUID _player)
     {
-        unsaved(_player).forEach(gift -> write(gift, m_repository::applyPending));
+        giftsOf(_player, m_unsaved).forEach(gift -> write(gift, m_repository::applyPending));
     }
 
-    private List<TokenChange> unsaved(UUID _player)
+    private static List<TokenChange> giftsOf(UUID _player, Set<TokenChange> _gifts)
     {
-        return m_unsaved.stream().filter(gift -> gift.player().equals(_player)).toList();
+        return _gifts.stream().filter(gift -> gift.player().equals(_player)).toList();
     }
 
     private void confirm(Runnable _work)
@@ -303,7 +301,7 @@ public class Tokens
 
     private int unsavedAmount(UUID _player)
     {
-        return unsaved(_player).stream().mapToInt(TokenChange::amount).sum();
+        return giftsOf(_player, m_unsaved).stream().mapToInt(TokenChange::amount).sum();
     }
 
     /**
@@ -369,5 +367,22 @@ public class Tokens
     private void remember(UUID _player, int _balance)
     {
         m_balances.computeIfPresent(_player, (player, previous) -> Optional.of(_balance));
+        announceGifts(_player);
+    }
+
+    /**
+     * Announce the gifts that waited for the balance of the player, which is only known a moment after the connection.
+     *
+     * @param _player the player
+     */
+    private void announceGifts(UUID _player)
+    {
+        balance(_player).ifPresent(balance ->
+        {
+            List<TokenChange> gifts = giftsOf(_player, m_unannounced);
+            gifts.forEach(m_unannounced::remove);
+            gifts.forEach(gift ->
+                    m_events.publish(new TokensChangedEvent(_player, gift.amount(), balance, gift.reason())));
+        });
     }
 }

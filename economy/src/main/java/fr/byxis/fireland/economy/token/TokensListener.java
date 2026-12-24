@@ -1,6 +1,7 @@
 package fr.byxis.fireland.economy.token;
 
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -23,11 +24,11 @@ public class TokensListener implements Listener
     }
 
     /**
-     * Start to remember the balance.
+     * Start to remember the balance, before another module gives tokens to a player who connects.
      *
      * @param _event the connection
      */
-    @EventHandler
+    @EventHandler(priority = EventPriority.LOW)
     public void onJoin(PlayerJoinEvent _event)
     {
         m_tokens.connect(_event.getPlayer().getUniqueId());

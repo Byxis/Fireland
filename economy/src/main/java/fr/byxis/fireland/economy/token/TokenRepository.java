@@ -19,6 +19,9 @@ import java.util.UUID;
  */
 public class TokenRepository
 {
+    /** The start of the operation that gives an invoice back. The number of the invoice follows. */
+    static final String REFUND = "refund:";
+
     private static final String FAILURE = "Could not change the tokens of ";
     private static final String LOCK = "INSERT INTO economy_tokens (player, balance) VALUES (?, 0)"
             + " ON DUPLICATE KEY UPDATE balance = balance";
@@ -33,7 +36,8 @@ public class TokenRepository
     private static final String FIND_BY_OPERATION = "SELECT * FROM economy_invoices WHERE operation = ?";
     private static final String FIND_BY_NUMBER = "SELECT * FROM economy_invoices WHERE number = ?";
     private static final String FIND_PENDING = "SELECT * FROM economy_invoices WHERE state = 'PENDING'"
-            + " ORDER BY number FOR UPDATE";
+            + " AND CONCAT('" + REFUND + "', number) NOT IN (SELECT operation FROM economy_invoices"
+            + " WHERE operation IS NOT NULL) ORDER BY number FOR UPDATE";
     private static final String CONFIRM = "UPDATE economy_invoices SET state = 'CONFIRMED' WHERE state = 'PENDING'";
     private static final String CONFIRM_PLAYER = CONFIRM + " AND player = ?";
     private static final String CANCEL = "UPDATE economy_invoices SET state = 'CANCELLED' WHERE number = ?";
@@ -60,13 +64,14 @@ public class TokenRepository
      * Change the balance only if it stays at zero or above. The payments of one operation go on the same invoice.
      *
      * @param _change the change
+     * @param _state  whether a new invoice is final, or waits for the save of the world
      * @return the invoice, or empty if the player does not have enough tokens
      */
-    public Optional<Invoice> pay(TokenChange _change)
+    public Optional<Invoice> pay(TokenChange _change, InvoiceState _state)
     {
         return Sql.inTransaction(m_database, FAILURE + _change.player(), connection ->
         {
-            int balance = lock(connection, _change.player()) + _change.amount();
+            int balance = Math.addExact(lock(connection, _change.player()), _change.amount());
             if (balance < 0)
             {
                 return Optional.empty();
@@ -74,7 +79,7 @@ public class TokenRepository
             Optional<Invoice> previous = findByOperation(connection, _change);
             return Optional.of(previous.isPresent()
                     ? extend(connection, previous.get(), _change, balance)
-                    : write(connection, _change, balance, InvoiceState.CONFIRMED));
+                    : write(connection, _change, balance, _state));
         });
     }
 
@@ -101,11 +106,15 @@ public class TokenRepository
     }
 
     /**
-     * Make every pending invoice final.
+     * Make the pending invoices final.
+     *
+     * @param _numbers the invoices that must still wait
      */
-    public void confirmAll()
+    public void confirmAllExcept(List<Long> _numbers)
     {
-        Sql.inTransaction(m_database, "Could not confirm the invoices", connection -> Sql.update(connection, CONFIRM));
+        String sql = CONFIRM + " AND number <> ?".repeat(_numbers.size());
+        Sql.inTransaction(m_database, "Could not confirm the invoices",
+                connection -> Sql.update(connection, sql, _numbers.toArray()));
     }
 
     /**
@@ -120,7 +129,8 @@ public class TokenRepository
     }
 
     /**
-     * Cancel every pending invoice and take its tokens back, even below zero.
+     * Cancel every pending invoice: take back the tokens that were given, even below zero, and give back the ones that were
+     * paid. A payment that was already refunded is left as it is.
      *
      * @return the invoices as they were before
      */
@@ -142,7 +152,7 @@ public class TokenRepository
     {
         return Sql.inTransaction(m_database, FAILURE + _change.player(), connection ->
         {
-            int balance = lock(connection, _change.player()) + _change.amount();
+            int balance = Math.addExact(lock(connection, _change.player()), _change.amount());
             return findByOperation(connection, _change).isPresent()
                     ? Optional.empty()
                     : Optional.of(write(connection, _change, balance, _state));

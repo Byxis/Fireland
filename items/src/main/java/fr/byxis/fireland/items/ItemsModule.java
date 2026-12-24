@@ -3,6 +3,7 @@ package fr.byxis.fireland.items;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.items.loot.LootCommand;
+import fr.byxis.fireland.items.loot.LootTimesListener;
 import java.util.List;
 import org.bukkit.plugin.Plugin;
 
@@ -47,12 +48,16 @@ public class ItemsModule
     }
 
     /**
-     * Create every item once after a minute, so a title that WeaponMechanics does not know is seen before a player needs
+     * Save the looted chests with the players, and create every item once after a minute, so a title that WeaponMechanics does not know is seen before a player needs
      * it. WeaponMechanics reads its files a few seconds after the start, without announcing it.
      */
     public void start()
     {
         m_plugin.getServer().getScheduler().runTaskLater(m_plugin, this::reportBrokenItems, CHECK_TICKS);
+        if (hasPhatLoots())
+        {
+            m_plugin.getServer().getPluginManager().registerEvents(new LootTimesListener(), m_plugin);
+        }
     }
 
     /**
@@ -62,8 +67,12 @@ public class ItemsModule
      */
     public List<CommandProvider> commands()
     {
-        return m_plugin.getServer().getPluginManager().isPluginEnabled(PHATLOOTS)
-                ? List.of(new LootCommand(m_catalog, m_messages)) : List.of();
+        return hasPhatLoots() ? List.of(new LootCommand(m_catalog, m_messages)) : List.of();
+    }
+
+    private boolean hasPhatLoots()
+    {
+        return m_plugin.getServer().getPluginManager().isPluginEnabled(PHATLOOTS);
     }
 
     private void reportBrokenItems()

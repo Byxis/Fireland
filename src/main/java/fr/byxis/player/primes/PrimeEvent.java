@@ -1,6 +1,5 @@
 package fr.byxis.player.primes;
 
-import fr.byxis.faction.faction.FactionFunctions;
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.utilities.InGameUtilities;
@@ -136,9 +135,7 @@ public class PrimeEvent implements Listener
             Player p = e.getPlayer();
             int prime = getPrime(p);
 
-            FactionFunctions ff = new FactionFunctions(main, null);
-
-            if (prime > 0 && !(ff.playerFactionName(p).equalsIgnoreCase(ff.playerFactionName(killer))))
+            if (prime > 0 && !Fireland.getFactions().factions().membersOf(p.getUniqueId()).contains(killer.getUniqueId()))
             {
                 Fireland.getEconomy().wallet().give(killer, BigDecimal.valueOf(prime), Reason.BOUNTY);
                 setPrime(p, 0);

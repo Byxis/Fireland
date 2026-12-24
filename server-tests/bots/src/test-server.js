@@ -10,7 +10,8 @@ import { TestPlayer } from './test-player.js'
 import { waitUntil } from './wait.js'
 
 const FILES = fileURLToPath(new URL('../../build/server-files', import.meta.url))
-const FOLDER = fileURLToPath(new URL('../../build/server', import.meta.url))
+/** The folder of the running server. */
+export const FOLDER = fileURLToPath(new URL('../../build/server', import.meta.url))
 const KEPT_BETWEEN_RUNS = ['cache', 'libraries', 'versions', 'plugins']
 const START_LIMIT_MS = 180_000
 const STOP_LIMIT_MS = 60_000
@@ -90,6 +91,21 @@ export class TestServer {
   }
 
   /**
+   * Types a command that says nothing when it finds nothing, such as a test of entities.
+   *
+   * @param {string} command the command, without slash
+   * @param {RegExp} pattern the answer
+   * @returns {Promise<RegExpMatchArray | null | undefined>} the answer, or nothing if the command did not answer
+   */
+  async ask(command, pattern) {
+    this.#log = []
+    this.run(command)
+    this.run('say asked')
+    await this.waitForLog(/\[Server\] asked/)
+    return this.#log.find(line => pattern.test(line))?.match(pattern)
+  }
+
+  /**
    * Waits for a line of the log.
    *
    * @param {RegExp} pattern the expected text
@@ -107,9 +123,36 @@ export class TestServer {
    * @returns {Promise<TestPlayer>} the player, in the world
    */
   async join(name) {
-    const player = await TestPlayer.join(name)
+    const player = this.connect(name)
+    await player.arrive()
+    return player
+  }
+
+  /**
+   * Connects a bot without waiting until it is in the world.
+   *
+   * @param {string} name the name of the player
+   * @param {boolean} [answersWelcome] whether the bot answers the first questions by itself
+   * @returns {TestPlayer} the player
+   */
+  connect(name, answersWelcome) {
+    const player = TestPlayer.connect(name, answersWelcome)
     this.#players.push(player)
     return player
+  }
+
+  /**
+   * Moves a player, and waits until they arrive.
+   *
+   * @param {TestPlayer} player the player
+   * @param {{x: number, y: number, z: number}} place the place, in the main world
+   */
+  async teleport(player, place) {
+    await this.runAndWait(`execute in minecraft:overworld run tp ${player.name} ${place.x} ${place.y} ${place.z}`,
+      new RegExp(`Teleported ${player.name} to`))
+    await waitUntil(() => Math.hypot(player.position.x - place.x, player.position.z - place.z) < 1,
+      `${player.name} at ${place.x} ${place.y} ${place.z}`)
+    await player.bot.waitForChunksToLoad()
   }
 
   /**

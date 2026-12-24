@@ -18,6 +18,15 @@ export function stopDatabase() {
   compose('down', '--volumes')
 }
 
+/**
+ * Changes the database behind the back of the server, for what only time can do.
+ *
+ * @param {string} sql the statement
+ */
+export function runSql(sql) {
+  compose('exec', '--no-TTY', 'mariadb', 'mariadb', '--user=root', '--password=pass', 'fireland', `--execute=${sql}`)
+}
+
 function compose(...args) {
   execFileSync('docker', ['compose', '--file', COMPOSE_FILE, ...args], { stdio: 'pipe' })
 }

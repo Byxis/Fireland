@@ -40,6 +40,3 @@ commands:
   intendant:
     description: commande pour l intendant
     permission: fireland.command.intendant
-  frestart:
-    description: commande pour redemarrer le serveur
-    aliases: [restart, frs, rs]

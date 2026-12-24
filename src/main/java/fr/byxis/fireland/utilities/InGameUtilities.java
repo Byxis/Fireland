@@ -23,7 +23,6 @@ public class InGameUtilities implements Listener
     private static Fireland main;
 
     private static final Map<UUID, Boolean> PLAYER_MOVING = new ConcurrentHashMap<>();
-    private static final Map<UUID, Date> PLAYER_COOLDOWN = new ConcurrentHashMap<>();
 
     public InGameUtilities(Fireland fireland)
     {
@@ -39,26 +38,6 @@ public class InGameUtilities implements Listener
     public static boolean isPlayerMoving(UUID playerId)
     {
         return PLAYER_MOVING.getOrDefault(playerId, false);
-    }
-
-    public static void setPlayerCooldown(UUID playerId, Date time)
-    {
-        PLAYER_COOLDOWN.put(playerId, time);
-    }
-
-    public static void removePlayerCooldown(UUID playerId)
-    {
-        PLAYER_COOLDOWN.remove(playerId);
-    }
-
-    public static boolean hasPlayerCooldown(UUID playerId)
-    {
-        return PLAYER_COOLDOWN.containsKey(playerId) && PLAYER_COOLDOWN.get(playerId).after(new Date());
-    }
-
-    public static long getPlayerCooldown(UUID playerId)
-    {
-        return PLAYER_COOLDOWN.getOrDefault(playerId, null).getTime();
     }
 
     public static void teleportPlayer(Player player, Location loc, int duration, String sound)
@@ -133,54 +112,6 @@ public class InGameUtilities implements Listener
                         cancel();
                     }
                 }
-            }
-        }.runTaskTimer(main, 0L, 20L);
-    }
-
-    public static void teleportPlayer(Player player, Location loc, int duration, String sound, int cooldown)
-    {
-        if (hasPlayerCooldown(player.getUniqueId()))
-        {
-            InGameUtilities.sendPlayerError(player, "Vous êtes en cooldown. Vous pourrez vous téléporter dans "
-                    + BasicUtilities.getStringTime(new Date().getTime() - getPlayerCooldown(player.getUniqueId())));
-            return;
-        }
-        InGameUtilities.removePlayerCooldown(player.getUniqueId());
-        player.playSound(player.getLocation(), "minecraft:" + sound, (float) 0.1, (float) 1);
-
-        new BukkitRunnable()
-        {
-            private int i = -1;
-
-            @Override
-            public void run()
-            {
-                i++;
-                if (isPlayerMoving(player.getUniqueId()))
-                {
-                    sendPlayerError(player, "Téléportation annulée !");
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "stopsound " + player.getName() + " * minecraft:" + sound);
-                    main.getHashMapManager().removeTeleporting(player.getUniqueId());
-                    cancel();
-                }
-                else
-                {
-                    if ((i % 5 == 0 && i != duration) || i == duration - 3 || i == duration - 2 || i == duration - 1)
-                    {
-                        sendPlayerInformation(player, "Téléportation dans " + (duration - i) + " secondes");
-                    }
-                    if (i == duration)
-                    {
-                        sendPlayerInformation(player, "Téléportation...");
-                        player.teleport(loc);
-                        PLAYER_COOLDOWN.put(player.getUniqueId(), new Date(System.currentTimeMillis() + cooldown * 1000L));
-                        main.getHashMapManager().addTeleporting(player.getUniqueId());
-                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "title @a times 20 100 20");
-                        main.getHashMapManager().removeTeleporting(player.getUniqueId());
-                        cancel();
-                    }
-                }
-
             }
         }.runTaskTimer(main, 0L, 20L);
     }

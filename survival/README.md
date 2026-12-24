@@ -3,8 +3,8 @@
 What keeps a player alive or kills them: infection, thirst, broken legs, discretion, combat and equipment. This module uses
 `core`, `common` and `items`.
 
-The parts move here one pull request at a time. The thirst, the infection, the broken legs, the stealth and the combat are
-done. The rest is still in `src`, in the package `player.items`.
+The parts move here one pull request at a time. The thirst, the infection, the broken legs, the stealth, the combat, the
+lamp, the parachute and the compass are done. The rest is still in `src`, in the package `player.items`.
 
 - Design: [RFC 0001, the survival module](docs/rfc/0001-survival-module.md)
 - Diagrams: [architecture](docs/architecture.md)
@@ -57,7 +57,7 @@ One rule, `FightRules`, says whether two players can fight. It refuses the damag
 3. One of the two is below level 10. The attacker is told why, at most once every three seconds.
 
 This module knows neither the levels, nor the factions, nor the safe zones. The plugin puts their answers together in a
-`CombatPermission`. A module that protects a player adds its answer there, and never cancels a hit itself.
+`CombatPermission`, given with `SurvivalLinks`. A module that protects a player adds its answer there, and never cancels a hit itself.
 
 A refused shot of WeaponMechanics is stopped before it becomes damage, so the statistics do not count it as a hit.
 
@@ -72,6 +72,19 @@ The armor also protects from other damage:
 | Netherite | | −30 % |
 
 Every piece counts alone. The values are in `combat.yml` and `armor.yml`. Nothing is saved.
+
+## Equipment
+
+| Object | A right click | Limit |
+|---|---|---|
+| Lamp | Turns it on or off | Lasts 1000 seconds with a full battery, used only in one of the two hands |
+| Parachute | Opens it until the ground, the water or a ladder. It needs two empty blocks under the player | Breaks when it lands for the 20th time. Does not open in a nest |
+| Compass | Shows the position to the player and to the connected members of their faction | Once every 10 seconds |
+
+A click on a lamp or on night vision goggles with a battery in the inventory refills them. A full one keeps the battery. What
+remains of an object is hidden in the item and shown in its description, see `Durability`. Every value is in `equipment.yml`.
+
+The module does not know the nests and the factions: the plugin links them with `SurvivalLinks`.
 
 ## Infection
 
@@ -114,7 +127,7 @@ closed roof stops the spores.
 - **Gas mask:** stops the spores, the poison, the blindness and the nausea, and loses 0.5 % for each damage it stops. It does not
   stop the effects of an infection.
 - **Netherite helmet:** protects as a gas mask, and never wears out.
-- **Night vision goggles:** last about 33 minutes. A click with an ink sac on them in the inventory recharges them.
+- **Night vision goggles:** last about 33 minutes. A click with a battery on them in the inventory recharges them.
 
 A right click exchanges a mask with the helmet.
 

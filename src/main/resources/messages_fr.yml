@@ -523,6 +523,13 @@ combat:
   attacker-level: "Votre niveau est trop bas pour attaquer un joueur."
   victim-level: "Le niveau de ce joueur est trop bas pour qu'il soit attaqué."
 
+equipment:
+  lamp-empty: "La pile de votre lampe est vide."
+  parachute-forbidden: "Le parachute ne s'ouvre pas dans les essaims !"
+  parachute-broken: "Votre parachute est trop usé, il s'est déchiré."
+  compass-own-position: "X : <white><x></white>   Y : <white><y></white>   Z : <white><z>"
+  compass-position: "<player> se trouve en X : <white><x></white>   Y : <white><y></white>   Z : <white><z>"
+
 infection:
   infected: "Vous avez attrapé l'infection <kind> ! Trouvez vite un remède avant qu'elle ne vous tue."
   infected-title: "<dark_gray>Vous avez été infecté !"

@@ -27,6 +27,16 @@ public enum SurvivalMessage implements MessageKey
     COMBAT_ATTACKER_LEVEL("combat.attacker-level"),
     /** The level of the victim is too low to fight. */
     COMBAT_VICTIM_LEVEL("combat.victim-level"),
+    /** The battery of the lamp is empty. */
+    LAMP_EMPTY("equipment.lamp-empty"),
+    /** No parachute opens here. */
+    PARACHUTE_FORBIDDEN("equipment.parachute-forbidden"),
+    /** The parachute was used too many times. */
+    PARACHUTE_BROKEN("equipment.parachute-broken"),
+    /** Where the player is. */
+    COMPASS_OWN_POSITION("equipment.compass-own-position"),
+    /** Where a member of the faction is. */
+    COMPASS_POSITION("equipment.compass-position"),
     /** The player caught an infection. */
     INFECTED("infection.infected"),
     /** The large title of a new infection. */

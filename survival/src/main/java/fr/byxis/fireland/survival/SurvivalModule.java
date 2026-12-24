@@ -11,7 +11,6 @@ import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.survival.combat.ArmorListener;
 import fr.byxis.fireland.survival.combat.CombatBars;
-import fr.byxis.fireland.survival.combat.CombatPermission;
 import fr.byxis.fireland.survival.combat.CombatSettings;
 import fr.byxis.fireland.survival.combat.CombatTask;
 import fr.byxis.fireland.survival.combat.Combats;
@@ -22,6 +21,8 @@ import fr.byxis.fireland.survival.combat.FightRules;
 import fr.byxis.fireland.survival.combat.RefusalNotices;
 import fr.byxis.fireland.survival.combat.WeaponFightListener;
 import fr.byxis.fireland.survival.effect.BodyEffectListener;
+import fr.byxis.fireland.survival.equipment.Equipment;
+import fr.byxis.fireland.survival.equipment.EquipmentSettings;
 import fr.byxis.fireland.survival.infection.ArmorProtection;
 import fr.byxis.fireland.survival.infection.Creatures;
 import fr.byxis.fireland.survival.infection.InfectionCommand;
@@ -72,7 +73,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.ObjDoubleConsumer;
-import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -82,12 +82,13 @@ import org.bukkit.plugin.PluginManager;
 
 /**
  * What acts on the body of a player. This is the only class that the plugin has to know: it creates the others. For now
- * it holds the thirst, the infection, the broken legs, the stealth and the combat. The other parts of
- * the RFC follow, one at a time.
+ * it holds the thirst, the infection, the broken legs, the stealth, the combat, the lamp, the parachute and the
+ * compass. The other parts of the RFC follow, one at a time.
  */
 public class SurvivalModule
 {
     private static final String THIRST_FILE = "thirst.yml";
+    private static final String EQUIPMENT_FILE = "equipment.yml";
     private static final String INFECTION_FILE = "infections.yml";
     private static final String ARMOR_FILE = "armor.yml";
     private static final String MYTHIC_MOBS = "MythicMobs";
@@ -101,6 +102,8 @@ public class SurvivalModule
     private final InstantSource m_clock = InstantSource.system();
     private final SessionStore<Thirst> m_thirst;
     private final ThirstRules m_thirstRules;
+    private final SurvivalLinks m_links;
+    private final Equipment m_equipment;
     private final SessionStore<InfectionStatus> m_infected;
     private final InfectionSettings m_infectionSettings;
     private final InfectionRules m_infectionRules;
@@ -126,12 +129,14 @@ public class SurvivalModule
      * @param _players  every known player
      * @param _sessions the data of the connected players
      * @param _items    creates and recognizes the items
+     * @param _links    what the module needs from the ones it does not know
      */
     public SurvivalModule(Plugin _plugin, Database _database, Messages _messages, PlayerDirectory _players,
-                          Sessions _sessions, ItemCatalog _items)
+                          Sessions _sessions, ItemCatalog _items, SurvivalLinks _links)
     {
         this.m_plugin = _plugin;
         this.m_messages = _messages;
+        this.m_links = _links;
         this.m_thirst = _sessions.add(new ThirstRepository(_database));
         this.m_thirstRules = new ThirstRules(ThirstSettings.from(load(THIRST_FILE)),
                 RandomGenerator.getDefault()::nextDouble);
@@ -145,6 +150,7 @@ public class SurvivalModule
         this.m_injuries = new Injuries(_sessions.add(new BrokenLegRepository(_database)),
                 _plugin.getServer().getPluginManager()::callEvent, _messages);
         this.m_items = _items;
+        this.m_equipment = new Equipment(_plugin, _messages, _items, EquipmentSettings.from(load(EQUIPMENT_FILE)), _links);
         this.m_stealthSettings = StealthSettings.from(load(STEALTH_FILE));
         this.m_stealthRules = new StealthRules(m_stealthSettings);
         this.m_traces = new Traces(m_stealthSettings.traceDurations(), m_clock);
@@ -164,19 +170,18 @@ public class SurvivalModule
     /**
      * Start the listeners and the tasks.
      *
-     * @param _redScreen  reddens the border of the screen of an infected player, from 0 to 1
-     * @param _isInNest   tells if a player is in a nest, where a fall breaks no leg
-     * @param _permission describes two players who fight
+     * @param _redScreen reddens the border of the screen of an infected player, from 0 to 1
      */
-    public void start(ObjDoubleConsumer<Player> _redScreen, Predicate<Player> _isInNest, CombatPermission _permission)
+    public void start(ObjDoubleConsumer<Player> _redScreen)
     {
         register(new BodyEffectListener());
         startThirst();
         startInfection(_redScreen);
         startMasks();
-        startInjuries(_isInNest);
+        m_equipment.start();
+        startInjuries();
         startStealth();
-        startCombat(_permission);
+        startCombat();
     }
 
     private void startThirst()
@@ -206,9 +211,9 @@ public class SurvivalModule
                 new SporeTask(new SporeCloud(), masks, m_infections, m_infectionSettings.sporeDamage())::run);
     }
 
-    private void startInjuries(Predicate<Player> _isInNest)
+    private void startInjuries()
     {
-        register(new FallListener(m_injuries, m_injuryRules, _isInNest));
+        register(new FallListener(m_injuries, m_injuryRules, m_links.isInNest()));
         register(new MorphineListener(m_items, m_injuries, m_messages));
         repeat(InjuryTask.PERIOD_TICKS, new InjuryTask(m_injuries)::run);
     }
@@ -240,10 +245,10 @@ public class SurvivalModule
         }
     }
 
-    private void startCombat(CombatPermission _permission)
+    private void startCombat()
     {
         CombatBars bars = new CombatBars(m_messages, m_combatSettings.length());
-        FightReferee referee = new FightReferee(new FightRules(m_combatSettings.minimumLevel()), _permission,
+        FightReferee referee = new FightReferee(new FightRules(m_combatSettings.minimumLevel()), m_links.fights(),
                 new RefusalNotices(m_messages, m_clock));
         PluginManager plugins = m_plugin.getServer().getPluginManager();
         register(new FightListener(m_combats, referee, bars, m_messages, plugins::callEvent));
@@ -254,6 +259,14 @@ public class SurvivalModule
         repeat(CombatTask.PERIOD_TICKS, new CombatTask(m_combats, bars, m_messages)::run);
         ConfigurationSection armor = load(ARMOR_FILE);
         register(new ArmorListener(DamageReduction.from(armor, "fire"), DamageReduction.from(armor, "wither")));
+    }
+
+    /**
+     * Put the equipment away. Call it when the server stops, before the inventories are saved.
+     */
+    public void stop()
+    {
+        m_equipment.stop();
     }
 
     /**

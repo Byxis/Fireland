@@ -45,7 +45,7 @@ export class TestPlayer {
     bot._client.on('action_bar', ({ text }) => this.#messages.push(textOf(nbt.simplify(text))))
     bot._client.on('sound_effect', ({ sound }) => this.#sounds.add(nameOf(sound, bot.registry)))
     bot.on('windowOpen', window => { this.#menu = window })
-    bot.on('error', error => { this.error = error })
+    bot.on('error', error => { this.error ??= error })
     bot.on('end', reason => { this.error ??= new Error(`${this.name} is disconnected: ${reason}`) })
     bot.on('kicked', reason => { this.error = new Error(`${this.name} was kicked: ${JSON.stringify(reason)}`) })
     bot._client.on('show_dialog', packet => {

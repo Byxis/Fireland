@@ -57,6 +57,8 @@ public enum WorldMessage implements MessageKey
     NOTE_FRENCH("note.french"),
     /** The name of the English text in the window. */
     NOTE_ENGLISH("note.english"),
+    /** The name of the note in the window, for the other modules. */
+    NOTE_NAME("note.name"),
     /** The button that keeps the texts. */
     NOTE_SAVE("note.save"),
     /** The button that closes the window without a change. */

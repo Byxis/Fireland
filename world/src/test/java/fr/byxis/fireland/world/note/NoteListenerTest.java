@@ -26,21 +26,28 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class NoteListenerTest
 {
-    private static final Note NOTE = new Note("Bonjour", "Hello");
+    private static final Note NOTE = new Note("Bonjour", "Hello", "plant-1");
 
     private final List<NotePlace> m_edited = new ArrayList<>();
     private final Languages m_languages = new Languages();
@@ -82,12 +89,33 @@ class NoteListenerTest
 
     private void write()
     {
-        m_notes.write(m_place, NOTE, () ->
+        write(m_place, NOTE);
+    }
+
+    private void write(NotePlace _place, Note _note)
+    {
+        m_notes.write(_place, _note, () ->
         {
         }, () ->
         {
             throw new IllegalStateException("Not saved");
         });
+    }
+
+    private List<String> namesReadAfterAClick()
+    {
+        List<String> names = new ArrayList<>();
+        m_server.getPluginManager().registerEvents(new Listener()
+        {
+            @EventHandler
+            public void onRead(NoteReadEvent _event)
+            {
+                names.add(_event.getPlayer().getName() + " " + _event.getNote());
+            }
+        }, m_plugin);
+        m_server.getPluginManager().callEvent(new PlayerInteractEvent(m_player, Action.RIGHT_CLICK_BLOCK, null, m_block,
+                BlockFace.UP, EquipmentSlot.HAND));
+        return names;
     }
 
     private void place()
@@ -205,5 +233,36 @@ class NoteListenerTest
 
         assertEquals(List.of("failed"), answers);
         assertEquals(NOTE, notes.at(m_place));
+    }
+
+    @Test
+    void readingANamedNoteIsAnnounced()
+    {
+        write();
+
+        assertEquals(List.of(m_player.getName() + " plant-1"), namesReadAfterAClick());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"Bonjour,''", "'',plant-1"})
+    void aNoteWithoutANameOrATextIsNotAnnounced(String _text, String _name)
+    {
+        write(m_place, new Note(_text, "", _name));
+
+        assertEquals(List.of(), namesReadAfterAClick());
+    }
+
+    @Test
+    void aNoteIsFoundByItsName()
+    {
+        NotePlace copy = new NotePlace("a-world-before", 0, 0, 0);
+        write();
+        assertEquals(Optional.of(NOTE), m_notes.named("plant-1"));
+
+        Note otherText = new Note("Autre", "", "plant-1");
+        write(copy, otherText);
+        assertEquals(Optional.of(otherText), m_notes.named("plant-1"));
+        assertEquals(Optional.empty(), m_notes.named("plant-2"));
+        assertEquals(Optional.empty(), m_notes.named(""));
     }
 }

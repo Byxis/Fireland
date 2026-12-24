@@ -117,8 +117,8 @@ place. The names and the trace follow, see [RFC 0002](docs/rfc/0002-staff-mode.m
   sheet.
 - The sheet shows the inventory and the state, read again twice a second. The buttons of the bank and of the backpack need
   `fireland.bank.see` and `fireland.backpack.see`. The money of a player who is not connected needs `fireland.money.others`.
-- In the sheet, a left click on an item takes the stack, and a right click takes one. The button "Give" shows the inventory of the
-  moderator, where the same clicks send an item to the player. The player is not told.
+- In the sheet, a left click on an item takes the stack, and a right click takes one. The same clicks on an item of
+  the moderator, in their inventory under the sheet, give it to the player. The player is not told.
 - During the mode, the damage, the clicks, the shots and the changes of game mode are refused.
 
 The sheet of a player who is not connected comes from `playerdata/<uuid>.dat`, the file that the server writes when they leave. It is

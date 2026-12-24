@@ -7,7 +7,6 @@ import { TestServer } from '../src/test-server.js'
 import { waitUntil } from '../src/wait.js'
 
 const BACKPACK = 'bundle'
-const GIVE_SLOT = 51
 const RIGHT_BUTTON = 1
 
 let server
@@ -27,8 +26,7 @@ test('a moderator takes one item, then the stack, and gives it back', async () =
   await waitUntil(() => player.count('diamond') === 0, 'every diamond taken')
   await waitUntil(() => diamondsOf(spectator.player) === 5, 'the diamonds of the moderator')
 
-  await spectator.player.openMenu(() => spectator.player.click(GIVE_SLOT))
-  await spectator.player.click(FIRST_HOTBAR_SLOT)
+  await spectator.give('diamond')
   await waitUntil(() => player.count('diamond') === 5, 'the diamonds back')
   await waitUntil(() => diamondsOf(spectator.player) === 0, 'nothing left')
 })
@@ -61,9 +59,8 @@ test('a player who is away finds the changes when they come back', async () => {
   await leaveAndSee(player, spectator)
 
   await take(spectator, 3)
-  await spectator.player.openMenu(() => spectator.player.click(GIVE_SLOT))
-  await spectator.player.click(FIRST_HOTBAR_SLOT)
-  await waitUntil(() => spectator.shown(FIRST_HOTBAR_SLOT)?.name !== 'emerald', 'the emerald given')
+  await spectator.give('emerald')
+  await waitUntil(() => spectator.shown(FIRST_HOTBAR_SLOT)?.name === 'emerald', 'the emerald given')
   await spectator.see('Absent')
   assert.match(textOf(spectator.shown(FIRST_HOTBAR_SLOT)), /Gift/)
 

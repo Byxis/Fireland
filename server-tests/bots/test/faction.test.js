@@ -4,7 +4,6 @@ import { reachLevelTen, createFaction, fillTreasury, giveMoney, joinFaction } fr
 import { TestServer } from '../src/test-server.js'
 
 const MONEY_SLOT = 30
-const UPGRADES_SLOT = 35
 
 let server
 

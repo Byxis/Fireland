@@ -43,17 +43,38 @@ public class TokenCashier
      */
     public void charge(Player _player, Purchase _purchase, Consumer<Invoice> _deliver)
     {
-        if (m_waiting.add(_player.getUniqueId()))
+        charge(_player, _purchase, _deliver, () ->
+        {
+        });
+    }
+
+    /**
+     * Ask for a payment like {@link #charge(Player, Purchase, Consumer)}, and know when nothing is bought, to release what
+     * was set aside for it.
+     *
+     * @param _player    the player
+     * @param _purchase  what the player buys
+     * @param _deliver   delivers it, once it is paid
+     * @param _onRefused runs if the payment is refused, or ignored because the player waits for another one
+     */
+    public void charge(Player _player, Purchase _purchase, Consumer<Invoice> _deliver, Runnable _onRefused)
+    {
+        if (!m_waiting.add(_player.getUniqueId()))
+        {
+            _onRefused.run();
+        }
+        else
         {
             m_tokens.pay(_player.getUniqueId(), _purchase, result ->
             {
                 m_waiting.remove(_player.getUniqueId());
-                finish(_player, _purchase, result, _deliver);
+                finish(_player, _purchase, result, _deliver, _onRefused);
             });
         }
     }
 
-    private void finish(Player _player, Purchase _purchase, PaymentResult _result, Consumer<Invoice> _deliver)
+    private void finish(Player _player, Purchase _purchase, PaymentResult _result, Consumer<Invoice> _deliver,
+            Runnable _onRefused)
     {
         switch (_result)
         {
@@ -67,8 +88,12 @@ public class TokenCashier
                 }
                 _deliver.accept(invoice);
             }
-            case PaymentResult.Refused.NOT_ENOUGH -> m_messages.error(_player, EconomyMessage.TOKENS_NOT_ENOUGH);
-            default -> m_messages.error(_player, EconomyMessage.UNAVAILABLE);
+            case PaymentResult.Refused refused ->
+            {
+                m_messages.error(_player, refused == PaymentResult.Refused.NOT_ENOUGH
+                        ? EconomyMessage.TOKENS_NOT_ENOUGH : EconomyMessage.UNAVAILABLE);
+                _onRefused.run();
+            }
         }
     }
 }

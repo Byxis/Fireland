@@ -1,6 +1,6 @@
 rootProject.name = "Fireland"
 
-include("analytics", "common", "core", "economy", "hub", "items", "progression", "survival")
+include("analytics", "common", "core", "economy", "faction", "hub", "items", "progression", "survival", "world")
 
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS

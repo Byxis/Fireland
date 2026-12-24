@@ -1,7 +1,5 @@
 package fr.byxis.faction.bunker;
 
-import static fr.byxis.fireland.utilities.WGUtilities.isWithinRegion;
-
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import org.bukkit.command.Command;
@@ -70,7 +68,7 @@ public class BunkerCommand implements CommandExecutor
                 {
                     if (bk.isInvited(p) || p.hasPermission("fireland.bunker.mod"))
                     {
-                        if (isWithinRegion(p, "safe-zone_") || p.hasPermission("fireland.bunker.mod"))
+                        if (Fireland.getWorld().isInSafeZone(p) || p.hasPermission("fireland.bunker.mod"))
                         {
                             bk.join(p);
                         }

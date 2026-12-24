@@ -1,7 +1,6 @@
 package fr.byxis.fireland.nest.expedition;
 
 import fr.byxis.fireland.common.message.Placeholders;
-import fr.byxis.fireland.core.message.Language;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.nest.NestMessage;
 import fr.byxis.fireland.nest.definition.Nest;
@@ -32,7 +31,7 @@ public class GroupMessages
     void welcome(Player _player, Nest _nest)
     {
         m_messages.success(_player, NestMessage.GROUP_WELCOME,
-                Placeholder.unparsed("nest", _nest.name().in(Language.of(_player.locale()))));
+                Placeholder.unparsed("nest", _nest.name().in(m_messages.languageOf(_player))));
     }
 
     void tell(Expedition _group, NestMessage _message, TagResolver... _placeholders)

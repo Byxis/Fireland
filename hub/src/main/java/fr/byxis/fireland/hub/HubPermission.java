@@ -10,6 +10,8 @@ public enum HubPermission implements PermissionNode
 {
     /** Warn everyone in the chat. */
     CHAT_EVERYONE("fireland.chat.everyone", PermissionDefault.OP, "Warn everyone with @everyone in the chat"),
+    /** Choose a language. */
+    LANGUAGE_CHOOSE("fireland.language.choose", PermissionDefault.TRUE, "Choose the language of the texts with /language"),
     /** Plan or cancel a restart of the server. */
     RESTART_MANAGE("fireland.restart.manage", PermissionDefault.OP, "Plan or cancel a restart with /frestart"),
     /** Speed up while gliding. */

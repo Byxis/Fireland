@@ -1,0 +1,73 @@
+# The ambience and the protected blocks of the map.
+# The names of the blocks and of the creatures are those of Minecraft. A name that starts with # is a whole family of blocks,
+# such as "#beds" for the beds of every color: https://minecraft.wiki/w/Block_tag_(Java_Edition)
+
+night:
+  # Where the nightfall, the blood moon and the sunrise are announced. The time is always the one of the main world.
+  worlds: [world]
+
+ambient-sounds:
+  sound: ambient.cave
+  # The seconds between two draws, and the chances to hear the sound at each one, out of 100.
+  period-seconds: 100
+  day-chance: 10
+  night-chance: 30
+
+# The sound of the blocks used as a container, when they are opened. A pitch goes from 0.5 to 2. Nobody sits on these blocks.
+loot-sounds:
+  locker:
+    blocks: [PURPUR_STAIRS]
+    sound: block.iron_door.open
+    pitch: 1
+  crate:
+    blocks: [DEAD_FIRE_CORAL, DEAD_HORN_CORAL]
+    sound: block.chest.open
+    pitch: 0.8
+  bag:
+    blocks: [DEAD_BUBBLE_CORAL, DEAD_BUBBLE_CORAL_FAN]
+    sound: gun.hud.bag_open
+    pitch: 1
+  rubble:
+    blocks: [DEAD_HORN_CORAL_FAN]
+    sound: block.gilded_blackstone.hit
+    pitch: 1
+  scraps:
+    blocks: [PURPLE_CANDLE]
+    sound: gun.hud.scraps
+    pitch: 2
+  weapon:
+    blocks: [PINK_CANDLE]
+    sound: gun.unload.barrettm107
+    pitch: 2
+  clothes:
+    blocks: [DEAD_FIRE_CORAL_FAN, DEAD_TUBE_CORAL_FAN, DEAD_BRAIN_CORAL]
+    sound: item.armor.equip_leather
+    pitch: 0.5
+
+protection:
+  # Outside these worlds, none of the rules below exists, nor those of the crafts, item frames, iron doors, vines, corals and cobwebs.
+  worlds: [world, tutorial, essaim, bunker]
+  # What does nothing on a right click.
+  blocks:
+    - GRINDSTONE
+    - JUKEBOX
+    - ENCHANTING_TABLE
+    - "#anvil"
+    - FURNACE
+    - BLAST_FURNACE
+    - SMOKER
+    - HOPPER
+    - "#shulker_boxes"
+    - BREWING_STAND
+    - DROPPER
+    - DISPENSER
+    - BARREL
+    - SMITHING_TABLE
+    - STONECUTTER
+    - LOOM
+    - CARTOGRAPHY_TABLE
+    - "#beds"
+    - "#cave_vines"
+    - "#flower_pots"
+  # What never appears.
+  creatures: [PHANTOM, PILLAGER]

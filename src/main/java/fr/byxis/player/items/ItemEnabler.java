@@ -1,13 +1,11 @@
 package fr.byxis.player.items;
 
 import fr.byxis.fireland.Fireland;
-import fr.byxis.player.FirstJoin;
 import fr.byxis.player.items.backpack.BackPack;
 import fr.byxis.player.items.infection.Mask;
 import fr.byxis.player.items.infection.SporeDamage;
 import fr.byxis.player.items.infection.virus.*;
 import fr.byxis.player.items.infection.virus.InfectionTickSystem;
-import fr.byxis.player.items.notes.OpenNotes;
 
 public class ItemEnabler
 {
@@ -23,8 +21,6 @@ public class ItemEnabler
         // Enable
         toxic();
         backPack();
-        firstJoin();
-        notes();
     }
 
     private void toxic()
@@ -49,19 +45,6 @@ public class ItemEnabler
     {
         main.getCommand("backpack").setExecutor(new BackPack());
         main.getServer().getPluginManager().registerEvents(new BackPack(), main);
-    }
-
-    private void firstJoin()
-    {
-        main.getServer().getPluginManager().registerEvents(new FirstJoin(main), main);
-    }
-
-    private void notes()
-    {
-        OpenNotes openNotes = new OpenNotes(main);
-        main.getServer().getPluginManager().registerEvents(openNotes, main);
-        main.getCommand("fnote").setExecutor(openNotes);
-
     }
 
     public void saveAll()

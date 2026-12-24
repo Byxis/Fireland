@@ -1,9 +1,8 @@
 package fr.byxis.faction.zone;
 
-import fr.byxis.faction.faction.FactionFunctions;
+import fr.byxis.faction.FactionLink;
 import fr.byxis.faction.zone.zoneclass.ZoneClass;
 import fr.byxis.fireland.Fireland;
-import fr.byxis.player.intendant.menu.MenuFaction;
 import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -13,10 +12,8 @@ public class ZoneEvent implements Listener
 {
 
     private final DataZone data;
-    private final Fireland main;
-    public ZoneEvent(Fireland _main, DataZone _data)
+    public ZoneEvent(DataZone _data)
     {
-        this.main = _main;
         this.data = _data;
     }
 
@@ -40,10 +37,10 @@ public class ZoneEvent implements Listener
                 {
                     if (zone.isClaimed())
                     {
-                        FactionFunctions ff = new FactionFunctions(main, e.getPlayer());
-                        if (zone.getClaimer().equalsIgnoreCase(ff.playerFactionName(e.getPlayer())))
+                        if (FactionLink.factionOf(e.getPlayer())
+                                .filter(faction -> faction.name().equalsIgnoreCase(zone.getClaimer())).isPresent())
                         {
-                            MenuFaction.openFaction(main, e.getPlayer(), false);
+                            Fireland.getFactions().menu().open(e.getPlayer());
                         }
                     }
                     break;

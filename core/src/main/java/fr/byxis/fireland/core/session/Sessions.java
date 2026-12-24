@@ -100,9 +100,13 @@ public class Sessions implements AutoCloseable
         return isComplete;
     }
 
+    /**
+     * Mark a player as gone. The next save writes and forgets their data.
+     *
+     * @param _uuid the player
+     */
     void leave(UUID _uuid)
     {
         m_stores.forEach(store -> store.leave(_uuid));
-        m_events.publish(new PlayerDataSaveEvent(_uuid));
     }
 }

@@ -2,10 +2,11 @@ package fr.byxis.faction.zone;
 
 import de.netzkronehd.wgregionevents.events.RegionEnterEvent;
 import de.netzkronehd.wgregionevents.events.RegionLeftEvent;
-import fr.byxis.faction.faction.FactionFunctions;
-import fr.byxis.faction.faction.FactionInformation;
+import fr.byxis.faction.FactionLink;
 import fr.byxis.faction.zone.zoneclass.ZoneClass;
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.faction.Faction;
+import fr.byxis.fireland.faction.Perk;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import java.util.Date;
 import net.md_5.bungee.api.ChatMessageType;
@@ -21,14 +22,10 @@ public class WorldGuardEnterZoneEvent implements Listener
 {
 
     private final DataZone data;
-    private final FactionFunctions ff;
-    private final Fireland main;
 
-    public WorldGuardEnterZoneEvent(Fireland _main, DataZone _data)
+    public WorldGuardEnterZoneEvent(DataZone _data)
     {
-        this.main = _main;
         this.data = _data;
-        this.ff = new FactionFunctions(_main, null);
     }
 
     @EventHandler
@@ -57,7 +54,7 @@ public class WorldGuardEnterZoneEvent implements Listener
             {
                 p.spigot().sendMessage(ChatMessageType.ACTION_BAR,
                         new TextComponent("§7Vous entrez dans la zone " + capturedZone.getFormattedName() + " contrôlée par "
-                                + ff.getFactionInfo(capturedZone.getClaimer()).getColorcode() + capturedZone.getClaimer()));
+                                + FactionLink.colorOf(capturedZone.getClaimer()) + capturedZone.getClaimer()));
                 InGameUtilities.playPlayerSound(p, "gun.hud.enter_area", SoundCategory.AMBIENT, 1, 1);
             }
             else if (capturedZone != null)
@@ -70,8 +67,8 @@ public class WorldGuardEnterZoneEvent implements Listener
             return;
         }
 
-        FactionInformation info = ff.getFactionInfo(ff.playerFactionName(p));
-        if (info == null || !info.hasCapturePerk())
+        Faction info = FactionLink.factionOf(p).orElse(null);
+        if (info == null || !info.owns(Perk.ZONE_CAPTURE))
         {
             return;
         }
@@ -88,9 +85,9 @@ public class WorldGuardEnterZoneEvent implements Listener
 
         if (isTimeToCapture() && captureZone.isClaimable())
 
-            if (!data.isCapturing(captureZone.getName(), info.getName()) && captureZone.isClaimable() && isTimeToCapture())
+            if (!data.isCapturing(captureZone.getName(), info.name()) && captureZone.isClaimable() && isTimeToCapture())
             {
-                data.addCapturing(captureZone.getName(), info.getName(), p);
+                data.addCapturing(captureZone.getName(), info.name(), p);
             }
     }
 
@@ -120,7 +117,7 @@ public class WorldGuardEnterZoneEvent implements Listener
             {
                 p.spigot().sendMessage(ChatMessageType.ACTION_BAR,
                         new TextComponent("§cVous quittez dans la zone " + capturedZone.getFormattedName() + " contrôlée par "
-                                + ff.getFactionInfo(capturedZone.getClaimer()).getColorcode() + capturedZone.getClaimer()));
+                                + FactionLink.colorOf(capturedZone.getClaimer()) + capturedZone.getClaimer()));
                 InGameUtilities.playPlayerSound(p, "gun.hud.leaving_area", SoundCategory.AMBIENT, 1, 1);
             }
             else if (capturedZone != null)
@@ -132,27 +129,27 @@ public class WorldGuardEnterZoneEvent implements Listener
             }
             return;
         }
-        FactionInformation info = ff.getFactionInfo(ff.playerFactionName(p));
+        Faction info = FactionLink.factionOf(p).orElse(null);
 
-        if (info == null || !info.hasCapturePerk())
+        if (info == null || !info.owns(Perk.ZONE_CAPTURE))
         {
             return;
         }
-        data.removeCapturing(captureZone.getName(), info.getName(), p);
+        data.removeCapturing(captureZone.getName(), info.name(), p);
     }
 
     @EventHandler
     public void onDisconnect(PlayerQuitEvent e)
     {
         Player p = e.getPlayer();
-        FactionInformation info = ff.getFactionInfo(ff.playerFactionName(p));
+        Faction info = FactionLink.factionOf(p).orElse(null);
         if (info == null)
         {
             return;
         }
         for (ZoneClass zone : data.getZones())
         {
-            data.removeCapturing(zone.getName(), info.getName(), p);
+            data.removeCapturing(zone.getName(), info.name(), p);
         }
         data.remPlayerToZoneEnter(p);
     }
@@ -161,14 +158,14 @@ public class WorldGuardEnterZoneEvent implements Listener
     public void onWorldChange(PlayerChangedWorldEvent e)
     {
         Player p = e.getPlayer();
-        FactionInformation info = ff.getFactionInfo(ff.playerFactionName(p));
+        Faction info = FactionLink.factionOf(p).orElse(null);
         if (info == null)
         {
             return;
         }
         for (ZoneClass zone : data.getZones())
         {
-            data.removeCapturing(zone.getName(), info.getName(), p);
+            data.removeCapturing(zone.getName(), info.name(), p);
         }
         data.remPlayerToZoneEnter(p);
     }

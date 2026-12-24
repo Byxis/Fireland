@@ -1,6 +1,6 @@
 # ADR 0003: gas mask drawn by the game
 
-- Status: proposed
+- Status: accepted with this change
 - Date: 2026-12-24
 
 ## Context

@@ -3,16 +3,22 @@ package fr.byxis.fireland.nest.menu;
 import fr.byxis.fireland.common.message.Placeholders;
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
+import fr.byxis.fireland.core.menu.MenuCard;
+import fr.byxis.fireland.core.menu.MenuDrawing;
+import fr.byxis.fireland.core.menu.MenuFont;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
+import fr.byxis.fireland.core.menu.MenuText;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.nest.NestMessage;
 import fr.byxis.fireland.nest.NestTexts;
 import fr.byxis.fireland.nest.entry.EntryMessages;
 import fr.byxis.fireland.nest.expedition.Expedition;
 import fr.byxis.fireland.nest.expedition.ExpeditionService;
+import java.util.List;
 import java.util.Objects;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -28,12 +34,20 @@ public class NestMenu
     private static final int START_SLOT = 10;
     private static final int INVITE_SLOT = 13;
     private static final int LEAVE_SLOT = 16;
+    private static final MenuCard START_CARD = new MenuCard(0, 3, 2);
+    private static final MenuCard MEMBERS_CARD = new MenuCard(3, 2, 2);
+    private static final MenuCard INVITE_CARD = new MenuCard(5, 2, 2);
+    private static final MenuCard LEAVE_CARD = new MenuCard(7, 2, 2);
+    private static final int MEMBERS_CENTER_X = 79;
+    private static final int MEMBERS_Y = 42;
+    private static final TextColor MEMBERS_COLOR = TextColor.color(0x3B2A1C);
 
     private final ExpeditionService m_expeditions;
     private final InviteMenu m_inviteMenu;
     private final DifficultyMenu m_difficultyMenu;
     private final EntryMessages m_refusals;
     private final NestTexts m_texts;
+    private final Messages m_messages;
     private final MenuLayout m_layout;
 
     /**
@@ -53,6 +67,7 @@ public class NestMenu
         this.m_difficultyMenu = _difficultyMenu;
         this.m_refusals = _refusals;
         this.m_texts = new NestTexts(_messages);
+        this.m_messages = _messages;
         this.m_layout = new MenuLayout(_messages);
     }
 
@@ -69,21 +84,25 @@ public class NestMenu
             _player.closeInventory();
             return;
         }
-        Menu menu = new Menu(m_texts.of(_player, NestMessage.MENU_TITLE, NestTexts.name(_player, _group.nest())), ROWS);
+        boolean canStart = _group.state() == Expedition.State.HALL && _group.isLedBy(_player.getUniqueId());
+        Menu menu = new Menu(m_texts.of(_player, NestMessage.MENU_TITLE, NestTexts.name(_player, _group.nest())), ROWS,
+                new MenuDrawing(canStart ? "nest" : "nest_group", m_messages.languageOf(_player),
+                        List.of(MenuText.centered(MenuFont.TEXT, MEMBERS_CENTER_X, MEMBERS_Y,
+                                String.valueOf(_group.members().size()), MEMBERS_COLOR))));
         m_layout.apply(menu, _player);
-        menu.set(MEMBERS_SLOT, MenuButton.decoration(MenuIcon.of(Material.PLAYER_HEAD,
+        menu.set(MEMBERS_SLOT, MEMBERS_CARD, MenuButton.decoration(MenuIcon.of(Material.PLAYER_HEAD,
                 m_texts.of(_player, NestMessage.MENU_MEMBERS, Placeholders.number("amount", _group.members().size())),
                 names(_player, _group))));
-        if (_group.state() == Expedition.State.HALL && _group.isLedBy(_player.getUniqueId()))
+        if (canStart)
         {
-            menu.set(START_SLOT, new MenuButton(MenuIcon.of(Material.LIME_STAINED_GLASS_PANE,
+            menu.set(START_SLOT, START_CARD, new MenuButton(MenuIcon.of(Material.LIME_STAINED_GLASS_PANE,
                     m_texts.of(_player, NestMessage.MENU_START)),
                     click -> m_difficultyMenu.open(click.player(), _group, back -> open(back.player(), _group))));
-            menu.set(INVITE_SLOT, new MenuButton(MenuIcon.of(Material.YELLOW_STAINED_GLASS_PANE,
+            menu.set(INVITE_SLOT, INVITE_CARD, new MenuButton(MenuIcon.of(Material.YELLOW_STAINED_GLASS_PANE,
                     m_texts.of(_player, NestMessage.MENU_INVITE)),
                     click -> m_inviteMenu.open(click.player(), _group, back -> open(back.player(), _group))));
         }
-        menu.set(LEAVE_SLOT, new MenuButton(MenuIcon.of(Material.RED_STAINED_GLASS_PANE,
+        menu.set(LEAVE_SLOT, LEAVE_CARD, new MenuButton(MenuIcon.of(Material.RED_STAINED_GLASS_PANE,
                 m_texts.of(_player, NestMessage.MENU_LEAVE)), click -> leave(click.player())));
         menu.open(_player);
     }

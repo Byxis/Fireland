@@ -3,11 +3,13 @@ package fr.byxis.fireland.faction.bounty;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import fr.byxis.fireland.core.menu.ResourcePack;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.faction.FactionServer;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Set;
 import net.kyori.adventure.text.Component;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
@@ -66,6 +68,7 @@ class BountyMenuTest
         click(MORE_THOUSAND);
         click(MORE_TEN);
         click(LESS_HUNDRED);
+        assertEquals(Set.of(), ResourcePack.missingFor(m_hunter));
         EconomyServer.read(target);
         EconomyServer.read(m_hunter);
         click(CONFIRM);
@@ -75,6 +78,7 @@ class BountyMenuTest
         assertEquals(List.of("bounty.offer.received"), EconomyServer.read(target));
 
         open(LIST);
+        assertEquals(Set.of(), ResourcePack.missingFor(m_hunter));
         assertEquals(List.of("bounty.menu.player", "bounty.menu.amount", "bounty.menu.end"),
                 EconomyServer.icon(m_hunter, 0));
     }
@@ -103,12 +107,12 @@ class BountyMenuTest
     @Test
     void aLongListHasPages()
     {
-        for (int number = 0; number < 46; number++)
+        for (int number = 0; number < 11; number++)
         {
             m_bounties.offer(m_hunter, m_server.join("Player" + number), 10 + number);
         }
         open(LIST);
-        assertEquals(45, EconomyServer.countIcons(m_hunter, "bounty.menu.player"));
+        assertEquals(10, EconomyServer.countIcons(m_hunter, "bounty.menu.player"));
         click(NEXT);
         assertEquals(1, EconomyServer.countIcons(m_hunter, "bounty.menu.player"));
         assertEquals(List.of("economy.previous-page"), EconomyServer.icon(m_hunter, PREVIOUS));

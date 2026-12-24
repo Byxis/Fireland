@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.core.menu.ResourcePack;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.nest.NestServer;
 import fr.byxis.fireland.nest.TestNests;
@@ -23,6 +24,7 @@ import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.logging.Logger;
 import org.bukkit.event.inventory.ClickType;
 import org.junit.jupiter.api.AfterEach;
@@ -74,6 +76,7 @@ class NestMenusTest
     void onlyTheLeaderCanStartAndInvite()
     {
         m_menu.open(m_ben, m_group);
+        assertEquals(Set.of(), ResourcePack.missingFor(m_ben));
 
         assertEquals(List.of(), icon(m_ben, START));
         assertEquals(List.of(), icon(m_ben, INVITE));
@@ -85,7 +88,9 @@ class NestMenusTest
     void theLeaderChoosesTheDifficulty()
     {
         m_menu.open(m_anna, m_group);
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
         click(m_anna, START, ClickType.LEFT);
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
         assertEquals("nest.difficulty.escape", icon(m_anna, START).getFirst());
 
         click(m_anna, START, ClickType.LEFT);
@@ -174,6 +179,7 @@ class NestMenusTest
         calendar.open(m_anna, click ->
         {
         });
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
         assertEquals(List.of("nest.calendar.nest", "nest.calendar.occupied", "nest.calendar.rating",
                 "nest.calendar.tokens", "nest.calendar.reward-due"), icon(m_anna, slot));
 

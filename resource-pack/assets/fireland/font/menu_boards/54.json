@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "fireland:font/menu_boards.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        "\ue000\ue001\ue002"
+      ]
+    }
+  ]
+}

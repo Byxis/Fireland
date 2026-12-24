@@ -10,13 +10,18 @@ public enum MenuFont
 {
     /** The letters of the game. Only the digits, the signs {@code / % $} and the symbol of the tokens can be measured. */
     TEXT("menu_text", 6),
-    /** Digits of five pixels, for a small place. */
+    /** Digits of five pixels and the sign {@code $}, for a small place. */
     DIGITS("menu_digits", 4),
     /** Colored squares that fill a slot, to show its state behind the item. */
-    TILES("menu_tiles", 17);
+    TILES("menu_tiles", 17),
+    /** Boards of three slots with a lamp, to show the state of a place: open, closed or occupied. */
+    BOARDS("menu_boards", 53),
+    /** Small signs that take the color of their text, except the tokens: a skull, a check mark, the tokens. */
+    SIGNS("menu_signs", 8);
 
     private static final char TOKEN = '\u26C1';
     private static final int TOKEN_WIDTH = 9;
+    private static final int DOLLAR_WIDTH = 6;
 
     private final String m_folder;
     private final int m_letterWidth;
@@ -46,6 +51,11 @@ public enum MenuFont
      */
     int widthOf(String _text)
     {
-        return _text.chars().map(letter -> letter == TOKEN ? TOKEN_WIDTH : m_letterWidth).sum();
+        return _text.chars().map(letter -> switch (letter)
+        {
+            case TOKEN -> TOKEN_WIDTH;
+            case '$' -> DOLLAR_WIDTH;
+            default -> m_letterWidth;
+        }).sum();
     }
 }

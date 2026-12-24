@@ -57,10 +57,8 @@ public class BankItemRepository
         Sql.inTransaction(m_database, "Could not save the items in the bank of " + _owner, connection ->
         {
             Sql.update(connection, DELETE, _owner.toString(), first, first + BankChest.SIZE);
-            for (Map.Entry<Integer, byte[]> item : _items.entrySet())
-            {
-                Sql.update(connection, INSERT, _owner.toString(), item.getKey(), item.getValue());
-            }
+            Sql.updateAll(connection, INSERT, _items.entrySet(),
+                    item -> new Object[] {_owner.toString(), item.getKey(), item.getValue()});
             return _items.size();
         });
     }

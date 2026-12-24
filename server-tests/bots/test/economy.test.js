@@ -4,7 +4,7 @@ import { TestServer } from '../src/test-server.js'
 
 const BOOSTERS_ICON = 'firework_rocket'
 const FIRST_OFFER_SLOT = 20
-const INTENDANT_PERMISSIONS = ['fireland.admin.intendant', 'fireland.command.intendant']
+const MENU_PERMISSION = 'fireland.hub.open'
 
 let server
 
@@ -82,9 +82,7 @@ async function giveTokens(player, amount) {
 }
 
 async function openBoosterShop(player) {
-  for (const permission of INTENDANT_PERMISSIONS) {
-    await server.runAndWait(`lp user ${player.name} permission set ${permission} true`, /Set fireland/)
-  }
+  await server.runAndWait(`lp user ${player.name} permission set ${MENU_PERMISSION} true`, /Set fireland/)
   const menu = await player.openMenu(() => player.bot.chat('/intendant'))
   await player.openMenu(() => player.click(menu.slots.findIndex(slot => slot?.name === BOOSTERS_ICON)))
 }

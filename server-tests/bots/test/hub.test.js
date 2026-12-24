@@ -76,6 +76,17 @@ test('the board on the right hides and comes back', async () => {
   await waitUntil(() => player.bot.scoreboard.sidebar, 'the board')
 })
 
+test('the main menu asks for the nation first, and only the staff opens it with a command', async () => {
+  const player = await server.join('Guest')
+
+  await player.type('/hub', /Unknown or incomplete command/)
+  server.run('hub open Guest')
+  assert.equal((await player.readDialog()).title, 'Choose your nation')
+  player.clickDialog('the State')
+  await player.waitForMessage(/State/)
+  await player.openMenu(() => server.run('hub open Guest'))
+})
+
 test('the staff commands group and rename the items', async () => {
   const staff = await server.join('Admin')
   await server.runAndWait('op Admin', /Made Admin a server operator/)

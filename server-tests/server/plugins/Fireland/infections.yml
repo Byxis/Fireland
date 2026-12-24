@@ -1,0 +1,7 @@
+# The infected players imagine something every five seconds, from the start.
+hallucinations:
+  start: 0
+  first-chance: 1
+  last-chance: 1
+  creature-share: 0.5
+  creature-seconds: 10

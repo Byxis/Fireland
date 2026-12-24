@@ -20,6 +20,7 @@ flowchart TD
         infected["<b>InfectionListener and InfectionTask</b><br/>[Component: Paper]<br/>Hits, deaths, effects"]:::inside
         infections["<b>Infections</b><br/>[Component: Java]<br/>Infects and heals"]:::inside
         infectionrules["<b>InfectionRules and ArmorProtection</b><br/>[Component: Java]<br/>The rules, without Paper"]:::inside
+        hallucinations["<b>HallucinationTask, Footsteps and Phantoms</b><br/>[Component: Paper, ProtocolLib]<br/>What an infected player imagines"]:::inside
         remedies["<b>RemedyListener and Remedies</b><br/>[Component: Paper]<br/>Syringes, vaccine, serum"]:::inside
         masks["<b>MaskListener, MaskTask and SporeTask</b><br/>[Component: Paper]<br/>Masks, goggles, spores"]:::inside
         injury["<b>FallListener and InjuryTask</b><br/>[Component: Paper]<br/>Falls, slowness, screen"]:::inside
@@ -68,6 +69,8 @@ flowchart TD
     player -- Wears, breathes --> masks
     infected -- Recognizes and spawns creatures --> mythicmobs
     infected -- Exposes, kills --> infections
+    hallucinations -- "Who is infected, and since when" --> infections
+    hallucinations -- "Shows a creature, plays steps" --> player
     remedies -- Heals, infects --> infections
     masks -- Exposes to the spores --> infections
     remedies -- Recognizes the remedies --> items

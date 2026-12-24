@@ -318,9 +318,13 @@ public class Visits
             return Optional.of(BunkerRefusal.NO_BUNKER);
         }
         Optional<Location> entrance = m_sites.entranceOf(bunker.get());
+        if (entrance.isEmpty())
+        {
+            return Optional.of(BunkerRefusal.NOT_BUILT);
+        }
         ReturnPlace place = ReturnPlace.of(_player.getLocation());
         _player.leaveVehicle();
-        if (entrance.isEmpty() || !_player.teleport(entrance.get()))
+        if (!_player.teleport(entrance.get()))
         {
             return Optional.of(BunkerRefusal.UNAVAILABLE);
         }

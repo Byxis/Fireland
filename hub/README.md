@@ -1,12 +1,12 @@
 # hub
 
-What a player meets everywhere: the windows of the first connection, the main menu of the steward (intendant), the sidebar, the names
-above the heads and the mentions of the chat. It also holds the planned restart and the commands of the staff. This module may use all
+What a player meets everywhere: the windows of the first connection, the main menu of the steward (intendant), the sidebar and the
+mentions of the chat. It also holds the planned restart and the commands of the staff. This module may use all
 the others, and none of them uses it.
 
 The parts move here one pull request at a time. The first connection, the choice of the language, `/discord`, the sidebar, the
 mentions of the chat, the planned restart and the commands of the staff are done. The rest is still in `src`, in the packages
-`player.intendant`, `player.scoreboard` and `fireland.statistics`.
+`player.intendant` and `fireland.statistics`.
 
 - Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md)
 - Diagrams: [architecture](docs/architecture.md)
@@ -49,7 +49,8 @@ rounded down. Tokens that the database did not give yet are shown as `?`.
 
 `/sidebar`, with the permission `fireland.sidebar.toggle`, which everyone has, hides it or shows it. The choice is kept in `hub_players`, saved with the world.
 
-Each player has their own board, so it also receives a copy of the teams of the main one, which decide the names above the heads.
+Each player has their own board, so it also receives a copy of the teams of the main one, with which
+[faction](../faction/README.md) shows or hides the names above the heads.
 The infection, the stealth and the bounties still come from `src`, through `PlayerStatus`.
 
 ## Discord

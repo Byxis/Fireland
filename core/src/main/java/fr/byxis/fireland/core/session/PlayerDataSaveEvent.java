@@ -6,10 +6,11 @@ import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 
 /**
- * The world and the inventories are being saved, for every player or for one who leaves. Listen to it to save data that is
- * not in a {@link SessionStore}, so a crash brings everything back to the same moment. A listener must read its data before
- * it returns, and write it later, off the main thread. Paper sends no event to a plugin that stops, so the owner of the
- * data also saves it when the server stops.
+ * Everything is being saved in this tick: the worlds, the inventories and the data of every player. It happens with the main
+ * world and when a player leaves. Listen to it to save all the data that is not in a {@link SessionStore}, never a part of
+ * it, so a crash brings everything back to the same moment. A listener must read its data before it returns, and write it
+ * later, off the main thread. Paper sends no event to a plugin that stops, so the owner of the data also saves it when the
+ * server stops.
  */
 public class PlayerDataSaveEvent extends Event
 {
@@ -18,7 +19,7 @@ public class PlayerDataSaveEvent extends Event
     private final Optional<UUID> m_player;
 
     /**
-     * Create the event for the save of every player.
+     * Create the event.
      */
     public PlayerDataSaveEvent()
     {
@@ -29,7 +30,9 @@ public class PlayerDataSaveEvent extends Event
      * Create the event for the save of one player.
      *
      * @param _player the player who leaves
+     * @deprecated a save always concerns everybody
      */
+    @Deprecated
     public PlayerDataSaveEvent(UUID _player)
     {
         this.m_player = Optional.of(_player);
@@ -38,8 +41,10 @@ public class PlayerDataSaveEvent extends Event
     /**
      * Get the only player to save.
      *
-     * @return the player who leaves, or empty to save everything
+     * @return always empty when the server saves
+     * @deprecated a save always concerns everybody, so save everything
      */
+    @Deprecated
     public Optional<UUID> getPlayerId()
     {
         return m_player;

@@ -22,6 +22,8 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin.level` | `fireland.level.manage` |
 | `fireland.admin`, for `/rank` | `fireland.rank.manage` |
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
+| `fireland.command.infect` | `fireland.infection.give` |
+| `fireland.command.cure` | `fireland.infection.cure` |
 | `fireland.command.notes` | `fireland.note.edit` |
 | `fireland.command.heliport` | `fireland.heliport.open` |
 | `fireland.command.faction.color` | `fireland.faction.color`, for the ranks Strategist and Veteran |
@@ -99,6 +101,14 @@ booster that is still active is not copied.
 3. **Places of the quests:** the "Radio tower" and "Wandering" quests of `quests.yml` use the places of the old map. Change them
    before the opening.
 
+## Infection
+
+1. **Commands:** `/infect <player> <kind>` becomes `/infection give <player> <kind>`, and `/cure <player>` becomes
+   `/infection cure <player>`. Change them in the command blocks and in the files of the other plugins that use them.
+2. **Infected players:** they start healthy. The part `infected` of `config.yml` is no longer read and can be removed.
+3. **Values:** they are in `infections.yml` and `armor.yml`, created at the first start.
+4. **Repair kit:** only the kit of WeaponMechanics repairs the weapons. An ordinary iron ingot no longer does.
+
 ## Broken legs
 
 1. **Injured players:** they start with healthy legs. The part `legs` of `playerdb.yml` is no longer read and can be removed.
@@ -149,7 +159,7 @@ booster that is still active is not copied.
 ## Items
 
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the
-   "Thirst" and "Broken leg" effects: without it, the players see the vanilla "Unluck" and "Oozing" effects.
+   "Thirst", "Infection" and "Broken leg" effects: without it, the players see the vanilla "Unluck", "Infested" and "Oozing" effects.
 2. **PhatLoots:** convert the items made before version 6, such as the plans. The game does not recognize them otherwise.
    1. Copy the folder `plugins/PhatLoots/LootTables`, because the command writes the files.
    2. Wait one minute after the start, then run `/items convert-loots` with the permission `fireland.item.convert`.

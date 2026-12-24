@@ -33,7 +33,7 @@ Commands and their permissions are declared in [plugin.yml](src/main/resources/p
 - [core](core): database, messages, commands and known players. It has no game rule and knows no other module.
 - [analytics](analytics): statistics, maps and heatmaps.
 - [items](items): every item of the game, by its identifier.
-- [survival](survival): what acts on the body of a player. For now, the thirst and the broken legs.
+- [survival](survival): what acts on the body of a player. For now, the thirst, the infection and the broken legs.
 - [world](world): the notes, the ambience and the protected blocks of the map.
 - [src](src): the code that is not split into modules yet.
 

@@ -11,6 +11,10 @@ public enum SurvivalPermission implements PermissionNode
 {
     /** Change the thirst of a player. */
     THIRST_SET("fireland.thirst.set", PermissionDefault.OP, "Change the thirst of a player with /thirst"),
+    /** Infect a player. */
+    INFECTION_GIVE("fireland.infection.give", PermissionDefault.OP, "Infect a player with /infection give"),
+    /** Heal the infection of a player. */
+    INFECTION_CURE("fireland.infection.cure", PermissionDefault.OP, "Heal a player with /infection cure"),
     /** Purify a bottle of water every 45 minutes. */
     PURIFY_1("fireland.thirst.1", PermissionDefault.FALSE, "Purify a bottle of water every 45 minutes"),
     /** Purify a bottle of water every 30 minutes. */

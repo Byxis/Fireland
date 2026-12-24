@@ -1,5 +1,6 @@
 package fr.byxis.player.items.backpack;
 
+import fr.byxis.fireland.faction.bunker.BunkerChest;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -138,8 +139,7 @@ public class BackPack implements Listener, CommandExecutor
                             && e.getView().getTopInventory().getType() != InventoryType.CRAFTING
                             && e.getView().getTopInventory().getType() != InventoryType.CREATIVE))
             {
-                if (!e.getView().getTitle().contains("Coffre")
-                        || !(e.getView().getTitle().contains("Stockage") && e.getView().getTitle().contains("de bunker")))
+                if (!BunkerChest.isOpenIn(e.getView()))
                 {
                     e.setCancelled(true);
                     return;
@@ -210,8 +210,7 @@ public class BackPack implements Listener, CommandExecutor
                     && e.getView().getTopInventory().getType() != InventoryType.CRAFTING
                     && e.getView().getTopInventory().getType() != InventoryType.CREATIVE))
             {
-                if (!e.getView().getTitle().contains("Coffre")
-                        || !(e.getView().getTitle().contains("Stockage") && e.getView().getTitle().contains("de bunker")))
+                if (!BunkerChest.isOpenIn(e.getView()))
                 {
                     e.setCancelled(true);
                 }

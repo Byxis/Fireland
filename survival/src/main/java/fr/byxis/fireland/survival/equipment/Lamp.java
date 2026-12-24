@@ -7,7 +7,7 @@ import org.bukkit.inventory.ItemStack;
 /**
  * The lamp as an item: its two looks and its battery.
  */
-final class Lamp
+public final class Lamp
 {
     /** The identifier of the lamp. */
     static final String ID = "flashlight";
@@ -20,7 +20,14 @@ final class Lamp
     {
     }
 
-    static boolean isOn(ItemStack _item, ItemCatalog _items)
+    /**
+     * Tell if an item is a lamp that is on.
+     *
+     * @param _item  the item
+     * @param _items recognizes the lamp
+     * @return false for an ordinary end rod
+     */
+    public static boolean isOn(ItemStack _item, ItemCatalog _items)
     {
         return _item.getType() == ON && _items.identify(_item).filter(ID::equals).isPresent();
     }

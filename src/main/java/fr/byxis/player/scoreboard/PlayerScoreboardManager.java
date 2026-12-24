@@ -23,7 +23,7 @@ public class PlayerScoreboardManager implements @NotNull Listener
         m_main = _main;
         m_manager = Bukkit.getScoreboardManager();
         m_scoreboard = m_manager.getMainScoreboard();
-        m_sbManager = new SideBoardManager(m_main, m_main.getDiscretionManager());
+        m_sbManager = new SideBoardManager(m_main);
         loop();
     }
 

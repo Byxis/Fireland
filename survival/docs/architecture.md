@@ -22,9 +22,17 @@ flowchart TD
         masks["<b>MaskListener, MaskTask and SporeTask</b><br/>[Component: Paper]<br/>Masks, goggles, spores"]:::inside
         command["<b>ThirstCommand and InfectionCommand</b><br/>[Component: Brigadier]<br/>/thirst and /infection"]:::inside
         repository["<b>ThirstRepository and InfectionRepository</b><br/>[Component: JDBC, sessions]<br/>Saved with the world"]:::inside
+        stealthListener["<b>StealthListener</b><br/>[Component: Paper]<br/>Movements, meals, targets"]:::inside
+        shots["<b>ShotListener and ShotNoise</b><br/>[Component: Paper, WeaponMechanics]<br/>Shots that bring the monsters"]:::inside
+        traces["<b>Traces</b><br/>[Component: Java]<br/>The last actions, in memory"]:::inside
+        reader["<b>StealthReader</b><br/>[Component: Paper]<br/>The stealth of a player now"]:::inside
+        seasons["<b>SeasonCommand and SeasonCalendar</b><br/>[Component: Brigadier, Paper]<br/>/season, saved in the main world"]:::inside
+        stealthRules["<b>StealthRules</b><br/>[Component: Java]<br/>The rules, without a server"]:::inside
     end
     items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::outside
     mythicmobs["<b>MythicMobs</b><br/>[External system]<br/>The creatures"]:::outside
+    weapons["<b>WeaponMechanics</b><br/>[External system]"]:::outside
+    monsters["<b>Monsters</b><br/>[External system]<br/>Creatures that choose a target"]:::outside
     database[("<b>MariaDB</b><br/>[External system]<br/>survival_players")]:::outside
 
     player -- Drinks, fills, runs --> listener
@@ -50,11 +58,25 @@ flowchart TD
     infections -- Asks --> infectionrules
     infections -- Shows the state --> effects
     infections -- Reads and changes --> repository
-    legacy -- Reads the thirst and the infection --> survival
+    legacy -- Reads the thirst, the infection and the stealth --> survival
     command -- Changes --> repository
     command -- Infects, heals --> infections
     listener -- Reads and changes --> repository
     repository -- JDBC --> database
+    player -- Moves, eats --> stealthListener
+    monsters -- Choose a target --> stealthListener
+    weapons -- A shot --> shots
+    stealthListener -- Leaves --> traces
+    shots -- Leaves --> traces
+    shots -- Brings --> monsters
+    shots -- Asks the noise --> stealthRules
+    shots -- Recognizes --> items
+    stealthListener -- Asks --> reader
+    reader -- Reads --> traces
+    reader -- "Which season" --> seasons
+    staff -- Types --> seasons
+    reader -- Asks --> stealthRules
+    reader -- Recognizes --> items
 
     classDef person fill:#08427b,stroke:#052e56,color:#fff
     classDef inside fill:#1168bd,stroke:#0b4884,color:#fff

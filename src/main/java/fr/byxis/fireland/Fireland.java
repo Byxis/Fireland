@@ -71,7 +71,6 @@ import fr.byxis.fireland.world.WorldModule;
 import fr.byxis.fireland.world.WorldPermission;
 import fr.byxis.fireland.world.WorldSchema;
 import fr.byxis.player.PlayerAddonsEnabler;
-import fr.byxis.player.discretion.*;
 import fr.byxis.player.intendant.IntendantCommand;
 import fr.byxis.player.intendant.Manager;
 import fr.byxis.player.items.RepairKit;
@@ -125,7 +124,6 @@ public class Fireland extends JavaPlugin
     private PermissionUtilities permissionUtilities;
     private PlayerAddonsEnabler playerAddonsEnabler;
 
-    private DiscretionManager discretionManager;
     private AnalyticsModule analytics;
     private PermissionRegistrar permissions;
 
@@ -137,7 +135,6 @@ public class Fireland extends JavaPlugin
         getCommand("shop").setExecutor(new ShopCommandManager(this));
         getCommand("shop").setTabCompleter(new ShopCommandManager(this));
         getCommand("rename").setExecutor(new Rename());
-        getCommand("rally").setExecutor(new RallyCommand(this, discretionManager));
         getCommand("stack").setExecutor(new Stack());
         getCommand("n").setExecutor(new NightVision());
         getCommand("workshop").setExecutor(new WorkshopManager(this));
@@ -153,8 +150,6 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new UtilitaryMerchantHandler(this), this);
         getServer().getPluginManager().registerEvents(new VillagerInteraction(), this);
         getServer().getPluginManager().registerEvents(new FallDamage(this), this);
-        getServer().getPluginManager().registerEvents(new ZombieDetectionListener(discretionManager), this);
-        getServer().getPluginManager().registerEvents(new DiscretionEventListener(this, discretionManager), this);
         getServer().getPluginManager().registerEvents(new ChatListener(), this);
         getServer().getPluginManager().registerEvents(new TimeAlive(this), this);
         getServer().getPluginManager().registerEvents(new PlayerManager(this), this);
@@ -290,8 +285,6 @@ public class Fireland extends JavaPlugin
         hashMapManager = new HashMapManager(this);
 
         protocolManager = ProtocolLibrary.getProtocolManager();
-
-        discretionManager = new DiscretionManager(this);
 
         zoneManager = new ZoneManager(this);
         this.essaimManager = new EssaimManager(this);
@@ -574,10 +567,5 @@ public class Fireland extends JavaPlugin
     }
 
     private RestartManager restartManager;
-
-    public DiscretionManager getDiscretionManager()
-    {
-        return discretionManager;
-    }
 
 }

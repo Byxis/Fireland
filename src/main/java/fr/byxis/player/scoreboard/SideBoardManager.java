@@ -2,7 +2,7 @@ package fr.byxis.player.scoreboard;
 
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.survival.infection.Infection;
-import fr.byxis.player.discretion.DiscretionManager;
+import fr.byxis.fireland.survival.stealth.Stealth;
 import fr.byxis.player.primes.PrimeEvent;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Player;
@@ -12,12 +12,10 @@ public class SideBoardManager
 {
 
     private final Fireland m_main;
-    private final DiscretionManager m_discretionManager;
 
-    public SideBoardManager(Fireland _main, DiscretionManager _discretionManager)
+    public SideBoardManager(Fireland _main)
     {
         m_main = _main;
-        this.m_discretionManager = _discretionManager;
     }
 
     public void updateSideBoard(Player _p, Scoreboard _mainBoard, Scoreboard _playerBoard)
@@ -132,8 +130,7 @@ public class SideBoardManager
 
     private String getDiscretionText(Player p)
     {
-        double numDiscretion = m_discretionManager.getDiscretion(p.getUniqueId()).getScore();
-        String color = m_discretionManager.getDiscretionColor(p.getUniqueId());
+        Stealth stealth = Fireland.getSurvival().stealthOf(p);
 
         String prime = "";
         if (PrimeEvent.getConfig().getConfig().contains(p.getUniqueId().toString()))
@@ -141,7 +138,20 @@ public class SideBoardManager
             prime = " §c(Recherché)";
         }
 
-        return "§8Discretion : " + color + numDiscretion + "%" + prime;
+        return "§8Discretion : " + colorOf(stealth) + Math.round(stealth.score()) + "%" + prime;
+    }
+
+    private static String colorOf(Stealth _stealth)
+    {
+        if (_stealth.hasFired())
+        {
+            return "§4";
+        }
+        if (_stealth.isCamouflaged())
+        {
+            return "§2";
+        }
+        return _stealth.hasLamp() ? "§e" : "§7";
     }
 
     private String getRankText(Player p)

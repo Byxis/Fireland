@@ -575,6 +575,14 @@ remedy:
   serum-fails: "<bold>Le sérum a échoué..."
   serum-fatal: "En raison de votre infection, le sérum vous a tué..."
 
+season:
+  current: "La saison est : <season>."
+  changed: "La saison est maintenant : <season>."
+  spring: "printemps"
+  summer: "été"
+  autumn: "automne"
+  winter: "hiver"
+
 night:
   nightfall: "<red>La nuit se lève !"
   blood-moon: "<dark_red><bold>La lune de sang se lève !"

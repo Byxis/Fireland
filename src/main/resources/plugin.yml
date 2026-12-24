@@ -21,10 +21,6 @@ commands:
     description: Permet de changer la vitesse de vol
     permission: fireland.command.flyspeed
     aliases: [sf,fs,flyspeed]
-  heliport:
-    description: Permet de voir la map et se teleporter
-    permission: fireland.command.heliport
-    aliases: [menu]
   cure:
     description: Permet d'enlever l'infection
     permission: fireland.command.cure

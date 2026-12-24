@@ -23,7 +23,9 @@ import fr.byxis.fireland.faction.zone.ZoneMessage;
 import fr.byxis.fireland.hub.HubMessage;
 import fr.byxis.fireland.items.ItemsMessage;
 import fr.byxis.fireland.nest.NestMessage;
+import fr.byxis.fireland.nest.command.NestCommandMessage;
 import fr.byxis.fireland.nest.definition.Difficulty;
+import fr.byxis.fireland.nest.expedition.Expedition;
 import fr.byxis.fireland.progression.ProgressionMessage;
 import fr.byxis.fireland.progression.level.LevelRewards;
 import fr.byxis.fireland.progression.nation.Nation;
@@ -91,6 +93,7 @@ class MessageFilesTest
                         CommonMessage.values(), EconomyMessage.values(), Reason.values(), ShopMessage.values(),
                         WorkshopMessage.values(), HubMessage.values(), ItemsMessage.values(), NestMessage.values(),
                         fr.byxis.fireland.nest.entry.Refusal.Reason.values(), Difficulty.values(),
+                        NestCommandMessage.values(), Expedition.State.values(),
                         ProgressionMessage.values(), LevelRewards.Result.values(), rankNames(), SurvivalMessage.values(),
                         InfectionKind.values(), InfectionWarning.values(), Season.values(),
                         WorldMessage.values(),

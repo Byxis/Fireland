@@ -137,6 +137,7 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
    `/infection cure <player>`. Change them in the command blocks and in the files of the other plugins that use them.
 2. **Infected players:** they start healthy. The part `infected` of `config.yml` is no longer read and can be removed.
 3. **Values:** they are in `infections.yml` and `armor.yml`, created at the first start.
+4. **Hallucinations:** to turn them off, set `enabled` to `false` in the part `hallucinations` of `infections.yml`, then restart.
 4. **Repair kit:** only the kit of WeaponMechanics repairs the weapons. An ordinary iron ingot no longer does.
 
 ## Broken legs

@@ -99,7 +99,7 @@ The server needs a `restart-script` to start again, see [Upgrade to version 6](.
 ## Staff mode
 
 `/mod` lets a moderator watch the game without playing. They become a spectator, hidden from the players, and their inventory stays in
-place. The names and the trace follow, see [RFC 0002](docs/rfc/0002-staff-mode.md).
+place. See [RFC 0002](docs/rfc/0002-staff-mode.md).
 
 | Command | Permission | What it does |
 |---|---|---|
@@ -119,6 +119,8 @@ place. The names and the trace follow, see [RFC 0002](docs/rfc/0002-staff-mode.m
   `fireland.bank.see` and `fireland.backpack.see`. The money of a player who is not connected needs `fireland.money.others`.
 - In the sheet, a left click on an item takes the stack, and a right click takes one. The button "Give" shows the inventory of the
   moderator, where the same clicks send an item to the player. The player is not told.
+- Inside the mode, every name is visible, with the faction, and a player in combat is red with a `⚔`. Nothing changes for the others.
+- The line above the hotbar reminds of the mode, or gives the health, the item in the hand and the combat of the watched player.
 - During the mode, the damage, the clicks, the shots and the changes of game mode are refused.
 
 The sheet of a player who is not connected comes from `playerdata/<uuid>.dat`, the file that the server writes when they leave. It is
@@ -145,3 +147,9 @@ The return point is in the persistent data of the player, so the server saves it
 | `LEG_BROKEN` | | |
 | `NEST_STARTED` | The nest and its difficulty | |
 | `NEST_WON`, `NEST_LOST` | The nest and its difficulty | The length, in seconds |
+| `STAFF_ENTERED` | `IN_COMBAT` if the mode ended a combat | |
+| `STAFF_LEFT` | | The time in the mode, in seconds |
+| `STAFF_WATCHED`, `STAFF_READ` | The player who was watched, or whose sheet was opened | |
+| `STAFF_TOOK`, `STAFF_GAVE` | The player and the item, such as `Name: M4A4` | The quantity |
+
+The player of the `STAFF_` facts is the moderator.

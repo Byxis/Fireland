@@ -123,6 +123,7 @@ class PlayerSheetsTest
 
         assertEquals(ItemStack.of(Material.DIAMOND, 4), m_ben.getInventory().getItem(0));
         assertEquals(ItemStack.of(Material.DIAMOND), m_anna.getInventory().getItem(0));
+        assertEquals(List.of("STAFF_READ Ben", "STAFF_TOOK Ben: GEM 1"), m_server.trace().read());
     }
 
     @Test
@@ -178,6 +179,7 @@ class PlayerSheetsTest
 
         assertTrue(new CarriedItems(m_anna).at(0).isEmpty());
         assertEquals(ItemStack.of(Material.EMERALD, 2), m_ben.getInventory().getItem(1));
+        assertEquals(List.of("STAFF_READ Ben", "STAFF_GAVE Ben: emerald 2"), m_server.trace().read());
     }
 
     @Test

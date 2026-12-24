@@ -17,7 +17,7 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class WatchesTest
 {
-    private static final int MANY_CHECKS = 20;
+    private static final int MANY_CHECKS = 50;
 
     private StaffModeServer m_server;
     private Watches m_watches;
@@ -29,7 +29,8 @@ class WatchesTest
     void setUp()
     {
         m_server = new StaffModeServer();
-        m_watches = new Watches(m_server.mode(), (viewer, target) -> m_isShown, TestMessages.create());
+        m_watches = new Watches(m_server.mode(), (viewer, target) -> m_isShown, m_server.trace().get(),
+                TestMessages.create());
         m_server.get().getPluginManager().registerEvents(new WatchListener(m_server.mode(), m_watches, (viewer, target) ->
         {
         }), m_server.plugin());

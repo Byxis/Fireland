@@ -24,6 +24,7 @@ import fr.byxis.fireland.hub.menu.MainMenu;
 import fr.byxis.fireland.hub.menu.MainMenuEntries;
 import fr.byxis.fireland.hub.moderation.GameModules;
 import fr.byxis.fireland.hub.moderation.ModerationPart;
+import fr.byxis.fireland.hub.moderation.StaffFactType;
 import fr.byxis.fireland.hub.player.HubPlayer;
 import fr.byxis.fireland.hub.player.HubPlayerRepository;
 import fr.byxis.fireland.hub.player.HubPlayers;
@@ -201,7 +202,9 @@ public class HubModule
     private void startSidebars(SidebarReader _reader)
     {
         Server server = m_plugin.getServer();
-        Sidebars sidebars = new Sidebars(server.getScoreboardManager(), _reader::read, m_support.messages(), m_choices);
+        Sidebars sidebars = new Sidebars(server.getScoreboardManager(),
+                player -> m_moderation.namesFor(player).orElseGet(server.getScoreboardManager()::getMainScoreboard),
+                _reader::read, m_support.messages(), m_choices);
         server.getPluginManager().registerEvents(sidebars, m_plugin);
         server.getScheduler().runTaskTimer(m_plugin, () -> sidebars.run(server.getOnlinePlayers()),
                 Sidebars.PERIOD_TICKS, Sidebars.PERIOD_TICKS);
@@ -228,7 +231,7 @@ public class HubModule
     public static FactType[] factTypes()
     {
         return Stream.<FactType[]>of(EconomyFactType.values(), ProgressionFactType.values(), InfectionFactType.values(),
-                        InjuryFactType.values(), NestFactType.values()).flatMap(Stream::of).toArray(FactType[]::new);
+                        InjuryFactType.values(), NestFactType.values(), StaffFactType.values()).flatMap(Stream::of).toArray(FactType[]::new);
     }
 
     /**

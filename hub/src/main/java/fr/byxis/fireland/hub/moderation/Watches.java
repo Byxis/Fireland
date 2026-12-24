@@ -23,12 +23,16 @@ public class Watches
     /** How often {@link #run} is called. */
     public static final long PERIOD_TICKS = 5;
 
-    /** The game of a moderator must know a player before it can show their view. It gives up after two seconds. */
-    private static final int LONGEST_WAIT = 8;
+    /**
+     * The game of a moderator must know a player before it can show their view. A busy server needs several seconds, so it gives
+     * up after ten.
+     */
+    private static final int LONGEST_WAIT = 40;
     private static final double NEAR_SQUARED = 16 * 16;
 
     private final StaffMode m_mode;
     private final BiPredicate<Player, Player> m_isShown;
+    private final StaffTrace m_trace;
     private final Messages m_messages;
     private final Map<UUID, Watch> m_watches = new HashMap<>();
 
@@ -37,12 +41,14 @@ public class Watches
      *
      * @param _mode     who is in the staff mode
      * @param _isShown  tells if the game of the first player has received the second one
+     * @param _trace    records who is watched
      * @param _messages the texts
      */
-    public Watches(StaffMode _mode, BiPredicate<Player, Player> _isShown, Messages _messages)
+    public Watches(StaffMode _mode, BiPredicate<Player, Player> _isShown, StaffTrace _trace, Messages _messages)
     {
         this.m_mode = _mode;
         this.m_isShown = _isShown;
+        this.m_trace = _trace;
         this.m_messages = _messages;
     }
 
@@ -66,7 +72,7 @@ public class Watches
         if (m_mode.isInside(_moderator.getUniqueId()))
         {
             m_messages.info(_moderator, HubMessage.STAFF_MODE_WATCHING, Placeholder.unparsed("player", _target.getName()));
-            m_watches.put(_moderator.getUniqueId(), new Watch(_target.getUniqueId(), 0));
+            remember(_moderator, _target);
             follow(_moderator, _target);
         }
     }
@@ -93,7 +99,11 @@ public class Watches
     {
         if (m_mode.isInside(_moderator.getUniqueId()))
         {
-            m_watches.put(_moderator.getUniqueId(), new Watch(_target.getUniqueId(), 0));
+            Watch previous = m_watches.put(_moderator.getUniqueId(), new Watch(_target.getUniqueId(), 0));
+            if (previous == null || !previous.target().equals(_target.getUniqueId()))
+            {
+                m_trace.watch(_moderator, _target);
+            }
         }
     }
 

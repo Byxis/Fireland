@@ -6,6 +6,8 @@ import fr.byxis.fireland.core.menu.MenuClick;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
 import fr.byxis.fireland.core.player.KnownPlayer;
+import fr.byxis.fireland.hub.moderation.StaffFactType;
+import fr.byxis.fireland.hub.moderation.StaffTrace;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +46,7 @@ public class PlayerSheets
     private final SheetText m_text;
     private final BiConsumer<Player, Player> m_watch;
     private final BackpackDesk m_backpacks;
+    private final StaffTrace m_trace;
     private final MenuLayout m_layout;
     private final Map<UUID, Sheet> m_open = new HashMap<>();
     private int m_arrivals;
@@ -57,9 +60,10 @@ public class PlayerSheets
      * @param _text      writes the icons
      * @param _watch     brings a moderator to a player
      * @param _backpacks shows and closes the backpacks
+     * @param _trace     records what the staff reads and moves
      */
     public PlayerSheets(Function<Player, PlayerState> _reader, AwayInventory _away, AwayChanges _changes, SheetText _text,
-                        BiConsumer<Player, Player> _watch, BackpackDesk _backpacks)
+                        BiConsumer<Player, Player> _watch, BackpackDesk _backpacks, StaffTrace _trace)
     {
         this.m_reader = _reader;
         this.m_away = _away;
@@ -67,6 +71,7 @@ public class PlayerSheets
         this.m_text = _text;
         this.m_watch = _watch;
         this.m_backpacks = _backpacks;
+        this.m_trace = _trace;
         this.m_layout = new MenuLayout(_text.messages());
     }
 
@@ -112,6 +117,7 @@ public class PlayerSheets
 
     private void openAway(Player _moderator, KnownPlayer _target, Optional<AwayPlayer> _content, Consumer<MenuClick> _back)
     {
+        m_trace.read(_moderator, _target.name());
         Menu menu = create(_moderator, _target, SheetMessage.TITLE_AWAY, _back);
         menu.set(BANK_SLOT, bankButton(_moderator, _target));
         menu.set(MONEY_SLOT, new MenuButton(m_text.icon(Material.GOLD_INGOT, _moderator, SheetMessage.MONEY,
@@ -124,6 +130,7 @@ public class PlayerSheets
 
     private void openConnected(Player _moderator, KnownPlayer _target, Player _player, Consumer<MenuClick> _back)
     {
+        m_trace.read(_moderator, _target.name());
         Menu menu = create(_moderator, _target, SheetMessage.TITLE, _back);
         Belongings items = new CarriedItems(_player);
         menu.set(BANK_SLOT, bankButton(_moderator, _target));
@@ -151,12 +158,14 @@ public class PlayerSheets
         Menu menu = create(_moderator, _target, SheetMessage.GIVE_TITLE, click -> open(click.player(), _target, _back));
         boolean isConnected = Bukkit.getPlayer(_target.uuid()) != null;
         show(_moderator, new Sheet(menu, _target, isConnected,
-                Optional.of(new Exchange(new CarriedItems(_moderator), _items, SheetMessage.FULL_PLAYER))));
+                Optional.of(new Exchange(new CarriedItems(_moderator), _items, SheetMessage.FULL_PLAYER,
+                        StaffFactType.STAFF_GAVE))));
     }
 
     private static Exchange takeFrom(Player _moderator, Belongings _items)
     {
-        return new Exchange(_items, new CarriedItems(_moderator), SheetMessage.FULL_MODERATOR);
+        return new Exchange(_items, new CarriedItems(_moderator), SheetMessage.FULL_MODERATOR,
+                StaffFactType.STAFF_TOOK);
     }
 
     private Menu create(Player _moderator, KnownPlayer _target, SheetMessage _title, Consumer<MenuClick> _back)
@@ -275,21 +284,24 @@ public class PlayerSheets
         {
             if (!_shown.isEmpty() && _exchange.from().at(_slot).equals(_shown))
             {
-                move(moderator, target, _exchange, _slot, _click.type().isRightClick() ? 1 : _shown.getAmount());
+                move(moderator, _sheet.target(), _exchange, _slot, _click.type().isRightClick() ? 1 : _shown.getAmount());
             }
             update(moderator, _sheet);
         }
     }
 
-    private void move(Player _moderator, Player _target, Exchange _exchange, int _slot, int _amount)
+    private void move(Player _moderator, KnownPlayer _target, Exchange _exchange, int _slot, int _amount)
     {
-        if (_target != null)
-        {
-            m_backpacks.close(_target, _exchange.from().at(_slot));
-        }
-        if (ItemTransfer.move(_exchange.from(), _slot, _amount, _exchange.to()) == 0)
+        ItemStack item = _exchange.from().at(_slot);
+        Optional.ofNullable(Bukkit.getPlayer(_target.uuid())).ifPresent(player -> m_backpacks.close(player, item));
+        int moved = ItemTransfer.move(_exchange.from(), _slot, _amount, _exchange.to());
+        if (moved == 0)
         {
             m_text.messages().error(_moderator, _exchange.full());
+        }
+        else
+        {
+            m_trace.move(_exchange.fact(), _moderator, _target.name(), item, moved);
         }
     }
 
@@ -305,8 +317,9 @@ public class PlayerSheets
      * @param from the inventory on the screen
      * @param to   the inventory that receives what is clicked
      * @param full tells that nothing fits in it
+     * @param fact what the trace keeps
      */
-    private record Exchange(Belongings from, Belongings to, SheetMessage full)
+    private record Exchange(Belongings from, Belongings to, SheetMessage full, StaffFactType fact)
     {
     }
 

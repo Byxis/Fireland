@@ -643,6 +643,11 @@ staff:
     place-lost: "The place where you were does not exist any more, so you are at your respawn point."
     stuck: "You cannot be brought back for now. Try again with <gold>/mod off</gold>."
     game-mode: "The game mode does not change in the staff mode. <gold>/mod off</gold> first."
+  bar:
+    mode: "<gold>Staff mode"
+    watching: "<gold><player></gold> <dark_gray>|</dark_gray> <red><health>/20 ❤</red> <dark_gray>|</dark_gray> <white><item></white><combat>"
+    combat: " <dark_gray>|</dark_gray> <red>⚔ <seconds> s"
+    empty-hand: "empty hand"
   area:
     safe-zone: "safe zone"
     nest: "nest"

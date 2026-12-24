@@ -32,6 +32,8 @@ flowchart TD
         playerReader["<b>PlayerReader</b><br/>[Component: Java]<br/>Reads the state of a player from each module"]:::inside
         awayInventory["<b>AwayInventory</b><br/>[Component: adventure-nbt]<br/>Reads the file of a player who is not connected"]:::inside
         awayChanges["<b>AwayChanges</b><br/>[Component: Java]<br/>What waits for a player who is not connected"]:::inside
+        staffNames["<b>StaffNames and WatchBar</b><br/>[Component: Paper]<br/>Names above the heads, line above the hotbar"]:::inside
+        staffTrace["<b>StaffTrace</b><br/>[Component: Java]<br/>What each moderator did"]:::inside
         hiddenStaff["<b>HiddenStaff</b><br/>[Component: Paper]<br/>Who sees whom"]:::inside
         statistics["<b>The fact listeners</b><br/>[Components: Paper]<br/>Turn events into facts"]:::inside
     end
@@ -72,6 +74,11 @@ flowchart TD
     sheets -- Connected player --> playerReader
     sheets -- Player who left --> awayInventory
     sheets -- Item taken or given --> awayChanges
+    sheets -- Records --> staffTrace
+    staffMode -- Records --> staffTrace
+    watches -- Records --> staffTrace
+    staffTrace -- Record --> analytics
+    staffNames -- Reads the players --> playerReader
     awayChanges -- Reads, saves with the world --> database
     statistics -- Record --> analytics
     sidebars -- Shows the lines that changed --> player

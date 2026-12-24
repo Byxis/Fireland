@@ -246,6 +246,7 @@ tokens:
   balance: "Vos jetons : <aqua><amount></aqua> <white>⛁"
   unavailable: "Votre solde de jetons est indisponible pour l'instant."
   paid: "Vous avez payé <aqua><amount></aqua> <white>⛁</white>. Facture n°<number>."
+  late: "Votre achat est bien payé, mais il n'a pas pu être livré. Vous le recevrez au prochain redémarrage du serveur."
   not-enough: "Vous n'avez pas assez de jetons."
   changed: "<player> a maintenant <aqua><amount></aqua> <white>⛁</white>. Facture n°<number>."
   unchanged: "<player> a déjà ce nombre de jetons."

@@ -132,6 +132,93 @@ faction:
     perk-level-too-low: "Le niveau de la faction est trop bas pour cette amélioration."
     color-locked: "Seul un chef Vétéran ou Stratège peut choisir la couleur."
 
+bunker:
+  entered: "Vous êtes dans le bunker de <faction>."
+  someone-entered: "<player> est entré dans le bunker."
+  left: "Vous avez quitté le bunker."
+  someone-left: "<player> a quitté le bunker."
+  taken: "Vous avez récupéré <count> <item>."
+  invitation:
+    received: "<player> vous invite dans le bunker de <faction>. <join><green>[Entrer]</green></join>"
+    sent: "<player> peut entrer tant que vous êtes dans le bunker."
+  works:
+    soon: "Le bunker va changer, tout le monde sort dans <seconds> secondes."
+    upgraded: "Le bunker passe au niveau <level>."
+    skin: "Le bunker change d'apparence : <skin>."
+  confirm:
+    upgrade: "Passer le bunker au niveau <level> ?"
+    price: "La faction paie <price> $."
+    price-tokens: "La faction paie <price> $ et vous payez <tokens> jetons."
+  button:
+    open: "<gray>Bunker de faction"
+    locked: "<red>Disponible au niveau de faction <level>"
+  menu:
+    title: "<dark_gray>Bunker de <faction> <dark_gray>- Niv. <level>"
+    leave: "<red>Quitter le bunker"
+    skins: "<green>Changer l'apparence"
+    invite: "<gold>Inviter un joueur"
+    leader: "<red>Réservé au chef"
+    moderator: "<red>Réservé au chef et aux modérateurs"
+  upgrade:
+    next: "<green>Passer au niveau <level>"
+    last: "<gray>Le bunker a atteint le dernier niveau"
+    faction: "<gray>Niveau de faction requis : <white><level>"
+    money: "<gray>Argent de la faction : <gold><money>/<price> $"
+    tokens: "<gray>Jetons du chef : <aqua><tokens>"
+    chests: "<gray>Coffres : <white><before></white> puis <white><after>"
+    product: "<gray><item> : <white><before></white> puis <white><after></white>, plein en <days> j"
+    look: "<gray>Une nouvelle apparence"
+  skins:
+    title: "<dark_gray>Apparences du bunker"
+    name: "<green><skin>"
+    equipped: "<gray>Apparence actuelle"
+    locked: "<red>Vous ne la possédez pas"
+    missing: "<red>Pas disponible pour ce niveau de bunker"
+    ready: "<yellow>Cliquez pour l'appliquer"
+    wait: "<red>Prochain changement le <date>"
+  invite:
+    title: "<dark_gray>Inviter dans le bunker"
+    player: "<green><player>"
+    previous: "<gray>Page précédente"
+    next: "<gray>Page suivante"
+  machine:
+    kitchen: "<dark_gray>Cuisine"
+    workshop: "<dark_gray>Atelier"
+    laboratory: "<dark_gray>Laboratoire"
+    count: "<gray>Prêts : <white><count>/<maximum></white>, plein en <days> j"
+    take: "<yellow>Cliquez pour récupérer"
+    locked: "<red>Disponible au niveau de bunker <level>"
+  chests:
+    title: "<dark_gray>Coffres du bunker"
+    open: "<gold>Coffre <number>"
+    locked: "<red>Disponible au niveau de bunker <level>"
+  info:
+    level: "<faction> : niveau <level>, apparence <skin>, en x=<x> z=<z>."
+    players: "Joueurs à l'intérieur (<count>) : <players>"
+    none: "<faction> n'a pas encore de bunker."
+  refused:
+    faction-level-too-low: "Votre faction doit être au niveau <level>."
+    not-safe: "Vous devez être dans une zone sécurisée."
+    in-combat: "Vous êtes en combat."
+    under-works: "Le bunker est en travaux, réessayez dans quelques secondes."
+    unavailable: "Le bunker est indisponible, prévenez un membre du staff."
+    already-inside: "Vous êtes déjà dans un bunker."
+    not-inside: "Vous n'êtes pas dans votre bunker."
+    no-bunker: "Cette faction n'a pas encore de bunker."
+    not-invited: "Vous n'avez pas d'invitation valide pour ce bunker."
+    target-is-member: "Ce joueur est dans la faction, il peut déjà entrer."
+    last-level: "Le bunker a atteint le dernier niveau."
+    chest-locked: "Ce coffre demande un niveau de bunker plus élevé."
+    chest-unreadable: "Ce coffre est illisible, prévenez un membre du staff. Rien n'est perdu."
+    visitor: "C'est réservé aux membres de la faction."
+    machine-empty: "Il n'y a rien à récupérer pour le moment."
+    item-unavailable: "Cet objet est indisponible pour le moment."
+    inventory-full: "Votre inventaire est plein."
+    skin-unchanged: "Le bunker a déjà cette apparence."
+    skin-locked: "Vous ne possédez pas cette apparence."
+    skin-missing: "Cette apparence n'existe pas pour ce niveau de bunker."
+    skin-too-soon: "L'apparence ne peut changer que tous les <days> jours."
+
 items:
   loots:
     converted: "<items> objets convertis dans <loots> PhatLoots."
@@ -486,3 +573,20 @@ travel:
   cancelled: "Vous avez bougé, le départ est annulé."
   already-started: "Vous attendez déjà un départ."
   failed: "Le départ a échoué. Réessayez."
+
+door:
+  level: "Vous devez être niveau <level> pour ouvrir cette porte."
+  pass-needed: "Cette porte nécessite : <pass>"
+  wrong-pass: "Pass invalide !"
+  hand-needed: "Veuillez placer votre main, sans rien tenir."
+  in-combat: "L'accès vous a été refusé, car vous êtes en combat."
+  infected: "L'accès vous a été refusé, car vous êtes infecté."
+
+heliport:
+  title: "<white>🎠"
+  price: "<yellow>Coût de la téléportation : <price> $"
+  paid: "Vous avez payé <price> $."
+  not-enough-money: "Vous n'avez pas assez d'argent !"
+  in-combat: "Vous ne pouvez pas partir, car vous êtes en combat."
+  infected: "Vous ne pouvez pas partir, car vous êtes infecté."
+  closed: "Cette destination est fermée pour le moment."

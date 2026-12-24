@@ -1,0 +1,50 @@
+# The bunkers of the factions. A mistake here stops the start of the server, and the log names the wrong value.
+
+# The world that holds every bunker.
+world: bunker
+
+# How many days a skin is kept before another one can be chosen.
+skin-days: 7
+
+# What each level needs and allows. The treasury pays the maximum money of the required level of the faction, see
+# factions.yml, and the leader pays the tokens. The first level is free.
+levels:
+  1: { faction-level: 5, chests: 1 }
+  2: { faction-level: 5, chests: 1 }
+  3: { faction-level: 5, chests: 2 }
+  4: { faction-level: 6, chests: 3 }
+  5: { faction-level: 7, chests: 4 }
+  6: { faction-level: 7, chests: 4 }
+  7: { faction-level: 8, chests: 4 }
+  8: { faction-level: 8, chests: 6, tokens: 250 }
+  9: { faction-level: 8, chests: 8, tokens: 275 }
+  10: { faction-level: 8, chests: 10, tokens: 300 }
+  11: { faction-level: 8, chests: 10, tokens: 325 }
+  12: { faction-level: 8, chests: 10, tokens: 350 }
+  13: { faction-level: 8, chests: 10, tokens: 375 }
+
+# What the machines make. An item is an identifier of items.yml. A machine is full after this number of days, and then holds
+# the quantity of the level of the bunker.
+production:
+  steak: { machine: kitchen, days: 1, quantities: { 2: 32, 3: 64 } }
+  scrap: { machine: workshop, days: 1, quantities: { 5: 32, 6: 64 } }
+  gunpowder: { machine: workshop, days: 1, quantities: { 5: 10, 6: 20 } }
+  weapon_repair_kit: { machine: workshop, days: 7, quantities: { 5: 1, 6: 3 } }
+  medicine: { machine: laboratory, days: 1, quantities: { 7: 48 } }
+  painkillers: { machine: laboratory, days: 1, quantities: { 7: 18 } }
+  berserker_serum: { machine: laboratory, days: 7, quantities: { 7: 1 } }
+
+# The looks. Each one needs the permission fireland.bunker.skin.<skin>, except the default one, and one schematic for each level
+# in the folder bunker, such as tropical3.schem.
+skins:
+  default: { icon: stone, fr: Par défaut, en: Default }
+  tropical: { icon: jungle_log, fr: Tropical, en: Tropical }
+  aquatique: { icon: sea_lantern, fr: Aquatique, en: Aquatic }
+  luxueux: { icon: gold_block, fr: Luxueux, en: Luxurious }
+  catacombes: { icon: mossy_stone_bricks, fr: Catacombes, en: Catacombs }
+  mycelien: { icon: sculk_vein, fr: Mycélien, en: Mycelial }
+  magmatique: { icon: magma_block, fr: Magmatique, en: Magmatic }
+  militaire: { icon: trapped_chest, fr: Militaire, en: Military }
+  futuriste: { icon: smooth_quartz, fr: Futuriste, en: Futuristic }
+  caverne: { icon: deepslate, fr: Caverne, en: Cave }
+  glace: { icon: packed_ice, fr: Glacé, en: Icy }

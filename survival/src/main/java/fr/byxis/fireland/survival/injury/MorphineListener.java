@@ -3,6 +3,7 @@ package fr.byxis.fireland.survival.injury;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.survival.SurvivalMessage;
+import fr.byxis.fireland.survival.effect.Mortals;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.GameMode;
 import org.bukkit.SoundCategory;
@@ -78,7 +79,8 @@ public class MorphineListener implements Listener
 
     private boolean isHoldingMorphine(Player _player)
     {
-        return m_items.identify(_player.getInventory().getItemInMainHand()).filter(MORPHINE::equals).isPresent();
+        return Mortals.canUseItems(_player)
+                && m_items.identify(_player.getInventory().getItemInMainHand()).filter(MORPHINE::equals).isPresent();
     }
 
     private void use(Player _healer, Player _injured)

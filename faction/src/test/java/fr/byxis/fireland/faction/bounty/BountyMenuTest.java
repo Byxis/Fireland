@@ -17,6 +17,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class BountyMenuTest
@@ -77,6 +78,15 @@ class BountyMenuTest
         open(LIST);
         assertEquals(List.of("bounty.menu.player", "bounty.menu.amount", "bounty.menu.end"),
                 EconomyServer.icon(m_hunter, 0));
+    }
+
+    @Test
+    void aHiddenPlayerIsNotInTheList()
+    {
+        m_hunter.hidePlayer(MockBukkit.createMockPlugin(), m_server.join("Ben"));
+        open(ADD);
+
+        assertEquals(List.of("bounty.menu.empty"), EconomyServer.icon(m_hunter, CONFIRM));
     }
 
     @Test

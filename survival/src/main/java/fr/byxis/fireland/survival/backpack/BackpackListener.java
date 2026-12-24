@@ -4,6 +4,7 @@ import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.session.PlayerDataSaveEvent;
 import fr.byxis.fireland.survival.SurvivalMessage;
+import fr.byxis.fireland.survival.effect.Mortals;
 import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
@@ -68,7 +69,8 @@ class BackpackListener implements Listener
     @EventHandler(priority = EventPriority.HIGH)
     public void onUse(PlayerInteractEvent _event)
     {
-        if (!_event.getAction().isRightClick() || !m_backpacks.isBackpack(_event.getItem()))
+        if (!_event.getAction().isRightClick() || !m_backpacks.isBackpack(_event.getItem())
+                || !Mortals.canUseItems(_event.getPlayer()))
         {
             return;
         }

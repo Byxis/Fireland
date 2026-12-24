@@ -75,7 +75,7 @@ public class CommandSupport
     }
 
     /**
-     * Create the argument that names a player. It suggests the connected ones.
+     * Create the argument that names a player. It suggests the connected ones that the sender can see.
      *
      * @return the argument
      */
@@ -83,7 +83,8 @@ public class CommandSupport
     {
         return Commands.argument(PLAYER, StringArgumentType.word()).suggests((context, builder) ->
         {
-            Bukkit.getOnlinePlayers().stream().map(Player::getName)
+            Bukkit.getOnlinePlayers().stream().filter(player -> canSee(context.getSource().getSender(), player))
+                    .map(Player::getName)
                     .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(builder.getRemainingLowerCase()))
                     .forEach(builder::suggest);
             return builder.buildFuture();
@@ -108,8 +109,14 @@ public class CommandSupport
         return player;
     }
 
+    private static boolean canSee(CommandSender _sender, Player _player)
+    {
+        return !(_sender instanceof Player viewer) || viewer.canSee(_player);
+    }
+
     /**
-     * Find the named player, or tell the sender that this player is not connected.
+     * Find the named player, or tell the sender that this player is not connected. A player hidden from the sender counts as
+     * not connected.
      *
      * @param _context the typed command
      * @return the player
@@ -117,7 +124,8 @@ public class CommandSupport
     public Optional<Player> findConnected(CommandContext<CommandSourceStack> _context)
     {
         String name = StringArgumentType.getString(_context, PLAYER);
-        Optional<Player> player = Optional.ofNullable(Bukkit.getPlayerExact(name));
+        Optional<Player> player = Optional.ofNullable(Bukkit.getPlayerExact(name))
+                .filter(found -> canSee(_context.getSource().getSender(), found));
         if (player.isEmpty())
         {
             m_messages.error(_context.getSource().getSender(), CommonMessage.NOT_CONNECTED,

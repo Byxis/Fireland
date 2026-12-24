@@ -7,11 +7,13 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,6 +43,31 @@ class GradeListenerTest
     void tearDown()
     {
         MockBukkit.unmock();
+    }
+
+    @Test
+    void onlyThoseWhoSeeAPlayerKnowThatTheyLeave()
+    {
+        PlayerMock staff = MockBukkit.getMock().addPlayer("Boris");
+        PlayerMock reader = MockBukkit.getMock().addPlayer("Carl");
+        reader.hidePlayer(MockBukkit.createMockPlugin(), m_player);
+        read(staff);
+        read(reader);
+
+        m_listener.onQuit(new PlayerQuitEvent(m_player, Component.empty(), PlayerQuitEvent.QuitReason.DISCONNECTED));
+
+        assertEquals(2, read(staff));
+        assertEquals(0, read(reader));
+    }
+
+    private static int read(PlayerMock _player)
+    {
+        int count = 0;
+        while (_player.nextComponentMessage() != null)
+        {
+            count++;
+        }
+        return count;
     }
 
     @Test

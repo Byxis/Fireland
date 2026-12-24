@@ -5,16 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import fr.byxis.fireland.common.protection.Protections;
-import fr.byxis.fireland.core.persistence.MigrationRunner;
-import fr.byxis.fireland.core.session.SessionStore;
-import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.economy.token.TokensChangedEvent;
-import fr.byxis.fireland.items.ItemCatalog;
-import fr.byxis.fireland.items.ItemCategory;
-import fr.byxis.fireland.items.ItemProvider;
-import fr.byxis.fireland.nest.NestSchema;
-import fr.byxis.fireland.nest.TestClock;
+import fr.byxis.fireland.nest.NestServer;
 import fr.byxis.fireland.nest.TestNests;
 import fr.byxis.fireland.nest.definition.Difficulty;
 import fr.byxis.fireland.nest.definition.Entrance;
@@ -22,39 +14,24 @@ import fr.byxis.fireland.nest.definition.Nest;
 import fr.byxis.fireland.nest.definition.Wave;
 import fr.byxis.fireland.nest.entry.Refusal;
 import fr.byxis.fireland.nest.reward.Completion;
-import fr.byxis.fireland.nest.reward.CompletionRepository;
-import fr.byxis.fireland.nest.reward.Completions;
 import fr.byxis.fireland.nest.reward.GivenReward;
-import fr.byxis.fireland.nest.reward.RewardLinks;
-import fr.byxis.fireland.nest.reward.Rewards;
-import fr.byxis.fireland.nest.wave.Monsters;
 import fr.byxis.fireland.nest.wave.WaveId;
-import fr.byxis.fireland.nest.wave.WaveSpawner;
-import io.papermc.paper.math.FinePosition;
 import io.papermc.paper.math.Position;
 import java.sql.SQLException;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.UUID;
-import java.util.function.BiConsumer;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Item;
-import org.bukkit.entity.Player;
-import org.bukkit.event.Event;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.ServerMock;
-import org.mockbukkit.mockbukkit.entity.ItemMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
-import org.mockbukkit.mockbukkit.world.WorldMock;
 
 class ExpeditionServiceTest
 {
@@ -64,17 +41,7 @@ class ExpeditionServiceTest
     private static final Wave WAVE = new Wave("Infecte", 5, true, Position.FINE_ZERO, 0, 0, 1, List.of());
     private static final GivenReward ALL = new GivenReward(12, 500, TestNests.REWARD.item(), TestNests.REWARD.pet());
 
-    private final TestClock m_clock = new TestClock();
-    private final List<UUID> m_monsters = new ArrayList<>();
-    private final List<String> m_given = new ArrayList<>();
-    private final List<Item> m_drops = new ArrayList<>();
-    private boolean m_isBloodMoon;
-    private EconomyServer m_server;
-    private WorldMock m_overworld;
-    private WorldMock m_world;
-    private SessionStore<Completions> m_completions;
-    private WaveSpawner m_waves;
-    private Protections m_protections;
+    private NestServer m_server;
     private ExpeditionService m_service;
     private PlayerMock m_anna;
     private PlayerMock m_ben;
@@ -82,47 +49,16 @@ class ExpeditionServiceTest
     @BeforeEach
     void setUp() throws SQLException
     {
-        m_server = new EconomyServer();
-        m_overworld = m_server.get().addSimpleWorld("world");
-        m_world = new DropWorld();
-        m_world.setName("essaim");
-        m_server.get().addWorld(m_world);
-        NestSchema.migrate(new MigrationRunner(m_server.database().get(), EconomyServer.logger()));
-        m_completions = m_server.sessions().add(new CompletionRepository(m_server.database().get()));
-        m_waves = new WaveSpawner(TestNests.SETTINGS.sizes(), new FakeMonsters(), line ->
-        {
-        }, EconomyServer.logger());
-        BiConsumer<Player, String> permission = (player, name) ->
-        {
-            m_given.add(player.getName() + " " + name);
-            player.addAttachment(m_server.plugin(), name, true);
-        };
-        Rewards rewards = new Rewards(m_completions, m_server.tokens(), new ItemCatalog(
-                Map.of(TestNests.REWARD.item(), ItemCategory.values()[0]), List.of(new FakeItems())),
-                new RewardLinks((player, points) -> m_given.add(player.getName() + " " + points), permission),
-                TestNests.SETTINGS, EconomyServer.logger());
-        m_protections = new Protections(m_server.messages(), m_clock);
-        Exits exits = new Exits(player -> new Location(m_overworld, 0, 70, 0), m_protections, EconomyServer.logger());
-        m_service = new ExpeditionService(TestNests.SETTINGS, new NestWorld(m_world), m_waves, rewards, exits,
-                new Revivals(m_server.plugin(), TestNests.SETTINGS.revivalPermission()),
-                new GroupMessages(m_server.messages()), m_server.events(), () -> m_isBloodMoon, m_clock);
-        m_anna = arrive("Anna");
-        m_ben = arrive("Ben");
+        m_server = new NestServer();
+        m_service = m_server.expeditions();
+        m_anna = m_server.joinInside("Anna");
+        m_ben = m_server.joinInside("Ben");
     }
 
     @AfterEach
     void tearDown()
     {
         m_server.close();
-    }
-
-    private PlayerMock arrive(String _name)
-    {
-        PlayerMock player = m_server.join(_name);
-        player.teleport(new Location(m_world, 0.5, 20, 0.5));
-        player.addAttachment(m_server.plugin(), "reviveme.revive", true);
-        read(player);
-        return player;
     }
 
     private Expedition openWithBen()
@@ -144,13 +80,8 @@ class ExpeditionServiceTest
 
     private void advance(Duration _duration)
     {
-        m_clock.advance(_duration);
+        m_server.clock().advance(_duration);
         m_service.tick();
-    }
-
-    private <T extends Event> List<T> events(Class<T> _type)
-    {
-        return m_server.events().events().stream().filter(_type::isInstance).map(_type::cast).toList();
     }
 
     private Set<Integer> poweredBlocks()
@@ -158,10 +89,10 @@ class ExpeditionServiceTest
         Set<Integer> blocks = new TreeSet<>();
         for (int x = 0; x <= 5; x++)
         {
-            if (m_world.getBlockAt(x, 10, 0).getType() == Material.REDSTONE_BLOCK)
+            if (m_server.world().getBlockAt(x, 10, 0).getType() == Material.REDSTONE_BLOCK)
             {
                 blocks.add(x);
-                m_world.getBlockAt(x, 10, 0).setType(Material.AIR);
+                m_server.world().getBlockAt(x, 10, 0).setType(Material.AIR);
             }
         }
         return blocks;
@@ -169,7 +100,7 @@ class ExpeditionServiceTest
 
     private void assertOutside(PlayerMock _player)
     {
-        assertEquals(m_overworld, _player.getWorld());
+        assertEquals(m_server.overworld(), _player.getWorld());
         assertEquals(100, _player.getLocation().getBlockX());
         assertEquals(Optional.empty(), m_service.of(_player.getUniqueId()));
     }
@@ -188,10 +119,10 @@ class ExpeditionServiceTest
     void aGroupHasFourPlayers()
     {
         Expedition group = openWithBen();
-        m_service.join(arrive("Carl"), group);
-        m_service.join(arrive("Dina"), group);
+        m_service.join(m_server.joinInside("Carl"), group);
+        m_service.join(m_server.joinInside("Dina"), group);
 
-        assertEquals(Optional.of(Refusal.Reason.FULL), m_service.join(arrive("Emma"), group));
+        assertEquals(Optional.of(Refusal.Reason.FULL), m_service.join(m_server.joinInside("Emma"), group));
         assertEquals(4, group.members().size());
     }
 
@@ -199,11 +130,47 @@ class ExpeditionServiceTest
     void nobodyJoinsAfterTheStartOrTheEnd()
     {
         Expedition group = start(Difficulty.ESCAPE);
-        PlayerMock carl = arrive("Carl");
+        PlayerMock carl = m_server.joinInside("Carl");
 
         assertEquals(Optional.of(Refusal.Reason.STARTED), m_service.join(carl, group));
         m_service.close("crypte");
         assertEquals(Optional.of(Refusal.Reason.INVITATION_OVER), m_service.join(carl, group));
+    }
+
+    @Test
+    void theStaffAddsAPlayerAfterTheStartWithTheSameRules()
+    {
+        Expedition group = start(Difficulty.DEADLY_EMBRACE);
+        PlayerMock carl = m_server.joinInside("Carl");
+
+        assertEquals(Optional.empty(), m_service.forceJoin(carl, group));
+        assertFalse(carl.hasPermission("reviveme.revive"));
+        assertTrue(group.participants().contains(carl.getUniqueId()));
+        m_service.forceJoin(m_server.joinInside("Dina"), group);
+        assertEquals(Optional.of(Refusal.Reason.FULL), m_service.forceJoin(m_server.joinInside("Emma"), group));
+
+        m_service.finish("crypte");
+        assertTrue(m_server.given().toString().contains("Carl"));
+    }
+
+    @Test
+    void whatAFinishedGroupLeftIsErasedExceptBesideAnotherGroup()
+    {
+        m_service.open(m_anna, CRYPT);
+        m_service.open(m_ben, LABORATORY);
+        m_ben.teleport(new Location(m_server.world(), 1000, 20, 0));
+        Item left = m_server.world().dropItem(new Location(m_server.world(), 5, 20, 0),
+                new ItemStack(Material.DIRT));
+        Item near = m_server.world().dropItem(new Location(m_server.world(), 1010, 20, 0),
+                new ItemStack(Material.DIRT));
+
+        m_service.tick();
+        assertTrue(left.isValid());
+        m_service.remove(m_anna);
+        m_service.tick();
+
+        assertFalse(left.isValid());
+        assertTrue(near.isValid());
     }
 
     @Test
@@ -213,7 +180,7 @@ class ExpeditionServiceTest
 
         assertEquals(Set.of(0, 1, 2, 4), poweredBlocks());
         assertTrue(group.isInProgress());
-        ExpeditionStartedEvent event = events(ExpeditionStartedEvent.class).getFirst();
+        ExpeditionStartedEvent event = m_server.events(ExpeditionStartedEvent.class).getFirst();
         assertEquals("crypte", event.getNest());
         assertEquals(Difficulty.DEADLY_EMBRACE, event.getDifficulty());
         assertEquals(Set.of(m_anna.getUniqueId(), m_ben.getUniqueId()), event.getPlayers());
@@ -236,9 +203,9 @@ class ExpeditionServiceTest
         Expedition group = openWithBen();
         assertEquals(Optional.of(Refusal.Reason.NO_BLOOD_MOON), m_service.start(group, Difficulty.BLOOD_MOON));
 
-        m_isBloodMoon = true;
+        m_server.setBloodMoon(true);
         assertEquals(Optional.empty(), m_service.start(group, Difficulty.BLOOD_MOON));
-        m_isBloodMoon = false;
+        m_server.setBloodMoon(false);
         advance(Duration.ofMinutes(30));
 
         assertTrue(group.isInProgress());
@@ -257,26 +224,26 @@ class ExpeditionServiceTest
         assertOutside(m_anna);
         assertOutside(m_ben);
         assertTrue(m_service.in("crypte").isEmpty());
-        assertEquals(List.of(), events(ExpeditionLostEvent.class));
+        assertEquals(List.of(), m_server.events(ExpeditionLostEvent.class));
     }
 
     @Test
     void anExpeditionLastsTwoHoursAtMost()
     {
         start(Difficulty.DEADLY_EMBRACE);
-        m_waves.start(ROOM, WAVE, 2);
-        m_waves.tick();
+        m_server.waves().start(ROOM, WAVE, 2);
+        m_server.waves().tick();
         poweredBlocks();
 
         advance(Duration.ofHours(2));
 
         assertOutside(m_anna);
         assertOutside(m_ben);
-        assertEquals(List.of(), m_monsters);
+        assertEquals(List.of(), m_server.monsters());
         assertEquals(Set.of(0), poweredBlocks());
-        ExpeditionLostEvent event = events(ExpeditionLostEvent.class).getFirst();
+        ExpeditionLostEvent event = m_server.events(ExpeditionLostEvent.class).getFirst();
         assertEquals(Duration.ofHours(2), event.getDuration());
-        assertEquals(Optional.empty(), m_completions.find(m_anna.getUniqueId()).orElseThrow().in("crypte"));
+        assertEquals(Optional.empty(), m_server.completions().find(m_anna.getUniqueId()).orElseThrow().in("crypte"));
     }
 
     @Test
@@ -298,19 +265,19 @@ class ExpeditionServiceTest
         start(Difficulty.ESCAPE);
         m_service.remove(m_ben);
         read(m_anna);
-        m_clock.advance(Duration.ofMinutes(40));
+        m_server.clock().advance(Duration.ofMinutes(40));
 
         assertTrue(m_service.finish("crypte"));
 
-        ExpeditionWonEvent event = events(ExpeditionWonEvent.class).getFirst();
+        ExpeditionWonEvent event = m_server.events(ExpeditionWonEvent.class).getFirst();
         assertEquals(Map.of(m_anna.getUniqueId(), ALL), event.getRewards());
         assertEquals(Duration.ofMinutes(40), event.getDuration());
         assertEquals(2, event.getPlayers().size());
-        assertEquals(Optional.of(new Completion(m_clock.instant(), m_clock.instant(), 1)),
-                m_completions.find(m_anna.getUniqueId()).orElseThrow().in("crypte"));
-        assertEquals(12, events(TokensChangedEvent.class).getFirst().getAmount());
+        assertEquals(Optional.of(new Completion(m_server.clock().instant(), m_server.clock().instant(), 1)),
+                m_server.completions().find(m_anna.getUniqueId()).orElseThrow().in("crypte"));
+        assertEquals(12, m_server.events(TokensChangedEvent.class).getFirst().getAmount());
         assertEquals(1, m_anna.getInventory().all(Material.SLIME_BALL).size());
-        assertEquals(List.of("Anna fireland.pet.aberration", "Anna 500"), m_given);
+        assertEquals(List.of("Anna fireland.pet.aberration", "Anna 500"), m_server.given());
         assertEquals(List.of("nest.expedition.won", "nest.reward.tokens", "nest.reward.item", "nest.reward.pet"),
                 read(m_anna));
     }
@@ -328,11 +295,11 @@ class ExpeditionServiceTest
         assertTrue(m_service.finish("crypte"));
         advance(Duration.ofMinutes(7));
 
-        assertEquals(1, events(ExpeditionWonEvent.class).size());
+        assertEquals(1, m_server.events(ExpeditionWonEvent.class).size());
         assertEquals(Expedition.State.WON, group.state());
         advance(Duration.ofMinutes(1));
         assertOutside(m_anna);
-        assertEquals(List.of(), events(ExpeditionLostEvent.class));
+        assertEquals(List.of(), m_server.events(ExpeditionLostEvent.class));
     }
 
     @Test
@@ -353,30 +320,30 @@ class ExpeditionServiceTest
         start(Difficulty.ESCAPE);
         m_service.finish("crypte");
         m_service.close("crypte");
-        m_clock.advance(Duration.ofDays(6));
+        m_server.clock().advance(Duration.ofDays(6));
         start(Difficulty.ESCAPE);
         m_service.finish("crypte");
 
         assertEquals(new GivenReward(0, 0, null, null),
-                events(ExpeditionWonEvent.class).getLast().getRewards().get(m_anna.getUniqueId()));
+                m_server.events(ExpeditionWonEvent.class).getLast().getRewards().get(m_anna.getUniqueId()));
         assertEquals(List.of("nest.expedition.won", "nest.reward.later"), read(m_anna));
 
         m_service.close("crypte");
-        m_clock.advance(Duration.ofDays(1));
+        m_server.clock().advance(Duration.ofDays(1));
         start(Difficulty.ESCAPE);
         m_service.finish("crypte");
         assertEquals(new GivenReward(12, 500, TestNests.REWARD.item(), null),
-                events(ExpeditionWonEvent.class).getLast().getRewards().get(m_anna.getUniqueId()));
+                m_server.events(ExpeditionWonEvent.class).getLast().getRewards().get(m_anna.getUniqueId()));
     }
 
     @Test
     void theBloodMoonGivesFiveMoreTokens()
     {
-        m_isBloodMoon = true;
+        m_server.setBloodMoon(true);
         start(Difficulty.BLOOD_MOON);
         m_service.finish("crypte");
 
-        assertEquals(17, events(TokensChangedEvent.class).getFirst().getAmount());
+        assertEquals(17, m_server.events(TokensChangedEvent.class).getFirst().getAmount());
     }
 
     @Test
@@ -390,9 +357,9 @@ class ExpeditionServiceTest
 
         m_service.finish("crypte");
 
-        assertEquals(1, m_drops.size());
-        assertEquals(Material.SLIME_BALL, m_drops.getFirst().getItemStack().getType());
-        assertEquals(m_anna.getUniqueId(), m_drops.getFirst().getOwner());
+        assertEquals(1, m_server.drops().size());
+        assertEquals(Material.SLIME_BALL, m_server.drops().getFirst().getItemStack().getType());
+        assertEquals(m_anna.getUniqueId(), m_server.drops().getFirst().getOwner());
     }
 
     @Test
@@ -413,10 +380,10 @@ class ExpeditionServiceTest
         assertEquals(Optional.empty(), m_service.leave(m_anna));
 
         assertOutside(m_anna);
-        assertTrue(m_protections.isProtected(m_anna));
-        m_clock.advance(Duration.ofSeconds(5));
-        m_protections.run(List.of(m_anna));
-        assertFalse(m_protections.isProtected(m_anna));
+        assertTrue(m_server.protections().isProtected(m_anna));
+        m_server.clock().advance(Duration.ofSeconds(5));
+        m_server.protections().run(List.of(m_anna));
+        assertFalse(m_server.protections().isProtected(m_anna));
         assertTrue(group.isLedBy(m_ben.getUniqueId()));
         assertEquals(List.of("nest.group.left", "nest.group.leader"), read(m_ben));
     }
@@ -427,7 +394,7 @@ class ExpeditionServiceTest
         start(Difficulty.DEADLY_EMBRACE);
 
         assertEquals(Optional.of(Refusal.Reason.MUST_STAY), m_service.leave(m_anna));
-        assertEquals(m_world, m_anna.getWorld());
+        assertEquals(m_server.world(), m_anna.getWorld());
 
         m_service.finish("crypte");
         assertEquals(Optional.empty(), m_service.leave(m_anna));
@@ -437,15 +404,15 @@ class ExpeditionServiceTest
     void theNestIsFreeWhenTheLastPlayerDies()
     {
         start(Difficulty.ESCAPE);
-        m_waves.start(ROOM, WAVE, 2);
-        m_waves.tick();
+        m_server.waves().start(ROOM, WAVE, 2);
+        m_server.waves().tick();
 
         m_service.remove(m_anna);
-        assertEquals(1, m_monsters.size());
+        assertEquals(1, m_server.monsters().size());
         m_service.remove(m_ben);
 
-        assertEquals(List.of(), m_monsters);
-        assertEquals(1, events(ExpeditionLostEvent.class).size());
+        assertEquals(List.of(), m_server.monsters());
+        assertEquals(1, m_server.events(ExpeditionLostEvent.class).size());
         assertEquals(Optional.empty(), m_service.open(m_ben, CRYPT));
     }
 
@@ -491,70 +458,7 @@ class ExpeditionServiceTest
 
         m_service.closeAll();
 
-        assertEquals(m_overworld, m_anna.getWorld());
+        assertEquals(m_server.overworld(), m_anna.getWorld());
         assertEquals(70, m_anna.getLocation().getBlockY());
-    }
-
-    private final class DropWorld extends WorldMock
-    {
-        @Override
-        public Item dropItem(Location _at, ItemStack _item)
-        {
-            m_drops.add(new OwnedItem(m_server.get(), _item));
-            return m_drops.getLast();
-        }
-    }
-
-    private static final class OwnedItem extends ItemMock
-    {
-        private UUID m_owner;
-
-        OwnedItem(ServerMock _server, ItemStack _item)
-        {
-            super(_server, UUID.randomUUID(), _item);
-        }
-
-        @Override
-        public void setOwner(UUID _owner)
-        {
-            m_owner = _owner;
-        }
-
-        @Override
-        public UUID getOwner()
-        {
-            return m_owner;
-        }
-    }
-
-    private final class FakeMonsters implements Monsters
-    {
-        @Override
-        public Optional<UUID> spawn(String _type, FinePosition _at)
-        {
-            m_monsters.add(UUID.randomUUID());
-            return Optional.of(m_monsters.getLast());
-        }
-
-        @Override
-        public void remove(UUID _monster)
-        {
-            m_monsters.remove(_monster);
-        }
-    }
-
-    private static final class FakeItems implements ItemProvider
-    {
-        @Override
-        public Optional<ItemStack> create(String _id)
-        {
-            return Optional.of(new ItemStack(Material.SLIME_BALL));
-        }
-
-        @Override
-        public Optional<String> identify(ItemStack _item)
-        {
-            return Optional.empty();
-        }
     }
 }

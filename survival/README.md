@@ -11,7 +11,8 @@ Every part of the design is here.
   [ADR 0002, states shown as vanilla effects](docs/adr/0002-states-shown-as-vanilla-effects.md),
   [ADR 0003, gas mask drawn by the game](docs/adr/0003-gas-mask-drawn-by-the-game.md),
   [ADR 0004, phantoms only in packets](docs/adr/0004-phantoms-only-in-packets.md),
-  [ADR 0005, light of the lamps only in packets](docs/adr/0005-lamp-light-only-in-packets.md)
+  [ADR 0005, screen effects in unused slots](docs/adr/0005-screen-effects-in-unused-slots.md),
+  [ADR 0006, light of the lamps only in packets](docs/adr/0006-lamp-light-only-in-packets.md)
 
 ## Thirst
 
@@ -85,7 +86,7 @@ Every piece counts alone. The values are in `combat.yml` and `armor.yml`. Nothin
 
 A lamp that is on lights where its holder looks, up to 18 blocks, and stops at the first wall. Every player within 64 blocks sees this
 light, except the light of a hidden player. It only exists in their games: it never changes the map, the monsters or the
-light of a place that is already brighter. See [ADR 0005](docs/adr/0005-lamp-light-only-in-packets.md).
+light of a place that is already brighter. See [ADR 0006](docs/adr/0006-lamp-light-only-in-packets.md).
 
 A click on a lamp or on night vision goggles with a battery in the inventory refills them. A full one keeps the battery. What
 remains of an object is hidden in the item and shown in its description, see `Durability`. Every value is in `equipment.yml`.
@@ -177,6 +178,21 @@ A right click exchanges a mask with the helmet.
 The gas mask also shows its edge around the screen of the player who wears it. The glass cracks at 75, 50 and 25 %, and turns green
 at 0 %, when the mask protects no more. The images are in the [resource pack](../resource-pack/README.md): a player who did not load
 it sees nothing, see [ADR 0003](docs/adr/0003-gas-mask-drawn-by-the-game.md).
+
+## Effects on the screen
+
+| Effect | When | What the player notices |
+|---|---|---|
+| Smoke | They breathe spores without a gas mask, even already infected | A green smoke that moves around the screen, until one second and a half after the last breath |
+| Blood | They lose 3 hearts within one second, or 5 for a lot of blood | Blood on the edges, which fades in three seconds |
+| Shock | An explosion hurts them, or takes 3 hearts for the strongest one | A white veil that breaks up in one second or one second and a half, and ears that ring for four seconds |
+
+- **Only real damage:** a hit refused by a safe zone, a faction or the level shows nothing.
+- **No blinking:** a second explosion within four seconds makes no new veil.
+- **Under the texts:** the titles, the hearts and the hotbar stay in front, and nothing shows in third person.
+
+The damage of each effect is in `screen.yml`. The images and the sound are in the [resource pack](../resource-pack/README.md): a player
+who did not load it sees and hears nothing. See [ADR 0005](docs/adr/0005-screen-effects-in-unused-slots.md).
 
 ## Broken legs
 

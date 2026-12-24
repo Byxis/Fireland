@@ -1,4 +1,4 @@
-# ADR 0005: light of the lamps only in packets
+# ADR 0006: light of the lamps only in packets
 
 - Status: accepted with this change
 - Date: 2026-12-24

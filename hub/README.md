@@ -4,8 +4,6 @@ What a player meets everywhere: the windows of the first connection, the main me
 mentions of the chat. It also holds the planned restart and the commands of the staff. This module may use all
 the others, and none of them uses it.
 
-Two parts wait for their modules: the bounties of the sidebar and of the menu, and the menu of the nests, still in `src`.
-
 - Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md), [RFC 0002, the staff mode](docs/rfc/0002-staff-mode.md)
 - Diagrams: [architecture](docs/architecture.md)
 
@@ -46,8 +44,7 @@ resource pack translates them. It is stored in `hub_players` and saved with the 
 | `/hub`, `/intendant` | `fireland.hub.open` | Opens the main menu for the staff |
 | `/hub open <player>` | `fireland.hub.open` | Opens it for a player. The console types it when they click on the steward |
 
-It leads to the quests, the boosters, the auctions, the nests, the bounties, the faction and the levels. The nests still
-open the old menu of `src`.
+It leads to the quests, the boosters, the auctions, the nests, the bounties, the faction and the levels.
 
 - A player who can choose a nation sees this choice first. The button "Later" opens the main menu.
 - The auctions are the ones of CrazyAuctions. The player has its permission only while `/ah` runs. Without this plugin, the button is
@@ -114,3 +111,5 @@ The server needs a `restart-script` to start again, see [Upgrade to version 6](.
 | `QUEST_COMPLETED` | The quest, by its identifier | |
 | `INFECTION_CAUGHT`, `INFECTION_CURED` | The infection, such as `MYCELIAL` | |
 | `LEG_BROKEN` | | |
+| `NEST_STARTED` | The nest and its difficulty | |
+| `NEST_WON`, `NEST_LOST` | The nest and its difficulty | The length, in seconds |

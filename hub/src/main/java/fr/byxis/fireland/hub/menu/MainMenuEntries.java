@@ -4,6 +4,7 @@ import fr.byxis.fireland.economy.EconomyModule;
 import fr.byxis.fireland.faction.FactionModule;
 import fr.byxis.fireland.faction.bounty.BountyModule;
 import fr.byxis.fireland.hub.HubMessage;
+import fr.byxis.fireland.nest.NestModule;
 import fr.byxis.fireland.progression.ProgressionModule;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +30,7 @@ public class MainMenuEntries
     private final ProgressionModule m_progression;
     private final FactionModule m_factions;
     private final BountyModule m_bounties;
-    private final Consumer<Player> m_nestMenu;
+    private final NestModule m_nests;
     private final Optional<Auctions> m_auctions;
 
     /**
@@ -39,17 +40,17 @@ public class MainMenuEntries
      * @param _progression the quests and the levels
      * @param _factions    the faction of the player
      * @param _bounties    the bounties
-     * @param _nestMenu    opens the calendar of the nests, which is still in the old code
+     * @param _nests       the calendar of the nests
      * @param _auctions    the auctions, or nothing if their plugin is missing
      */
     public MainMenuEntries(EconomyModule _economy, ProgressionModule _progression, FactionModule _factions,
-                           BountyModule _bounties, Consumer<Player> _nestMenu, Optional<Auctions> _auctions)
+                           BountyModule _bounties, NestModule _nests, Optional<Auctions> _auctions)
     {
         this.m_economy = _economy;
         this.m_progression = _progression;
         this.m_factions = _factions;
         this.m_bounties = _bounties;
-        this.m_nestMenu = _nestMenu;
+        this.m_nests = _nests;
         this.m_auctions = _auctions;
     }
 
@@ -66,7 +67,8 @@ public class MainMenuEntries
                         player -> m_progression.questMenu().open(player, click -> _back.accept(click.player()))),
                 MenuEntry.of(BOOSTERS_SLOT, HubMessage.MENU_BOOSTERS, Material.FIREWORK_ROCKET,
                         player -> m_economy.boosterMenu().openShop(player, click -> _back.accept(click.player()))),
-                MenuEntry.of(NESTS_SLOT, HubMessage.MENU_NESTS, Material.DEAD_FIRE_CORAL, m_nestMenu),
+                MenuEntry.of(NESTS_SLOT, HubMessage.MENU_NESTS, Material.DEAD_FIRE_CORAL,
+                        player -> m_nests.calendar().open(player, click -> _back.accept(click.player()))),
                 MenuEntry.of(BOUNTIES_SLOT, HubMessage.MENU_BOUNTIES, Material.PLAYER_HEAD,
                         player -> m_bounties.menu().open(player, click -> _back.accept(click.player()))),
                 MenuEntry.of(FACTION_SLOT, HubMessage.MENU_FACTION, Material.NETHERITE_SWORD,

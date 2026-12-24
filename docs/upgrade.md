@@ -24,6 +24,9 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
 | `fireland.command.notes` | `fireland.note.edit` |
 | `fireland.command.heliport` | `fireland.heliport.open` |
+| `fireland.command.faction.color` | `fireland.faction.color`, for the ranks Strategist and Veteran |
+| `fireland.admin.faction` | `fireland.faction.manage` |
+| `fireland.command.faction.create`, `.join`, `.invite`... | Remove them: everyone has `fireland.faction.use` |
 | `fireland.command.facture`, `fireland.command.booster`, `fireland.command.ambientsound` | Remove them |
 
 `fireland.bank.bonus.1`, `.2` and `.3` keep their names, and so do `fireland.thirst.1`, `.2` and `.3`. The moderators also have `fireland.command.jeton.admin`.
@@ -48,7 +51,20 @@ The commands that give tokens are set on the site of the shop. `jeton add <amoun
 ## Save with the world
 
 In `config/paper-global.yml`, set `player-auto-save.rate` to `0`. Fireland saves the inventories with the world, at the same moment
-as the money. Keep `ticks-per.autosave` in `bukkit.yml`: it is the time between two saves.
+as the money. Keep `ticks-per.autosave` in `bukkit.yml`: it is the time between two saves, `6000` ticks for five minutes.
+
+In `config/paper-world-defaults.yml`, Paper must not write a chunk between two of these saves. Otherwise, after a crash, an item put
+in a chest could be in the chest and in the inventory:
+
+```yaml
+chunks:
+  auto-save-interval: 1728000
+  delay-chunk-unloads-by: 6m
+```
+
+The first value stops the save of each chunk on its own. Never set it to `0`, which stops every save. The second one keeps a chunk
+in memory a little longer than the time between two saves, which costs some memory. Check that no file
+`paper-world.yml` in the folder of a world changes them.
 
 ## Pocket money
 
@@ -105,6 +121,14 @@ booster that is still active is not copied.
    longer opens anything. When the players try the readers, the log gives the position of those that have no iron door next to them.
 10. **Heliport:** set the place and the price of each destination in `heliport.yml`. The shipped places are those of the old map.
     `heliport`, `time.doorpass` and `time.handpass` of `config.yml` are no longer read.
+
+## Factions
+
+1. **Start:** the factions, their bunkers and their zones start from nothing. The old tables stay in the database, but nothing reads them.
+2. **Skins:** version 5 wrote `csp.skin.Faction` in LuckPerms for each member. Now a player has it only while their faction owns the perk,
+   so remove what is left: `lp bulkupdate users delete "permission ~~ csp.skin.Faction"`, then the confirmation that LuckPerms asks for.
+3. **Prices and limits:** they are in `factions.yml`, created at the first start.
+4. **File:** delete `plugins/Fireland/factiondb.yml`, which is not used any more.
 
 ## Items
 

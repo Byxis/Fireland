@@ -3,6 +3,135 @@ prefix: "<gold><bold>Fireland</bold></gold> <dark_gray><bold>>></bold></dark_gra
 discord:
   invitation: "<click:open_url:'https://discord.gg/GagAyGEbNF'>Envie de partager votre expérience et vos impressions ? Besoin d'un membre du staff ? Rejoignez notre serveur Discord dès maintenant en cliquant sur ce message.</click>"
 
+faction:
+  announce:
+    created: "<player> a créé la faction <faction>."
+    disbanded: "La faction <faction> n'existe plus."
+  member:
+    joined: "<player> a rejoint la faction <faction>."
+    left: "<player> a quitté la faction."
+    kicked: "<player> a été exclu de la faction."
+    role: "<player> est maintenant <role> de la faction."
+  you:
+    left: "Vous n'êtes plus dans la faction <faction>."
+    kicked: "Vous avez été exclu de la faction <faction>."
+  invitation:
+    received: "<player> vous invite dans la faction <faction>. <join><green>[Rejoindre]</green></join>"
+    sent: "<player> est invité dans la faction, pour <minutes> minutes."
+  money:
+    deposited: "Vous avez déposé <amount> $. La faction a <money>/<maximum> $."
+    withdrawn: "Vous avez retiré <amount> $. La faction a <money>/<maximum> $."
+  changed:
+    level: "La faction est au niveau <level>."
+    perk: "La faction a débloqué : <perk>."
+    name: "La faction s'appelle maintenant <faction>."
+    color: "La faction a une nouvelle couleur : <faction>."
+  friendly-fire:
+    enabled: "Les membres de la faction peuvent se blesser entre eux."
+    disabled: "Les membres de la faction ne peuvent plus se blesser entre eux."
+  unknown: "La faction <name> n'existe pas."
+  unknown-perk: "L'amélioration <name> n'existe pas."
+  staff:
+    done: "C'est fait pour la faction <faction>."
+  info:
+    title: "<dark_gray>------------- <faction> <dark_gray>- <light_purple>Niv. <level> <dark_gray>-------------"
+    created: "<dark_gray>Date de création : <gray><date>"
+    members: "<dark_gray>Nombre de membres : <gray><members>/<maximum>"
+    money: "<dark_gray>Argent : <gray><money>/<maximum> $"
+    role: "<dark_gray><role> : <gray><players>"
+  list:
+    title: "<dark_gray>------------- <gray>Factions, page <page>/<pages> <dark_gray>-------------"
+    line: "<dark_gray><rank>. <info><faction></info> <dark_gray>- <light_purple>Niv. <level>"
+    previous: "<dark_green>[< Page précédente]"
+    next: "<dark_green>[Page suivante >]"
+    empty: "Il n'y a aucune faction."
+  menu:
+    title: "<dark_gray>Votre faction : <faction>"
+    leave: "<dark_red><bold>Quitter la faction"
+    disband: "<dark_red><bold>Dissoudre la faction"
+    role: "<gray>Votre rôle : <role>"
+    members: "<gray>Membres : <members>/<maximum>"
+    leader: "<dark_gray>Chef : <player>"
+    money: "<green>Argent : <gold><money>/<maximum> $"
+    deposit: "<gray>Clic <green>gauche</green> : déposer <gold>100 $</gold> (1000 $ avec Maj)"
+    withdraw: "<gray>Clic <red>droit</red> : retirer <gold>100 $</gold> (1000 $ avec Maj), pour le chef"
+    upgrades: "<green>Améliorations"
+    leader-only: "<red>Réservé au chef"
+  members:
+    title: "<dark_gray>Membres de <faction>"
+    online: "<aqua>⏺ <white><player>"
+    offline: "<dark_gray>⭘ <gray><player>"
+    since: "<gray>Membre depuis le <date>"
+  upgrades:
+    title: "<dark_gray>Améliorations de <faction>"
+    level: "<green>Passer la faction au niveau <light_purple><level>"
+    last: "<green>La faction est au dernier niveau"
+    price: "<gray>Prix : <gold><money>/<price> $"
+    money: "<gray>Argent maximum : <gold><before> → <after> $"
+    members: "<gray>Membres maximum : <before> → <after>"
+    needs: "<gray>Niveau de faction : <light_purple><level>"
+    owned: "<green>Débloqué"
+    toggle-off: "<yellow>Protection active, cliquez pour la couper"
+    toggle-on: "<yellow>Protection coupée, cliquez pour l'activer"
+    color: "Changer la couleur de <faction>"
+    color-needs: "<gray>Pour un chef Vétéran ou Stratège"
+  color:
+    title: "Couleur de <faction>"
+  confirm:
+    disband: "Dissoudre la faction <faction> ?"
+    disband-loss: "Les <members> membres n'auront plus de faction. Les <money> $ de la faction, son niveau, ses améliorations, son bunker avec tout son contenu et ses zones seront perdus."
+    leader: "Donner la faction <faction> à <player> ?"
+    leader-loss: "Vous deviendrez modérateur, et seul <player> pourra vous rendre la faction."
+    accept: "<red>Confirmer"
+    cancel: "<gray>Annuler"
+  role:
+    member: "membre"
+    moderator: "modérateur"
+    leader: "chef"
+  perk:
+    friendly-fire:
+      name: "Protection entre membres"
+      about: "Les membres ne peuvent plus se blesser entre eux. Le chef peut la couper."
+    zone-capture:
+      name: "Capture de zones"
+      about: "Les membres peuvent capturer des zones."
+    chat-prefix:
+      name: "Préfixe de faction"
+      about: "Le nom de la faction s'affiche dans le chat."
+    skins:
+      name: "Skins de faction"
+      about: "Les membres ont accès aux skins de faction."
+    names:
+      name: "Pseudos des membres"
+      about: "Les membres voient leurs pseudos entre eux."
+    zone-teleport:
+      name: "Téléportation aux zones"
+      about: "Les membres peuvent se téléporter aux zones de la faction."
+  refused:
+    no-faction: "Vous n'avez pas de faction. Créez-en une avec /faction create <nom>, ou demandez une invitation."
+    not-allowed: "Votre rôle dans la faction ne le permet pas."
+    has-faction: "Vous avez déjà une faction."
+    level-too-low: "Il faut être au niveau <level> pour avoir une faction."
+    name-invalid: "Un nom de faction a de 3 à 16 caractères : lettres, chiffres, tirets et points."
+    name-taken: "Une autre faction a déjà ce nom."
+    name-unchanged: "Votre faction a déjà ce nom."
+    target-has-faction: "Ce joueur a déjà une faction."
+    faction-full: "La faction n'a plus de place."
+    not-invited: "Vous n'avez pas d'invitation valide de cette faction."
+    leader-stays: "Un chef ne quitte pas sa faction : il faut d'abord un autre chef, ou la dissoudre."
+    not-a-member: "Ce joueur n'est pas dans la faction."
+    cannot-kick: "Vous ne pouvez pas exclure ce joueur."
+    role-unchanged: "Ce joueur a déjà ce rôle."
+    pocket-empty: "Vous n'avez pas assez d'argent sur vous."
+    pocket-full: "Vous ne pouvez pas porter plus d'argent."
+    treasury-empty: "La faction n'a pas assez d'argent."
+    treasury-full: "La faction ne peut pas garder plus d'argent à son niveau."
+    last-level: "La faction est déjà au dernier niveau."
+    perk-owned: "La faction a déjà cette amélioration."
+    perk-missing: "La faction n'a pas encore cette amélioration."
+    perk-level-too-low: "Le niveau de la faction est trop bas pour cette amélioration."
+    color-locked: "Seul un chef Vétéran ou Stratège peut choisir la couleur."
+
 items:
   loots:
     converted: "<items> objets convertis dans <loots> PhatLoots."
@@ -198,7 +327,7 @@ booster:
   too-late: "Ce booster a déjà commencé."
   level: "<yellow>Niveau <level>"
   experience: "<gray>+<value> % d'expérience"
-  money: "<gray>Jusqu'à <value> $ par créature tuée"
+  money: "<gray>Jusqu'à <value> $ par zombie tué"
   kills: "<gray>+<value> % d'argent sur les joueurs tués"
   loots: "<gray>Meilleurs butins dans les coffres"
   offer: "<yellow>Niveau <level>, <hours> h"

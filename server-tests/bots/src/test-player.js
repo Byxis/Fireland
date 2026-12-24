@@ -14,6 +14,7 @@ export class TestPlayer {
   #messages = []
   #sounds = new Set()
   #dialog
+  #menu
 
   /**
    * Connects a bot, which may first have to answer the questions of the first connection.
@@ -43,6 +44,7 @@ export class TestPlayer {
     })
     bot._client.on('action_bar', ({ text }) => this.#messages.push(textOf(nbt.simplify(text))))
     bot._client.on('sound_effect', ({ sound }) => this.#sounds.add(nameOf(sound, bot.registry)))
+    bot.on('windowOpen', window => { this.#menu = window })
     bot.on('error', error => { this.error = error })
     bot.on('end', reason => { this.error ??= new Error(`${this.name} is disconnected: ${reason}`) })
     bot.on('kicked', reason => { this.error = new Error(`${this.name} was kicked: ${JSON.stringify(reason)}`) })
@@ -110,15 +112,15 @@ export class TestPlayer {
   }
 
   /**
-   * Runs what opens a menu, and waits for the menu.
+   * Runs what opens a menu, and waits for the menu and its items.
    *
    * @param {() => void} action opens the menu
    * @returns {Promise<import('prismarine-windows').Window>} the menu
    */
   async openMenu(action) {
-    const previous = this.bot.currentWindow
+    this.#menu = undefined
     action()
-    return waitUntil(() => this.bot.currentWindow !== previous && this.bot.currentWindow, `a menu for ${this.name}`)
+    return waitUntil(() => this.#menu, `a menu for ${this.name}`)
   }
 
   /**

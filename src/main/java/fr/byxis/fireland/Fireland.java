@@ -48,12 +48,14 @@ import fr.byxis.fireland.faction.FactionModule;
 import fr.byxis.fireland.faction.FactionPermission;
 import fr.byxis.fireland.faction.FactionSchema;
 import fr.byxis.fireland.faction.bunker.BunkerAccess;
+import fr.byxis.fireland.faction.bunker.BunkerChest;
 import fr.byxis.fireland.faction.bunker.BunkerModule;
 import fr.byxis.fireland.hub.HubModule;
 import fr.byxis.fireland.hub.HubPermission;
 import fr.byxis.fireland.hub.HubSchema;
 import fr.byxis.fireland.items.ItemsModule;
 import fr.byxis.fireland.items.ItemsPermission;
+import fr.byxis.fireland.link.PlayerFights;
 import fr.byxis.fireland.link.WorldLinkFactory;
 import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.progression.ProgressionPermission;
@@ -80,7 +82,6 @@ import fr.byxis.player.intendant.OldMenus;
 import fr.byxis.player.items.RepairKit;
 import fr.byxis.player.packet.PacketFunctions;
 import fr.byxis.player.primes.PrimeEvent;
-import fr.byxis.player.pvpmanager.PvPManager;
 import fr.byxis.player.shop.ShopCommandManager;
 import fr.byxis.player.shop.ShopEventManager;
 import fr.byxis.player.workshop.WorkshopManager;
@@ -204,7 +205,11 @@ public class Fireland extends JavaPlugin
                 player -> survival.infections().isKilling(player));
         progression.start();
         survival = new SurvivalModule(this, database, messages, players, sessions, items.catalog(),
-                new SurvivalLinks(player -> "essaim".equals(player.getWorld().getName()), this::connectedTeammatesOf));
+                new SurvivalLinks(player -> "essaim".equals(player.getWorld().getName()), this::connectedTeammatesOf,
+                        BunkerChest::isOpenIn,
+                        new PlayerFights(progression.levels()::levelOf,
+                                (attacker, victim) -> factions.factions().areAllies(attacker, victim),
+                                player -> world.isSheltered(player))));
         survival.start(PacketFunctions::sendWorldBorderWarningDistancePacket);
         Protections protections = new Protections(messages, InstantSource.system());
         registerCoreListeners(protections);
@@ -212,13 +217,13 @@ public class Fireland extends JavaPlugin
                 Protections.PERIOD_TICKS, Protections.PERIOD_TICKS);
         world = new WorldModule(this, database, messages, players, sessions, economy.wallet(), items.catalog(),
                 WorldLinkFactory.create(protections, new Travels(this, messages), progression, items.catalog(),
-                        player -> survival.infections().isInfected(player.getUniqueId())));
+                        this::isInCombat, player -> survival.infections().isInfected(player.getUniqueId())));
         world.start();
 
         factions = new FactionModule(this, database, messages, players, economy.wallet(), progression.levels());
         factions.start();
         bunkers = new BunkerModule(this, database, factions, economy, items.catalog(),
-                new BunkerAccess(world::isInSafeZone, PvPManager::isOnTimer));
+                new BunkerAccess(world::isInSafeZone, this::isInCombat));
         bunkers.start();
 
         hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
@@ -245,6 +250,11 @@ public class Fireland extends JavaPlugin
         factions.commands().forEach(commands::register);
         bunkers.commands().forEach(commands::register);
         hub.commands().forEach(commands::register);
+    }
+
+    private boolean isInCombat(Player _player)
+    {
+        return survival.isInCombat(_player.getUniqueId());
     }
 
     private List<Player> connectedTeammatesOf(Player _player)

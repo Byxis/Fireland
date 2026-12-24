@@ -1,0 +1,7 @@
+# The fights between players.
+
+# How long a combat lasts after the last hit. Leaving the server during this time kills the player.
+seconds: 30
+
+# The level that both players need to hurt each other.
+minimum-level: 10

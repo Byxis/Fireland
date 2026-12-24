@@ -18,8 +18,14 @@ A place becomes free when its faction is disbanded, and the next bunker takes th
 
 The world remembers which schematic stands at each place, in the same save as the blocks. At the first visit after each start of the
 server, the bunker is pasted again only if it is not the one of its level and its look, or if the file changed. A crash can therefore
-never leave the blocks of one level with the data of another. The frames, the armor stands and the displays are removed before, otherwise each paste would add
-them again. The items on the ground stay. When a faction is disbanded, everything is removed from its place.
+never leave the blocks of one level with the data of another. The frames, the armor stands and the displays are removed before,
+otherwise each paste would add them again. The items on the ground stay. When a faction is disbanded, everything is removed from its
+place.
+
+The work is spread over the ticks, so the server never stops for it. The chunks are loaded in the background, then the schematic is
+pasted by cells of 8 x 8 x 8 blocks, during at most 10 ms of each tick. The bunkers are built one after the other. The bunker is closed
+meanwhile, and the player who asked for the first visit enters when it is ready. The world has no mark for a place that is half
+built: if the server stops or crashes there, the next visit builds the bunker again from the start.
 
 ## Other options
 
@@ -30,6 +36,9 @@ them again. The items on the ground stay. When a faction is disbanded, everythin
 ## Consequences
 
 - A new skin is a set of schematics, one for each level. No code changes, only the list in `bunkers.yml`.
-- The paste runs on the main thread and stops the server: 1.4 s for 404,000 blocks on a small machine, and 2 to 4 s more when the
-  chunks are new. It happens at the creation, at each upgrade and at each new look. Its time must be measured with the real schematics.
+- The first visit after a start waits a moment, and a new bunker or an upgrade takes some seconds more. Pasted at once, 404,000 blocks
+  stopped a small machine for 1.4 s, and 2 to 4 s more when the chunks were new.
+- The blocks are placed without updating their neighbours, because a torch would fall before its wall is there. A schematic must
+  therefore be complete, with its fences and its redstone already in the right state.
+- A server that stops before the place of a disbanded faction is empty leaves it as it is. The next bunker is built over it.
 - What a player would build in a bunker stays until the next upgrade or look. Building there must stay forbidden by WorldGuard.

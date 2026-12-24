@@ -8,7 +8,7 @@ import java.util.Set;
 import org.bukkit.Location;
 
 /**
- * The blocks of the bunkers. A bunker is built again at the first visit after each start of the server, so its blocks always
+ * The blocks of the bunkers. A bunker is checked at the first visit after each start of the server, so its blocks always
  * match its level. Call it on the main thread.
  */
 public class BunkerSites
@@ -28,29 +28,34 @@ public class BunkerSites
     }
 
     /**
-     * Get where the players arrive, and build the bunker if nobody visited it since the start.
+     * Get where the players arrive.
      *
      * @param _bunker the bunker
-     * @return the entrance, or empty if the bunker cannot be built
+     * @return the entrance, or empty if the bunker must be built first
      */
     Optional<Location> entranceOf(Bunker _bunker)
     {
-        Location known = m_entrances.get(_bunker.faction());
-        return known == null ? rebuild(_bunker) : Optional.of(known.clone());
+        return Optional.ofNullable(m_entrances.get(_bunker.faction())).map(Location::clone);
     }
 
     /**
-     * Build a bunker again.
+     * Build a bunker. Nobody can enter before the end. Nothing happens at the end if the bunker was erased meanwhile.
      *
      * @param _bunker the bunker
-     * @return the entrance, or empty if the bunker cannot be built
+     * @param _onEnd  runs when the visits are accepted again, even if the bunker could not be built
      */
-    Optional<Location> rebuild(Bunker _bunker)
+    void build(Bunker _bunker, Runnable _onEnd)
     {
+        close(_bunker.faction());
         m_entrances.remove(_bunker.faction());
-        Optional<Location> entrance = m_builder.build(_bunker);
-        entrance.ifPresent(location -> m_entrances.put(_bunker.faction(), location.clone()));
-        return entrance;
+        m_builder.build(_bunker, entrance ->
+        {
+            if (m_closed.remove(_bunker.faction()))
+            {
+                entrance.ifPresent(location -> m_entrances.put(_bunker.faction(), location));
+                _onEnd.run();
+            }
+        });
     }
 
     /**

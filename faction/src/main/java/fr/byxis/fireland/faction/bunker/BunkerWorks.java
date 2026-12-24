@@ -46,13 +46,22 @@ public class BunkerWorks
         m_scheduler.accept(WARNING, () -> finish(_faction));
     }
 
+    /**
+     * Build the bunker now, before its first visit.
+     *
+     * @param _faction the number of the faction
+     * @param _onEnd   runs when the visits are accepted, even if the bunker could not be built
+     */
+    void build(int _faction, Runnable _onEnd)
+    {
+        m_bunkers.find(_faction).ifPresent(bunker -> m_sites.build(bunker, _onEnd));
+    }
+
     private void finish(int _faction)
     {
-        m_bunkers.find(_faction).ifPresent(bunker ->
+        m_visits.expelAll(_faction);
+        build(_faction, () ->
         {
-            m_visits.expelAll(_faction);
-            m_sites.rebuild(bunker);
-            m_sites.reopen(_faction);
         });
     }
 }

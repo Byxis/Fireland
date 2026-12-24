@@ -7,8 +7,8 @@ public enum InvoiceState
 {
     /** The invoice is final. */
     CONFIRMED,
-    /** The tokens were won after the last save of the world, so a crash would cancel them. */
+    /** The tokens moved after the last save of the world, so a crash would cancel it. */
     PENDING,
-    /** A crash undid what gave the tokens, so they were taken back. */
+    /** A crash undid what moved the tokens, so they were taken back or given back. */
     CANCELLED
 }

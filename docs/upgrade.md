@@ -4,7 +4,8 @@ What to do by hand on the server, besides the jar. Each pull request that needs 
 
 ## Permissions
 
-Replace these names in LuckPerms. Nothing is needed for the players: they can use `/tokens`, `/invoices` and `/booster`.
+Replace these names in LuckPerms. Nothing is needed for the players: they can use `/tokens`, `/invoices`, `/booster` and
+`/ambientsound`.
 
 | Before | Now |
 |---|---|
@@ -28,7 +29,12 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.command.stack` | `fireland.staff.stack` |
 | Two names in the code, for the elytra | `fireland.staff.boost` |
 | Operator, for `/frestart` | `fireland.restart.manage` |
-| `fireland.command.facture`, `fireland.command.booster` | Remove them |
+| `fireland.command.notes` | `fireland.note.edit` |
+| `fireland.command.heliport` | `fireland.heliport.open` |
+| `fireland.command.faction.color` | `fireland.faction.color`, for the ranks Strategist and Veteran |
+| `fireland.admin.faction` | `fireland.faction.manage` |
+| `fireland.command.faction.create`, `.join`, `.invite`... | Remove them: everyone has `fireland.faction.use` |
+| `fireland.command.facture`, `fireland.command.booster`, `fireland.command.ambientsound` | Remove them |
 
 `fireland.bank.bonus.1`, `.2` and `.3` keep their names, and so do `fireland.thirst.1`, `.2` and `.3`. The moderators also have `fireland.command.jeton.admin`.
 
@@ -42,6 +48,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `CrazyEnvoys/tiers/Normal.yml` | `level add xp 300 %Player%` becomes `level add %Player% 300` |
 | `EliteLootbox/lootbox/test1.yml` | The same change, if this test box is kept |
 | `CommandNPC/commands.yml` | For the sixteen bankers, `bank` typed by the player as an operator becomes `bank open %name` typed by the console |
+| `CommandNPC/commands.yml` | For the nine heliports, `heliport` typed by the player as an operator becomes `heliport open %name` typed by the console |
 
 ## Shop of the website
 
@@ -51,7 +58,20 @@ The commands that give tokens are set on the site of the shop. `jeton add <amoun
 ## Save with the world
 
 In `config/paper-global.yml`, set `player-auto-save.rate` to `0`. Fireland saves the inventories with the world, at the same moment
-as the money. Keep `ticks-per.autosave` in `bukkit.yml`: it is the time between two saves.
+as the money. Keep `ticks-per.autosave` in `bukkit.yml`: it is the time between two saves, `6000` ticks for five minutes.
+
+In `config/paper-world-defaults.yml`, Paper must not write a chunk between two of these saves. Otherwise, after a crash, an item put
+in a chest could be in the chest and in the inventory:
+
+```yaml
+chunks:
+  auto-save-interval: 1728000
+  delay-chunk-unloads-by: 6m
+```
+
+The first value stops the save of each chunk on its own. Never set it to `0`, which stops every save. The second one keeps a chunk
+in memory a little longer than the time between two saves, which costs some memory. Check that no file
+`paper-world.yml` in the folder of a world changes them.
 
 ## Planned restart
 
@@ -90,6 +110,37 @@ booster that is still active is not copied.
    server, write them again there. `§` codes become tags such as `<red>`, and `{player}` becomes `<player>`.
 3. **Places of the quests:** the "Radio tower" and "Wandering" quests of `quests.yml` use the places of the old map. Change them
    before the opening.
+
+## World
+
+1. **Protected worlds:** write the name of each world of the map in `protection.worlds` of `world.yml`, and in `night.worlds` if the
+   night is announced there. In a world that is not listed, the players can craft, and open the furnaces and the barrels.
+2. **Notes:** they start empty, because the old ones are at the places of the old map. `note.yml` is no longer read. Write each note
+   again with `/fnote`, in French and in English.
+3. **Ambient sounds:** they are now on for everybody, until a player types `/ambientsound`.
+4. **Safe zones:** in `safe-zones.yml`, write each world of the map in `worlds`, then the arrival and the nation of each region
+   whose name starts with `safe-zone_`. Set the base of each nation, and the place of the tutorial. The shipped bases are those of the
+   old map.
+5. **End of the tutorial:** find what teleports the player out of it, which is not in the code of Fireland. Replace it with
+   `safezone send <player>` typed by the console, with the name of the player in the syntax of that plugin.
+6. **Auctions:** remove the permissions that version 5 left to the players, with
+   `lp bulkupdate users delete "permission == crazyauctions.sell"`. The permission now exists only during the visit of a safe zone.
+   No group may have it.
+7. **Respawn:** if EssentialsSpawn is installed, set `respawn-listener-priority` to `none` in `plugins/Essentials/config.yml`. Otherwise
+   it can replace the respawn point of Fireland.
+8. **First join:** every player goes to the tutorial once, because `playerdb.yml` is not copied.
+9. **Pass doors:** in `doors.yml`, write each world of the map in `worlds`. A pass made before version 6 is an ordinary music disc: it no
+   longer opens anything. When the players try the readers, the log gives the position of those that have no iron door next to them.
+10. **Heliport:** set the place and the price of each destination in `heliport.yml`. The shipped places are those of the old map.
+    `heliport`, `time.doorpass` and `time.handpass` of `config.yml` are no longer read.
+
+## Factions
+
+1. **Start:** the factions, their bunkers and their zones start from nothing. The old tables stay in the database, but nothing reads them.
+2. **Skins:** version 5 wrote `csp.skin.Faction` in LuckPerms for each member. Now a player has it only while their faction owns the perk,
+   so remove what is left: `lp bulkupdate users delete "permission ~~ csp.skin.Faction"`, then the confirmation that LuckPerms asks for.
+3. **Prices and limits:** they are in `factions.yml`, created at the first start.
+4. **File:** delete `plugins/Fireland/factiondb.yml`, which is not used any more.
 
 ## Items
 

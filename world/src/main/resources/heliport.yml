@@ -1,0 +1,32 @@
+# The destinations of the heliport.
+
+# How long a player waits without moving before they leave.
+travel-seconds: 15
+
+# A destination has a name in both languages, a place, and a price in dollars. Its icon fills one or more slots of the menu,
+# numbered from 0 to 53. The texture of the menu gives the shipped slots.
+destinations:
+  city-center:
+    name: { fr: "Centre-Ville", en: "City center" }
+    place: { world: world, x: -444.5, y: 86, z: -434 }
+    price: 500
+    icon: { item: WHEAT_SEEDS, model-data: 200 }
+    slots: [11, 12]
+  north-east:
+    name: { fr: "Zone Nord-Est", en: "North-east zone" }
+    place: { world: world, x: 349.5, y: 84, z: -393.5 }
+    price: 500
+    icon: { item: WHEAT_SEEDS, model-data: 200 }
+    slots: [14, 15]
+  south:
+    name: { fr: "Zone Sud", en: "South zone" }
+    place: { world: world, x: -179.5, y: 97, z: 605.5 }
+    price: 500
+    icon: { item: WHEAT_SEEDS, model-data: 200 }
+    slots: [48, 49]
+  military-base:
+    name: { fr: "Base Militaire", en: "Military base" }
+    place: { world: world, x: 576, y: 80, z: 692 }
+    price: 500
+    icon: { item: WHEAT_SEEDS, model-data: 200 }
+    slots: [51, 52]

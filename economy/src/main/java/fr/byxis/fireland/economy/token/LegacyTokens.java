@@ -70,10 +70,8 @@ public class LegacyTokens
             {
                 return false;
             }
-            for (Map.Entry<UUID, Integer> balance : balances.entrySet())
-            {
-                Sql.update(connection, INSERT_BALANCE, balance.getKey().toString(), balance.getValue());
-            }
+            Sql.updateAll(connection, INSERT_BALANCE, balances.entrySet(),
+                    balance -> new Object[] {balance.getKey().toString(), balance.getValue()});
             int invoices = isTrue(connection, HAS_HISTORY)
                     ? Sql.update(connection, COPY_HISTORY, Reason.LEGACY.name())
                     : 0;

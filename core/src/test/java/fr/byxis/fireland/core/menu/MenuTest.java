@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.stream.Collectors;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
@@ -167,7 +168,7 @@ class MenuTest
 
         m_hasPack = true;
 
-        assertEquals(MenuPanel.of(Component.text("Shop"), 3), titleShownFor(m_menu));
+        assertEquals(new MenuPanel(3, List.of()).behind(Component.text("Shop")), titleShownFor(m_menu));
     }
 
     @Test
@@ -175,7 +176,21 @@ class MenuTest
     {
         m_hasPack = true;
 
-        assertEquals(Component.text("Drawn"), titleShownFor(new Menu(Component.text("Drawn"), 3, false)));
+        assertEquals(Component.text("Drawn"), titleShownFor(new Menu(Component.text("Drawn"), 3, title -> title)));
+    }
+
+    @Test
+    void aCardIsOneButtonWithOneModel()
+    {
+        ItemStack stone = MenuIcon.of(Material.STONE, Component.empty());
+        Menu menu = new Menu(Component.text("Shop"), 3);
+        menu.set(BUTTON, new MenuCard(9, 2, 2), new MenuButton(stone, click -> m_clicks.add(click.type()), MenuModel.LOCK));
+
+        assertEquals(stone, menu.getInventory().getItem(BUTTON));
+        assertNull(menu.getInventory().getItem(9));
+        assertEquals(Map.of(9, MenuModel.EMPTY, 10, MenuModel.LOCK, 18, MenuModel.EMPTY, 19, MenuModel.EMPTY),
+                menu.drawnButtons().entrySet().stream()
+                        .collect(Collectors.toMap(Map.Entry::getKey, entry -> entry.getValue().model())));
     }
 
     @Test

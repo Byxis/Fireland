@@ -4,37 +4,26 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * An item model of the resource pack, made for the buttons that every menu shares.
+ * An item model of the resource pack, made for the buttons of the drawn menus.
+ *
+ * @param name its name in the {@code menu} folder of the pack
  */
-public enum MenuModel
+public record MenuModel(String name)
 {
     /** Nothing, to leave a slot of the drawing visible while its button still works. */
-    EMPTY("empty"),
+    public static final MenuModel EMPTY = new MenuModel("empty");
     /** The red button that closes the menu. */
-    CLOSE("menu_close"),
+    public static final MenuModel CLOSE = new MenuModel("close");
     /** The button that opens the previous menu. */
-    BACK("menu_back"),
+    public static final MenuModel BACK = new MenuModel("back");
     /** The arrow to the page before. */
-    PREVIOUS_PAGE("menu_previous"),
+    public static final MenuModel PREVIOUS_PAGE = new MenuModel("previous");
     /** The arrow to the page after. */
-    NEXT_PAGE("menu_next");
-
-    private final NamespacedKey m_key;
-
-    MenuModel(String _name)
-    {
-        this.m_key = new NamespacedKey("fireland", _name);
-    }
-
-    /**
-     * Get the name of the model in the resource pack.
-     *
-     * @return the key
-     */
-    NamespacedKey key()
-    {
-        return m_key;
-    }
+    public static final MenuModel NEXT_PAGE = new MenuModel("next");
+    /** A padlock, for what the player cannot use yet. */
+    public static final MenuModel LOCK = new MenuModel("lock");
+    /** A check mark, for what the player already has. */
+    public static final MenuModel DONE = new MenuModel("done");
 
     /**
      * Give this look to an item.
@@ -45,7 +34,7 @@ public enum MenuModel
     public ItemStack on(ItemStack _icon)
     {
         ItemStack drawn = _icon.clone();
-        drawn.editMeta(meta -> meta.setItemModel(m_key));
+        drawn.editMeta(meta -> meta.setItemModel(new NamespacedKey("fireland", "menu/" + name)));
         return drawn;
     }
 }

@@ -6,6 +6,7 @@ import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
+import fr.byxis.fireland.core.menu.MenuModel;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.faction.bunker.Bunker;
 import fr.byxis.fireland.faction.bunker.BunkerActions;
@@ -24,6 +25,8 @@ public class ChestMenu
 {
     private static final int CHESTS_IN_ROW = 5;
     private static final int FIRST_COLUMN = 2;
+    private static final MenuModel CHEST_OPEN = new MenuModel("chest_open");
+    private static final MenuModel CHEST_LOCKED = new MenuModel("chest_locked");
 
     private final Bunkers m_bunkers;
     private final BunkerRules m_rules;
@@ -88,10 +91,10 @@ public class ChestMenu
             return MenuButton.decoration(MenuIcon.of(Material.BARRIER,
                     m_messages.text(_player, BunkerMessage.CHEST, number("number", _number)),
                     m_messages.text(_player, BunkerMessage.CHEST_CLOSED,
-                            number("level", m_rules.levelOfChest(_number)))));
+                            number("level", m_rules.levelOfChest(_number)))), CHEST_LOCKED);
         }
         return new MenuButton(MenuIcon.of(Material.CHEST,
                 m_messages.text(_player, BunkerMessage.CHEST, number("number", _number))),
-                click -> m_actions.openChest(click.player(), _number));
+                click -> m_actions.openChest(click.player(), _number), CHEST_OPEN);
     }
 }

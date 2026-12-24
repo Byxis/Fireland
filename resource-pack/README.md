@@ -9,10 +9,13 @@ The texts and the icons that the resource pack of the server needs. Copy the `as
   [ADR 0002](../survival/docs/adr/0002-states-shown-as-vanilla-effects.md).
 - `assets/minecraft/textures/mob_effect/`: their icons.
 
-- `assets/fireland/font/`, `assets/fireland/textures/font/` and `assets/fireland/items/empty.json`: the main menu drawn over the chest,
-  see [ADR 0001 of hub](../hub/docs/adr/0001-menu-drawn-in-the-title.md). The panel and the buttons of every other menu are there too, see
-  [ADR 0011 of core](../core/docs/adr/0011-menus-drawn-by-the-resource-pack.md). `menu_fr.png` and `menu_en.png` hold the names of the cards.
-  `token.png` is the symbol `⛁` of the tokens, to replace by the one of the pack of the server.
+- The menus drawn over the chest, see [ADR 0011](../core/docs/adr/0011-menus-drawn-by-the-resource-pack.md) and
+  [ADR 0012](../core/docs/adr/0012-cards-drawn-over-several-slots.md) of core. In `assets/fireland/`:
+  - `font/menu_panel.json`: the panel that the menus share, for each number of rows.
+  - `font/menu/`: the menus with their own drawing. The images are in `textures/font/menu/`, one for each language.
+  - `font/menu_text/`, `font/menu_digits/` and `font/space.json`: write a number at a place of the menu. The name of a file is its height.
+  - `items/menu/`, `models/item/menu/` and `textures/item/menu/`: the buttons and the states.
+  - `textures/font/token.png`: the symbol `⛁` of the tokens, to replace by the one of the pack of the server.
 
 A player without the resource pack sees the French names of the items, and the vanilla names and icons of the effects.
-They also see the main menu as a plain chest.
+They also see the menus as plain chests.

@@ -58,7 +58,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 ## Resource pack
 
 Upload the resource pack with the new `assets` folder before the new jar starts. The plugin knows that a player loaded the pack, not
-which version: with the old one, the title of the main menu shows squares. A player who refuses the pack sees the plain menu.
+which version: with the old one, the titles of the menus show squares. A player who refuses the pack sees plain menus.
 
 ## Noise of the shots
 

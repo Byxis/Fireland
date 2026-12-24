@@ -3,6 +3,7 @@ package fr.byxis.fireland.faction.bunker.menu;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import fr.byxis.fireland.core.menu.ResourcePack;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.faction.bunker.BunkerServer;
 import fr.byxis.fireland.faction.bunker.listener.BunkerBlocks;
@@ -10,6 +11,7 @@ import java.nio.file.Path;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.IntStream;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -25,6 +27,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class BunkerMenusTest
@@ -219,6 +223,15 @@ class BunkerMenusTest
         click(m_member, Material.BREWING_STAND);
 
         assertEquals("bunker.machine.locked", EconomyServer.icon(m_member, 11).getLast());
+    }
+
+    @ParameterizedTest
+    @EnumSource(names = {"DEAD_HORN_CORAL_WALL_FAN", "CHEST", "SMOKER", "BREWING_STAND"})
+    void theResourcePackHasTheDrawings(Material _block)
+    {
+        click(m_leader, _block);
+
+        assertEquals(Set.of(), ResourcePack.missingFor(m_leader));
     }
 
     @Test

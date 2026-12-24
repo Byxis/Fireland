@@ -1,0 +1,8 @@
+name:
+  fr: Soute du porte-avion
+  en: Aircraft Carrier Hold
+icon: PRISMARINE_BRICKS
+rating: 9
+open: false
+key:
+  item: ship_hold_key

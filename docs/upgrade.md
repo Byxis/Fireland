@@ -23,6 +23,11 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin`, for `/rank` | `fireland.rank.manage` |
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
 | `fireland.chat.admin` | `fireland.chat.everyone` |
+| `fireland.command.n` | `fireland.staff.vision` |
+| `fireland.command.flyspeed` | `fireland.staff.fly` |
+| `fireland.command.Rename` | `fireland.staff.rename` |
+| `fireland.command.stack` | `fireland.staff.stack` |
+| Two names in the code, for the elytra | `fireland.staff.boost` |
 | Operator, for `/frestart` | `fireland.restart.manage` |
 | `fireland.command.backpack` | `fireland.backpack.see` |
 | `fireland.command.infect` | `fireland.infection.give` |

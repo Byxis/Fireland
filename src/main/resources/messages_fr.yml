@@ -524,6 +524,21 @@ restart:
   not-planned: "Aucun redémarrage n'est planifié."
   kick: "<red>Le serveur redémarre. Revenez dans quelques minutes !"
 
+staff:
+  vision:
+    enabled: "Vision nocturne activée."
+    disabled: "Vision nocturne désactivée."
+  fly:
+    changed: "Votre vitesse de vol est de <speed>."
+    not-allowed: "Vous ne pouvez pas voler pour le moment."
+  rename:
+    done: "Cet objet s'appelle maintenant <name>."
+    reset: "Cet objet a retrouvé son nom d'origine."
+    empty-hand: "Prenez un objet en main pour le renommer."
+  stack:
+    done: "Objets regroupés, emplacements libérés : <slots>."
+    nothing: "Il n'y a rien à regrouper."
+
 thirst:
   thirsty: "<dark_gray>Vous avez soif !"
   purified: "Votre expérience de la survie vous a permis de purifier cette bouteille d'eau."

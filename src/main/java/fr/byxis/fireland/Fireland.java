@@ -94,7 +94,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.util.Vector;
 import org.fusesource.jansi.Ansi;
 
 public class Fireland extends JavaPlugin
@@ -131,12 +130,8 @@ public class Fireland extends JavaPlugin
     public void enableCommand()
     {
         getCommand("fireland").setExecutor(new FirelandCommand(this));
-        getCommand("speedfly").setExecutor(new SpeedFly());
         getCommand("shop").setExecutor(new ShopCommandManager(this));
         getCommand("shop").setTabCompleter(new ShopCommandManager(this));
-        getCommand("rename").setExecutor(new Rename());
-        getCommand("stack").setExecutor(new Stack());
-        getCommand("n").setExecutor(new NightVision());
         getCommand("workshop").setExecutor(new WorkshopManager(this));
         getCommand("workshop").setTabCompleter(new WorkshopManagerTabCompleter(this));
         getCommand("intendant").setExecutor(new IntendantCommand(this));
@@ -227,7 +222,7 @@ public class Fireland extends JavaPlugin
         bounties = new BountyModule(this, database, factions, economy.wallet());
         bounties.start();
 
-        HubModule hub = new HubModule(this, messages);
+        HubModule hub = new HubModule(this, messages, players, items.catalog());
         hub.start();
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
@@ -359,32 +354,6 @@ public class Fireland extends JavaPlugin
 
         }.runTaskTimer(this, 0, 20);
         cfgm.savePlayerDB();
-        new BukkitRunnable()
-        {
-
-            private Player byxis = Bukkit.getPlayer("Byxis_");
-            private Player fyrelix = Bukkit.getPlayer("Fyrelix");
-            @Override
-            public void run()
-            {
-                if (byxis != null && byxis.isOnline())
-                {
-                    boost(byxis);
-                }
-                if (fyrelix != null && fyrelix.isOnline())
-                {
-                    boost(fyrelix);
-                }
-                if (byxis == null)
-                {
-                    byxis = Bukkit.getPlayer("Byxis_");
-                }
-                if (fyrelix == null)
-                {
-                    fyrelix = Bukkit.getPlayer("Fyrelix");
-                }
-            }
-        }.runTaskTimer(this, 0, 1);
         getLogger().info(" ");
         getLogger().info(Ansi.ansi().fg(Ansi.Color.GREEN).toString() + "================================");
     }
@@ -470,30 +439,6 @@ public class Fireland extends JavaPlugin
      * packet.getWorldBorderActions().writeDefaults(); packet.getDoubles().write(0,
      * 29999984D); protocolManager.broadcastServerPacket(packet, p, false); }
      */
-
-    private void boost(Player p)
-    {
-        if (!(p.getName().equalsIgnoreCase("Byxis_") || p.getName().equalsIgnoreCase("Fyrelix")) || p.getInventory().getChestplate() == null
-                || p.getInventory().getChestplate().getType() != Material.ELYTRA || p.getItemInHand().getType() != Material.AIR)
-        {
-            return;
-        }
-        if (p.isGliding())
-        {
-            Vector d = p.getLocation().getDirection();
-            Vector v = p.getVelocity();
-            if (p.isSneaking())
-            {
-                v.add(d.multiply(0.1));
-            }
-            else
-            {
-                v.add(d.multiply(0.01));
-            }
-            p.setVelocity(v);
-        }
-
-    }
 
     /*--  GETTERS  --*/
     public ProtocolManager getProtocolManager()

@@ -1,5 +1,6 @@
 package fr.byxis.faction.essaim.events;
 
+import fr.byxis.faction.FactionLink;
 import fr.byxis.faction.essaim.EssaimManager;
 import fr.byxis.faction.essaim.conditions.EssaimCondition;
 import fr.byxis.faction.essaim.essaimClass.EssaimClass;
@@ -10,7 +11,6 @@ import fr.byxis.faction.essaim.services.EssaimConfigService;
 import fr.byxis.faction.essaim.services.EssaimCooldownService;
 import fr.byxis.faction.essaim.services.EssaimService;
 import fr.byxis.faction.essaim.ui.EssaimMenuBuilder;
-import fr.byxis.faction.faction.FactionFunctions;
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.InventoryUtilities;
@@ -62,7 +62,6 @@ public class EssaimEventHandler implements Listener
     private final EssaimService m_essaimService;
     private final EssaimConfigService m_configService;
     private final EssaimMenuBuilder m_menuBuilder;
-    private final FactionFunctions m_factionFunctions;
     private final Map<UUID, Long> m_interactCooldowns = new HashMap<>();
 
     /**
@@ -84,10 +83,9 @@ public class EssaimEventHandler implements Listener
         this.m_spawnerManager = _essaimManager.getSpawnerManager();
         this.m_essaimService = _essaimManager.getEssaimService();
         this.m_configService = _essaimManager.getConfigService();
-        this.m_factionFunctions = new FactionFunctions(_fireland, null);
 
         // Initialize menu builder
-        this.m_menuBuilder = new EssaimMenuBuilder(new InventoryUtilities(), new TextUtilities(), m_configService, m_factionFunctions);
+        this.m_menuBuilder = new EssaimMenuBuilder(new InventoryUtilities(), new TextUtilities(), m_configService);
     }
 
     // Mob events
@@ -455,7 +453,7 @@ public class EssaimEventHandler implements Listener
      */
     private boolean isPlayerInFaction(Player _player)
     {
-        return !m_factionFunctions.playerFactionName(_player).isEmpty();
+        return FactionLink.factionOf(_player).isPresent();
     }
 
     /**

@@ -2,12 +2,12 @@ package fr.byxis.faction.essaim.ui;
 
 import fr.byxis.faction.essaim.essaimClass.EssaimGroup;
 import fr.byxis.faction.essaim.services.EssaimConfigService;
-import fr.byxis.faction.faction.FactionFunctions;
-import fr.byxis.faction.faction.FactionPlayerInformation;
+import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.utilities.InventoryUtilities;
 import fr.byxis.fireland.utilities.TextUtilities;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -24,15 +24,12 @@ public class EssaimMenuBuilder
     private final InventoryUtilities m_inventoryUtilities;
     private final TextUtilities m_textUtils;
     private final EssaimConfigService m_configService;
-    private final FactionFunctions m_factionFunctions;
 
-    public EssaimMenuBuilder(InventoryUtilities _inventoryUtilities, TextUtilities _textUtilities, EssaimConfigService _essaimConfigService,
-            FactionFunctions _factionFunctions)
+    public EssaimMenuBuilder(InventoryUtilities _inventoryUtilities, TextUtilities _textUtilities, EssaimConfigService _essaimConfigService)
     {
         this.m_inventoryUtilities = _inventoryUtilities;
         this.m_textUtils = _textUtilities;
         this.m_configService = _essaimConfigService;
-        this.m_factionFunctions = _factionFunctions;
     }
 
     /**
@@ -227,21 +224,18 @@ public class EssaimMenuBuilder
 
     private void displayAvailableFactionMembers(Inventory _inventory, EssaimGroup _group, Player _viewer)
     {
-        String factionName = m_factionFunctions.playerFactionName(_viewer);
-        List<FactionPlayerInformation> factionMembers = m_factionFunctions.getPlayersFromFaction(factionName);
-
         int slot = 18;
-        for (FactionPlayerInformation member : factionMembers)
+        for (UUID member : Fireland.getFactions().factions().membersOf(_viewer.getUniqueId()))
         {
             if (slot >= 45)
                 break; // Don't overflow into bottom separator
 
             // Skip if already in group
-            boolean isInGroup = _group.getMembers().stream().anyMatch(p -> p.getName().equalsIgnoreCase(member.getName()));
+            boolean isInGroup = _group.getMembers().stream().anyMatch(p -> p.getUniqueId().equals(member));
 
             if (!isInGroup)
             {
-                ItemStack memberHead = m_inventoryUtilities.getHead(member.getUuid(), "§8" + member.getName());
+                ItemStack memberHead = m_inventoryUtilities.getHead(member, "§8" + Bukkit.getOfflinePlayer(member).getName());
                 _inventory.setItem(slot, memberHead);
                 slot++;
             }

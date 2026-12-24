@@ -11,7 +11,6 @@ import fr.byxis.fireland.nest.definition.Nest;
 import fr.byxis.fireland.nest.expedition.Expedition;
 import fr.byxis.fireland.nest.expedition.NestWorld;
 import java.sql.SQLException;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.text.Component;
@@ -21,13 +20,13 @@ import org.bukkit.Material;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Item;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.PluginManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,7 +48,7 @@ class PresenceListenerTest
     void setUp() throws SQLException
     {
         m_server = new NestServer();
-        m_listener = new PresenceListener(m_server.expeditions(), m_server.exits(), new NestWorld(m_server.world()),
+        m_listener = new PresenceListener(m_server.expeditions(), new NestWorld(m_server.world()),
                 m_server.links());
         m_anna = m_server.joinInside("Anna");
         m_ben = m_server.joinInside("Ben");
@@ -192,26 +191,18 @@ class PresenceListenerTest
         m_anna.teleport(new Location(m_server.overworld(), 0, 64, 0));
 
         assertEquals(List.of(m_ben.getUniqueId()), m_group.members());
-        assertFalse(m_server.exits().isProtected(m_anna.getUniqueId()));
+        assertFalse(m_server.protections().isProtected(m_anna));
     }
 
     @Test
-    void aPlayerWhoLeavesNeitherGivesNorReceivesDamage()
+    void theProtectionOfTheExitEndsWithTheConnection()
     {
-        m_server.expeditions().leave(m_anna);
+        PluginManager events = m_server.economy().get().getPluginManager();
+        events.registerEvents(m_server.protections(), m_server.economy().plugin());
 
-        assertTrue(isCancelled(m_anna, m_ben));
-        assertTrue(isCancelled(m_ben, m_anna));
-        m_server.clock().advance(Duration.ofSeconds(5));
-        assertFalse(isCancelled(m_anna, m_ben));
-    }
+        events.callEvent(new PlayerQuitEvent(m_anna, Component.empty(), PlayerQuitEvent.QuitReason.DISCONNECTED));
 
-    private boolean isCancelled(PlayerMock _victim, PlayerMock _attacker)
-    {
-        EntityDamageEvent event = new EntityDamageEvent(_victim, EntityDamageEvent.DamageCause.ENTITY_ATTACK,
-                DamageSource.builder(DamageType.PLAYER_ATTACK).withDirectEntity(_attacker).withCausingEntity(_attacker)
-                        .build(), 1);
-        m_listener.onDamage(event);
-        return event.isCancelled();
+        assertEquals(m_server.overworld(), m_anna.getWorld());
+        assertFalse(m_anna.isInvulnerable());
     }
 }

@@ -1,5 +1,6 @@
 package fr.byxis.fireland.nest;
 
+import fr.byxis.fireland.common.protection.Protections;
 import fr.byxis.fireland.common.travel.Travels;
 import fr.byxis.fireland.core.persistence.MigrationRunner;
 import fr.byxis.fireland.core.session.SessionStore;
@@ -66,7 +67,7 @@ public final class NestServer implements AutoCloseable
     private final SessionStore<Completions> m_completions;
     private final WaveSpawner m_waves;
     private final Rewards m_rewards;
-    private final Exits m_exits;
+    private final Protections m_protections;
     private final ExpeditionService m_expeditions;
     private final Doorway m_doorway;
     private boolean m_isBloodMoon;
@@ -96,8 +97,9 @@ public final class NestServer implements AutoCloseable
         NestWorld world = new NestWorld(m_world);
         this.m_rewards = new Rewards(m_completions, m_server.tokens(), m_items, m_links, TestNests.SETTINGS,
                 EconomyServer.logger());
-        this.m_exits = new Exits(m_links.respawnOf(), m_clock, EconomyServer.logger());
-        this.m_expeditions = new ExpeditionService(TestNests.SETTINGS, world, m_waves, m_rewards, m_exits,
+        this.m_protections = new Protections(m_server.messages(), m_clock);
+        this.m_expeditions = new ExpeditionService(TestNests.SETTINGS, world, m_waves, m_rewards,
+                new Exits(m_links.respawnOf(), m_protections, EconomyServer.logger()),
                 new Revivals(m_server.plugin(), TestNests.SETTINGS.revivalPermission()),
                 new GroupMessages(m_server.messages()), m_server.events(), m_links.isBloodMoon(), m_clock);
         this.m_doorway = new Doorway(m_expeditions, new EntryRules(TestNests.SETTINGS.cooldown()), world,
@@ -320,13 +322,13 @@ public final class NestServer implements AutoCloseable
     }
 
     /**
-     * Get the ways out.
+     * Get the players that nothing can hurt.
      *
-     * @return the ways out
+     * @return the players that nothing can hurt
      */
-    public Exits exits()
+    public Protections protections()
     {
-        return m_exits;
+        return m_protections;
     }
 
     /**

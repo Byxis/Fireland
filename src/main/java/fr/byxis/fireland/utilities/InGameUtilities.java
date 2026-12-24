@@ -251,31 +251,11 @@ public class InGameUtilities implements Listener
         }
     }
 
-    public static void playEveryoneSoundExcept(String sound, SoundCategory category, float vol, float pitch, World world)
-    {
-        for (Player p : Bukkit.getOnlinePlayers())
-        {
-            if (!p.getWorld().getName().equalsIgnoreCase(world.getName()))
-            {
-                playPlayerSound(p, sound, category, vol, pitch);
-            }
-        }
-    }
-
     public static void playEveryoneTitle(String title, String subtitle, int i1, int i2, int i3)
     {
         for (Player p : Bukkit.getOnlinePlayers())
         {
             p.sendTitle(title, subtitle, i1, i2, i3);
-        }
-    }
-
-    public static void playEveryoneTitleExcept(String title, String subtitle, int i1, int i2, int i3, World world)
-    {
-        for (Player p : Bukkit.getOnlinePlayers())
-        {
-            if (!p.getWorld().getName().equalsIgnoreCase(world.getName()))
-                p.sendTitle(title, subtitle, i1, i2, i3);
         }
     }
 
@@ -435,26 +415,5 @@ public class InGameUtilities implements Listener
                 setPlayerMoving(e.getPlayer().getUniqueId(), false);
             }
         }.runTaskLater(main, 20L);
-    }
-
-    public static ChatColor getStringColor(String color)
-    {
-        return switch (color)
-        {
-            case "§0" -> ChatColor.BLACK;
-            case "§1" -> ChatColor.DARK_BLUE;
-            case "§2" -> ChatColor.DARK_GREEN;
-            case "§3" -> ChatColor.BLUE;
-            case "§4" -> ChatColor.RED;
-            case "§5" -> ChatColor.DARK_PURPLE;
-            case "§6" -> ChatColor.GOLD;
-            case "§8" -> ChatColor.DARK_GRAY;
-            case "§a" -> ChatColor.GREEN;
-            case "§b" -> ChatColor.AQUA;
-            case "§d" -> ChatColor.LIGHT_PURPLE;
-            case "§e" -> ChatColor.YELLOW;
-            case "§r" -> ChatColor.WHITE;
-            default -> ChatColor.GRAY;
-        };
     }
 }

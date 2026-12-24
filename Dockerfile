@@ -8,10 +8,12 @@ COPY analytics ./analytics
 COPY common ./common
 COPY core ./core
 COPY economy ./economy
+COPY faction ./faction
 COPY survival ./survival
 COPY items ./items
 COPY nest ./nest
 COPY progression ./progression
+COPY world ./world
 COPY src ./src
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon assemble
 

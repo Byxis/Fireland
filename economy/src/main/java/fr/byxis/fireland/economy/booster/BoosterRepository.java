@@ -17,6 +17,12 @@ public class BoosterRepository
             + " (buyer, level, hours, price, invoice, follows, state, bought_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
     private static final String UPDATE = "UPDATE economy_boosters SET state = ?, started_at = ?, ends_at = ?"
             + " WHERE id = ?";
+    private static final String FIND_LOST_PAYMENTS = "SELECT player, -amount AS tokens, number FROM economy_invoices"
+            + " WHERE reason = 'BOOSTER' AND amount < 0 AND state = 'CONFIRMED'"
+            + " AND number NOT IN (SELECT invoice FROM economy_boosters"
+            + " WHERE invoice IS NOT NULL AND state <> 'CANCELLED')"
+            + " AND CONCAT('refund:', number) NOT IN (SELECT operation FROM economy_invoices"
+            + " WHERE operation IS NOT NULL)";
 
     private final Database m_database;
 
@@ -39,6 +45,18 @@ public class BoosterRepository
     {
         return Sql.inTransaction(m_database, "Could not read the boosters", connection ->
                 Sql.query(connection, BoosterRepository::read, FIND_OPEN));
+    }
+
+    /**
+     * Find the payments that a crash separated from their booster, or from the refund of a cancelled one.
+     *
+     * @return the payments to give back
+     */
+    public List<LostPayment> findLostPayments()
+    {
+        return Sql.inTransaction(m_database, "Could not read the payments without booster", connection ->
+                Sql.query(connection, result -> new LostPayment(UUID.fromString(result.getString("player")),
+                        result.getInt("tokens"), result.getLong("number")), FIND_LOST_PAYMENTS));
     }
 
     /**

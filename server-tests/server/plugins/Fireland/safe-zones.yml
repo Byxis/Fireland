@@ -1,0 +1,8 @@
+worlds: [world]
+protection-seconds: 5
+zones: {}
+bases:
+  state: { world: world, x: 0.5, y: -60, z: 0.5 }
+  outcasts: { world: world, x: 0.5, y: -60, z: 0.5 }
+  neutral: { world: world, x: 0.5, y: -60, z: 0.5 }
+first-join: { world: world, x: 0.5, y: -60, z: 0.5 }

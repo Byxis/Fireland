@@ -22,6 +22,7 @@ import fr.byxis.fireland.hub.menu.Auctions;
 import fr.byxis.fireland.hub.menu.HubCommand;
 import fr.byxis.fireland.hub.menu.MainMenu;
 import fr.byxis.fireland.hub.menu.MainMenuEntries;
+import fr.byxis.fireland.hub.menu.MenuFigures;
 import fr.byxis.fireland.hub.moderation.GameModules;
 import fr.byxis.fireland.hub.moderation.ModerationPart;
 import fr.byxis.fireland.hub.moderation.StaffFactType;
@@ -185,7 +186,9 @@ public class HubModule
         }
         m_menu = new MainMenu(m_support.messages(),
                 new MainMenuEntries(_economy, _progression, _factions, _bounties, _nests, auctions)
-                        .list(this::openMenu));
+                        .list(this::openMenu),
+                player -> new MenuFigures(_economy.wallet().balance(player),
+                        _economy.tokens().balance(player.getUniqueId()), _progression.levels().levelOf(player)));
         m_nationChoice = _progression.nationDialog()::openPending;
     }
 

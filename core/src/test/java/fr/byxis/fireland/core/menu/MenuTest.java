@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -13,15 +14,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.stream.Collectors;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
@@ -41,7 +46,8 @@ class MenuTest
 
     private final List<ClickType> m_clicks = new ArrayList<>();
     private final Queue<Runnable> m_nextTick = new ArrayDeque<>();
-    private final MenuListener m_listener = new MenuListener(m_nextTick::add);
+    private boolean m_hasPack;
+    private final MenuListener m_listener = new MenuListener(m_nextTick::add, player -> m_hasPack);
     private ServerMock m_server;
     private PlayerMock m_player;
     private Menu m_menu;
@@ -147,6 +153,71 @@ class MenuTest
 
         assertFalse(event.isCancelled());
         assertEquals(List.of(), m_clicks);
+    }
+
+    /**
+     * A chest that holds items.
+     */
+    private static final class Storage implements MenuStorage
+    {
+        private final Inventory m_inventory = Bukkit.createInventory(this, 18, Component.text("Bag"));
+
+        @Override
+        public Inventory getInventory()
+        {
+            return m_inventory;
+        }
+    }
+
+    private Component titleShownFor(InventoryHolder _holder)
+    {
+        m_player.openInventory(_holder.getInventory());
+        InventoryOpenEvent event = new InventoryOpenEvent(m_player.getOpenInventory());
+        m_listener.onOpen(event);
+        return event.titleOverride();
+    }
+
+    @Test
+    void drawsThePanelOnlyForAPlayerWithTheResourcePack()
+    {
+        assertNull(titleShownFor(m_menu));
+
+        m_hasPack = true;
+
+        assertEquals(new MenuPanel(3, List.of()).behind(Component.text("Shop")), titleShownFor(m_menu));
+    }
+
+    @Test
+    void drawsACaseBehindTheItemsOfAStorage()
+    {
+        Storage storage = new Storage();
+        assertNull(titleShownFor(storage));
+
+        m_hasPack = true;
+
+        assertEquals(new StoragePanel(2).behind(Component.text("Bag")), titleShownFor(storage));
+    }
+
+    @Test
+    void keepsTheTitleOfAMenuThatDrawsItself()
+    {
+        m_hasPack = true;
+
+        assertEquals(Component.text("Drawn"), titleShownFor(new Menu(Component.text("Drawn"), 3, title -> title)));
+    }
+
+    @Test
+    void aCardIsOneButtonWithOneModel()
+    {
+        ItemStack stone = MenuIcon.of(Material.STONE, Component.empty());
+        Menu menu = new Menu(Component.text("Shop"), 3);
+        menu.set(BUTTON, new MenuCard(9, 2, 2), new MenuButton(stone, click -> m_clicks.add(click.type()), MenuModel.LOCK));
+
+        assertEquals(stone, menu.getInventory().getItem(BUTTON));
+        assertNull(menu.getInventory().getItem(9));
+        assertEquals(Map.of(9, MenuModel.EMPTY, 10, MenuModel.LOCK, 18, MenuModel.EMPTY, 19, MenuModel.EMPTY),
+                menu.drawnButtons().entrySet().stream()
+                        .collect(Collectors.toMap(Map.Entry::getKey, entry -> entry.getValue().model())));
     }
 
     @Test

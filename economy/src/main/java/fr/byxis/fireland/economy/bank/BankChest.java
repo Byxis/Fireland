@@ -1,19 +1,19 @@
 package fr.byxis.fireland.economy.bank;
 
+import fr.byxis.fireland.core.menu.MenuStorage;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 /**
  * A chest of a bank, opened by its owner. It contains only their items, never a button. The slots after the unlocked
  * ones exist only to take back what they still contain.
  */
-public class BankChest implements InventoryHolder
+public class BankChest implements MenuStorage
 {
     /** The number of slots of a full chest. */
     public static final int SIZE = 54;

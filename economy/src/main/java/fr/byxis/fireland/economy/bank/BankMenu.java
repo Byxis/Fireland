@@ -4,9 +4,12 @@ import static fr.byxis.fireland.common.message.Placeholders.number;
 
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
+import fr.byxis.fireland.core.menu.MenuCard;
 import fr.byxis.fireland.core.menu.MenuClick;
+import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
+import fr.byxis.fireland.core.menu.MenuModel;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.economy.EconomyMessage;
@@ -32,6 +35,10 @@ public class BankMenu
     private static final int UPGRADE_SLOT = 11;
     private static final int FIRST_CHEST_SLOT = 13;
     private static final int STEP = 100;
+    private static final MenuCard MONEY_CARD = new MenuCard(0, 2, 2);
+    private static final MenuCard UPGRADE_CARD = new MenuCard(2, 2, 2);
+    private static final int FIRST_LOCKER = 5;
+    private static final MenuModel LOCKER_OPEN = new MenuModel("locker_open");
 
     private final Bank m_bank;
     private final BankChests m_chests;
@@ -63,17 +70,18 @@ public class BankMenu
         BankAccount account = m_bank.account(_player);
         BankLevel level = BankLevel.of(account.level());
         Menu menu = new Menu(text(_player, EconomyMessage.BANK_TITLE,
-                number("money", account.money()), number("maximum", level.maximumMoney())), ROWS);
+                number("money", account.money()), number("maximum", level.maximumMoney())), ROWS,
+                new MenuDrawing("bank", m_messages.languageOf(_player), List.of()));
         m_layout.apply(menu, _player);
-        menu.set(MONEY_SLOT, new MenuButton(MenuIcon.of(Material.GOLD_INGOT,
+        menu.set(MONEY_SLOT, MONEY_CARD, new MenuButton(MenuIcon.of(Material.GOLD_INGOT,
                 text(_player, EconomyMessage.BANK_MONEY),
                 text(_player, EconomyMessage.BANK_MONEY_DEPOSIT, number("amount", STEP)),
                 text(_player, EconomyMessage.BANK_MONEY_WITHDRAW, number("amount", STEP)),
                 text(_player, EconomyMessage.BANK_MONEY_ALL)), this::moveMoney));
-        menu.set(UPGRADE_SLOT, upgradeButton(_player, level));
+        menu.set(UPGRADE_SLOT, UPGRADE_CARD, upgradeButton(_player, level));
         for (int chest = 0; chest < BankChest.MAXIMUM; chest++)
         {
-            menu.set(FIRST_CHEST_SLOT + chest, chestButton(_player, level, chest));
+            menu.set(FIRST_CHEST_SLOT + chest, new MenuCard(FIRST_LOCKER + chest, 1, 2), chestButton(_player, level, chest));
         }
         menu.open(_player);
     }
@@ -102,7 +110,7 @@ public class BankMenu
                 text(_player, EconomyMessage.BANK_UPGRADE_SLOTS, number("before", rank.slots(_level)),
                         number("after", rank.slots(next)))), this::upgrade))
                 .orElseGet(() -> MenuButton.decoration(MenuIcon.of(Material.BOOK,
-                        text(_player, EconomyMessage.BANK_UPGRADE_MAXIMUM))));
+                        text(_player, EconomyMessage.BANK_UPGRADE_MAXIMUM)), MenuModel.DONE));
     }
 
     private MenuButton chestButton(Player _player, BankLevel _level, int _chest)
@@ -113,7 +121,8 @@ public class BankMenu
                 ? MenuIcon.of(Material.ENDER_CHEST, name,
                         text(_player, EconomyMessage.BANK_CHEST_SLOTS, number("slots", unlocked)))
                 : MenuIcon.of(Material.IRON_BARS, name, requirements(_player, _level, _chest));
-        return new MenuButton(icon, click -> m_chests.open(click.player(), _chest));
+        return new MenuButton(icon, click -> m_chests.open(click.player(), _chest),
+                unlocked > 0 ? LOCKER_OPEN : MenuModel.LOCK);
     }
 
     private Component[] requirements(Player _player, BankLevel _level, int _chest)

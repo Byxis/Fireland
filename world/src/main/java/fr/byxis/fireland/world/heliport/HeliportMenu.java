@@ -50,14 +50,15 @@ public class HeliportMenu
     }
 
     /**
-     * Create the menu for one player.
+     * Create the menu for one player. Its title already draws a map with the resource pack, so it has no panel.
      *
      * @param _player who reads it, which gives the language
      * @return the menu
      */
     Menu create(Player _player)
     {
-        Menu menu = new Menu(m_messages.text(_player, WorldMessage.HELIPORT_TITLE), HeliportSettings.SLOTS / Menu.ROW_SIZE);
+        Menu menu = new Menu(m_messages.text(_player, WorldMessage.HELIPORT_TITLE),
+                HeliportSettings.SLOTS / Menu.ROW_SIZE, title -> title);
         for (Destination destination : m_destinations)
         {
             MenuButton button = new MenuButton(iconOf(destination, _player), click ->

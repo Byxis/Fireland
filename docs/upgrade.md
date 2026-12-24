@@ -57,6 +57,11 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `CommandNPC/commands.yml` | For the steward, `intendant %name` becomes `hub open %name`, typed by the console |
 | `CommandNPC/commands.yml` | For the nine heliports, `heliport` typed by the player as an operator becomes `heliport open %name` typed by the console |
 
+## Resource pack
+
+Upload the resource pack with the new `assets` folder before the new jar starts. The plugin knows that a player loaded the pack, not
+which version: with the old one, the titles of the menus show squares. A player who refuses the pack sees plain menus.
+
 ## Noise of the shots
 
 `/rally` does not exist any more: the plugin listens to the shots itself. In the files of `plugins/WeaponMechanics/weapons`, remove

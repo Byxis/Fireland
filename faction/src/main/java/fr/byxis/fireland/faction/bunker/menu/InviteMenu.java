@@ -3,8 +3,10 @@ package fr.byxis.fireland.faction.bunker.menu;
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
 import fr.byxis.fireland.core.menu.MenuClick;
+import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
+import fr.byxis.fireland.core.menu.MenuModel;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.faction.FactionTexts;
 import fr.byxis.fireland.faction.bunker.BunkerActions;
@@ -66,7 +68,8 @@ class InviteMenu
             List<? extends Player> players = Bukkit.getOnlinePlayers().stream().filter(_player::canSee)
                     .filter(player -> !faction.members().containsKey(player.getUniqueId()))
                     .sorted(Comparator.comparing(Player::getName, String.CASE_INSENSITIVE_ORDER)).toList();
-            Menu menu = new Menu(m_messages.text(_player, BunkerMessage.INVITE_TITLE), ROWS);
+            Menu menu = new Menu(m_messages.text(_player, BunkerMessage.INVITE_TITLE), ROWS,
+                    new MenuDrawing("people", m_messages.languageOf(_player), List.of()));
             m_layout.apply(menu, _player, _back);
             int first = Math.min(_page * PAGE_SIZE, players.size());
             int last = Math.min(first + PAGE_SIZE, players.size());
@@ -78,13 +81,13 @@ class InviteMenu
             {
                 menu.set(PREVIOUS_SLOT, new MenuButton(MenuIcon.of(Material.PAPER,
                         m_messages.text(_player, BunkerMessage.INVITE_PREVIOUS)),
-                        click -> open(click.player(), _page - 1, _back)));
+                        click -> open(click.player(), _page - 1, _back), MenuModel.PREVIOUS_PAGE));
             }
             if (last < players.size())
             {
                 menu.set(NEXT_SLOT, new MenuButton(MenuIcon.of(Material.PAPER,
                         m_messages.text(_player, BunkerMessage.INVITE_NEXT)),
-                        click -> open(click.player(), _page + 1, _back)));
+                        click -> open(click.player(), _page + 1, _back), MenuModel.NEXT_PAGE));
             }
             menu.open(_player);
         });

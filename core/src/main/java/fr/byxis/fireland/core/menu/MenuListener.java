@@ -3,15 +3,19 @@ package fr.byxis.fireland.core.menu;
 import java.util.EnumSet;
 import java.util.Set;
 import java.util.concurrent.Executor;
+import java.util.function.Predicate;
+import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 
 /**
- * Run the buttons of every menu. While a menu is open, no item can move, even in the inventory of the player.
+ * Draw every menu and every {@link MenuStorage} for the players with the resource pack, and run the buttons. While a menu is
+ * open, no item can move, even in the inventory of the player.
  */
 public class MenuListener implements Listener
 {
@@ -20,16 +24,43 @@ public class MenuListener implements Listener
             ClickType.SHIFT_LEFT, ClickType.SHIFT_RIGHT);
 
     private final Executor m_nextTick;
+    private final Predicate<Player> m_hasPack;
 
     /**
      * Create the listener.
      *
      * @param _nextTick runs a task on the main thread at the next tick, because the game does not support opening or
      *                  closing an inventory during a click
+     * @param _hasPack  tells if a player loaded the resource pack
      */
-    public MenuListener(Executor _nextTick)
+    public MenuListener(Executor _nextTick, Predicate<Player> _hasPack)
     {
         this.m_nextTick = _nextTick;
+        this.m_hasPack = _hasPack;
+    }
+
+    /**
+     * Draw the menu or the storage before the player sees it. The others keep the plain chest.
+     *
+     * @param _event the opening
+     */
+    @EventHandler
+    public void onOpen(InventoryOpenEvent _event)
+    {
+        if (!(_event.getPlayer() instanceof Player player) || !m_hasPack.test(player))
+        {
+            return;
+        }
+        Component title = _event.getView().title();
+        if (_event.getInventory().getHolder() instanceof Menu menu)
+        {
+            menu.draw();
+            _event.titleOverride(menu.drawnTitle(title));
+        }
+        else if (_event.getInventory().getHolder() instanceof MenuStorage)
+        {
+            _event.titleOverride(new StoragePanel(_event.getInventory().getSize() / Menu.ROW_SIZE).behind(title));
+        }
     }
 
     /**

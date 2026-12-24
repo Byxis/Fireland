@@ -6,8 +6,10 @@ import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
 import fr.byxis.fireland.core.menu.MenuClick;
+import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
+import fr.byxis.fireland.core.menu.MenuModel;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.trade.TradeMessage;
 import fr.byxis.fireland.trade.TradePermission;
@@ -44,6 +46,11 @@ public class SkinMenu
     private static final int OTHER_VIEW_SLOT = 49;
     private static final int DATE_SLOT = 50;
     private static final int CANCEL_SLOT = 51;
+    private static final MenuModel COUNT = new MenuModel("skins_count");
+    private static final MenuModel ROTATION = new MenuModel("skins_rotation");
+    private static final MenuModel SALE = new MenuModel("skins_sale");
+    private static final MenuModel ROTATION_DATE = new MenuModel("skins_date");
+    private static final MenuModel CANCEL = new MenuModel("skins_cancel");
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final SkinRepository m_repository;
@@ -88,7 +95,8 @@ public class SkinMenu
         {
             if (_player.isOnline())
             {
-                Menu menu = new Menu(m_messages.text(_player, _view.m_title), ROWS);
+                Menu menu = new Menu(m_messages.text(_player, _view.m_title), ROWS,
+                        new MenuDrawing(_view.m_drawing, m_messages.languageOf(_player), List.of()));
                 fill(menu, _player, _view, _page, rotation);
                 menu.open(_player);
             }
@@ -108,7 +116,8 @@ public class SkinMenu
                 Skin skin = skins.get(index);
                 Consumer<MenuClick> toggle = click -> toggle(_menu, click, _view, _page, _rotation, skin);
                 _menu.set(slot, new MenuButton(skinIcon(_player, _view, skin), toggle));
-                _menu.set(slot + Menu.ROW_SIZE, new MenuButton(stateIcon(_player, _view, skin), toggle));
+                _menu.set(slot + Menu.ROW_SIZE, new MenuButton(stateIcon(_player, _view, skin), toggle,
+                        _view.isChosen(skin) ? MenuModel.DONE : MenuModel.UNCHOSEN));
             }
             else
             {
@@ -122,31 +131,35 @@ public class SkinMenu
         }
         if (_page > 0)
         {
-            _menu.set(PREVIOUS_SLOT, openButton(_player, Material.ARROW, TradeMessage.SKINS_PREVIOUS, _view, _page - 1));
+            _menu.set(PREVIOUS_SLOT, openButton(_player, Material.ARROW, TradeMessage.SKINS_PREVIOUS,
+                    MenuModel.PREVIOUS_PAGE, _view, _page - 1));
         }
         if ((_page + 1) * PAGE_SIZE < skins.size())
         {
-            _menu.set(FOLLOWING_SLOT, openButton(_player, Material.ARROW, TradeMessage.SKINS_FOLLOWING, _view, _page + 1));
+            _menu.set(FOLLOWING_SLOT, openButton(_player, Material.ARROW, TradeMessage.SKINS_FOLLOWING,
+                    MenuModel.NEXT_PAGE, _view, _page + 1));
         }
         long count = _view == View.SALE ? _rotation.countOnSale() : _rotation.countNext();
         _menu.set(COUNT_SLOT, MenuButton.decoration(MenuIcon.of(Material.BOOK,
-                text(_player, _view.m_count, number("count", count), number("total", skins.size())))));
+                text(_player, _view.m_count, number("count", count), number("total", skins.size()))), COUNT));
         if (_view == View.SALE)
         {
             _menu.set(OTHER_VIEW_SLOT, new MenuButton(MenuIcon.of(Material.CLOCK,
                     text(_player, TradeMessage.SKINS_NEXT_OPEN), date(_player, _rotation.startsAt())),
-                    click -> open(click.player(), View.NEXT, _page)));
+                    click -> open(click.player(), View.NEXT, _page), ROTATION));
         }
         else
         {
-            _menu.set(OTHER_VIEW_SLOT, openButton(_player, Material.EMERALD, TradeMessage.SKINS_SALE_OPEN, View.SALE, _page));
+            _menu.set(OTHER_VIEW_SLOT, openButton(_player, Material.EMERALD, TradeMessage.SKINS_SALE_OPEN,
+                    SALE, View.SALE, _page));
             showDate(_menu, _player, _page, _rotation);
         }
     }
 
-    private MenuButton openButton(Player _player, Material _icon, TradeMessage _name, View _view, int _page)
+    private MenuButton openButton(Player _player, Material _icon, TradeMessage _name, MenuModel _model, View _view,
+            int _page)
     {
-        return new MenuButton(MenuIcon.of(_icon, text(_player, _name)), click -> open(click.player(), _view, _page));
+        return new MenuButton(MenuIcon.of(_icon, text(_player, _name)), click -> open(click.player(), _view, _page), _model);
     }
 
     private ItemStack skinIcon(Player _player, View _view, Skin _skin)
@@ -202,15 +215,16 @@ public class SkinMenu
         if (date == null)
         {
             _menu.set(DATE_SLOT, new MenuButton(MenuIcon.of(Material.CLOCK, date(_player, null),
-                    text(_player, TradeMessage.SKINS_DATE_CHOOSE)), click -> chooseFirstDate(_menu, click, _page, _rotation)));
+                    text(_player, TradeMessage.SKINS_DATE_CHOOSE)),
+                    click -> chooseFirstDate(_menu, click, _page, _rotation), ROTATION_DATE));
             return;
         }
         _menu.set(DATE_SLOT, new MenuButton(MenuIcon.of(Material.CLOCK, date(_player, date),
                 text(_player, TradeMessage.SKINS_DATE_DAY), text(_player, TradeMessage.SKINS_DATE_HOUR)),
-                click -> moveDate(_menu, click, _page, date)));
+                click -> moveDate(_menu, click, _page, date), ROTATION_DATE));
         _menu.set(CANCEL_SLOT, new MenuButton(MenuIcon.of(Material.BARRIER, text(_player, TradeMessage.SKINS_DATE_CANCEL),
                 text(_player, TradeMessage.SKINS_DATE_CANCEL_ABOUT)),
-                click -> change(_menu, click, View.NEXT, _page, m_repository::cancelDate)));
+                click -> change(_menu, click, View.NEXT, _page, m_repository::cancelDate), CANCEL));
     }
 
     private void chooseFirstDate(Menu _menu, MenuClick _click, int _page, SkinRotation _rotation)
@@ -258,12 +272,13 @@ public class SkinMenu
     private enum View
     {
         /** The skins on sale now. */
-        SALE(TradeMessage.SKINS_SALE_TITLE, TradeMessage.SKINS_SALE_COUNT, TradeMessage.SKINS_SALE_YES,
+        SALE("skins_sale", TradeMessage.SKINS_SALE_TITLE, TradeMessage.SKINS_SALE_COUNT, TradeMessage.SKINS_SALE_YES,
                 TradeMessage.SKINS_SALE_NO, TradeMessage.SKINS_SALE_ADD, TradeMessage.SKINS_SALE_REMOVE),
         /** The skins of the next rotation. */
-        NEXT(TradeMessage.SKINS_NEXT_TITLE, TradeMessage.SKINS_NEXT_COUNT, TradeMessage.SKINS_NEXT_YES,
+        NEXT("skins_next", TradeMessage.SKINS_NEXT_TITLE, TradeMessage.SKINS_NEXT_COUNT, TradeMessage.SKINS_NEXT_YES,
                 TradeMessage.SKINS_NEXT_NO, TradeMessage.SKINS_NEXT_ADD, TradeMessage.SKINS_NEXT_REMOVE);
 
+        private final String m_drawing;
         private final TradeMessage m_title;
         private final TradeMessage m_count;
         private final TradeMessage m_yes;
@@ -271,9 +286,10 @@ public class SkinMenu
         private final TradeMessage m_add;
         private final TradeMessage m_remove;
 
-        View(TradeMessage _title, TradeMessage _count, TradeMessage _yes, TradeMessage _no, TradeMessage _add,
-                TradeMessage _remove)
+        View(String _drawing, TradeMessage _title, TradeMessage _count, TradeMessage _yes, TradeMessage _no,
+                TradeMessage _add, TradeMessage _remove)
         {
+            this.m_drawing = _drawing;
             this.m_title = _title;
             this.m_count = _count;
             this.m_yes = _yes;

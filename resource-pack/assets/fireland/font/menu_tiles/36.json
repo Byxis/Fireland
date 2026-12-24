@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "fireland:font/menu_tiles.png",
+      "height": 16,
+      "ascent": -23,
+      "chars": [
+        "\ue000\ue001"
+      ]
+    }
+  ]
+}

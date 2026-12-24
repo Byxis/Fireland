@@ -5,6 +5,7 @@ mentions of the chat. It also holds the planned restart and the commands of the 
 the others, and none of them uses it.
 
 - Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md), [RFC 0002, the staff mode](docs/rfc/0002-staff-mode.md)
+- Decision: [ADR 0001, the main menu is drawn in the title](docs/adr/0001-menu-drawn-in-the-title.md)
 - Diagrams: [architecture](docs/architecture.md)
 
 ## First connection
@@ -46,9 +47,12 @@ resource pack translates them. It is stored in `hub_players` and saved with the 
 
 It leads to the quests, the boosters, the auctions, the nests, the bounties, the faction and the levels.
 
+- A player who loaded the resource pack sees the menu drawn: each card covers several slots, all clickable. The drawing also shows the
+  money, the tokens and the level. Any other player sees a plain chest with the same buttons, see
+  [ADR 0001](docs/adr/0001-menu-drawn-in-the-title.md).
 - A player who can choose a nation sees this choice first. The button "Later" opens the main menu.
 - The auctions are the ones of CrazyAuctions. The player has its permission only while `/ah` runs. Without this plugin, the button is
-  not shown, and the log says it at the start.
+  not shown, and the log says it at the start. In the drawn menu, its card stays visible but does nothing.
 
 ## Sidebar
 

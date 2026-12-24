@@ -1,6 +1,7 @@
 package fr.byxis.fireland.faction;
 
 import fr.byxis.fireland.core.message.MessageKey;
+import java.util.Locale;
 
 /**
  * A text about a perk.
@@ -13,7 +14,7 @@ public record PerkText(Perk perk, Part part) implements MessageKey
     @Override
     public String path()
     {
-        return "faction.perk." + perk.id() + (part == Part.NAME ? ".name" : ".about");
+        return "faction.perk." + perk.id() + "." + part.name().toLowerCase(Locale.ROOT);
     }
 
     /**
@@ -24,6 +25,8 @@ public record PerkText(Perk perk, Part part) implements MessageKey
         /** Its name. */
         NAME,
         /** What it changes. */
-        ABOUT
+        ABOUT,
+        /** How to use it, or what it needs. */
+        DETAILS
     }
 }

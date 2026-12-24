@@ -1,0 +1,22 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "fireland:font/menu_digits.png",
+      "height": 5,
+      "ascent": -51,
+      "chars": [
+        "0123456789"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "fireland:font/menu_dollar.png",
+      "height": 5,
+      "ascent": -51,
+      "chars": [
+        "$"
+      ]
+    }
+  ]
+}

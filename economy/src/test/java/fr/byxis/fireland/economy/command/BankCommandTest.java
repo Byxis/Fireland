@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import fr.byxis.fireland.core.menu.ResourcePack;
 import fr.byxis.fireland.economy.EconomyPermission;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.economy.bank.Bank;
@@ -19,6 +20,7 @@ import fr.byxis.fireland.economy.bank.BankMenu;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.event.inventory.ClickType;
@@ -86,6 +88,20 @@ class BankCommandTest
         m_server.run(m_admin, "bank");
         assertTrue(EconomyServer.hasMenu(m_admin));
         assertEquals(List.of("command.players-only"), m_server.run(m_console, "bank"));
+    }
+
+    @Test
+    void theResourcePackHasTheDrawings() throws CommandSyntaxException
+    {
+        m_server.run(m_console, "bank open Anna");
+        assertEquals(Set.of(), ResourcePack.missingFor(m_player));
+
+        m_server.run(m_admin, "bank set upgrade Anna 6");
+        m_server.run(m_console, "bank open Anna");
+        assertEquals(Set.of(), ResourcePack.missingFor(m_player));
+
+        m_server.run(m_admin, "bank see Anna");
+        assertEquals(Set.of(), ResourcePack.missingFor(m_admin));
     }
 
     @Test

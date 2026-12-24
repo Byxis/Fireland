@@ -65,7 +65,9 @@ layout.apply(menu, player);
 menu.open(player);
 ```
 
-`MenuLayout` fills the last row. The service checks the price and the rights again, because a menu protects nothing.
+`MenuLayout` fills the last row. A player with the resource pack sees the menu drawn on a panel, see
+[ADR 0011](docs/adr/0011-menus-drawn-by-the-resource-pack.md). `MenuModel` has the looks of the common buttons. A menu with its own
+drawing has cards over several slots, see [ADR 0012](docs/adr/0012-cards-drawn-over-several-slots.md). The service checks the price and the rights again, because a menu protects nothing.
 
 ### Add a permission
 

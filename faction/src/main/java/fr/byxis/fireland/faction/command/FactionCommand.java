@@ -17,6 +17,7 @@ import fr.byxis.fireland.faction.FactionTexts;
 import fr.byxis.fireland.faction.Factions;
 import fr.byxis.fireland.faction.Memberships;
 import fr.byxis.fireland.faction.Perk;
+import fr.byxis.fireland.faction.Treasury;
 import fr.byxis.fireland.faction.menu.FactionMenu;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
@@ -54,13 +55,14 @@ public class FactionCommand implements CommandProvider
      * @param _support     what the commands share
      * @param _factions    the factions
      * @param _memberships the members, for the staff
+     * @param _treasury    the money and the levels, for the staff
      * @param _rules       the prices and the limits
      * @param _actions     what the players do
      * @param _menu        the menu of a faction
      * @param _texts       the texts
      */
-    public FactionCommand(CommandSupport _support, Factions _factions, Memberships _memberships, FactionRules _rules,
-            FactionActions _actions, FactionMenu _menu, FactionTexts _texts)
+    public FactionCommand(CommandSupport _support, Factions _factions, Memberships _memberships, Treasury _treasury,
+            FactionRules _rules, FactionActions _actions, FactionMenu _menu, FactionTexts _texts)
     {
         this.m_support = _support;
         this.m_factions = _factions;
@@ -69,7 +71,8 @@ public class FactionCommand implements CommandProvider
         this.m_texts = _texts;
         this.m_arguments = new FactionArguments(_factions, _support.messages());
         this.m_information = new FactionInformation(_factions, _rules, _texts);
-        this.m_staff = new FactionStaffCommand(_support, _factions, _memberships, _actions, m_arguments);
+        this.m_staff = new FactionStaffCommand(_support, _factions, _memberships, _treasury, _actions,
+                m_arguments);
     }
 
     @Override

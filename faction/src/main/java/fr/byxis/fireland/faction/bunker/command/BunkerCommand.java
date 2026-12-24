@@ -3,6 +3,8 @@ package fr.byxis.fireland.faction.bunker.command;
 import static fr.byxis.fireland.common.message.Placeholders.number;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import fr.byxis.fireland.common.command.CommandSupport;
@@ -23,6 +25,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.IntBinaryOperator;
 import java.util.stream.Collectors;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.CommandSender;
@@ -33,6 +36,8 @@ import org.bukkit.entity.Player;
  */
 public class BunkerCommand implements CommandProvider
 {
+    private static final String LEVEL = "level";
+
     private final CommandSupport m_support;
     private final Factions m_factions;
     private final Bunkers m_bunkers;
@@ -76,6 +81,18 @@ public class BunkerCommand implements CommandProvider
                             .ifPresent(faction -> m_actions.join(player, faction)));
                     return Command.SINGLE_SUCCESS;
                 })))
+                .then(Commands.literal("invite").requires(CommandSupport.requires(BunkerPermission.MANAGE))
+                        .then(CommandSupport.playerArgument().then(m_arguments.faction(source -> m_factions.all())
+                                .executes(context ->
+                                {
+                                    m_support.findConnected(context).ifPresent(target -> m_arguments.find(context)
+                                            .ifPresent(faction -> m_actions.inviteForStaff(
+                                                    context.getSource().getSender(), faction, target)));
+                                    return Command.SINGLE_SUCCESS;
+                                }))))
+                .then(Commands.literal("level").requires(CommandSupport.requires(BunkerPermission.MANAGE))
+                        .then(level("set", (level, value) -> value))
+                        .then(level("add", Integer::sum)))
                 .then(Commands.literal("info").requires(CommandSupport.requires(BunkerPermission.MANAGE))
                         .executes(this::describeOwn)
                         .then(m_arguments.faction(source -> m_factions.all()).executes(context ->
@@ -93,6 +110,18 @@ public class BunkerCommand implements CommandProvider
         return "Enter the bunker of your faction";
     }
 
+    private LiteralArgumentBuilder<CommandSourceStack> level(String _name, IntBinaryOperator _change)
+    {
+        return Commands.literal(_name).then(Commands.argument(LEVEL, IntegerArgumentType.integer(1))
+                .then(m_arguments.faction(source -> m_factions.all()).executes(context ->
+                {
+                    int value = IntegerArgumentType.getInteger(context, LEVEL);
+                    m_arguments.find(context).ifPresent(faction -> m_actions.changeLevelForStaff(
+                            context.getSource().getSender(), faction, level -> _change.applyAsInt(level, value)));
+                    return Command.SINGLE_SUCCESS;
+                })));
+    }
+
     private int describeOwn(CommandContext<CommandSourceStack> _context)
     {
         m_support.runForPlayer(_context, player -> m_factions.factionOf(player.getUniqueId()).ifPresentOrElse(
@@ -106,7 +135,7 @@ public class BunkerCommand implements CommandProvider
         {
             BunkerPlace place = BunkerPlace.of(bunker.place());
             m_support.messages().info(_reader, BunkerMessage.INFO, FactionTexts.faction(_faction),
-                    number("level", bunker.level()), number("x", place.x()), number("z", place.z()),
+                    number(LEVEL, bunker.level()), number("x", place.x()), number("z", place.z()),
                     Placeholder.unparsed("skin", bunker.skin()));
             List<Player> inside = m_visits.inside(_faction.id());
             m_support.messages().info(_reader, BunkerMessage.INFO_PLAYERS, number("count", inside.size()),

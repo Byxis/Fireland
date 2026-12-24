@@ -8,6 +8,9 @@ player-level: 10
 # How long an invitation is valid, in minutes.
 invitation-minutes: 20
 
+# How long a bounty lasts. A player who was in the faction of the target a short time ago does not receive it, in days.
+bounty: { days: 14, former-ally-days: 7 }
+
 # What each level allows. A level costs the maximum money of the previous one, and a new name costs half of the maximum.
 levels:
   0: { members: 3, money: 2000 }

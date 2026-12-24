@@ -46,6 +46,8 @@ public enum Refusal implements MessageKey
     TREASURY_FULL,
     /** The faction has the last level. */
     LAST_LEVEL,
+    /** The files have no such level. */
+    LEVEL_UNKNOWN,
     /** The faction already owns the perk. */
     PERK_OWNED,
     /** The faction does not own the perk that is needed. */

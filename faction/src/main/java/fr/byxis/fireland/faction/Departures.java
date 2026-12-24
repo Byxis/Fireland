@@ -1,5 +1,6 @@
 package fr.byxis.fireland.faction;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -7,40 +8,32 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The players who are no longer in a faction. Only the ones that wait for something stay in memory: a player to tell, or the
- * next save.
+ * The players who are no longer in a faction, each with their last departure from it.
  */
 class Departures
 {
-    private final Map<Key, Departure> m_unread = new ConcurrentHashMap<>();
+    private final Map<Key, Departure> m_all = new ConcurrentHashMap<>();
     private final Map<Key, Departure> m_unsaved = new ConcurrentHashMap<>();
 
     /**
      * Add what the database holds.
      *
-     * @param _unread the departures that the players do not know yet
+     * @param _departures the departures
      */
-    void load(List<Departure> _unread)
+    void load(List<Departure> _departures)
     {
-        _unread.forEach(departure -> m_unread.put(Key.of(departure), departure));
+        _departures.forEach(departure -> m_all.put(Key.of(departure), departure));
     }
 
     /**
-     * Remember a departure until it is saved, and until its player is told.
+     * Remember a departure.
      *
      * @param _departure the departure
      */
     void add(Departure _departure)
     {
         m_unsaved.put(Key.of(_departure), _departure);
-        if (_departure.isUnread())
-        {
-            m_unread.put(Key.of(_departure), _departure);
-        }
-        else
-        {
-            m_unread.remove(Key.of(_departure));
-        }
+        m_all.put(Key.of(_departure), _departure);
     }
 
     /**
@@ -51,10 +44,23 @@ class Departures
      */
     List<Departure> takeUnread(UUID _player)
     {
-        List<Departure> unread = m_unread.values().stream().filter(departure -> departure.player().equals(_player))
-                .toList();
+        List<Departure> unread = m_all.values().stream()
+                .filter(departure -> departure.isUnread() && departure.player().equals(_player)).toList();
         unread.forEach(departure -> add(departure.asRead()));
         return unread;
+    }
+
+    /**
+     * Get the recent departures of a player.
+     *
+     * @param _player the player
+     * @param _date   when a departure starts to be recent
+     * @return the departures after this date
+     */
+    List<Departure> of(UUID _player, Instant _date)
+    {
+        return m_all.values().stream()
+                .filter(departure -> departure.player().equals(_player) && departure.date().isAfter(_date)).toList();
     }
 
     /**

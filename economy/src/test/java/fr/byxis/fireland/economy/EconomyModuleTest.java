@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.core.permission.PermissionRegistrar;
-import fr.byxis.fireland.core.session.PlayerDataSaveEvent;
 import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.economy.token.TokenRepository;
 import fr.byxis.fireland.economy.wallet.PurseRepository;
@@ -105,16 +104,13 @@ class EconomyModuleTest
     }
 
     @Test
-    void savesWithTheWorldAndWhenAPlayerLeaves() throws InterruptedException
+    void savesEveryPlayerTogether() throws InterruptedException
     {
         PlayerMock anna = m_server.join("Anna");
         PlayerMock boris = m_server.join("Boris");
         m_module.start(m_folder.resolve("jetonsdb.yml"), m_folder);
         m_vault.depositPlayer(anna, 5);
         m_vault.depositPlayer(boris, 7);
-
-        m_server.get().getPluginManager().callEvent(new PlayerDataSaveEvent(anna.getUniqueId()));
-        waitForStoredMoney(Map.of(anna.getUniqueId(), new BigDecimal("5.00")));
 
         m_sessions.saveAll();
         waitForStoredMoney(Map.of(anna.getUniqueId(), new BigDecimal("5.00"),

@@ -1,6 +1,6 @@
 # RFC 0001: the world module
 
-- Status: draft, accepted when its pull request is merged
+- Status: accepted
 - Date: 2026-12-23
 
 ## Goal
@@ -184,8 +184,8 @@ looks at. A page is cut between two words.
 
 These rules do not apply in creative mode, except those of the creatures and of nature.
 
-- The furnaces, anvils, beds, barrels, hoppers, brewing stands, flower pots and the other blocks of `world.yml` do nothing on a right
-  click. A family counts as a whole: every color of shulker box, every state of an anvil.
+- The furnaces, anvils, beds, barrels, hoppers, brewing stands, flower pots, smithing tables, stonecutters, looms, cartography
+  tables and the other blocks of `world.yml` do nothing on a right click. A family counts as a whole: every color of shulker box, every state of an anvil.
 - The crafts of Minecraft are refused.
 - An item frame cannot be broken, also with an arrow or an explosion. An iron door on the ground disappears instead of being picked up.
 - The phantoms and the pillagers never appear, and the silverfish are silent.
@@ -225,6 +225,7 @@ from the old files: the players start from zero, and the positions of the notes 
 |---|---|---|---|
 | `/heliport` | `fireland.heliport.open` | Administrators | Opens the heliport anywhere |
 | `/heliport open <player>` | `fireland.heliport.open` | The console, for the NPCs | Opens it for a player |
+| `/safezone send <player>` | `fireland.safezone.send` | The console, at the end of the tutorial | Sends a player to a safe zone drawn at random |
 | `/fnote` | `fireland.note.edit` | Staff | Writes the note in front of the player |
 | `/ambientsound` | `fireland.ambience.sound` | Players | Turns the ambient sounds on or off |
 

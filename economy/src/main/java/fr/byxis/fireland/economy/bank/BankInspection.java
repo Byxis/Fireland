@@ -2,6 +2,7 @@ package fr.byxis.fireland.economy.bank;
 
 import static fr.byxis.fireland.common.message.Placeholders.number;
 
+import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
 import fr.byxis.fireland.core.menu.MenuIcon;
@@ -11,7 +12,6 @@ import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.player.KnownPlayer;
 import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.economy.EconomyMessage;
-import fr.byxis.fireland.economy.task.Background;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;

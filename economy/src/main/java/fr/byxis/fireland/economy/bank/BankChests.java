@@ -131,16 +131,6 @@ public class BankChests
         m_items.saveAll();
     }
 
-    /**
-     * Save the closed chests of one player.
-     *
-     * @param _uuid the player
-     */
-    public void save(UUID _uuid)
-    {
-        m_items.save(_uuid);
-    }
-
     private static Optional<BankChest> find(Player _player)
     {
         Inventory top = _player.getOpenInventory().getTopInventory();

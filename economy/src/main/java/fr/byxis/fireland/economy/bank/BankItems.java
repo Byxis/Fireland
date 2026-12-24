@@ -1,6 +1,6 @@
 package fr.byxis.fireland.economy.bank;
 
-import fr.byxis.fireland.economy.task.Background;
+import fr.byxis.fireland.common.task.Background;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
@@ -81,22 +81,6 @@ public class BankItems
     public void saveAll()
     {
         Map.copyOf(m_unsaved).forEach(this::write);
-    }
-
-    /**
-     * Save the chests of one player. The work is done off the main thread.
-     *
-     * @param _uuid the player
-     */
-    public void save(UUID _uuid)
-    {
-        m_unsaved.forEach((chest, items) ->
-        {
-            if (chest.owner().equals(_uuid))
-            {
-                write(chest, items);
-            }
-        });
     }
 
     /**

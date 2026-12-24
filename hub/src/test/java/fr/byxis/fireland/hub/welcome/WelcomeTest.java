@@ -30,7 +30,7 @@ class WelcomeTest
     private static final Instant NOW = Instant.parse("2027-01-01T12:00:00Z");
     private static final int VERSION = 2;
     private static final HubPlayer COMPLETE = new HubPlayer(LanguageChoice.AUTOMATIC, new RulesAcceptance(VERSION, NOW),
-            new AgeAnswer(true, NOW));
+            new AgeAnswer(true, NOW), false);
 
     private final List<WelcomeWindow> m_shown = new ArrayList<>();
     private MemoryHubPlayers m_memory;

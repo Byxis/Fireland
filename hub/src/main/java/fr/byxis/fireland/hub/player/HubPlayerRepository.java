@@ -14,13 +14,14 @@ import java.util.UUID;
  */
 public class HubPlayerRepository implements PlayerDataRepository<HubPlayer>
 {
-    private static final String READ = "SELECT language, rules_version, rules_accepted_at, old_enough, age_answered_at"
-            + " FROM hub_players WHERE player = ?";
+    private static final String READ = "SELECT language, rules_version, rules_accepted_at, old_enough, age_answered_at,"
+            + " sidebar_hidden FROM hub_players WHERE player = ?";
     private static final String WRITE = "INSERT INTO hub_players"
-            + " (player, language, rules_version, rules_accepted_at, old_enough, age_answered_at) VALUES (?, ?, ?, ?, ?, ?)"
+            + " (player, language, rules_version, rules_accepted_at, old_enough, age_answered_at, sidebar_hidden)"
+            + " VALUES (?, ?, ?, ?, ?, ?, ?)"
             + " ON DUPLICATE KEY UPDATE language = VALUES(language), rules_version = VALUES(rules_version),"
             + " rules_accepted_at = VALUES(rules_accepted_at), old_enough = VALUES(old_enough),"
-            + " age_answered_at = VALUES(age_answered_at)";
+            + " age_answered_at = VALUES(age_answered_at), sidebar_hidden = VALUES(sidebar_hidden)";
 
     private final Database m_database;
 
@@ -54,7 +55,7 @@ public class HubPlayerRepository implements PlayerDataRepository<HubPlayer>
                         rules == null ? null : rules.version(),
                         rules == null ? null : Sql.toStored(rules.date()),
                         age == null ? null : age.isOldEnough(),
-                        age == null ? null : Sql.toStored(age.date())));
+                        age == null ? null : Sql.toStored(age.date()), _data.isSidebarHidden()));
     }
 
     private static HubPlayer read(ResultSet _result) throws SQLException
@@ -65,6 +66,7 @@ public class HubPlayerRepository implements PlayerDataRepository<HubPlayer>
         return new HubPlayer(
                 language == null ? null : LanguageChoice.valueOf(language),
                 rulesDate == null ? null : new RulesAcceptance(_result.getInt("rules_version"), rulesDate),
-                ageDate == null ? null : new AgeAnswer(_result.getBoolean("old_enough"), ageDate));
+                ageDate == null ? null : new AgeAnswer(_result.getBoolean("old_enough"), ageDate),
+                _result.getBoolean("sidebar_hidden"));
     }
 }

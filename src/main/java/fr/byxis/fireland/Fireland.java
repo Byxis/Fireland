@@ -86,7 +86,6 @@ import fr.byxis.player.intendant.IntendantCommand;
 import fr.byxis.player.intendant.Manager;
 import fr.byxis.player.items.RepairKit;
 import fr.byxis.player.packet.PacketFunctions;
-import fr.byxis.player.scoreboard.PlayerScoreboardManager;
 import fr.byxis.player.shop.ShopCommandManager;
 import fr.byxis.player.shop.ShopEventManager;
 import fr.byxis.player.workshop.WorkshopManager;
@@ -244,7 +243,7 @@ public class Fireland extends JavaPlugin
         notebook.start();
 
         hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
-        hub.start();
+        hub.start(economy, progression, survival, bounties);
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         Stream<PermissionNode> nodes = Stream.<PermissionNode[]>of(AnalyticsPermission.values(),
@@ -327,7 +326,6 @@ public class Fireland extends JavaPlugin
         protocolManager = ProtocolLibrary.getProtocolManager();
 
         permissionUtilities = new PermissionUtilities(this);
-        getServer().getPluginManager().registerEvents(new PlayerScoreboardManager(this), this);
 
         enableCommand();
         enableEvent();

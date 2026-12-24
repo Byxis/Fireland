@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import fr.byxis.fireland.survival.SurvivalServer;
 import fr.byxis.fireland.survival.equipment.Durability;
 import fr.byxis.fireland.survival.infection.InfectionKind;
+import fr.byxis.fireland.survival.infection.InfectionSettings;
 import java.util.List;
 import java.util.Optional;
 import org.bukkit.Location;
@@ -44,7 +45,8 @@ class MasksTest
         m_server = new SurvivalServer();
         m_anna = m_server.join("Anna");
         m_inventory = m_anna.getInventory();
-        Masks masks = new Masks(m_server.items(), 0.5);
+        Masks masks = new Masks(m_server.items(),
+                InfectionSettings.from(SurvivalServer.shippedFile("infections.yml")).maskWear());
         m_listener = new MaskListener(masks, m_server.infections());
         m_task = new MaskTask(masks, m_server.infections());
         m_spores = new SporeTask(new SporeCloud(), masks, m_server.infections(), 1);
@@ -131,7 +133,7 @@ class MasksTest
         m_inventory.setHelmet(SurvivalServer.item("gas_mask", 1));
 
         assertTrue(poison().isCancelled());
-        assertEquals(99.5, Durability.of(m_inventory.getHelmet()));
+        assertEquals(99.8, Durability.of(m_inventory.getHelmet()), 1e-9);
     }
 
     @Test
@@ -163,7 +165,22 @@ class MasksTest
         m_spores.run(List.of(m_anna));
 
         assertEquals(20, m_anna.getHealth());
-        assertEquals(99.5, Durability.of(m_inventory.getHelmet()));
+        assertEquals(99.8, Durability.of(m_inventory.getHelmet()), 1e-9);
+    }
+
+    @Test
+    void aNewGasMaskLasts500SecondsInTheSpores()
+    {
+        placeBlossom();
+        m_inventory.setHelmet(SurvivalServer.item("gas_mask", 1));
+
+        for (int second = 0; second < 499; second++)
+        {
+            m_spores.run(List.of(m_anna));
+        }
+
+        assertEquals(20, m_anna.getHealth());
+        assertEquals(0.2, Durability.of(m_inventory.getHelmet()), 1e-9);
     }
 
     @Test

@@ -12,7 +12,7 @@ flowchart TD
         rules["<b>ThirstRules</b><br/>[Component: Java]<br/>The rules, without Paper"]:::inside
         sprint["<b>SprintBlock</b><br/>[Component: Paper]<br/>No sprint when thirsty"]:::inside
         effects["<b>BodyEffect and BodyEffectListener</b><br/>[Component: Paper]<br/>Vanilla effects used as states"]:::inside
-        equipment["<b>LampListener, LampTask, Parachutes and CompassListener</b><br/>[Component: Paper]<br/>The special objects"]:::inside
+        equipment["<b>LampListener, LampTask, LampLights, Parachutes and CompassListener</b><br/>[Component: Paper]<br/>The special objects"]:::inside
         durability["<b>Durability</b><br/>[Component: Paper]<br/>What remains of an object"]:::inside
         backpackListener["<b>BackpackListener and BackpackCommand</b><br/>[Component: Paper]<br/>Opens a backpack, and decides where it can go"]:::inside
         backpacks["<b>Backpacks</b><br/>[Component: Paper]<br/>One open inventory for each number"]:::inside
@@ -56,6 +56,7 @@ flowchart TD
     backpacks -- Asks --> items
     backpacks -- Reads and saves --> backpackRepository
     backpackRepository -- JDBC --> database
+    equipment -- Lights the lamps --> player
     equipment -- Wears and refills --> durability
     equipment -- Asks --> items
     equipment -- "Is it a nest? Who is in the faction?" --> legacy

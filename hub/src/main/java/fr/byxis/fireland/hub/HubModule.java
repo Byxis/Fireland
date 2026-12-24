@@ -9,7 +9,10 @@ import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.core.player.PlayerDirectory;
 import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.core.session.Sessions;
+import fr.byxis.fireland.economy.EconomyModule;
+import fr.byxis.fireland.faction.bounty.BountyModule;
 import fr.byxis.fireland.hub.chat.MentionListener;
+import fr.byxis.fireland.hub.discord.DiscordCommand;
 import fr.byxis.fireland.hub.language.LanguageCommand;
 import fr.byxis.fireland.hub.player.HubPlayer;
 import fr.byxis.fireland.hub.player.HubPlayerRepository;
@@ -17,6 +20,9 @@ import fr.byxis.fireland.hub.player.HubPlayers;
 import fr.byxis.fireland.hub.restart.PlannedRestart;
 import fr.byxis.fireland.hub.restart.RestartCommand;
 import fr.byxis.fireland.hub.restart.RestartSettings;
+import fr.byxis.fireland.hub.sidebar.SidebarCommand;
+import fr.byxis.fireland.hub.sidebar.SidebarReader;
+import fr.byxis.fireland.hub.sidebar.Sidebars;
 import fr.byxis.fireland.hub.staff.ElytraBoost;
 import fr.byxis.fireland.hub.staff.FlySpeedCommand;
 import fr.byxis.fireland.hub.staff.RenameCommand;
@@ -31,6 +37,8 @@ import fr.byxis.fireland.hub.welcome.WelcomeDialogs;
 import fr.byxis.fireland.hub.welcome.WelcomeListener;
 import fr.byxis.fireland.hub.welcome.WelcomeSettings;
 import fr.byxis.fireland.items.ItemCatalog;
+import fr.byxis.fireland.progression.ProgressionModule;
+import fr.byxis.fireland.survival.SurvivalModule;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -41,7 +49,7 @@ import org.bukkit.plugin.Plugin;
 /**
  * What touches every module, or belongs to none of them. This is the only class that the plugin has to know: it creates
  * the others. For now it holds the windows of the first connection, the choice of the language, the mentions of the chat,
- * the planned restart and the commands of the staff. The other parts of the RFC follow, one at a time.
+ * the sidebar, the planned restart and the commands of the staff. The other parts of the RFC follow, one at a time.
  */
 public class HubModule
 {
@@ -92,9 +100,16 @@ public class HubModule
 
     /**
      * Start the listeners and the tasks.
+     *
+     * @param _economy     the money, for the sidebar
+     * @param _progression the ranks and the levels, for the sidebar
+     * @param _survival    the thirst, the infection and the stealth, for the sidebar
+     * @param _bounties    the players with a bounty, for the sidebar
      */
-    public void start()
+    public void start(EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival,
+                      BountyModule _bounties)
     {
+        startSidebars(new SidebarReader(_economy, _progression, _survival, _bounties.bounties()));
         Server server = m_plugin.getServer();
         Welcome welcome = new Welcome(m_players, m_welcomeSettings.rulesVersion(), m_clock);
         server.getPluginManager().registerEvents(new WelcomeListener(welcome, m_players, m_dialogs, m_answers,
@@ -103,6 +118,15 @@ public class HubModule
         server.getScheduler().runTaskTimer(m_plugin, m_restart::run, TICKS_PER_SECOND, TICKS_PER_SECOND);
         ElytraBoost boost = new ElytraBoost();
         server.getScheduler().runTaskTimer(m_plugin, () -> boost.run(server.getOnlinePlayers()), 1, 1);
+    }
+
+    private void startSidebars(SidebarReader _reader)
+    {
+        Server server = m_plugin.getServer();
+        Sidebars sidebars = new Sidebars(server.getScoreboardManager(), _reader::read, m_support.messages(), m_choices);
+        server.getPluginManager().registerEvents(sidebars, m_plugin);
+        server.getScheduler().runTaskTimer(m_plugin, () -> sidebars.run(server.getOnlinePlayers()),
+                Sidebars.PERIOD_TICKS, Sidebars.PERIOD_TICKS);
     }
 
     /**
@@ -124,6 +148,7 @@ public class HubModule
         return List.of(new RestartCommand(m_restart, m_support.messages()), new VisionCommand(m_support),
                 new FlySpeedCommand(m_support), new RenameCommand(m_support, m_items), new StackCommand(m_support),
                 new LanguageCommand(m_support, m_choices), new RulesCommand(m_support, m_dialogs),
-                new AgeCommand(m_support, m_players, background, m_plugin.getLogger()));
+                new AgeCommand(m_support, m_players, background, m_plugin.getLogger()),
+                new DiscordCommand(m_support.messages()), new SidebarCommand(m_support, m_choices));
     }
 }

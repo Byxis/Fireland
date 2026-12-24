@@ -6,16 +6,18 @@ import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What a player answered or chose in this module. Each value is null until they answer.
+ * What a player answered or chose in this module. Each answer is null until they give it.
  *
- * @param languageChoice the language they asked for
- * @param rules          the rules they accepted
- * @param age            what they said about their age
+ * @param languageChoice  the language they asked for
+ * @param rules           the rules they accepted
+ * @param age             what they said about their age
+ * @param isSidebarHidden whether they hid the sidebar
  */
-public record HubPlayer(@Nullable LanguageChoice languageChoice, @Nullable RulesAcceptance rules, @Nullable AgeAnswer age)
+public record HubPlayer(@Nullable LanguageChoice languageChoice, @Nullable RulesAcceptance rules, @Nullable AgeAnswer age,
+                        boolean isSidebarHidden)
 {
     /** A player who never answered. */
-    public static final HubPlayer NEW = new HubPlayer(null, null, null);
+    public static final HubPlayer NEW = new HubPlayer(null, null, null, false);
 
     /**
      * Get the chosen language.
@@ -45,7 +47,7 @@ public record HubPlayer(@Nullable LanguageChoice languageChoice, @Nullable Rules
      */
     public HubPlayer withLanguage(LanguageChoice _choice)
     {
-        return new HubPlayer(_choice, rules, age);
+        return new HubPlayer(_choice, rules, age, isSidebarHidden);
     }
 
     /**
@@ -56,7 +58,7 @@ public record HubPlayer(@Nullable LanguageChoice languageChoice, @Nullable Rules
      */
     public HubPlayer withRules(RulesAcceptance _rules)
     {
-        return new HubPlayer(languageChoice, _rules, age);
+        return new HubPlayer(languageChoice, _rules, age, isSidebarHidden);
     }
 
     /**
@@ -67,6 +69,17 @@ public record HubPlayer(@Nullable LanguageChoice languageChoice, @Nullable Rules
      */
     public HubPlayer withAge(@Nullable AgeAnswer _age)
     {
-        return new HubPlayer(languageChoice, rules, _age);
+        return new HubPlayer(languageChoice, rules, _age, isSidebarHidden);
+    }
+
+    /**
+     * Hide or show the sidebar.
+     *
+     * @param _isHidden whether to hide it
+     * @return the player with this choice
+     */
+    public HubPlayer withSidebarHidden(boolean _isHidden)
+    {
+        return new HubPlayer(languageChoice, rules, age, _isHidden);
     }
 }

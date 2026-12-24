@@ -21,12 +21,13 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What each member receives after a success, besides the chests. Everything but the pet is saved with the world, so a crash
- * cancels the success and its rewards together.
+ * What each member receives after a success, besides the chests. Everything is saved with the world, so a crash cancels the
+ * success and its rewards together.
  */
 public class Rewards
 {
     private final SessionStore<Completions> m_completions;
+    private final Pets m_pets;
     private final Tokens m_tokens;
     private final ItemCatalog m_items;
     private final NestLinks m_links;
@@ -37,16 +38,18 @@ public class Rewards
      * Create the service.
      *
      * @param _completions what the connected players did
+     * @param _pets        lets the players use the pets that they won
      * @param _tokens      the tokens
      * @param _items       creates the trophies
      * @param _links       gives what belongs to other modules
      * @param _settings    the delay and the bonuses
      * @param _logger      reports a trophy that cannot be created
      */
-    public Rewards(SessionStore<Completions> _completions, Tokens _tokens, ItemCatalog _items, NestLinks _links,
+    public Rewards(SessionStore<Completions> _completions, Pets _pets, Tokens _tokens, ItemCatalog _items, NestLinks _links,
             NestSettings _settings, Logger _logger)
     {
         this.m_completions = _completions;
+        this.m_pets = _pets;
         this.m_tokens = _tokens;
         this.m_items = _items;
         this.m_links = _links;
@@ -78,9 +81,9 @@ public class Rewards
     {
         UUID uuid = _player.getUniqueId();
         boolean isDue = completionsOf(uuid).isRewardDue(_nest.id(), m_settings.rewardDelay(), _now);
-        m_completions.update(uuid, current -> current.withSuccess(_nest.id(), isDue, _now));
         NestReward reward = _nest.reward();
         String pet = givePet(_player, reward.pet());
+        m_completions.update(uuid, current -> current.withSuccess(_nest.id(), isDue, pet, _now));
         if (!isDue)
         {
             return new GivenReward(0, 0, null, pet);
@@ -100,7 +103,7 @@ public class Rewards
         {
             return null;
         }
-        m_links.givePermission().accept(_player, _pet);
+        m_pets.give(_player, _pet);
         return _pet;
     }
 

@@ -1,6 +1,7 @@
 package fr.byxis.fireland.nest.expedition;
 
 import fr.byxis.fireland.nest.definition.Difficulty;
+import fr.byxis.fireland.nest.definition.Nest;
 import java.util.Set;
 import java.util.UUID;
 import org.bukkit.event.Event;
@@ -10,18 +11,18 @@ import org.bukkit.event.Event;
  */
 public abstract class ExpeditionEvent extends Event
 {
-    private final String m_nest;
+    private final Nest m_nest;
     private final Difficulty m_difficulty;
     private final Set<UUID> m_players;
 
     /**
      * Create the event.
      *
-     * @param _nest       the identifier of the nest
+     * @param _nest       the nest
      * @param _difficulty the difficulty
      * @param _players    the members at the start of the expedition
      */
-    protected ExpeditionEvent(String _nest, Difficulty _difficulty, Set<UUID> _players)
+    protected ExpeditionEvent(Nest _nest, Difficulty _difficulty, Set<UUID> _players)
     {
         this.m_nest = _nest;
         this.m_difficulty = _difficulty;
@@ -31,9 +32,9 @@ public abstract class ExpeditionEvent extends Event
     /**
      * Get the nest.
      *
-     * @return its identifier
+     * @return the nest, as its file was when the group arrived
      */
-    public String getNest()
+    public Nest getNest()
     {
         return m_nest;
     }

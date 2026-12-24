@@ -1,12 +1,12 @@
 # hub
 
-What a player meets everywhere: the windows of the first connection, the main menu of the steward (intendant), the sidebar, the names
-above the heads and the mentions of the chat. It also holds the planned restart and the commands of the staff. This module may use all
+What a player meets everywhere: the windows of the first connection, the main menu of the steward (intendant), the sidebar and the
+mentions of the chat. It also holds the planned restart and the commands of the staff. This module may use all
 the others, and none of them uses it.
 
-The parts move here one pull request at a time. The first connection, the choice of the language, the mentions of the chat, the planned
-restart and the commands of the staff are done. The rest is still in `src`, in the packages `player.intendant`, `player.scoreboard`,
-`fireland.statistics` and `command`.
+The parts move here one pull request at a time. The first connection, the choice of the language, `/discord`, the sidebar, the
+mentions of the chat, the planned restart and the commands of the staff are done. The rest is still in `src`, in the packages
+`player.intendant` and `fireland.statistics`.
 
 - Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md), [RFC 0002, the staff mode](docs/rfc/0002-staff-mode.md),
   [RFC 0003, the build mode and the map updates](docs/rfc/0003-build-mode-and-map-updates.md)
@@ -41,6 +41,21 @@ the language of the game, as for a player who never chose.
 
 The choice changes the messages, the menus and the texts of the quests at once. It does not change the names of the items, because the
 resource pack translates them. It is stored in `hub_players` and saved with the world.
+
+## Sidebar
+
+The board on the right shows the money and the tokens, the bank, the state (infected, thirsty, hungry or healthy), the stealth with
+"(Recherché)" for a player who has a bounty, and the level. It is read twice a second, and only a line that changed is sent. Money is
+rounded down. Tokens that the database did not give yet are shown as `?`.
+
+`/sidebar`, with the permission `fireland.sidebar.toggle`, which everyone has, hides it or shows it. The choice is kept in `hub_players`, saved with the world.
+
+Each player has their own board, so it also receives a copy of the teams of the main one, with which
+[faction](../faction/README.md) shows or hides the names above the heads.
+
+## Discord
+
+`/discord` gives everyone the link of the Discord server. The link is in `messages_fr.yml` and `messages_en.yml`.
 
 ## Mentions in the chat
 

@@ -18,6 +18,7 @@ import fr.byxis.fireland.faction.Role;
 import fr.byxis.fireland.faction.RoleName;
 import fr.byxis.fireland.faction.bunker.BunkerMessage;
 import fr.byxis.fireland.faction.bunker.BunkerRefusal;
+import fr.byxis.fireland.faction.zone.ZoneMessage;
 import fr.byxis.fireland.hub.HubMessage;
 import fr.byxis.fireland.hub.welcome.WelcomeAnswer;
 import fr.byxis.fireland.hub.welcome.WelcomeOutcome;
@@ -97,7 +98,7 @@ class MessageFilesTest
                         InfectionKind.values(), InfectionWarning.values(), Season.values(),
                         WorldMessage.values(),
                         FactionMessage.values(), Refusal.values(), BunkerMessage.values(), BunkerRefusal.values(),
-                        roleNames(), perkTexts(), WelcomeAnswer.values(), disconnections())
+                        ZoneMessage.values(), roleNames(), perkTexts(), WelcomeAnswer.values(), disconnections())
                 .flatMap(Stream::of)
                 .forEach(key -> assertTrue(texts.isString(key.path()), key.path()));
     }

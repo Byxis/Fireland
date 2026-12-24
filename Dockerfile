@@ -13,6 +13,7 @@ COPY faction ./faction
 COPY hub ./hub
 COPY survival ./survival
 COPY items ./items
+COPY nest ./nest
 COPY progression ./progression
 COPY world ./world
 COPY src ./src

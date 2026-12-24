@@ -2,9 +2,12 @@ package fr.byxis.fireland.hub.moderation.sheet;
 
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
+import fr.byxis.fireland.core.menu.MenuCard;
 import fr.byxis.fireland.core.menu.MenuClick;
+import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
+import fr.byxis.fireland.core.menu.MenuModel;
 import fr.byxis.fireland.core.player.KnownPlayer;
 import fr.byxis.fireland.hub.moderation.StaffFactType;
 import fr.byxis.fireland.hub.moderation.StaffTrace;
@@ -39,6 +42,18 @@ public class PlayerSheets
     private static final int BACKPACK_SLOT = 50;
     private static final int GIVE_SLOT = 51;
     private static final int GO_SLOT = 52;
+    private static final MenuCard GIVE_CARD = new MenuCard(SheetLayout.INVENTORY_SIZE, 4, 1);
+    private static final String DRAWING = "staff_sheet";
+    private static final String UNREADABLE_DRAWING = "staff_unreadable";
+    private static final String GIFT_DRAWING = "staff_gift";
+    private static final MenuModel STATE_MODEL = new MenuModel("staff_state");
+    private static final MenuModel AWAY_MODEL = new MenuModel("staff_away");
+    private static final MenuModel CALM_MODEL = new MenuModel("staff_calm");
+    private static final MenuModel FIGHT_MODEL = new MenuModel("staff_fight");
+    private static final MenuModel MONEY_MODEL = new MenuModel("staff_money");
+    private static final MenuModel BANK_MODEL = new MenuModel("staff_bank");
+    private static final MenuModel BACKPACK_MODEL = new MenuModel("staff_backpack");
+    private static final MenuModel GO_MODEL = new MenuModel("staff_go");
 
     private final Function<Player, PlayerState> m_reader;
     private final AwayInventory m_away;
@@ -118,12 +133,12 @@ public class PlayerSheets
     private void openAway(Player _moderator, KnownPlayer _target, Optional<AwayPlayer> _content, Consumer<MenuClick> _back)
     {
         m_trace.read(_moderator, _target.name());
-        Menu menu = create(_moderator, _target, SheetMessage.TITLE_AWAY, _back);
+        Menu menu = create(_moderator, _target, SheetMessage.TITLE_AWAY, _content.isPresent() ? DRAWING : UNREADABLE_DRAWING, _back);
         menu.set(BANK_SLOT, bankButton(_moderator, _target));
         menu.set(MONEY_SLOT, new MenuButton(m_text.icon(Material.GOLD_INGOT, _moderator, SheetMessage.MONEY,
-                SheetMessage.MONEY_AWAY), click -> type(click.player(), "balance " + _target.name())));
+                SheetMessage.MONEY_AWAY), click -> type(click.player(), "balance " + _target.name()), MONEY_MODEL));
         Optional<Belongings> items = _content.map(found -> new AwayItems(_target.uuid(), found, m_changes));
-        _content.ifPresent(found -> menu.set(STATE_SLOT, MenuButton.decoration(m_text.away(_moderator, found))));
+        _content.ifPresent(found -> menu.set(STATE_SLOT, MenuButton.decoration(m_text.away(_moderator, found), AWAY_MODEL)));
         items.ifPresent(found -> addItemButtons(menu, _moderator, _target, found, _back));
         show(_moderator, new Sheet(menu, _target, false, items.map(found -> takeFrom(_moderator, found))));
     }
@@ -131,14 +146,14 @@ public class PlayerSheets
     private void openConnected(Player _moderator, KnownPlayer _target, Player _player, Consumer<MenuClick> _back)
     {
         m_trace.read(_moderator, _target.name());
-        Menu menu = create(_moderator, _target, SheetMessage.TITLE, _back);
+        Menu menu = create(_moderator, _target, SheetMessage.TITLE, DRAWING, _back);
         Belongings items = new CarriedItems(_player);
         menu.set(BANK_SLOT, bankButton(_moderator, _target));
         menu.set(GO_SLOT, new MenuButton(m_text.icon(Material.ENDER_PEARL, _moderator, SheetMessage.GO), click ->
         {
             click.player().closeInventory();
             Optional.ofNullable(Bukkit.getPlayer(_target.uuid())).ifPresent(found -> m_watch.accept(click.player(), found));
-        }));
+        }, GO_MODEL));
         addItemButtons(menu, _moderator, _target, items, _back);
         show(_moderator, new Sheet(menu, _target, true, Optional.of(takeFrom(_moderator, items))));
     }
@@ -148,14 +163,15 @@ public class PlayerSheets
     {
         _menu.set(BACKPACK_SLOT, new MenuButton(m_text.icon(Material.LEATHER, _moderator, SheetMessage.BACKPACK),
                 click -> m_backpacks.inspect(click.player(), IntStream.range(0, SheetLayout.INVENTORY_SIZE)
-                        .mapToObj(_items::at).toList())));
-        _menu.set(GIVE_SLOT, new MenuButton(m_text.icon(Material.HOPPER, _moderator, SheetMessage.GIVE,
+                        .mapToObj(_items::at).toList()), BACKPACK_MODEL));
+        _menu.set(GIVE_SLOT, GIVE_CARD, new MenuButton(m_text.icon(Material.HOPPER, _moderator, SheetMessage.GIVE,
                 SheetMessage.GIVE_LINE, SheetMessage.TAKE_LINE), click -> openGift(click.player(), _target, _items, _back)));
     }
 
     private void openGift(Player _moderator, KnownPlayer _target, Belongings _items, Consumer<MenuClick> _back)
     {
-        Menu menu = create(_moderator, _target, SheetMessage.GIVE_TITLE, click -> open(click.player(), _target, _back));
+        Menu menu = create(_moderator, _target, SheetMessage.GIVE_TITLE, GIFT_DRAWING,
+                click -> open(click.player(), _target, _back));
         boolean isConnected = Bukkit.getPlayer(_target.uuid()) != null;
         show(_moderator, new Sheet(menu, _target, isConnected,
                 Optional.of(new Exchange(new CarriedItems(_moderator), _items, SheetMessage.FULL_PLAYER,
@@ -168,9 +184,11 @@ public class PlayerSheets
                 StaffFactType.STAFF_TOOK);
     }
 
-    private Menu create(Player _moderator, KnownPlayer _target, SheetMessage _title, Consumer<MenuClick> _back)
+    private Menu create(Player _moderator, KnownPlayer _target, SheetMessage _title, String _drawing,
+                        Consumer<MenuClick> _back)
     {
-        Menu menu = new Menu(m_text.text(_moderator, _title, SheetText.name(_target)), ROWS);
+        Menu menu = new Menu(m_text.text(_moderator, _title, SheetText.name(_target)), ROWS,
+                new MenuDrawing(_drawing, m_text.messages().languageOf(_moderator), List.of()));
         m_layout.apply(menu, _moderator, _back);
         return menu;
     }
@@ -178,7 +196,7 @@ public class PlayerSheets
     private MenuButton bankButton(Player _moderator, KnownPlayer _target)
     {
         return new MenuButton(m_text.icon(Material.CHEST, _moderator, SheetMessage.BANK),
-                click -> type(click.player(), "bank see " + _target.name()));
+                click -> type(click.player(), "bank see " + _target.name()), BANK_MODEL);
     }
 
     private void show(Player _moderator, Sheet _sheet)
@@ -249,9 +267,10 @@ public class PlayerSheets
         if (target != null)
         {
             PlayerState state = m_reader.apply(target);
-            _sheet.menu().set(STATE_SLOT, MenuButton.decoration(m_text.body(_moderator, state.body())));
-            _sheet.menu().set(COMBAT_SLOT, MenuButton.decoration(m_text.fight(_moderator, state.fight())));
-            _sheet.menu().set(MONEY_SLOT, MenuButton.decoration(m_text.fortune(_moderator, state.fortune())));
+            _sheet.menu().set(STATE_SLOT, MenuButton.decoration(m_text.body(_moderator, state.body()), STATE_MODEL));
+            _sheet.menu().set(COMBAT_SLOT, MenuButton.decoration(m_text.fight(_moderator, state.fight()),
+                    state.fight().isFighting() ? FIGHT_MODEL : CALM_MODEL));
+            _sheet.menu().set(MONEY_SLOT, MenuButton.decoration(m_text.fortune(_moderator, state.fortune()), MONEY_MODEL));
         }
     }
 

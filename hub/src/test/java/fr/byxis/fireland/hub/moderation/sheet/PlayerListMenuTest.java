@@ -2,8 +2,10 @@ package fr.byxis.fireland.hub.moderation.sheet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import fr.byxis.fireland.core.menu.ResourcePack;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
 import org.junit.jupiter.api.AfterEach;
@@ -61,6 +63,19 @@ class PlayerListMenuTest
     }
 
     @Test
+    void theResourcePackDrawsAFighterInEachRow()
+    {
+        for (int player = 0; player < 45; player++)
+        {
+            m_server.fighters().add(m_server.join("Player" + player));
+        }
+
+        m_server.list().open(m_anna);
+
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
+    }
+
+    @Test
     void aLeftClickGoesToThePlayerAndARightClickOpensTheSheet()
     {
         PlayerMock ben = m_server.join("Ben");
@@ -95,7 +110,10 @@ class PlayerListMenuTest
         m_server.list().open(m_anna);
         assertEquals(Material.PLAYER_HEAD, SheetServer.shown(m_anna, 44));
 
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
+
         click(ClickType.LEFT, NEXT_SLOT);
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
         assertEquals(Material.PLAYER_HEAD, SheetServer.shown(m_anna, 0));
         assertEquals(Material.AIR, SheetServer.shown(m_anna, 1));
 

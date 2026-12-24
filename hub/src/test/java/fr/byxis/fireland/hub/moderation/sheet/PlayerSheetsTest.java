@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.core.menu.Menu;
+import fr.byxis.fireland.core.menu.ResourcePack;
 import fr.byxis.fireland.core.player.KnownPlayer;
 import fr.byxis.fireland.hub.CommandRunner;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
@@ -84,6 +86,26 @@ class PlayerSheetsTest
         assertEquals(Material.DIAMOND, SheetServer.shown(m_anna, FIRST_HOTBAR_SLOT));
         assertEquals(Material.GOLDEN_APPLE, SheetServer.shown(m_anna, STATE_SLOT));
         assertEquals(Material.WOODEN_SWORD, SheetServer.shown(m_anna, COMBAT_SLOT));
+    }
+
+    @Test
+    void theResourcePackDrawsEachMenu()
+    {
+        open(m_ben);
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
+        m_server.fighters().add(m_ben);
+        m_server.sheets().run();
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
+        click(ClickType.LEFT, GIVE_SLOT);
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
+
+        leaveWithAFile();
+        open(m_ben);
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
+        m_server.sheets().open(m_anna, new KnownPlayer(new UUID(0, 5), "Dora"), click ->
+        {
+        });
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
     }
 
     @Test

@@ -12,10 +12,12 @@ import fr.byxis.fireland.faction.Refusal;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.IntUnaryOperator;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
@@ -137,8 +139,46 @@ public class BunkerActions
             Faction faction = m_visits.ownBunkerOf(_player).orElseThrow();
             m_messages.success(_player, BunkerMessage.INVITATION_SENT, m_texts.player(_target.getUniqueId()));
             m_messages.info(_target, BunkerMessage.INVITATION, m_texts.player(_player.getUniqueId()),
-                    FactionTexts.faction(faction),
-                    Placeholder.styling("join", ClickEvent.runCommand("/bunker join " + faction.name())));
+                    FactionTexts.faction(faction), joinLink(faction));
+        }
+    }
+
+    /**
+     * Invite a visitor for the staff.
+     *
+     * @param _sender  the staff
+     * @param _faction the faction that owns the bunker
+     * @param _target  who is invited, for one visit
+     */
+    public void inviteForStaff(CommandSender _sender, Faction _faction, Player _target)
+    {
+        if (answer(_sender, m_visits.inviteForStaff(_faction, _target), m_rules.factionLevel()))
+        {
+            m_messages.success(_sender, BunkerMessage.STAFF_INVITED, m_texts.player(_target.getUniqueId()),
+                    FactionTexts.faction(_faction));
+            m_messages.info(_target, BunkerMessage.STAFF_INVITATION, FactionTexts.faction(_faction), joinLink(_faction));
+        }
+    }
+
+    private static TagResolver joinLink(Faction _faction)
+    {
+        return Placeholder.styling("join", ClickEvent.runCommand("/bunker join " + _faction.name()));
+    }
+
+    /**
+     * Change the level of a bunker for the staff. Nobody pays.
+     *
+     * @param _sender  the staff
+     * @param _faction the faction that owns the bunker
+     * @param _level   gives the new level from the one of the bunker
+     */
+    public void changeLevelForStaff(CommandSender _sender, Faction _faction, IntUnaryOperator _level)
+    {
+        int level = _level.applyAsInt(m_bunkers.find(_faction.id()).map(Bunker::level).orElse(0));
+        if (answer(_sender, m_upgrades.setLevel(_faction, level), m_rules.factionLevel()))
+        {
+            m_messages.success(_sender, BunkerMessage.STAFF_LEVEL, FactionTexts.faction(_faction),
+                    number("level", level));
         }
     }
 
@@ -245,9 +285,9 @@ public class BunkerActions
         answer(_player, Optional.of(_refusal), m_rules.factionLevel());
     }
 
-    private boolean answer(Player _player, Optional<MessageKey> _refusal, int _factionLevel)
+    private boolean answer(CommandSender _reader, Optional<MessageKey> _refusal, int _factionLevel)
     {
-        _refusal.ifPresent(refusal -> m_messages.error(_player, refusal, TagResolver.resolver(
+        _refusal.ifPresent(refusal -> m_messages.error(_reader, refusal, TagResolver.resolver(
                 number("level", _factionLevel), number("days", m_rules.skinDelay().toDays()))));
         return _refusal.isEmpty();
     }

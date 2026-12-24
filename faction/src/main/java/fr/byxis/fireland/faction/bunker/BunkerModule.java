@@ -92,8 +92,8 @@ public class BunkerModule
                 new BunkerListener(visits, new BunkerDisbander(bunkers, sites, m_chests, visits), m_saver, texts),
                 new BunkerBlocks(visits,
                         new BunkerMenu(factions, bunkers, m_rules, visits, m_actions, machines, skinMenu, texts),
-                        new MachineMenu(bunkers, m_rules, machines, visits, m_actions, _items, m_messages),
-                        new ChestMenu(bunkers, m_rules, visits, m_actions, m_messages)));
+                        new MachineMenu(m_rules, machines, visits, m_actions, _items, m_messages),
+                        new ChestMenu(m_rules, visits, m_actions, m_messages)));
         this.m_command = new BunkerCommand(_module.support(), factions, bunkers, visits, m_actions);
         _module.menu().addButton(MENU_SLOT, this::button);
     }

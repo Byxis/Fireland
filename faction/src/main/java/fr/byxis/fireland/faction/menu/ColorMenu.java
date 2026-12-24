@@ -6,6 +6,7 @@ import fr.byxis.fireland.core.menu.MenuClick;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
 import fr.byxis.fireland.core.message.Messages;
+import fr.byxis.fireland.faction.DyedMaterial;
 import fr.byxis.fireland.faction.FactionActions;
 import fr.byxis.fireland.faction.FactionColor;
 import fr.byxis.fireland.faction.FactionMessage;
@@ -80,21 +81,6 @@ class ColorMenu
      */
     static Material pane(FactionColor _color)
     {
-        return switch (_color)
-        {
-            case DARK_RED -> Material.RED_STAINED_GLASS_PANE;
-            case GOLD -> Material.ORANGE_STAINED_GLASS_PANE;
-            case YELLOW -> Material.YELLOW_STAINED_GLASS_PANE;
-            case GREEN -> Material.LIME_STAINED_GLASS_PANE;
-            case DARK_GREEN -> Material.GREEN_STAINED_GLASS_PANE;
-            case DARK_AQUA -> Material.CYAN_STAINED_GLASS_PANE;
-            case AQUA -> Material.LIGHT_BLUE_STAINED_GLASS_PANE;
-            case DARK_BLUE -> Material.BLUE_STAINED_GLASS_PANE;
-            case DARK_PURPLE -> Material.PURPLE_STAINED_GLASS_PANE;
-            case LIGHT_PURPLE -> Material.MAGENTA_STAINED_GLASS_PANE;
-            case GRAY -> Material.LIGHT_GRAY_STAINED_GLASS_PANE;
-            case DARK_GRAY -> Material.GRAY_STAINED_GLASS_PANE;
-            case BLACK -> Material.BLACK_STAINED_GLASS_PANE;
-        };
+        return DyedMaterial.STAINED_GLASS_PANE.of(_color.dye());
     }
 }

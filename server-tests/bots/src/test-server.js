@@ -107,7 +107,20 @@ export class TestServer {
    * @returns {Promise<TestPlayer>} the player, in the world
    */
   async join(name) {
-    const player = await TestPlayer.join(name)
+    const player = this.connect(name)
+    await player.arrive()
+    return player
+  }
+
+  /**
+   * Connects a bot without waiting until it is in the world.
+   *
+   * @param {string} name the name of the player
+   * @param {boolean} [answersWelcome] whether the bot answers the first questions by itself
+   * @returns {TestPlayer} the player
+   */
+  connect(name, answersWelcome) {
+    const player = TestPlayer.connect(name, answersWelcome)
     this.#players.push(player)
     return player
   }

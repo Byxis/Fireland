@@ -1,9 +1,12 @@
 package fr.byxis.fireland.nest.definition;
 
+import fr.byxis.fireland.core.message.MessageKey;
+import java.util.Locale;
+
 /**
  * How dangerous an expedition is. The leader chooses it. The order is the one of the signals of the map.
  */
-public enum Difficulty
+public enum Difficulty implements MessageKey
 {
     /** "Échappatoire": the players keep their inventory, can be revived and can leave. */
     ESCAPE,
@@ -21,5 +24,11 @@ public enum Difficulty
     public boolean isForgiving()
     {
         return this == ESCAPE;
+    }
+
+    @Override
+    public String path()
+    {
+        return "nest.difficulty." + name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 }

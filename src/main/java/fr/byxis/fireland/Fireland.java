@@ -44,6 +44,7 @@ import fr.byxis.fireland.economy.wallet.VaultEconomy;
 import fr.byxis.fireland.faction.FactionModule;
 import fr.byxis.fireland.faction.FactionPermission;
 import fr.byxis.fireland.faction.FactionSchema;
+import fr.byxis.fireland.faction.bounty.BountyModule;
 import fr.byxis.fireland.faction.bunker.BunkerAccess;
 import fr.byxis.fireland.faction.bunker.BunkerChest;
 import fr.byxis.fireland.faction.bunker.BunkerModule;
@@ -73,11 +74,11 @@ import fr.byxis.fireland.utilities.WorldUtilities;
 import fr.byxis.fireland.world.WorldModule;
 import fr.byxis.fireland.world.WorldPermission;
 import fr.byxis.fireland.world.WorldSchema;
-import fr.byxis.player.PlayerAddonsEnabler;
 import fr.byxis.player.intendant.IntendantCommand;
 import fr.byxis.player.intendant.Manager;
 import fr.byxis.player.items.RepairKit;
 import fr.byxis.player.packet.PacketFunctions;
+import fr.byxis.player.scoreboard.PlayerScoreboardManager;
 import fr.byxis.player.shop.ShopCommandManager;
 import fr.byxis.player.shop.ShopEventManager;
 import fr.byxis.player.workshop.WorkshopManager;
@@ -105,6 +106,7 @@ public class Fireland extends JavaPlugin
     private static SurvivalModule survival;
     private static WorldModule world;
     private static FactionModule factions;
+    private static BountyModule bounties;
     private ZoneModule zones;
     private static Messages messages;
     private final VaultEconomy vaultEconomy = new VaultEconomy();
@@ -121,7 +123,6 @@ public class Fireland extends JavaPlugin
     private EssaimManager essaimManager;
     private BunkerModule bunkers;
     private PermissionUtilities permissionUtilities;
-    private PlayerAddonsEnabler playerAddonsEnabler;
 
     private AnalyticsModule analytics;
     private PermissionRegistrar permissions;
@@ -224,6 +225,8 @@ public class Fireland extends JavaPlugin
         zones = new ZoneModule(this, database, factions, economy.tokens(), economy.wallet(), progression.levels(), travels,
                 player -> !isInCombat(player) && !isInfected(player));
         zones.start();
+        bounties = new BountyModule(this, database, factions, economy.wallet());
+        bounties.start();
 
         HubModule hub = new HubModule(this, messages);
         hub.start();
@@ -307,7 +310,7 @@ public class Fireland extends JavaPlugin
 
         this.essaimManager = new EssaimManager(this);
         permissionUtilities = new PermissionUtilities(this);
-        playerAddonsEnabler = new PlayerAddonsEnabler(this);
+        getServer().getPluginManager().registerEvents(new PlayerScoreboardManager(this), this);
 
         enableCommand();
         enableEvent();
@@ -402,6 +405,10 @@ public class Fireland extends JavaPlugin
         if (zones != null)
         {
             zones.stop();
+        }
+        if (bounties != null)
+        {
+            bounties.stop();
         }
         if (factions != null)
         {
@@ -536,6 +543,16 @@ public class Fireland extends JavaPlugin
     }
 
     /**
+     * Get the bounties.
+     *
+     * @return the module
+     */
+    public static BountyModule getBounties()
+    {
+        return bounties;
+    }
+
+    /**
      * Get the places of the map.
      *
      * @return the module
@@ -554,11 +571,4 @@ public class Fireland extends JavaPlugin
     {
         return factions;
     }
-
-    public PlayerAddonsEnabler getPlayerAddonsEnabler()
-    {
-        return playerAddonsEnabler;
-    }
-
-
 }

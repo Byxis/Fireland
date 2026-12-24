@@ -20,20 +20,26 @@ import com.sk89q.worldedit.util.SideEffect;
 import com.sk89q.worldedit.util.SideEffectSet;
 import fr.byxis.fireland.faction.bunker.BuildQueue.Progress;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Deque;
+import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.logging.Level;
+import java.util.stream.Stream;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.BoundingBox;
 
 /**
- * Pastes one schematic in short steps. The place has no mark while it is half built, so after a crash it is built again. The
+ * Pastes one schematic in short steps, unless it already stands at its place. The file is read and the chunks are loaded in
+ * the background. The place has no mark while it is half built, so after a crash it is built again. The
  * blocks do not update their neighbours, because a torch would fall before its wall is there, and the entities come last for
  * the same reason.
  */
@@ -44,6 +50,8 @@ class SitePaste implements Supplier<Progress>
     private final Location m_corner;
     private final BiConsumer<World, BoundingBox> m_cleaner;
     private final Consumer<Boolean> m_onEnd;
+    private SiteGround m_mark;
+    private CompletableFuture<Clipboard> m_reading;
     private Clipboard m_clipboard;
     private BoundingBox m_site;
     private SiteGround m_ground;
@@ -84,52 +92,81 @@ class SitePaste implements Supplier<Progress>
 
     private Progress advance() throws IOException, WorldEditException
     {
-        if (m_ground == null)
+        if (m_mark == null)
         {
-            read();
+            m_mark = new SiteGround(m_plugin, m_corner.getWorld(), BoundingBox.of(m_corner, m_corner));
+        }
+        if (!m_mark.isLoaded())
+        {
             return Progress.WAITING;
         }
-        if (!m_ground.isLoaded())
-        {
-            return Progress.WAITING;
-        }
-        if (m_cells == null)
+        if (m_reading == null)
         {
             if (SiteMark.isBuilt(m_corner, m_file))
             {
                 return end(true);
             }
+            m_reading = CompletableFuture.supplyAsync(this::read,
+                    task -> Bukkit.getScheduler().runTaskAsynchronously(m_plugin, task));
+        }
+        if (!m_reading.isDone())
+        {
+            return Progress.WAITING;
+        }
+        if (m_ground == null)
+        {
+            m_clipboard = m_reading.join();
+            m_site = siteOf(m_clipboard);
+            m_ground = new SiteGround(m_plugin, m_corner.getWorld(), m_site);
+        }
+        return m_ground.isLoaded() ? build() : Progress.WAITING;
+    }
+
+    private Progress build() throws IOException, WorldEditException
+    {
+        if (m_cells == null)
+        {
             SiteMark.remove(m_corner);
             m_cleaner.accept(m_corner.getWorld(), m_site);
             m_cells = SiteCell.cut((int) m_site.getWidthX(), (int) m_site.getHeight(), (int) m_site.getWidthZ());
         }
-        if (!m_cells.isEmpty())
+        else if (!m_cells.isEmpty())
         {
             paste(m_cells.remove());
-            return Progress.MORE;
         }
-        pasteEntities();
-        SiteMark.write(m_corner, m_file);
-        return end(true);
+        else
+        {
+            pasteEntities();
+            SiteMark.write(m_corner, m_file);
+            return end(true);
+        }
+        return Progress.MORE;
     }
 
-    private void read() throws IOException
+    private Clipboard read()
     {
         ClipboardFormat format = ClipboardFormats.findByFile(m_file.toFile());
         if (format == null)
         {
-            throw new IOException("It is missing, or it is not a schematic");
+            throw new IllegalStateException("It is missing, or it is not a schematic");
         }
         try (ClipboardReader reader = format.getReader(Files.newInputStream(m_file)))
         {
-            m_clipboard = reader.read();
+            return reader.read();
         }
+        catch (IOException e)
+        {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private BoundingBox siteOf(Clipboard _clipboard)
+    {
         World world = m_corner.getWorld();
-        BlockVector3 first = m_clipboard.getMinimumPoint().subtract(m_clipboard.getOrigin())
+        BlockVector3 first = _clipboard.getMinimumPoint().subtract(_clipboard.getOrigin())
                 .add(BukkitAdapter.asBlockVector(m_corner));
-        m_site = BoundingBox.of(BukkitAdapter.adapt(world, first),
-                BukkitAdapter.adapt(world, first.add(m_clipboard.getDimensions())));
-        m_ground = new SiteGround(m_plugin, world, m_site.clone().union(m_corner));
+        return BoundingBox.of(BukkitAdapter.adapt(world, first),
+                BukkitAdapter.adapt(world, first.add(_clipboard.getDimensions())));
     }
 
     private void paste(SiteCell _cell) throws WorldEditException
@@ -165,10 +202,7 @@ class SitePaste implements Supplier<Progress>
 
     private Progress end(boolean _isBuilt)
     {
-        if (m_ground != null)
-        {
-            m_ground.release();
-        }
+        Stream.of(m_mark, m_ground).filter(Objects::nonNull).forEach(SiteGround::release);
         m_onEnd.accept(_isBuilt);
         return Progress.DONE;
     }

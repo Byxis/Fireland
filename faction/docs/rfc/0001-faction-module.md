@@ -211,7 +211,7 @@ The delay is `skin-days` in `bunkers.yml`.
 | A skin has no schematic for this level | Refused, and the delay does not start. The menu shows it as unavailable |
 | A schematic is missing when the bunker is upgraded | The default skin is used, and the log names the file |
 | The bunker is not built yet, or the server just started | The player is told to wait, and enters when it is ready if they still can |
-| Another member comes during the build | Refused, the bunker is under works |
+| Another member comes during the build or an upgrade | The same: they wait, and enter when it is ready |
 | The server crashes during the build | The next visit builds it again from the start |
 | The leadership changes | The skin stays, even if the new leader does not own it |
 | More than 45 connected players | The list of invitations has pages |

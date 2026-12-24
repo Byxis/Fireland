@@ -3,17 +3,21 @@ package fr.byxis.fireland.faction.bunker;
 import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 /**
- * Does long works one after the other, a few milliseconds at each tick, so the server never stops for them.
+ * Does long works a few milliseconds at each tick, so the server never stops for them. The works of one place are done one
+ * after the other. While one of them waits, the works of the other places continue.
  */
 class BuildQueue
 {
     private final long m_budget;
     private final LongSupplier m_nanoseconds;
-    private final Deque<Supplier<Progress>> m_works = new ArrayDeque<>();
+    private final Map<Integer, Deque<Supplier<Progress>>> m_works = new LinkedHashMap<>();
 
     /**
      * Create the queue.
@@ -41,13 +45,14 @@ class BuildQueue
     }
 
     /**
-     * Add a work, which starts when the ones before it are done.
+     * Add a work, which starts when the ones before it at the same place are done.
      *
-     * @param _work does one short step each time it is called
+     * @param _place the number of the place
+     * @param _work  does one short step each time it is called
      */
-    void add(Supplier<Progress> _work)
+    void add(int _place, Supplier<Progress> _work)
     {
-        m_works.add(_work);
+        m_works.computeIfAbsent(_place, place -> new ArrayDeque<>()).add(_work);
     }
 
     /**
@@ -56,19 +61,32 @@ class BuildQueue
      */
     void run()
     {
-        long start = m_nanoseconds.getAsLong();
-        Progress progress = Progress.MORE;
-        while (progress != Progress.WAITING && !m_works.isEmpty())
+        long end = m_nanoseconds.getAsLong() + m_budget;
+        for (Deque<Supplier<Progress>> works : List.copyOf(m_works.values()))
         {
-            progress = m_works.element().get();
-            if (progress == Progress.DONE)
+            if (!advance(works, end))
             {
-                m_works.remove();
-            }
-            if (m_nanoseconds.getAsLong() - start >= m_budget)
-            {
-                return;
+                break;
             }
         }
+        m_works.values().removeIf(Deque::isEmpty);
+    }
+
+    private boolean advance(Deque<Supplier<Progress>> _works, long _end)
+    {
+        Progress progress = Progress.MORE;
+        while (progress != Progress.WAITING && !_works.isEmpty())
+        {
+            progress = _works.element().get();
+            if (progress == Progress.DONE)
+            {
+                _works.remove();
+            }
+            if (m_nanoseconds.getAsLong() - _end >= 0)
+            {
+                return false;
+            }
+        }
+        return true;
     }
 }

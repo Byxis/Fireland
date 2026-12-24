@@ -19,8 +19,13 @@ class BuildQueueTest
 
     private void add(String _name, int _stepMillis, Progress... _steps)
     {
+        addAt(1, _name, _stepMillis, _steps);
+    }
+
+    private void addAt(int _place, String _name, int _stepMillis, Progress... _steps)
+    {
         Iterator<Progress> steps = List.of(_steps).iterator();
-        m_queue.add(() ->
+        m_queue.add(_place, () ->
         {
             m_time = m_time.plusMillis(_stepMillis);
             m_done.add(_name);
@@ -67,7 +72,7 @@ class BuildQueueTest
     @Test
     void aWorkCanAddAnother()
     {
-        m_queue.add(() ->
+        m_queue.add(1, () ->
         {
             add("next", 1, Progress.DONE);
             return Progress.DONE;
@@ -76,5 +81,18 @@ class BuildQueueTest
         m_queue.run();
 
         assertEquals(List.of("next"), m_done);
+    }
+
+    @Test
+    void anotherPlaceContinuesWhileOneWaits()
+    {
+        addAt(1, "a", 1, Progress.WAITING, Progress.MORE, Progress.DONE);
+        addAt(1, "then", 1, Progress.DONE);
+        addAt(2, "b", 1, Progress.MORE, Progress.WAITING, Progress.DONE);
+
+        m_queue.run();
+        assertEquals(List.of("a", "b", "b"), m_done);
+        m_queue.run();
+        assertEquals(List.of("a", "b", "b", "a", "a", "then", "b"), m_done);
     }
 }

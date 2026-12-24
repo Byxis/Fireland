@@ -2,9 +2,11 @@ package fr.byxis.fireland.faction.bunker;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import org.bukkit.Location;
 
 /**
@@ -16,6 +18,7 @@ public class BunkerSites
     private final BunkerBuilder m_builder;
     private final Map<Integer, Location> m_entrances = new HashMap<>();
     private final Set<Integer> m_closed = new HashSet<>();
+    private final Map<Integer, Map<UUID, Runnable>> m_waiting = new HashMap<>();
 
     /**
      * Create the sites.
@@ -42,20 +45,32 @@ public class BunkerSites
      * Build a bunker. Nobody can enter before the end. Nothing happens at the end if the bunker was erased meanwhile.
      *
      * @param _bunker the bunker
-     * @param _onEnd  runs when the visits are accepted again, even if the bunker could not be built
      */
-    void build(Bunker _bunker, Runnable _onEnd)
+    void build(Bunker _bunker)
     {
         close(_bunker.faction());
         m_entrances.remove(_bunker.faction());
         m_builder.build(_bunker, entrance ->
         {
-            if (m_closed.remove(_bunker.faction()))
+            if (isClosed(_bunker.faction()))
             {
                 entrance.ifPresent(location -> m_entrances.put(_bunker.faction(), location));
-                _onEnd.run();
+                reopen(_bunker.faction());
             }
         });
+    }
+
+    /**
+     * Do something for a player when a closed bunker is open again, even if it could not be built. A player waits only once
+     * for each bunker.
+     *
+     * @param _faction the number of the faction
+     * @param _player  the player
+     * @param _action  what to do
+     */
+    void whenOpen(int _faction, UUID _player, Runnable _action)
+    {
+        m_waiting.computeIfAbsent(_faction, faction -> new LinkedHashMap<>()).put(_player, _action);
     }
 
     /**
@@ -67,6 +82,7 @@ public class BunkerSites
     {
         m_entrances.remove(_bunker.faction());
         m_closed.remove(_bunker.faction());
+        m_waiting.remove(_bunker.faction());
         m_builder.erase(_bunker);
     }
 
@@ -93,13 +109,14 @@ public class BunkerSites
     }
 
     /**
-     * Accept the visits again.
+     * Accept the visits again, starting with the players who wait.
      *
      * @param _faction the number of the faction
      */
     void reopen(int _faction)
     {
         m_closed.remove(_faction);
+        Optional.ofNullable(m_waiting.remove(_faction)).ifPresent(waiting -> waiting.values().forEach(Runnable::run));
     }
 
     /**

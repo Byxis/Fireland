@@ -22,9 +22,10 @@ never leave the blocks of one level with the data of another. The frames, the ar
 otherwise each paste would add them again. The items on the ground stay. When a faction is disbanded, everything is removed from its
 place.
 
-The work is spread over the ticks, so the server never stops for it. The chunks are loaded in the background, then the schematic is
-pasted by cells of 8 x 8 x 8 blocks, during at most 10 ms of each tick. The bunkers are built one after the other. The bunker is closed
-meanwhile, and the player who asked for the first visit enters when it is ready. The world has no mark for a place that is half
+The work is spread over the ticks, so the server never stops for it. The file is read and the chunks are
+loaded in the background, for several bunkers at the same time. Then the schematics are pasted one after the other by cells of
+8 x 8 x 8 blocks, during at most 10 ms of each tick. The bunker is closed meanwhile, and the players who want to enter wait and enter
+when it is ready. The world has no mark for a place that is half
 built: if the server stops or crashes there, the next visit builds the bunker again from the start.
 
 ## Other options

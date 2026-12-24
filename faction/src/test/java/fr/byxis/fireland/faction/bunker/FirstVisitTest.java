@@ -3,6 +3,7 @@ package fr.byxis.fireland.faction.bunker;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.faction.Faction;
@@ -54,14 +55,32 @@ class FirstVisitTest
         assertEquals(List.of("bunker.works.building"), EconomyServer.read(m_leader));
         EconomyServer.read(m_member);
         enter(m_member);
-        assertEquals(List.of("bunker.refused.under-works"), EconomyServer.read(m_member));
+        enter(m_member);
+        assertEquals(List.of("bunker.works.building", "bunker.works.building"), EconomyServer.read(m_member));
 
         m_server.finishBuilds();
 
         assertTrue(m_server.isInBunkerWorld(m_leader));
-        enter(m_member);
         assertTrue(m_server.isInBunkerWorld(m_member));
+        assertEquals(List.of("bunker.entered"), EconomyServer.read(m_member));
         assertEquals(1, m_server.built().size());
+    }
+
+    @Test
+    void aMemberWaitsForTheEndOfTheWorks()
+    {
+        m_server.finishBuilds();
+        m_server.services().upgrades().upgrade(m_leader, refusal -> fail(refusal.path()));
+        EconomyServer.read(m_member);
+
+        enter(m_member);
+        assertEquals(List.of("bunker.works.building"), EconomyServer.read(m_member));
+        m_server.finishWorks();
+        assertFalse(m_server.isInBunkerWorld(m_member));
+        m_server.finishBuilds();
+
+        assertTrue(m_server.isInBunkerWorld(m_member));
+        assertFalse(m_server.isInBunkerWorld(m_leader));
     }
 
     @Test

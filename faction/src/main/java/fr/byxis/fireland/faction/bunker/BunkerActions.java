@@ -10,6 +10,7 @@ import fr.byxis.fireland.faction.FactionTexts;
 import fr.byxis.fireland.faction.Factions;
 import fr.byxis.fireland.faction.Refusal;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -23,6 +24,8 @@ import org.bukkit.entity.Player;
  */
 public class BunkerActions
 {
+    private static final Set<MessageKey> WAITED = Set.of(BunkerRefusal.NOT_BUILT, BunkerRefusal.UNDER_WORKS);
+
     private final Factions m_factions;
     private final Bunkers m_bunkers;
     private final BunkerRules m_rules;
@@ -81,7 +84,7 @@ public class BunkerActions
     }
 
     /**
-     * Enter the bunker of a faction. If it is not built yet, the player enters when it is ready.
+     * Enter the bunker of a faction. If it is not built yet, or if it is under works, the player enters when it is ready.
      *
      * @param _player  the visitor or the member
      * @param _faction the faction
@@ -89,10 +92,11 @@ public class BunkerActions
     public void join(Player _player, Faction _faction)
     {
         Optional<MessageKey> refusal = m_visits.join(_player, _faction);
-        if (refusal.filter(BunkerRefusal.NOT_BUILT::equals).isPresent())
+        if (refusal.filter(WAITED::contains).isPresent())
         {
             m_messages.info(_player, BunkerMessage.BUILDING);
-            m_works.build(_faction.id(), () -> joinAfterBuild(_player.getUniqueId(), _faction.id()));
+            m_works.whenReady(_faction.id(), _player.getUniqueId(),
+                    () -> joinAfterBuild(_player.getUniqueId(), _faction.id()));
         }
         else
         {

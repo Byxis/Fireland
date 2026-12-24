@@ -91,7 +91,7 @@ class SchematicBuilder implements BunkerBuilder
         Location corner = new Location(world, place.x(), 0, place.z());
         Location entrance = corner.clone().add(ENTRANCE_X, ENTRANCE_Y, ENTRANCE_Z);
         entrance.setYaw(ENTRANCE_YAW);
-        m_queue.add(new SitePaste(m_plugin, _file, corner, _cleaner,
+        m_queue.add(_bunker.place(), new SitePaste(m_plugin, _file, corner, _cleaner,
                 isBuilt -> _onEnd.accept(isBuilt ? Optional.of(entrance) : Optional.empty())));
     }
 }

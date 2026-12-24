@@ -8,7 +8,7 @@ const LIMIT_MS = 10_000
  *
  * @template T
  * @param {() => T} check returns something truthy once the condition is true
- * @param {string} description what is expected, for the error
+ * @param {string | (() => string)} description what is expected, for the error
  * @param {number} [limit] the longest wait, in milliseconds
  * @returns {Promise<T>} what the check returned
  */
@@ -21,5 +21,5 @@ export async function waitUntil(check, description, limit = LIMIT_MS) {
     }
     await sleep(PERIOD_MS)
   }
-  throw new Error(`Not seen after ${limit} ms: ${description}`)
+  throw new Error(`Not seen after ${limit} ms: ${typeof description === 'function' ? description() : description}`)
 }

@@ -590,6 +590,13 @@ remedy:
   serum-fails: "<bold>Le sérum a échoué..."
   serum-fatal: "En raison de votre infection, le sérum vous a tué..."
 
+injury:
+  leg-broken: "Vous vous êtes cassé la jambe ! Utilisez une seringue de morphine pour vous soigner."
+  not-broken: "Aucune jambe cassée à soigner, vous gardez la morphine."
+  healed: "Vous avez soigné votre jambe !"
+  friend-healed: "Vous avez soigné la jambe de <player> !"
+  healed-by-friend: "<player> a soigné votre jambe !"
+
 season:
   current: "La saison est : <season>."
   changed: "La saison est maintenant : <season>."

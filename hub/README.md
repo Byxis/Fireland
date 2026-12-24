@@ -51,7 +51,7 @@ rounded down. Tokens that the database did not give yet are shown as `?`.
 
 Each player has their own board, so it also receives a copy of the teams of the main one, with which
 [faction](../faction/README.md) shows or hides the names above the heads.
-The infection, the stealth and the bounties still come from `src`, through `PlayerStatus`.
+The bounties still come from `src`.
 
 ## Discord
 

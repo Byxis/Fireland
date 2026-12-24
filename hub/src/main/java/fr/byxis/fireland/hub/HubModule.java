@@ -19,7 +19,6 @@ import fr.byxis.fireland.hub.player.HubPlayers;
 import fr.byxis.fireland.hub.restart.PlannedRestart;
 import fr.byxis.fireland.hub.restart.RestartCommand;
 import fr.byxis.fireland.hub.restart.RestartSettings;
-import fr.byxis.fireland.hub.sidebar.PlayerStatus;
 import fr.byxis.fireland.hub.sidebar.SidebarCommand;
 import fr.byxis.fireland.hub.sidebar.SidebarReader;
 import fr.byxis.fireland.hub.sidebar.Sidebars;
@@ -42,8 +41,10 @@ import fr.byxis.fireland.survival.SurvivalModule;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.concurrent.Executor;
+import java.util.function.Predicate;
 import org.bukkit.Server;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 /**
@@ -103,12 +104,13 @@ public class HubModule
      *
      * @param _economy     the money, for the sidebar
      * @param _progression the ranks and the levels, for the sidebar
-     * @param _survival    the thirst, for the sidebar
-     * @param _status      what the sidebar shows but no module owns yet
+     * @param _survival    the thirst, the infection and the stealth, for the sidebar
+     * @param _isWanted    tells if a player has a bounty, as long as no module knows it
      */
-    public void start(EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival, PlayerStatus _status)
+    public void start(EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival,
+                      Predicate<Player> _isWanted)
     {
-        startSidebars(new SidebarReader(_economy, _progression, _survival, _status));
+        startSidebars(new SidebarReader(_economy, _progression, _survival, _isWanted));
         Server server = m_plugin.getServer();
         Welcome welcome = new Welcome(m_players, m_welcomeSettings.rulesVersion(), m_clock);
         server.getPluginManager().registerEvents(new WelcomeListener(welcome, m_players, m_dialogs, m_answers,

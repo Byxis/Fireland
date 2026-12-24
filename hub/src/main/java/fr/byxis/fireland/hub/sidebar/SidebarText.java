@@ -4,6 +4,7 @@ import fr.byxis.fireland.core.message.Language;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.hub.HubMessage;
+import fr.byxis.fireland.survival.stealth.Stealth;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
@@ -77,7 +78,7 @@ public class SidebarText
     {
         List<Component> states = new ArrayList<>();
         _body.infection().ifPresent(name -> states.add(m_messages.text(_language, HubMessage.SIDEBAR_INFECTED,
-                Placeholder.unparsed("infection", name))));
+                Placeholder.component("infection", m_messages.text(_language, name)))));
         addIf(_body.isThirsty(), states, HubMessage.SIDEBAR_THIRSTY, _language);
         addIf(_body.isHungry(), states, HubMessage.SIDEBAR_HUNGRY, _language);
         addIf(states.isEmpty(), states, HubMessage.SIDEBAR_HEALTHY, _language);
@@ -94,10 +95,23 @@ public class SidebarText
 
     private Component stealth(SidebarContent _content, Language _language)
     {
-        SidebarContent.Stealth stealth = _content.stealth();
+        Stealth stealth = _content.stealth();
         Component line = m_messages.text(_language, HubMessage.SIDEBAR_STEALTH, Placeholder.component("score",
-                Component.text(Math.round(stealth.score()) + "%", stealth.color())));
+                Component.text(Math.round(stealth.score()) + "%", colorOf(stealth))));
         return _content.isWanted() ? Component.textOfChildren(line, m_messages.text(_language, HubMessage.SIDEBAR_WANTED)) : line;
+    }
+
+    private static NamedTextColor colorOf(Stealth _stealth)
+    {
+        if (_stealth.hasFired())
+        {
+            return NamedTextColor.DARK_RED;
+        }
+        if (_stealth.isCamouflaged())
+        {
+            return NamedTextColor.DARK_GREEN;
+        }
+        return _stealth.hasLamp() ? NamedTextColor.YELLOW : NamedTextColor.GRAY;
     }
 
     private static TagResolver number(String _name, int _value)

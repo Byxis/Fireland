@@ -23,6 +23,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin`, for `/rank` | `fireland.rank.manage` |
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
 | `fireland.command.notes` | `fireland.note.edit` |
+| `fireland.command.heliport` | `fireland.heliport.open` |
 | `fireland.command.faction.color` | `fireland.faction.color`, for the ranks Strategist and Veteran |
 | `fireland.admin.faction` | `fireland.faction.manage` |
 | `fireland.command.faction.create`, `.join`, `.invite`... | Remove them: everyone has `fireland.faction.use` |
@@ -42,6 +43,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `CrazyEnvoys/tiers/Normal.yml` | `level add xp 300 %Player%` becomes `level add %Player% 300` |
 | `EliteLootbox/lootbox/test1.yml` | The same change, if this test box is kept |
 | `CommandNPC/commands.yml` | For the sixteen bankers, `bank` typed by the player as an operator becomes `bank open %name` typed by the console |
+| `CommandNPC/commands.yml` | For the nine heliports, `heliport` typed by the player as an operator becomes `heliport open %name` typed by the console |
 
 ## Shop of the website
 
@@ -117,6 +119,10 @@ booster that is still active is not copied.
 7. **Respawn:** if EssentialsSpawn is installed, set `respawn-listener-priority` to `none` in `plugins/Essentials/config.yml`. Otherwise
    it can replace the respawn point of Fireland.
 8. **First join:** every player goes to the tutorial once, because `playerdb.yml` is not copied.
+9. **Pass doors:** in `doors.yml`, write each world of the map in `worlds`. A pass made before version 6 is an ordinary music disc: it no
+   longer opens anything. When the players try the readers, the log gives the position of those that have no iron door next to them.
+10. **Heliport:** set the place and the price of each destination in `heliport.yml`. The shipped places are those of the old map.
+    `heliport`, `time.doorpass` and `time.handpass` of `config.yml` are no longer read.
 
 ## Factions
 
@@ -125,6 +131,17 @@ booster that is still active is not copied.
    so remove what is left: `lp bulkupdate users delete "permission ~~ csp.skin.Faction"`, then the confirmation that LuckPerms asks for.
 3. **Prices and limits:** they are in `factions.yml`, created at the first start.
 4. **File:** delete `plugins/Fireland/factiondb.yml`, which is not used any more.
+
+## Bunkers
+
+1. **World:** the bunkers use the world `bunker`, as before. Its name is in `bunkers.yml`. Start from an empty world, because the places
+   are given again from the first one. Building there must stay forbidden by WorldGuard.
+2. **Schematics:** keep them in `plugins/Fireland/bunker`, with the same names: `<skin><level>.schem` such as `tropical3.schem`, and
+   `emptyspace.schem`. When the one of a skin is missing, `default<level>.schem` is used and the log names the file.
+3. **Permissions:** replace `fireland.bunker.mod` with `fireland.bunker.manage`. The permissions of the skins do not change.
+4. **Prices and production:** they are in `bunkers.yml`, created at the first start.
+5. **Items:** the steaks and the medicine of the machines are now items of `items.yml`. If this file already exists on the server, add
+   `steak` and `medicine` there, otherwise the server does not start.
 
 ## Nests
 

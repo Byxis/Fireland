@@ -649,6 +649,13 @@ remedy:
   serum-fails: "<bold>The serum failed..."
   serum-fatal: "Because of your infection, the serum killed you..."
 
+injury:
+  leg-broken: "You broke your leg! Use a morphine syringe to heal it."
+  not-broken: "There is no broken leg to heal, you keep the morphine."
+  healed: "You healed your leg!"
+  friend-healed: "You healed the leg of <player>!"
+  healed-by-friend: "<player> healed your leg!"
+
 season:
   current: "The season is <season>."
   changed: "The season is now <season>."

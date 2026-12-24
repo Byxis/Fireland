@@ -21,6 +21,13 @@ import fr.byxis.fireland.survival.infection.InfectionStatus;
 import fr.byxis.fireland.survival.infection.InfectionTask;
 import fr.byxis.fireland.survival.infection.Infections;
 import fr.byxis.fireland.survival.infection.MythicCreatures;
+import fr.byxis.fireland.survival.injury.BrokenLegRepository;
+import fr.byxis.fireland.survival.injury.FallListener;
+import fr.byxis.fireland.survival.injury.Injuries;
+import fr.byxis.fireland.survival.injury.InjuryRules;
+import fr.byxis.fireland.survival.injury.InjurySettings;
+import fr.byxis.fireland.survival.injury.InjuryTask;
+import fr.byxis.fireland.survival.injury.MorphineListener;
 import fr.byxis.fireland.survival.mask.MaskListener;
 import fr.byxis.fireland.survival.mask.MaskTask;
 import fr.byxis.fireland.survival.mask.Masks;
@@ -53,6 +60,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.ObjDoubleConsumer;
+import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -62,7 +70,7 @@ import org.bukkit.plugin.PluginManager;
 
 /**
  * What acts on the body of a player. This is the only class that the plugin has to know: it creates the others. For now
- * it holds the thirst, the infection and the stealth. The other parts of the RFC follow, one at a time.
+ * it holds the thirst, the infection, the broken legs and the stealth. The other parts of the RFC follow, one at a time.
  */
 public class SurvivalModule
 {
@@ -70,6 +78,7 @@ public class SurvivalModule
     private static final String INFECTION_FILE = "infections.yml";
     private static final String ARMOR_FILE = "armor.yml";
     private static final String MYTHIC_MOBS = "MythicMobs";
+    private static final String INJURY_FILE = "injuries.yml";
     private static final String STEALTH_FILE = "stealth.yml";
     private static final String WEAPONMECHANICS = "WeaponMechanics";
 
@@ -82,6 +91,8 @@ public class SurvivalModule
     private final InfectionSettings m_infectionSettings;
     private final InfectionRules m_infectionRules;
     private final Infections m_infections;
+    private final InjuryRules m_injuryRules;
+    private final Injuries m_injuries;
     private final ItemCatalog m_items;
     private final StealthSettings m_stealthSettings;
     private final StealthRules m_stealthRules;
@@ -113,6 +124,10 @@ public class SurvivalModule
         this.m_infectionRules = new InfectionRules(m_infectionSettings, RandomGenerator.getDefault()::nextDouble);
         this.m_infections = new Infections(m_infected, m_infectionRules, ArmorProtection.from(load(ARMOR_FILE)),
                 _plugin.getServer().getPluginManager()::callEvent, _messages, m_clock);
+        this.m_injuryRules = new InjuryRules(InjurySettings.from(load(INJURY_FILE)),
+                RandomGenerator.getDefault()::nextDouble);
+        this.m_injuries = new Injuries(_sessions.add(new BrokenLegRepository(_database)),
+                _plugin.getServer().getPluginManager()::callEvent, _messages);
         this.m_items = _items;
         this.m_stealthSettings = StealthSettings.from(load(STEALTH_FILE));
         this.m_stealthRules = new StealthRules(m_stealthSettings);
@@ -132,13 +147,15 @@ public class SurvivalModule
      * Start the listeners and the tasks.
      *
      * @param _redScreen reddens the border of the screen of an infected player, from 0 to 1
+     * @param _isInNest  tells if a player is in a nest, where a fall breaks no leg
      */
-    public void start(ObjDoubleConsumer<Player> _redScreen)
+    public void start(ObjDoubleConsumer<Player> _redScreen, Predicate<Player> _isInNest)
     {
         register(new BodyEffectListener());
         startThirst();
         startInfection(_redScreen);
         startMasks();
+        startInjuries(_isInNest);
         startStealth();
     }
 
@@ -167,6 +184,13 @@ public class SurvivalModule
         repeat(MaskTask.PERIOD_TICKS, new MaskTask(masks, m_infections)::run);
         repeat(SporeTask.PERIOD_TICKS,
                 new SporeTask(new SporeCloud(), masks, m_infections, m_infectionSettings.sporeDamage())::run);
+    }
+
+    private void startInjuries(Predicate<Player> _isInNest)
+    {
+        register(new FallListener(m_injuries, m_injuryRules, _isInNest));
+        register(new MorphineListener(m_items, m_injuries, m_messages));
+        repeat(InjuryTask.PERIOD_TICKS, new InjuryTask(m_injuries)::run);
     }
 
     private void register(Listener _listener)
@@ -215,6 +239,16 @@ public class SurvivalModule
     public Infections infections()
     {
         return m_infections;
+    }
+
+    /**
+     * Get who has a broken leg, and break or heal one.
+     *
+     * @return the injuries
+     */
+    public Injuries injuries()
+    {
+        return m_injuries;
     }
 
     /**

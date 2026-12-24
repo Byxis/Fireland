@@ -73,6 +73,7 @@ flowchart TD
     hub -- Uses --> nest
     hub -- Uses --> progression
     hub -- Uses --> survival
+    hub -- Uses --> world
     survival -- Uses --> common
     survival -- Uses --> core
     survival -- Uses --> items

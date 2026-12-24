@@ -96,6 +96,25 @@ The server needs a `restart-script` to start again, see [Upgrade to version 6](.
 | `/stack` | `fireland.staff.stack` | Groups the same items of the inventory, up to the size of their stack |
 | Elytra | `fireland.staff.boost` | Gliding with an empty hand accelerates, and more when sneaking |
 
+## Staff mode
+
+`/mod` lets a moderator watch the game without playing. They become a spectator, hidden from the players, and their inventory stays in
+place. The list and the sheet of the players, the names and the trace follow, see [RFC 0002](docs/rfc/0002-staff-mode.md).
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/mod` | `fireland.staff.mod` | Enters the mode, at any moment |
+| `/mod off` | `fireland.staff.mod` | Comes back to the place and to the game mode of before |
+
+- Entering ends what the moderator was doing: combat, trip, parachute, vehicle, open menu, and their place in the group of a nest.
+- They come back where they were. After a fall, it is the ground below. After a nest or a bunker, it is where its exit leads. If the
+  place is lost, it is their respawn point.
+- A disconnection, a stop or a crash ends the mode at the next connection.
+- All the staff with the permission sees the moderators in the mode. Without the permission, the mode ends within a second.
+- During the mode, the damage, the clicks, the shots and the changes of game mode are refused.
+
+The return point is in the persistent data of the player, so the server saves it in the same file as the inventory and the position.
+
 ## Statistics
 
 `hub` turns the events of the modules into facts for `analytics`, so these modules do not know each other. `/stats top` and

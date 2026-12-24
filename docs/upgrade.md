@@ -119,6 +119,11 @@ booster that is still active is not copied.
 3. **Places of the quests:** the "Radio tower" and "Wandering" quests of `quests.yml` use the places of the old map. Change them
    before the opening.
 
+## Equipment
+
+The values of the lamp, the parachute and the compass are in `equipment.yml`, created at the first start. Only the objects of
+WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does nothing special any more.
+
 ## Infection
 
 1. **Commands:** `/infect <player> <kind>` becomes `/infection give <player> <kind>`, and `/cure <player>` becomes

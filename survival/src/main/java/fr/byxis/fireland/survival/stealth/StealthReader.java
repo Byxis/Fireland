@@ -1,11 +1,11 @@
 package fr.byxis.fireland.survival.stealth;
 
 import fr.byxis.fireland.items.ItemCatalog;
+import fr.byxis.fireland.survival.equipment.Lamp;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.PlayerInventory;
@@ -15,8 +15,6 @@ import org.bukkit.inventory.PlayerInventory;
  */
 public class StealthReader
 {
-    private static final Material LAMP_ON = Material.END_ROD;
-
     private final StealthRules m_rules;
     private final StealthSettings.Camouflage m_camouflage;
     private final Traces m_traces;
@@ -29,7 +27,7 @@ public class StealthReader
      * @param _rules      the rules
      * @param _camouflage what hides
      * @param _traces     the last actions of the players
-     * @param _items      recognizes the camouflage
+     * @param _items      recognizes the camouflage and the lamp
      * @param _season     gives the current season
      */
     public StealthReader(StealthRules _rules, StealthSettings.Camouflage _camouflage, Traces _traces, ItemCatalog _items,
@@ -63,9 +61,9 @@ public class StealthReader
         return !_player.isOnGround() && !_player.isFlying() && !_player.isClimbing();
     }
 
-    private static boolean hasLamp(PlayerInventory _inventory)
+    private boolean hasLamp(PlayerInventory _inventory)
     {
-        return _inventory.getItemInMainHand().getType() == LAMP_ON || _inventory.getItemInOffHand().getType() == LAMP_ON;
+        return Lamp.isOn(_inventory.getItemInMainHand(), m_items) || Lamp.isOn(_inventory.getItemInOffHand(), m_items);
     }
 
     private Set<EquipmentSlot> camouflageOf(PlayerInventory _inventory)

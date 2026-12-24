@@ -1,7 +1,6 @@
 package fr.byxis.fireland.faction.bunker;
 
 import fr.byxis.fireland.core.message.MessageKey;
-import fr.byxis.fireland.faction.Faction;
 import fr.byxis.fireland.items.ItemCatalog;
 import java.util.Optional;
 import java.util.function.IntConsumer;
@@ -57,21 +56,21 @@ public class BunkerMachines
     }
 
     /**
-     * Give a member what a machine holds. What does not fit in the inventory stays in the machine.
+     * Give a player what a machine holds. What does not fit in the inventory stays in the machine.
      *
-     * @param _player  the member, who is inside
+     * @param _player  the member or the staff, who is inside
      * @param _product what the machine makes
      * @param _onTaken receives how many items were given
      * @return why nothing is given, or empty if it is done
      */
     public Optional<MessageKey> take(Player _player, Product _product, IntConsumer _onTaken)
     {
-        Optional<Faction> faction = m_visits.ownBunkerOf(_player);
-        if (faction.isEmpty())
+        Optional<Bunker> found = m_visits.usableBunkerOf(_player);
+        if (found.isEmpty())
         {
             return Optional.of(BunkerRefusal.VISITOR);
         }
-        Bunker bunker = m_bunkers.find(faction.get().id()).orElseThrow();
+        Bunker bunker = found.get();
         int count = count(bunker, _product);
         if (count == 0)
         {

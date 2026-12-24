@@ -124,12 +124,33 @@ public class Visits
         {
             return Optional.of(Refusal.NOT_ALLOWED);
         }
-        if (faction.get().members().containsKey(_target.getUniqueId()))
+        return addInvitation(faction.get(), _target, _host.getUniqueId());
+    }
+
+    /**
+     * Invite a player for the staff. No member must be inside, so the invited player is their own host: the invitation ends
+     * with their visit.
+     *
+     * @param _faction the faction that owns the bunker
+     * @param _target  the visitor
+     * @return why it is refused, or empty if it is done
+     */
+    public Optional<MessageKey> inviteForStaff(Faction _faction, Player _target)
+    {
+        if (m_bunkers.find(_faction.id()).isEmpty())
+        {
+            return Optional.of(BunkerRefusal.NO_BUNKER);
+        }
+        return addInvitation(_faction, _target, _target.getUniqueId());
+    }
+
+    private Optional<MessageKey> addInvitation(Faction _faction, Player _target, UUID _host)
+    {
+        if (_faction.members().containsKey(_target.getUniqueId()))
         {
             return Optional.of(BunkerRefusal.TARGET_IS_MEMBER);
         }
-        m_hosts.computeIfAbsent(_target.getUniqueId(), player -> new HashMap<>())
-                .put(faction.get().id(), _host.getUniqueId());
+        m_hosts.computeIfAbsent(_target.getUniqueId(), player -> new HashMap<>()).put(_faction.id(), _host);
         return Optional.empty();
     }
 
@@ -244,6 +265,19 @@ public class Visits
     {
         return m_factions.factionOf(_player.getUniqueId())
                 .filter(faction -> visitOf(_player).filter(visit -> visit.faction() == faction.id()).isPresent());
+    }
+
+    /**
+     * Get the bunker where a player is, if they can use its chests and its machines.
+     *
+     * @param _player the player
+     * @return the bunker for a member and for the staff, or empty for a visitor or for a player who is not inside
+     */
+    public Optional<Bunker> usableBunkerOf(Player _player)
+    {
+        return visitOf(_player)
+                .filter(visit -> ownBunkerOf(_player).isPresent() || _player.hasPermission(BunkerPermission.MANAGE.path()))
+                .flatMap(visit -> m_bunkers.find(visit.faction()));
     }
 
     /**

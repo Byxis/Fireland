@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.kyori.adventure.key.Key;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
@@ -102,6 +103,17 @@ class MasksTest
 
         assertEquals(Material.BROWN_DYE, m_inventory.getHelmet().getType());
         assertEquals(Material.IRON_HELMET, m_inventory.getItem(_hand).getType());
+    }
+
+    @Test
+    void aSpectatorPutsNoMaskOn()
+    {
+        m_anna.setGameMode(GameMode.SPECTATOR);
+        m_inventory.setItemInMainHand(SurvivalServer.item("gas_mask", 1));
+
+        click(EquipmentSlot.HAND);
+
+        assertFalse(m_inventory.getItemInMainHand().isEmpty());
     }
 
     @Test

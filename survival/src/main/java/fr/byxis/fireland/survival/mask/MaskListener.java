@@ -1,5 +1,6 @@
 package fr.byxis.fireland.survival.mask;
 
+import fr.byxis.fireland.survival.effect.Mortals;
 import fr.byxis.fireland.survival.equipment.Durability;
 import fr.byxis.fireland.survival.infection.Infections;
 import java.util.Optional;
@@ -49,7 +50,8 @@ public class MaskListener implements Listener
     {
         ItemStack held = _event.getItem();
         Optional<String> mask = m_masks.identify(held);
-        if (!_event.getAction().isRightClick() || _event.getHand() == null || mask.isEmpty())
+        if (!_event.getAction().isRightClick() || _event.getHand() == null || mask.isEmpty()
+                || !Mortals.canUseItems(_event.getPlayer()))
         {
             return;
         }

@@ -1,15 +1,9 @@
 package fr.byxis.fireland.analytics.fact;
 
 import fr.byxis.fireland.core.persistence.Database;
-import fr.byxis.fireland.core.persistence.RepositoryException;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import fr.byxis.fireland.core.persistence.Sql;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,31 +47,11 @@ public class FactRepository
      */
     public void insertAll(List<Fact> _facts)
     {
-        try (Connection connection = m_database.connection())
+        Sql.inTransaction(m_database, "Could not write the facts", connection ->
         {
-            connection.setAutoCommit(false);
-            try (PreparedStatement statement = connection.prepareStatement(INSERT))
-            {
-                for (Fact fact : _facts)
-                {
-                    bind(statement, fact.type(), fact.subject(), fact.amount(), fact.player().toString(),
-                            fact.position().world(), fact.position().x(), fact.position().y(), fact.position().z(),
-                            toStored(fact.occurredAt()), fact.serverVersion());
-                    statement.addBatch();
-                }
-                statement.executeBatch();
-                connection.commit();
-            }
-            catch (SQLException e)
-            {
-                connection.rollback();
-                throw e;
-            }
-        }
-        catch (SQLException e)
-        {
-            throw new RepositoryException("Could not write the facts", e);
-        }
+            Sql.updateAll(connection, INSERT, _facts, FactRepository::toRow);
+            return _facts.size();
+        });
     }
 
     /**
@@ -90,8 +64,8 @@ public class FactRepository
     {
         LocalDateTime since = toStored(_since);
         Map<String, Long> counts = new LinkedHashMap<>();
-        read("Could not count the facts", COUNT,
-                result -> counts.put(result.getString("type"), result.getLong("facts")), since, since);
+        read("Could not count the facts", result -> counts.put(result.getString("type"), result.getLong("facts")),
+                COUNT, since, since);
         return counts;
     }
 
@@ -108,12 +82,10 @@ public class FactRepository
     {
         LocalDateTime since = toStored(_since);
         String version = _version.orElse(null);
-        List<SubjectRank> ranking = new ArrayList<>();
-        read("Could not rank the facts", RANK,
-                result -> ranking.add(new SubjectRank(result.getString("subject"), result.getLong("facts"),
-                        result.getLong("players"), result.getBigDecimal("total"), result.getBigDecimal("average"))),
-                _type, since, since, version, version, _limit);
-        return ranking;
+        return read("Could not rank the facts",
+                result -> new SubjectRank(result.getString("subject"), result.getLong("facts"),
+                        result.getLong("players"), result.getBigDecimal("total"), result.getBigDecimal("average")),
+                RANK, _type, since, since, version, version, _limit);
     }
 
     /**
@@ -128,11 +100,9 @@ public class FactRepository
     {
         LocalDateTime since = toStored(_since);
         String type = _type.orElse(null);
-        List<FactPosition> positions = new ArrayList<>();
-        read("Could not read the positions of the facts", FIND_POSITIONS,
-                result -> positions.add(new FactPosition(_world, result.getInt("x"), result.getInt("y"), result.getInt("z"))),
-                _world, type, type, since, since);
-        return positions;
+        return read("Could not read the positions of the facts",
+                result -> new FactPosition(_world, result.getInt("x"), result.getInt("y"), result.getInt("z")),
+                FIND_POSITIONS, _world, type, type, since, since);
     }
 
     /**
@@ -144,61 +114,24 @@ public class FactRepository
      */
     public int deleteBefore(Instant _date, int _limit)
     {
-        try (Connection connection = m_database.connection();
-                PreparedStatement statement = connection.prepareStatement(DELETE))
-        {
-            bind(statement, toStored(_date), _limit);
-            return statement.executeUpdate();
-        }
-        catch (SQLException e)
-        {
-            throw new RepositoryException("Could not delete the old facts", e);
-        }
+        return Sql.inTransaction(m_database, "Could not delete the old facts",
+                connection -> Sql.update(connection, DELETE, Sql.toStored(_date), _limit));
     }
 
-    private void read(String _failure, String _sql, RowReader _reader, Object... _parameters)
+    private <T> List<T> read(String _failure, Sql.RowReader<T> _reader, String _sql, Object... _parameters)
     {
-        try (Connection connection = m_database.connection();
-                PreparedStatement statement = connection.prepareStatement(_sql))
-        {
-            bind(statement, _parameters);
-            try (ResultSet result = statement.executeQuery())
-            {
-                while (result.next())
-                {
-                    _reader.read(result);
-                }
-            }
-        }
-        catch (SQLException e)
-        {
-            throw new RepositoryException(_failure, e);
-        }
+        return Sql.inTransaction(m_database, _failure, connection -> Sql.query(connection, _reader, _sql, _parameters));
     }
 
-    private static void bind(PreparedStatement _statement, Object... _parameters) throws SQLException
+    private static Object[] toRow(Fact _fact)
     {
-        for (int i = 0; i < _parameters.length; i++)
-        {
-            _statement.setObject(i + 1, _parameters[i]);
-        }
+        FactPosition position = _fact.position();
+        return new Object[] {_fact.type(), _fact.subject(), _fact.amount(), _fact.player().toString(), position.world(),
+            position.x(), position.y(), position.z(), Sql.toStored(_fact.occurredAt()), _fact.serverVersion()};
     }
 
     private static LocalDateTime toStored(Optional<Instant> _date)
     {
-        return _date.map(FactRepository::toStored).orElse(null);
-    }
-
-    private static LocalDateTime toStored(Instant _date)
-    {
-        return LocalDateTime.ofInstant(_date, ZoneOffset.UTC);
-    }
-
-    /**
-     * Reads one row of a result.
-     */
-    private interface RowReader
-    {
-        void read(ResultSet _result) throws SQLException;
+        return Sql.toStored(_date.orElse(null));
     }
 }

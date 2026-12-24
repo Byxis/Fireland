@@ -13,6 +13,12 @@ public enum CommonMessage implements MessageKey
     NOT_CONNECTED("command.not-connected"),
     /** The console cannot use this command. */
     PLAYERS_ONLY("command.players-only"),
+    /** Nothing can hurt the player for some seconds. */
+    PROTECTION_STARTED("protection.started"),
+    /** The protection ends soon. */
+    PROTECTION_REMINDER("protection.reminder"),
+    /** The player can be hurt again. */
+    PROTECTION_ENDED("protection.ended"),
     /** The player leaves in some seconds. */
     TRAVEL_COUNTDOWN("travel.countdown"),
     /** The player leaves now. */

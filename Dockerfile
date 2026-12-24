@@ -13,6 +13,7 @@ COPY faction ./faction
 COPY survival ./survival
 COPY items ./items
 COPY progression ./progression
+COPY world ./world
 COPY src ./src
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon assemble
 

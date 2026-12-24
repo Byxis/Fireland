@@ -111,6 +111,7 @@ scoreboard, listens to them.
 | The bonus permission of the bank ends with items in the extra slots | The items stay, and can be taken out but not put in |
 | The staff looks at a bank while the player uses it | Read only, so nothing can be copied |
 | The server crashes with a bank closed just before | The bank and the inventory both go back to the last save of the world |
+| A player kills a peaceful creature during a booster | No money, only the monsters give some |
 | Same player buys a second booster | It extends the first one when the level is the same. Otherwise it waits in line |
 | A waiting booster is cancelled | Refunded in full. A booster that started is not refunded |
 | `/bank` or `/invoices` with an unknown name | A clear message |

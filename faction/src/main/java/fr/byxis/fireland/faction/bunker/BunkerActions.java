@@ -171,12 +171,12 @@ public class BunkerActions
 
     private Optional<MessageKey> refuseChest(Player _player, int _number)
     {
-        Optional<Bunker> bunker = m_visits.visitOf(_player).flatMap(visit -> m_bunkers.find(visit.faction()));
-        if (bunker.isEmpty())
+        if (m_visits.visitOf(_player).isEmpty())
         {
             return Optional.of(BunkerRefusal.NOT_INSIDE);
         }
-        if (!canUseChests(_player))
+        Optional<Bunker> bunker = m_visits.usableBunkerOf(_player);
+        if (bunker.isEmpty())
         {
             return Optional.of(BunkerRefusal.VISITOR);
         }
@@ -187,17 +187,6 @@ public class BunkerActions
         return m_chests.open(_player, new ChestId(bunker.get().faction(), _number))
                 ? Optional.empty()
                 : Optional.of(BunkerRefusal.CHEST_UNREADABLE);
-    }
-
-    /**
-     * Tell whether a player can open the chests of the bunker where they are.
-     *
-     * @param _player the player
-     * @return true for a member and for the staff
-     */
-    public boolean canUseChests(Player _player)
-    {
-        return m_visits.ownBunkerOf(_player).isPresent() || _player.hasPermission(BunkerPermission.MANAGE.path());
     }
 
     /**

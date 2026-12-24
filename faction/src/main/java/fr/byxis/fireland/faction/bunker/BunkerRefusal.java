@@ -34,7 +34,7 @@ public enum BunkerRefusal implements MessageKey
     CHEST_LOCKED,
     /** The items of the chest cannot be read, and the log says why. */
     CHEST_UNREADABLE,
-    /** Only the members can do it. */
+    /** Only the members and the staff can do it. */
     VISITOR,
     /** The machine has made nothing yet. */
     MACHINE_EMPTY,

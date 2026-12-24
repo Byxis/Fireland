@@ -177,7 +177,7 @@ bunker.
 | Berserker serum | 7 | 1 a week |
 
 A machine never holds more than the quantity of its row, and it also works while the server is off. Any member can empty it, for the
-whole faction.
+whole faction, and so can the staff.
 
 ### Skins
 
@@ -197,7 +197,7 @@ were bought and are kept by the reset. A skin can be changed every 7 days.
 | Level 13 | The button says that it is the last level |
 | Someone enters during the 10 seconds | Refused, with the reason |
 | The menu of the faction is opened outside a safe zone | The bunker button is refused, as the command |
-| A visitor clicks on a machine | Refused |
+| A visitor clicks on a machine | Refused, unless they are staff |
 | The inventory is full when taking the production | What fits is given, the rest stays in the machine |
 | Two members empty the same machine | The second one gets what is left |
 | An upgrade doubles a production | What was already produced does not change. Only the next hours count double |
@@ -567,6 +567,7 @@ These details are accepted too:
 - A player who crosses the circle must stay in it one minute in total to be a participant.
 - The warning before an upgrade or a new skin lasts 10 seconds.
 - The bunker cannot be entered in combat.
+- The staff can do everything in a bunker: enter from anywhere, even in combat, and use the chests and the machines (2026-12-24).
 
 ## Later
 

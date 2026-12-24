@@ -9,7 +9,7 @@ import org.bukkit.permissions.PermissionDefault;
 public enum BunkerPermission implements PermissionNode
 {
     /** Enter every bunker, open its chests and read its state. */
-    MANAGE("fireland.bunker.manage", PermissionDefault.OP, "Enter every bunker and open its chests");
+    MANAGE("fireland.bunker.manage", PermissionDefault.OP, "Enter every bunker, and use its chests and its machines");
 
     private final String m_path;
     private final PermissionDefault m_default;

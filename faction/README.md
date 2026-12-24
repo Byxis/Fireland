@@ -80,6 +80,8 @@ add it under `production`, with an identifier of `items.yml`.
 | `/bunker join <faction>` | An invited visitor, or `fireland.bunker.manage` |
 | `/bunker info [faction]` | `fireland.bunker.manage` |
 
+`fireland.bunker.manage` also gives the chests and the machines of every bunker.
+
 ## Configuration
 
 `factions.yml` has the price of a creation, the level a player needs, the duration of an invitation, the limits of each level, and the

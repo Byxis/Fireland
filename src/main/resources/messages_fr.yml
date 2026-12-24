@@ -558,11 +558,48 @@ restart:
   not-planned: "Aucun redémarrage n'est planifié."
   kick: "<red>Le serveur redémarre. Revenez dans quelques minutes !"
 
+staff:
+  vision:
+    enabled: "Vision nocturne activée."
+    disabled: "Vision nocturne désactivée."
+  fly:
+    changed: "Votre vitesse de vol est de <speed>."
+    not-allowed: "Vous ne pouvez pas voler pour le moment."
+  rename:
+    done: "Cet objet s'appelle maintenant <name>."
+    reset: "Cet objet a retrouvé son nom d'origine."
+    empty-hand: "Prenez un objet en main pour le renommer."
+  stack:
+    done: "Objets regroupés, emplacements libérés : <slots>."
+    nothing: "Il n'y a rien à regrouper."
+
 thirst:
   thirsty: "<dark_gray>Vous avez soif !"
   purified: "Votre expérience de la survie vous a permis de purifier cette bouteille d'eau."
   purification-ready: "Vous pouvez de nouveau purifier une bouteille d'eau."
   changed: "La soif de <player> est maintenant de <amount>."
+
+nest:
+  group:
+    welcome: "<green>Bienvenue dans l'essaim <gold><nest></gold>."
+    joined: "<gold><player></gold> a rejoint le groupe."
+    left: "<gold><player></gold> n'est plus dans le groupe."
+    leader: "<gold><player></gold> est maintenant le chef du groupe."
+    minutes-left: "Il vous reste <gold><minutes> min</gold> avant de sortir de l'essaim."
+  expedition:
+    started: "<green>L'expédition commence !"
+    won: "<green>Expédition réussie ! Vous avez <gold><minutes> min</gold> pour ouvrir les coffres."
+    side-mission: "Mission annexe : le décompte de sortie s'arrête."
+  closed:
+    hall: "<red>L'expédition n'a pas commencé à temps, vous revenez à l'entrée."
+    chests: "Le temps est écoulé, vous revenez à l'entrée."
+    too-long: "<red>L'expédition a duré trop longtemps, vous revenez à l'entrée."
+    by-staff: "<red>L'essaim ferme, vous revenez à l'entrée."
+  reward:
+    tokens: "Vous recevez <gold><tokens> jetons</gold>."
+    item: "Vous recevez le trophée de cet essaim."
+    pet: "Vous débloquez le familier de cet essaim !"
+    later: "Seuls les coffres vous récompensent cette fois."
 
 combat:
   started: "Vous entrez en combat pendant <seconds> s. Si vous vous déconnectez, vous mourrez et perdrez votre stuff."

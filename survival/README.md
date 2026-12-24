@@ -8,7 +8,9 @@ Every part of the design is here.
 - Design: [RFC 0001, the survival module](docs/rfc/0001-survival-module.md)
 - Diagrams: [architecture](docs/architecture.md)
 - Decisions: [ADR 0001, rules apart from the game](docs/adr/0001-rules-apart-from-the-game.md),
-  [ADR 0002, states shown as vanilla effects](docs/adr/0002-states-shown-as-vanilla-effects.md)
+  [ADR 0002, states shown as vanilla effects](docs/adr/0002-states-shown-as-vanilla-effects.md),
+  [ADR 0003, gas mask drawn by the game](docs/adr/0003-gas-mask-drawn-by-the-game.md),
+  [ADR 0004, phantoms only in packets](docs/adr/0004-phantoms-only-in-packets.md)
 
 ## Thirst
 
@@ -139,6 +141,22 @@ they sneak. A remedy that would do nothing is kept.
 | `/infection give <player> <kind>` | `fireland.infection.give` | Infects, even an immune player |
 | `/infection cure <player>` | `fireland.infection.cure` | Heals |
 
+## Hallucinations
+
+From 40 % of an infection, the player imagines things, more and more often. Nobody else sees or hears them.
+
+| Hallucination | What the player notices | It ends |
+|---|---|---|
+| Footsteps, two times in three | Someone walks behind them and comes closer, with the sound of the ground | After ten steps, before it reaches them, or when they turn around |
+| A creature, one time in three | A zombie growls 10 to 18 blocks away, on a side of the screen, and stares at them | After four seconds, or when they come within 7 blocks |
+
+- **Never real:** the creature is not in the world, so it hurts nobody and stops no shot. It vanishes before the player can touch it,
+  so it never takes the place of a real target. See [ADR 0004](docs/adr/0004-phantoms-only-in-packets.md).
+- **How often:** every five seconds, 10 % of chances at 40 % of the infection, and up to 35 % just before the death. Never two at once.
+- **In a small room:** when no place is in sight, the player hears footsteps instead of seeing the creature.
+
+A remedy ends them at once. The values, and the choice to turn them off, are in the part `hallucinations` of `infections.yml`.
+
 ## Spores and masks
 
 A spore blossom within 10 blocks, and up to 20 blocks above, hurts by 1 every second and exposes to the mycelial infection. A
@@ -150,6 +168,10 @@ closed roof stops the spores.
 - **Night vision goggles:** last about 33 minutes. A click with a battery on them in the inventory recharges them.
 
 A right click exchanges a mask with the helmet.
+
+The gas mask also shows its edge around the screen of the player who wears it. The glass cracks at 75, 50 and 25 %, and turns green
+at 0 %, when the mask protects no more. The images are in the [resource pack](../resource-pack/README.md): a player who did not load
+it sees nothing, see [ADR 0003](docs/adr/0003-gas-mask-drawn-by-the-game.md).
 
 ## Broken legs
 

@@ -65,6 +65,7 @@ flowchart TD
     economy -- Uses --> core
     hub -- Uses --> common
     hub -- Uses --> core
+    hub -- Uses --> items
     survival -- Uses --> common
     survival -- Uses --> core
     survival -- Uses --> items
@@ -75,7 +76,10 @@ flowchart TD
     world -- Uses --> economy
     world -- Uses --> items
     items -- Uses --> core
+    nest -- Uses --> common
     nest -- Uses --> core
+    nest -- Uses --> economy
+    nest -- Uses --> items
     progression -- Uses --> common
     progression -- Uses --> core
     progression -- Uses --> economy

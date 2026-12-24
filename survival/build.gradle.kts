@@ -8,6 +8,7 @@ dependencies {
     implementation(project(":items"))
     compileOnly(libs.mechanicscore)
     compileOnly(libs.mythicmobs)
+    compileOnly(libs.protocollib)
     compileOnly(libs.weaponmechanics)
 
     testImplementation(testFixtures(project(":core")))

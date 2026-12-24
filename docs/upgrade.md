@@ -23,6 +23,11 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin`, for `/rank` | `fireland.rank.manage` |
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
 | `fireland.chat.admin` | `fireland.chat.everyone` |
+| `fireland.command.n` | `fireland.staff.vision` |
+| `fireland.command.flyspeed` | `fireland.staff.fly` |
+| `fireland.command.Rename` | `fireland.staff.rename` |
+| `fireland.command.stack` | `fireland.staff.stack` |
+| Two names in the code, for the elytra | `fireland.staff.boost` |
 | Operator, for `/frestart` | `fireland.restart.manage` |
 | `fireland.command.backpack` | `fireland.backpack.see` |
 | `fireland.command.infect` | `fireland.infection.give` |
@@ -132,6 +137,7 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
    `/infection cure <player>`. Change them in the command blocks and in the files of the other plugins that use them.
 2. **Infected players:** they start healthy. The part `infected` of `config.yml` is no longer read and can be removed.
 3. **Values:** they are in `infections.yml` and `armor.yml`, created at the first start.
+4. **Hallucinations:** to turn them off, set `enabled` to `false` in the part `hallucinations` of `infections.yml`, then restart.
 4. **Repair kit:** only the kit of WeaponMechanics repairs the weapons. An ordinary iron ingot no longer does.
 
 ## Broken legs
@@ -206,6 +212,8 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the
    "Thirst", "Infection" and "Broken leg" effects: without it, the players see the vanilla "Unluck", "Infested" and "Oozing" effects.
+   Upload it **before** the plugin starts: with an older pack, purple and black squares hide the whole screen of a player who wears
+   a gas mask.
 2. **PhatLoots:** convert the items made before version 6, such as the plans. The game does not recognize them otherwise.
    1. Copy the folder `plugins/PhatLoots/LootTables`, because the command writes the files.
    2. Wait one minute after the start, then run `/items convert-loots` with the permission `fireland.item.convert`.

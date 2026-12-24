@@ -14,7 +14,6 @@ public class PlayerScoreboardManager implements @NotNull Listener
 
     private final Fireland m_main;
     private static SideBoardManager m_sbManager = null;
-    private final NameTagManager m_ntManager;
     private static ScoreboardManager m_manager;
 
     private static Scoreboard m_scoreboard;
@@ -25,9 +24,6 @@ public class PlayerScoreboardManager implements @NotNull Listener
         m_manager = Bukkit.getScoreboardManager();
         m_scoreboard = m_manager.getMainScoreboard();
         m_sbManager = new SideBoardManager(m_main, m_main.getDiscretionManager());
-        m_ntManager = new NameTagManager(m_main);
-
-        m_main.getServer().getPluginManager().registerEvents(m_ntManager, m_main);
         loop();
     }
 

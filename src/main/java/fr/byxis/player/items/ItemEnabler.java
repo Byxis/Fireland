@@ -4,7 +4,6 @@ import fr.byxis.fireland.Fireland;
 import fr.byxis.player.items.backpack.BackPack;
 import fr.byxis.player.items.compass.Compass;
 import fr.byxis.player.items.lamp.Lamp;
-import fr.byxis.player.items.notes.OpenNotes;
 import fr.byxis.player.items.parachute.Parachute;
 
 public class ItemEnabler
@@ -21,7 +20,6 @@ public class ItemEnabler
         lamp();
         parachute();
         boussole();
-        notes();
     }
 
     private void backPack()
@@ -43,13 +41,5 @@ public class ItemEnabler
     private void boussole()
     {
         main.getServer().getPluginManager().registerEvents(new Compass(main), main);
-    }
-
-    private void notes()
-    {
-        OpenNotes openNotes = new OpenNotes(main);
-        main.getServer().getPluginManager().registerEvents(openNotes, main);
-        main.getCommand("fnote").setExecutor(openNotes);
-
     }
 }

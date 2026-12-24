@@ -58,10 +58,10 @@ public class MapScanner
         {
             return false;
         }
-        m_scanning = true;
-
+        ScanTask task = new ScanTask(_world, _layer, _area, _yMin, _yMax, _listener);
         m_logger.log(Level.INFO, "Starting the scan of {0}", _layer.mapFileName());
-        new ScanTask(_world, _layer, _area, _yMin, _yMax, _listener).runTaskTimer(m_plugin, 0L, 1L);
+        task.runTaskTimer(m_plugin, 0L, 1L);
+        m_scanning = true;
         return true;
     }
 

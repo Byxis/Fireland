@@ -39,6 +39,9 @@ economy.tokens().give(playerId, 5, Reason.QUEST, "");
 `tokens().give(...)` is for what is won in the game: it is shown at once and saved with the world. If it is spent before
 the save, its invoice is pending, and a crash cancels it.
 
+When what is bought is saved with the world, like the upgrade of a bunker, the payment waits for the same save with
+`Purchase.of(...).savedWithWorld()`. A crash before it undoes both.
+
 What cannot be delivered is given back with `tokens().refund(...)`. `tokens().balance(...)` is only there to be shown, and it is
 empty while the database does not answer.
 

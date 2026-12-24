@@ -73,7 +73,7 @@ public record RallyCommand(Fireland main, DiscretionManager discretionManager) i
 
                 int distance = changeDistanceIfHasSilencer(Integer.parseInt(args[0]), finalSender);
 
-                if (main.getCfgm().getPlayerDB().getBoolean("safezone." + finalSender.getUniqueId() + ".state"))
+                if (Fireland.getWorld().isInSafeZone(finalSender))
                 {
                     return false;
                 }

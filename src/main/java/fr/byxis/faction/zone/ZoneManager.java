@@ -28,8 +28,8 @@ public class ZoneManager
     public void registerEvents()
     {
         main.getServer().getPluginManager().registerEvents(new ZoneSaveEvent(data), main);
-        main.getServer().getPluginManager().registerEvents(new WorldGuardEnterZoneEvent(main, data), main);
-        main.getServer().getPluginManager().registerEvents(new ZoneEvent(main, data), main);
+        main.getServer().getPluginManager().registerEvents(new WorldGuardEnterZoneEvent(data), main);
+        main.getServer().getPluginManager().registerEvents(new ZoneEvent(data), main);
         captureZone.loop();
     }
 
@@ -48,7 +48,7 @@ public class ZoneManager
              */
             // Préparation de la commande
             PreparedStatement isInDb = connection.prepareStatement(
-                    "SELECT capture_zone.zone, capture_zone.capture_time FROM capture_zone " + "WHERE capture_zone.faction_name = ?;");
+                    "SELECT old_zone_owners.zone, old_zone_owners.capture_time FROM old_zone_owners " + "WHERE old_zone_owners.faction_name = ?;");
             isInDb.setString(1, name);
             ResultSet rs = isInDb.executeQuery();
             int i = 0;
@@ -66,7 +66,7 @@ public class ZoneManager
              */
 
             isInDb = connection.prepareStatement(
-                    "SELECT faction_zone.zone, faction_zone.duration FROM faction_zone " + "WHERE faction_zone.faction_name = ?;");
+                    "SELECT old_zone_times.zone, old_zone_times.duration FROM old_zone_times " + "WHERE old_zone_times.faction_name = ?;");
 
             isInDb.setString(1, name);
             rs = isInDb.executeQuery();

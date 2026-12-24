@@ -1,0 +1,271 @@
+name:
+  fr: Station pétrolière
+  en: Oil Station
+icon: BLACKSTONE
+rating: 7
+open: true
+key:
+  item: oil_station_key
+  door: 413 205 -76
+rewards:
+  tokens: 22
+  experience: 0
+  pet: fireland.pet.chimerealpha
+places:
+  hall: 479 205 -137
+  entrance:
+    world: world
+    at: -887 77 811
+signals:
+  reset: 437 213 -136
+  start: 437 213 -133
+  solo: 437 213 -139
+  difficulty:
+  - 437 213 -145
+  - 437 213 -143
+  - 437 213 -141
+waves:
+  stationpet1:
+    monster: Mycoris
+    amount: 4
+    follows-group-size: true
+    at: 435 205 -122
+    first-delay: 2
+    delay: 3
+    actions:
+    - essaim setblock 431 212 -121 redstone_block
+  stationpet1-2:
+    monster: Rejeton
+    amount: 4
+    follows-group-size: true
+    at: 435 205 -125
+    first-delay: 0
+    delay: 2
+    actions:
+    - essaim setblock 431 212 -122 redstone_block
+  stationpet2:
+    monster: Blinde
+    amount: 3
+    follows-group-size: true
+    at: 402 198 -161
+    first-delay: 0
+    delay: 2
+  stationpet2-1:
+    monster: Infecte
+    amount: 6
+    follows-group-size: true
+    at: 393 200 -197
+    first-delay: 0
+    delay: 1
+    actions:
+    - essaim setblock 408 214 -205 redstone_block
+  stationpet2-2:
+    monster: Putrifieur
+    amount: 6
+    follows-group-size: true
+    at: 393 200 -207
+    first-delay: 0
+    delay: 1
+    actions:
+    - essaim setblock 407 214 -205 redstone_block
+  stationpet2-3:
+    monster: Mycoris
+    amount: 3
+    follows-group-size: true
+    at: 407 198 -204
+    first-delay: 0
+    delay: 1
+    actions:
+    - essaim setblock 406 214 -205 redstone_block
+  stationpet2-4:
+    monster: Rejeton
+    amount: 5
+    follows-group-size: true
+    at: 405 198 -194
+    first-delay: 4
+    delay: 1
+    actions:
+    - essaim setblock 410 214 -205 redstone_block
+  stationpet2-5:
+    monster: Rejeton
+    amount: 5
+    follows-group-size: true
+    at: 404 198 -206
+    first-delay: 4
+    delay: 1
+    actions:
+    - essaim setblock 411 214 -205 redstone_block
+  stationpet2-6:
+    monster: Exploseur
+    amount: 3
+    follows-group-size: true
+    at: 393 200 -199
+    first-delay: 4
+    delay: 2
+    actions:
+    - essaim setblock 412 214 -205 redstone_block
+  stationpet2-7:
+    monster: Chimere
+    amount: 1
+    follows-group-size: true
+    at: 389 198 -144
+    first-delay: 0
+    delay: 1
+  stationpet3:
+    monster: Mycoris
+    amount: 6
+    follows-group-size: true
+    at: 405 187 -72
+    first-delay: 0
+    delay: 4
+    actions:
+    - essaim setblock 397 215 -81 redstone_block
+  stationpet3-1:
+    monster: Mycoris
+    amount: 6
+    follows-group-size: true
+    at: 393 187 -75
+    first-delay: 0
+    delay: 4
+    actions:
+    - essaim setblock 397 215 -80 redstone_block
+  stationpet3-2:
+    monster: Blinde
+    amount: 4
+    follows-group-size: true
+    at: 412 187 -67
+    first-delay: 0
+    delay: 3
+    actions:
+    - essaim setblock 397 215 -77 redstone_block
+  stationpet3-3:
+    monster: Blinde
+    amount: 4
+    follows-group-size: true
+    at: 391 187 -69
+    first-delay: 5
+    delay: 3
+    actions:
+    - essaim setblock 397 215 -76 redstone_block
+  stationpet3-4:
+    monster: Rejeton
+    amount: 5
+    follows-group-size: true
+    at: 393 187 -76
+    first-delay: 5
+    delay: 3
+    actions:
+    - essaim setblock 397 215 -75 redstone_block
+  stationpet3-5:
+    monster: Putrifieur
+    amount: 5
+    follows-group-size: true
+    at: 412 187 -67
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock 397 215 -73 redstone_block
+  stationpet3-6:
+    monster: Exploseur
+    amount: 1
+    follows-group-size: true
+    at: 391 187 -69
+    first-delay: 5
+    delay: 3
+    actions:
+    - essaim setblock 397 215 -72 redstone_block
+  stationpet3-7:
+    monster: Mycoris
+    amount: 3
+    follows-group-size: true
+    at: 394 187 -76
+    first-delay: 5
+    delay: 3
+    actions:
+    - essaim setblock 397 215 -71 redstone_block
+  stationpet4:
+    monster: Mycoris
+    amount: 6
+    follows-group-size: true
+    at: 422 174 -157
+    first-delay: 0
+    delay: 5
+  stationpet4-1:
+    monster: Mycoris
+    amount: 6
+    follows-group-size: true
+    at: 423 174 -115
+    first-delay: 0
+    delay: 5
+  stationpet5:
+    monster: PondeuseBras
+    amount: 1
+    follows-group-size: false
+    at: 455 213 -89
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock 438 223 -83 redstone_block
+  stationpet5-1:
+    monster: PondeuseBras
+    amount: 1
+    follows-group-size: false
+    at: 443 213 -62
+    first-delay: 12
+    delay: 0
+    actions:
+    - essaim setblock 438 223 -90 redstone_block
+  stationpet5-2:
+    monster: PondeuseBras
+    amount: 1
+    follows-group-size: false
+    at: 458 213 -62
+    first-delay: 10
+    delay: 0
+    actions:
+    - essaim setblock 438 223 -91 redstone_block
+  stationpet5-3:
+    monster: PondeuseBras
+    amount: 1
+    follows-group-size: false
+    at: 442 213 -90
+    first-delay: 8
+    delay: 0
+    actions:
+    - essaim setblock 438 223 -92 redstone_block
+  stationpet5-4:
+    monster: Chimere
+    amount: 1
+    follows-group-size: false
+    at: 451 205 -71
+    first-delay: 5
+    delay: 0
+    actions:
+    - essaim setblock 438 223 -93 redstone_block
+  stationpet5-5:
+    monster: Mycoris
+    amount: 6
+    follows-group-size: true
+    at: 459 206 -85
+    first-delay: 0
+    delay: 4
+    actions:
+    - essaim setblock 438 223 -84 redstone_block
+  stationpet5-6:
+    monster: Putrifieur
+    amount: 10
+    follows-group-size: true
+    at: 451 205 -64
+    first-delay: 0
+    delay: 2
+    actions:
+    - essaim setblock 438 223 -85 redstone_block
+  stationpet5-7:
+    monster: Putrifieur
+    amount: 10
+    follows-group-size: true
+    at: 450 205 -88
+    first-delay: 0
+    delay: 2
+    actions:
+    - essaim setblock 438 223 -86 redstone_block

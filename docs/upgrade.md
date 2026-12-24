@@ -186,6 +186,17 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 5. **Items:** the steaks and the medicine of the machines are now items of `items.yml`. If this file already exists on the server, add
    `steak` and `medicine` there, otherwise the server does not start.
 
+## Capture zones
+
+1. **Permission:** give `fireland.zone.manage` to the staff who places the zones.
+2. **File:** `zones.yml` replaces `zone-capture.yml`, which can be deleted. The capture time of the old file was really divided by
+   1.5: a zone of 7.5 minutes took 5. Now the value is the real time.
+3. **Places:** no zone exists at first. For each one, stand at the foot of its mast and run `/zone create <zone> <radius>`. Then
+   stand where the players must arrive and run `/zone set <zone> teleport`. Change its gains with `/zone set <zone> <value> <number>`.
+4. **Blocks:** the mast keeps its look: stained glass on wool in a square of 7 by 7 blocks around it, and four banners on it, 6 blocks
+   above the glass.
+5. **WorldGuard:** the regions `zonecapture-...` and `zoneenter-...` are not used any more, so they can be deleted.
+
 ## Items
 
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the

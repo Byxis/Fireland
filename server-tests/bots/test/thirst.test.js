@@ -144,7 +144,7 @@ async function setThirst(player, amount) {
 async function fillAtCauldron(player) {
   const cauldron = player.bot.entity.position.floored().offset(1, 0, 0)
   const { x, y, z } = cauldron
-  await server.runAndWait(`setblock ${x} ${y} ${z} water_cauldron[level=3]`, /Changed the block/)
+  await server.runAndWait(`setblock ${x} ${y} ${z} water_cauldron[level=3]`, /Changed the block|Could not set the block/)
   await server.runAndWait(`give ${player.name} glass_bottle`, /Gave 1/)
   await waitUntil(() => player.bot.blockAt(cauldron)?.name === 'water_cauldron', 'the cauldron')
   await player.hold('glass_bottle')

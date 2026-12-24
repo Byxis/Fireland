@@ -1,0 +1,10 @@
+worlds: [world]
+protection-seconds: 5
+zones:
+  safe-zone_test:
+    arrival: { world: world, x: 120.5, y: -60, z: 5.5 }
+bases:
+  state: { world: world, x: 200.5, y: -60, z: 0.5 }
+  outcasts: { world: world, x: 220.5, y: -60, z: 0.5 }
+  neutral: { world: world, x: 240.5, y: -60, z: 0.5 }
+first-join: { world: world, x: 0.5, y: -60, z: 0.5 }

@@ -38,18 +38,20 @@ flowchart TD
         items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::inside
         economy["<b>economy</b><br/>[Container: Java]<br/>Money, tokens, bank and boosters"]:::inside
         progression["<b>progression</b><br/>[Container: Java]<br/>Levels, nations, quests and paid ranks"]:::inside
-        faction["<b>faction</b><br/>[Container: Java]<br/>Factions and bunkers, then zones and bounties"]:::inside
+        faction["<b>faction</b><br/>[Container: Java]<br/>Factions, bunkers and zones, then bounties"]:::inside
         survival["<b>survival</b><br/>[Container: Java]<br/>Thirst, infection, broken legs, stealth, combat, equipment and backpacks"]:::inside
         nest["<b>nest</b><br/>[Container: Java]<br/>The group expeditions, not linked yet"]:::inside
         world["<b>world</b><br/>[Container: Java]<br/>Safe zones, respawn, pass doors, heliport, notes, ambience and protected blocks"]:::inside
         common["<b>common</b><br/>[Container: Java]<br/>Helpers shared by the modules"]:::inside
         core["<b>core</b><br/>[Container: Java]<br/>Database, messages, commands, known players"]:::inside
+        hub["<b>hub</b><br/>[Container: Java]<br/>What touches every module: restart, chat, menu"]:::inside
     end
     database[("<b>MariaDB</b><br/>[External system]<br/>One database for the whole plugin")]:::outside
 
     legacy -- Uses --> analytics
     legacy -- Uses --> economy
     legacy -- Uses --> faction
+    legacy -- Uses --> hub
     legacy -- Uses --> items
     legacy -- Uses --> progression
     legacy -- Uses --> survival
@@ -59,6 +61,8 @@ flowchart TD
     analytics -- Uses --> core
     economy -- Uses --> common
     economy -- Uses --> core
+    hub -- Uses --> common
+    hub -- Uses --> core
     survival -- Uses --> common
     survival -- Uses --> core
     survival -- Uses --> items

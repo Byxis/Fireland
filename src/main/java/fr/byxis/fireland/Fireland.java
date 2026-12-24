@@ -10,11 +10,9 @@ import com.comphenix.protocol.ProtocolManager;
 import fr.byxis.command.*;
 import fr.byxis.db.DatabaseManager;
 import fr.byxis.event.*;
-import fr.byxis.faction.FactionLink;
 import fr.byxis.faction.essaim.EssaimManager;
 import fr.byxis.faction.essaim.commands.EssaimCommandCompleter;
 import fr.byxis.faction.essaim.commands.EssaimCommandManager;
-import fr.byxis.faction.zone.ZoneManager;
 import fr.byxis.fireland.analytics.AnalyticsModule;
 import fr.byxis.fireland.analytics.AnalyticsPermission;
 import fr.byxis.fireland.analytics.AnalyticsSchema;
@@ -49,6 +47,9 @@ import fr.byxis.fireland.faction.FactionSchema;
 import fr.byxis.fireland.faction.bunker.BunkerAccess;
 import fr.byxis.fireland.faction.bunker.BunkerChest;
 import fr.byxis.fireland.faction.bunker.BunkerModule;
+import fr.byxis.fireland.faction.zone.ZoneModule;
+import fr.byxis.fireland.hub.HubModule;
+import fr.byxis.fireland.hub.HubPermission;
 import fr.byxis.fireland.items.ItemsModule;
 import fr.byxis.fireland.items.ItemsPermission;
 import fr.byxis.fireland.link.PlayerFights;
@@ -60,7 +61,6 @@ import fr.byxis.fireland.survival.SurvivalModule;
 import fr.byxis.fireland.survival.SurvivalPermission;
 import fr.byxis.fireland.survival.SurvivalSchema;
 import fr.byxis.fireland.survival.SurvivalLinks;
-import fr.byxis.fireland.restart.RestartManager;
 import fr.byxis.fireland.statistics.EconomyFactListener;
 import fr.byxis.fireland.statistics.EconomyFactType;
 import fr.byxis.fireland.statistics.InfectionFactListener;
@@ -105,6 +105,7 @@ public class Fireland extends JavaPlugin
     private static SurvivalModule survival;
     private static WorldModule world;
     private static FactionModule factions;
+    private ZoneModule zones;
     private static Messages messages;
     private final VaultEconomy vaultEconomy = new VaultEconomy();
 
@@ -117,7 +118,6 @@ public class Fireland extends JavaPlugin
 
     private ProtocolManager protocolManager;
     private HashMapManager hashMapManager;
-    private ZoneManager zoneManager;
     private EssaimManager essaimManager;
     private BunkerModule bunkers;
     private PermissionUtilities permissionUtilities;
@@ -153,12 +153,8 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new PlayerManager(this), this);
         getServer().getPluginManager().registerEvents(new WorkshopManagerEvent(this), this);
         getServer().getPluginManager().registerEvents(new ShopEventManager(this), this);
-        FactionLink factionLink = new FactionLink(this);
-        factionLink.addButtons(factions.menu());
-        getServer().getPluginManager().registerEvents(factionLink, this);
         getServer().getPluginManager().registerEvents(new Manager(this), this);
         getServer().getPluginManager().registerEvents(new InGameUtilities(this), this);
-        zoneManager.registerEvents();
     }
 
     private void saveServer()
@@ -178,7 +174,6 @@ public class Fireland extends JavaPlugin
         SurvivalSchema.migrate(migrations);
         WorldSchema.migrate(migrations);
         FactionSchema.migrate(migrations);
-        FactionLink.migrate(migrations);
         databaseManager = new DatabaseManager(database);
 
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
@@ -215,9 +210,10 @@ public class Fireland extends JavaPlugin
         registerCoreListeners(protections);
         getServer().getScheduler().runTaskTimer(this, () -> protections.run(getServer().getOnlinePlayers()),
                 Protections.PERIOD_TICKS, Protections.PERIOD_TICKS);
+        Travels travels = new Travels(this, messages);
         world = new WorldModule(this, database, messages, players, sessions, economy.wallet(), items.catalog(),
-                WorldLinkFactory.create(protections, new Travels(this, messages), progression, items.catalog(),
-                        this::isInCombat, player -> survival.infections().isInfected(player.getUniqueId())));
+                WorldLinkFactory.create(protections, travels, progression, items.catalog(), this::isInCombat,
+                        this::isInfected));
         world.start();
 
         factions = new FactionModule(this, database, messages, players, economy.wallet(), progression.levels());
@@ -225,11 +221,18 @@ public class Fireland extends JavaPlugin
         bunkers = new BunkerModule(this, database, factions, economy, items.catalog(),
                 new BunkerAccess(world::isInSafeZone, this::isInCombat));
         bunkers.start();
+        zones = new ZoneModule(this, database, factions, economy.tokens(), economy.wallet(), progression.levels(), travels,
+                player -> !isInCombat(player) && !isInfected(player));
+        zones.start();
+
+        HubModule hub = new HubModule(this, messages);
+        hub.start();
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         Stream<PermissionNode> nodes = Stream.<PermissionNode[]>of(AnalyticsPermission.values(),
-                EconomyPermission.values(), ItemsPermission.values(), ProgressionPermission.values(),
-                SurvivalPermission.values(), WorldPermission.values(), FactionPermission.values()).flatMap(Stream::of);
+                EconomyPermission.values(), HubPermission.values(), ItemsPermission.values(),
+                ProgressionPermission.values(), SurvivalPermission.values(), WorldPermission.values(), FactionPermission.values())
+                .flatMap(Stream::of);
         permissions.register(Stream.concat(nodes, bunkers.permissions().stream()).toList());
         CommandCase commandCase = new CommandCase();
         registerCoreListeners(new CommandCaseListener(commandCase));
@@ -245,11 +248,18 @@ public class Fireland extends JavaPlugin
         progression.commands().forEach(commands::register);
         factions.commands().forEach(commands::register);
         bunkers.commands().forEach(commands::register);
+        hub.commands().forEach(commands::register);
+        zones.commands().forEach(commands::register);
     }
 
     private boolean isInCombat(Player _player)
     {
         return survival.isInCombat(_player.getUniqueId());
+    }
+
+    private boolean isInfected(Player _player)
+    {
+        return survival.infections().isInfected(_player.getUniqueId());
     }
 
     private List<Player> connectedTeammatesOf(Player _player)
@@ -295,15 +305,12 @@ public class Fireland extends JavaPlugin
 
         protocolManager = ProtocolLibrary.getProtocolManager();
 
-        zoneManager = new ZoneManager(this);
         this.essaimManager = new EssaimManager(this);
         permissionUtilities = new PermissionUtilities(this);
         playerAddonsEnabler = new PlayerAddonsEnabler(this);
 
         enableCommand();
         enableEvent();
-
-        restartManager = new RestartManager(this);
 
         // changeItemsStackSize();
 
@@ -328,14 +335,14 @@ public class Fireland extends JavaPlugin
 
                             final double borderDistance = 10 * WorldUtilities.getWorldBorderDistance(p.getLocation(),
                                     Bukkit.getWorld(p.getLocation().getWorld().getName()).getWorldBorder().getCenter());
-                            if (!survival.infections().isInfected(p.getUniqueId()))
+                            if (!isInfected(p))
                             {
                                 sendWorldBorderWarningDistancePacket(p, (float) ((7 - p.getHealth()) / 7), borderDistance);
                             }
                         }
                         else
                         {
-                            if (!survival.infections().isInfected(p.getUniqueId()))
+                            if (!isInfected(p))
                             {
                                 sendWorldBorderWarningDistancePacket(p, 0);
                             }
@@ -391,6 +398,10 @@ public class Fireland extends JavaPlugin
         if (bunkers != null)
         {
             bunkers.stop();
+        }
+        if (zones != null)
+        {
+            zones.stop();
         }
         if (factions != null)
         {
@@ -484,11 +495,6 @@ public class Fireland extends JavaPlugin
         return protocolManager;
     }
 
-    public ZoneManager getZoneManager()
-    {
-        return zoneManager;
-    }
-
     public EssaimManager getEssaimManager()
     {
         return essaimManager;
@@ -554,6 +560,5 @@ public class Fireland extends JavaPlugin
         return playerAddonsEnabler;
     }
 
-    private RestartManager restartManager;
 
 }

@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
@@ -48,7 +49,7 @@ public final class FactionServer implements AutoCloseable
         this.m_repository = new FactionRepository(m_economy.database().get());
         this.m_factions = reload();
         this.m_memberships = new Memberships(m_factions, m_rules, m_economy.wallet(),
-                player -> m_levels.getOrDefault(player.getUniqueId(), LEVEL), m_economy.events(), m_clock);
+                this::levelOf, m_economy.events(), m_clock);
         this.m_treasury = new Treasury(m_factions, m_rules, m_economy.wallet(), m_economy.events());
         this.m_texts = new FactionTexts(m_economy.messages(), m_economy.players());
         this.m_actions = new FactionActions(m_factions, m_memberships, m_treasury, m_rules, m_texts,
@@ -199,6 +200,17 @@ public final class FactionServer implements AutoCloseable
     public void setLevel(PlayerMock _player, int _level)
     {
         m_levels.put(_player.getUniqueId(), _level);
+    }
+
+    /**
+     * Get the level of a player.
+     *
+     * @param _player the player
+     * @return the level
+     */
+    public int levelOf(Player _player)
+    {
+        return m_levels.getOrDefault(_player.getUniqueId(), LEVEL);
     }
 
     /**

@@ -24,6 +24,7 @@ public class ServerTestsPlugin extends JavaPlugin
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+        EmptyWorlds.load();
         CrashSwitch crashSwitch = new CrashSwitch(() -> Runtime.getRuntime().halt(CRASH_STATUS));
         getServer().getPluginManager().registerEvents(crashSwitch, this);
         new CommandRegistrar(this, new CommandCase()).register(new ServerTestCommand(crashSwitch));

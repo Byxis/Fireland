@@ -18,7 +18,7 @@ npm ci
 npm test
 ```
 
-The whole run takes about 12 minutes on 4 cores, mostly to start the server again after the crashes.
+The whole run takes about 30 minutes on 4 cores, mostly to start the server again after the crashes.
 
 Run `prepareServer` again after each change of the code. For one file or one scenario:
 
@@ -30,8 +30,8 @@ node --test --test-name-pattern="a full cauldron" test/thirst.test.js
 The server is in `server-tests/build/server`, and its log in `logs/latest.log`. It uses the port 25599, and the database the port
 13306, so the Docker test server can run at the same time.
 
-The CI also plays every scenario for each pull request, see [server-tests.yml](../.github/workflows/server-tests.yml). When one
-fails, the logs of the server are in the files of the run.
+The CI also plays every scenario for each pull request, on three machines that share the files, see
+[server-tests.yml](../.github/workflows/server-tests.yml). When one fails, the logs of the server are in the files of the run.
 
 ## Files
 
@@ -58,6 +58,9 @@ test('a player sends money to another one', async () => {
 
 The bots play in English, and the console answers in French. Give each player a new name of at most 16 characters, because the
 scenarios of a file share the same server.
+
+WeaponMechanics is not on the test server. `giveItem` in `bots/src/items.js` gives an item with the same data as the real one, which is
+enough for Fireland to recognize it.
 
 ## Update the versions
 

@@ -42,8 +42,8 @@ public class CombatBars
     {
         BossBar bar = m_bars.computeIfAbsent(_player.getUniqueId(),
                 player -> BossBar.bossBar(Component.empty(), 1, BossBar.Color.RED, BossBar.Overlay.PROGRESS));
-        long seconds = _remaining.plusSeconds(1).minusNanos(1).toSeconds();
-        bar.name(m_messages.text(_player, SurvivalMessage.COMBAT_BAR, Placeholders.number("seconds", seconds)));
+        bar.name(m_messages.text(_player, SurvivalMessage.COMBAT_BAR,
+                Placeholders.number("seconds", Combats.secondsToShow(_remaining))));
         bar.progress((float) _remaining.toMillis() / m_length.toMillis());
         _player.showBossBar(bar);
     }

@@ -125,7 +125,7 @@ public class FightListener implements Listener
         if (_isNew)
         {
             m_messages.error(_player, SurvivalMessage.COMBAT_STARTED, Placeholders.number("seconds",
-                    m_combats.remaining(_player.getUniqueId()).toSeconds()));
+                    Combats.secondsToShow(m_combats.remaining(_player.getUniqueId()))));
             m_events.publish(new CombatStartedEvent(_player));
         }
     }

@@ -40,6 +40,16 @@ class CombatsTest
     }
 
     @Test
+    void showsASecondUntilItIsOver()
+    {
+        assertEquals(30, Combats.secondsToShow(LENGTH));
+        assertEquals(30, Combats.secondsToShow(LENGTH.minusMillis(5)));
+        assertEquals(29, Combats.secondsToShow(LENGTH.minusSeconds(1)));
+        assertEquals(1, Combats.secondsToShow(Duration.ofMillis(1)));
+        assertEquals(0, Combats.secondsToShow(Duration.ZERO));
+    }
+
+    @Test
     void startsAgainFromTheLastHit()
     {
         m_combats.enter(m_player);

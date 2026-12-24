@@ -93,6 +93,17 @@ public class Combats
     }
 
     /**
+     * Count the seconds to show to a player. A second that has begun counts, so a new combat shows its full length.
+     *
+     * @param _remaining the time left
+     * @return the seconds, rounded up
+     */
+    static long secondsToShow(Duration _remaining)
+    {
+        return _remaining.plusSeconds(1).minusNanos(1).toSeconds();
+    }
+
+    /**
      * End the combat of a player before its time.
      *
      * @param _player the player

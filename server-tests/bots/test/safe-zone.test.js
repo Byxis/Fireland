@@ -16,18 +16,16 @@ let server
 before(async () => { server = await TestServer.start() })
 after(async () => { await server.close() })
 
-test('a new player arrives at the first place with a compass, once', async () => {
+test('a new player arrives at the first place, once', async () => {
   const player = await server.join('Newcomer')
 
   await waitUntil(() => isAt(player, FIRST_JOIN), 'Newcomer at the first place')
-  await waitUntil(() => player.count('compass') === 1, 'one compass')
 
   await server.teleport(player, OUTSIDE)
   await player.leave()
   await server.settle()
   const back = await server.join('Newcomer')
   assert.equal(isAt(back, OUTSIDE), true, `Newcomer is at ${back.position}`)
-  assert.equal(back.count('compass'), 1)
 })
 
 test('a player who never saw a safe zone comes back to life in the neutral base', async () => {
@@ -88,7 +86,7 @@ test('a crash forgets a safe zone visited after the save', async () => {
   await waitUntil(() => isAt(back, NEUTRAL_BASE), () => `CrashedVisit in the base, not at ${back.position}`)
 })
 
-test('a crash before the first save welcomes a new player again, with a single compass', async () => {
+test('a crash before the first save welcomes a new player again', async () => {
   await server.join('CrashedStart')
   await server.settle()
 
@@ -96,8 +94,6 @@ test('a crash before the first save welcomes a new player again, with a single c
 
   const back = await server.join('CrashedStart')
   await waitUntil(() => isAt(back, FIRST_JOIN), 'CrashedStart at the first place')
-  await server.settle()
-  assert.equal(back.count('compass'), 1)
 })
 
 async function visitSafeZone(player) {

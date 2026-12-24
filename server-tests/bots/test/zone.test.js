@@ -42,7 +42,7 @@ test('a faction without the perk captures nothing', async () => {
   const leader = await server.join('NoPerk')
   await createFaction(server, leader, 'Vers')
   await server.teleport(leader, HARBOR)
-  await leader.waitForMessage(/You enter the zone harbor/)
+  await leader.waitForMessage(/You enter the zone Harbor/)
 
   await assert.rejects(leader.waitForMessage(/is capturing the zone/, 8_000))
 })
@@ -50,24 +50,24 @@ test('a faction without the perk captures nothing', async () => {
 test('a capture gives the zone, and a crash before the save takes it back', async () => {
   const leader = await capturer('Crashed', 'Loups')
   await server.save()
-  await capture(leader, HARBOR, 'harbor', 'Loups')
+  await capture(leader, HARBOR, 'Harbor', 'Loups')
   await server.crashAndRestart()
 
   const back = await server.join('Crashed')
   await server.teleport(back, FAR)
   await server.teleport(back, HARBOR)
-  await back.waitForMessage(/You enter the zone harbor\./)
+  await back.waitForMessage(/You enter the zone Harbor\./)
 })
 
 test('a saved capture is kept after a crash, and pays each day once', async () => {
   const leader = await capturer('Saved', 'Tigres')
-  await capture(leader, MINE, 'mine', 'Tigres')
+  await capture(leader, MINE, 'Mine', 'Tigres')
   await server.save()
   await server.crashAndRestart()
 
   const back = await server.join('Saved')
   await server.teleport(back, MINE)
-  await back.waitForMessage(/You enter the zone mine, controlled by Tigres/)
+  await back.waitForMessage(/You enter the zone Mine, controlled by Tigres/)
   assert.equal(await treasury(back, 'Tigres'), 0)
 
   await server.stop()
@@ -83,7 +83,7 @@ test('a saved capture is kept after a crash, and pays each day once', async () =
 
 test('a zone held until the end pays the faction and the participants, even those who are away', async () => {
   const leader = await capturer('Holder', 'Pumas')
-  await capture(leader, HARBOR, 'harbor', 'Pumas')
+  await capture(leader, HARBOR, 'Harbor', 'Pumas')
   await server.stop()
   runSql("UPDATE faction_zone_owners SET captured_at = captured_at - INTERVAL 8 DAY, paid_on = paid_on - INTERVAL 8 DAY WHERE zone = 'harbor'")
 
@@ -93,15 +93,16 @@ test('a zone held until the end pays the faction and the participants, even thos
   const back = await server.join('Holder')
   assert.equal(await back.tokens(), 20)
   assert.equal(await treasury(back, 'Pumas') > 2000, true)
+  await server.teleport(back, FAR)
   await server.teleport(back, HARBOR)
-  await back.waitForMessage(/You enter the zone harbor\./)
+  await back.waitForMessage(/You enter the zone Harbor\./)
 })
 
 test('two factions in the circle stop the capture', async () => {
   const one = await capturer('OneSide', 'Chats')
   const other = await capturer('OtherSide', 'Chiens')
   await server.teleport(one, TOWER)
-  await one.waitForMessage(/The faction Chats is capturing the zone tower/, 20_000)
+  await one.waitForMessage(/The faction Chats is capturing the zone Tower/, 20_000)
   await server.teleport(other, TOWER)
   await one.bot.waitForTicks(40)
 
@@ -120,22 +121,22 @@ test('a member teleports to a zone of the faction once an hour, for a price', as
   await leader.type('/faction perk zone-capture', /The faction unlocked/)
   await fillTreasury(server, leader, TRAVEL_PRICE)
   await leader.type('/faction perk zone-teleport', /The faction unlocked/)
-  await server.runAndWait('zone delete tower', /tower/)
+  await server.runAndWait('zone delete tower', /Tower/i)
   await createZone('tower', TOWER)
-  await capture(leader, TOWER, 'tower', 'Cigognes')
+  await capture(leader, TOWER, 'Tower', 'Cigognes')
   await server.teleport(leader, FAR)
   await giveMoney(server, leader, 1200)
 
-  await askTravel(leader, 'tower')
+  await askTravel(leader, 'Tower')
   await leader.waitForMessage(/arrival place of this zone is not chosen/)
   await server.teleport(staff, { ...TOWER, x: TOWER.x + 3 })
   await staff.type('/zone set tower teleport', /now arrives here/)
-  await askTravel(leader, 'tower')
+  await askTravel(leader, 'Tower')
   await leader.bot.waitForTicks(80)
   assert.equal(Math.abs(leader.position.x - TOWER.x - 3) < 2, true, `the leader is at ${leader.position}`)
   assert.equal(await leader.money(), '700')
 
-  await askTravel(leader, 'tower')
+  await askTravel(leader, 'Tower')
   await leader.waitForMessage(/You can teleport to a zone in \d+ min/)
 })
 

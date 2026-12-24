@@ -134,7 +134,7 @@ test('a crash gives back a bounty whose payment was not saved', async () => {
 })
 
 async function openMenu(player) {
-  await server.runAndWait(`lp user ${player.name} permission set fireland.hub.open true`, /Set fireland/)
+  await server.runAndWait(`lp user ${player.name} permission set fireland.hub.open true`, /Set fireland|already has/)
   await player.openMenu(() => player.bot.chat('/hub'))
   await player.follow('player_head')
 }

@@ -172,7 +172,7 @@ async function explorer(name, faction) {
 }
 
 async function unlock(player) {
-  await server.runAndWait(`lp user ${player.name} permission set fireland.nest.access.cave true`, /Set fireland/)
+  await server.runAndWait(`lp user ${player.name} permission set fireland.nest.access.cave true`, /Set fireland|already has/)
 }
 
 async function enter(player) {

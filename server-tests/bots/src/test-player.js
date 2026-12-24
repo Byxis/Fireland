@@ -4,6 +4,7 @@ import { waitUntil } from './wait.js'
 
 const PROTOCOL_VERSION = '1.21.9'
 const PORT = 25599
+const TICKS_TO_RESPAWN = 10
 const WELCOME_ANSWERS = ['fireland:welcome/english', 'fireland:welcome/accept', 'fireland:welcome/old-enough']
 
 /**
@@ -35,7 +36,7 @@ export class TestPlayer {
     this.bot = bot
     this.name = name
     bot.on('messagestr', message => this.#messages.push(message))
-    bot.on('actionBar', message => this.#messages.push(message.toString()))
+    bot._client.on('action_bar', ({ text }) => this.#messages.push(textOf(nbt.simplify(text))))
     bot.on('error', error => { this.error = error })
     bot.on('end', reason => { this.error ??= new Error(`${this.name} is disconnected: ${reason}`) })
     bot.on('kicked', reason => { this.error = new Error(`${this.name} was kicked: ${JSON.stringify(reason)}`) })
@@ -49,13 +50,14 @@ export class TestPlayer {
   }
 
   /**
-   * Waits until the player is in the world.
+   * Waits until the player is in the world, even one who died by leaving and comes back to life at once.
    */
   async arrive() {
     await waitUntil(() => this.error || this.bot.player?.entity, `${this.name} in the world`, 30_000)
     if (this.error) {
       throw this.error
     }
+    await this.bot.waitForTicks(TICKS_TO_RESPAWN)
     await this.bot.waitForChunksToLoad()
   }
 
@@ -350,7 +352,7 @@ function textOf(component) {
   if (typeof component === 'string') {
     return component
   }
-  return (component.text ?? '') + (component.extra ?? []).map(textOf).join('')
+  return (component.text ?? component[''] ?? '') + (component.extra ?? []).map(textOf).join('')
 }
 
 /**

@@ -18,6 +18,7 @@ const TROPICAL_SLOT = 1
 const KITCHEN_SLOT = 13
 const WORKS_LIMIT_MS = 20_000
 const ENTRY_LIMIT_MS = 500
+const UNLOAD_MS = 20_000
 
 let server
 
@@ -83,6 +84,8 @@ test('a crash after an upgrade that is not saved gives back the old level and th
   await waitUntil(() => isAt(leader, SAFE_PLACE), 'CrashedWorks in the safe zone', WORKS_LIMIT_MS)
   await enter(leader, 'Fouines')
   assert.equal(levelOfFloor(leader), 2)
+  await leaveByPanel(leader)
+  await new Promise(resolve => setTimeout(resolve, UNLOAD_MS))
 
   await server.crashAndRestart()
 
@@ -207,7 +210,7 @@ test('a look needs its permission, then waits before the next change', async () 
   await enter(leader, 'Paons')
   await chooseTropical(leader)
   await leader.waitForMessage(/You do not own this look/)
-  await server.runAndWait('lp user Decorator permission set fireland.bunker.skin.tropical true', /Set fireland/)
+  await server.runAndWait('lp user Decorator permission set fireland.bunker.skin.tropical true', /Set fireland|already has/)
 
   await chooseTropical(leader)
 
@@ -329,7 +332,7 @@ test('the staff enters any bunker without an invitation', async () => {
   const staff = await server.join('Inspector')
   await createFaction(server, leader, 'Hermines', 5)
   await enter(leader, 'Hermines')
-  await server.runAndWait('lp user Inspector permission set fireland.bunker.manage true', /Set fireland/)
+  await server.runAndWait('lp user Inspector permission set fireland.bunker.manage true', /Set fireland|already has/)
   await server.teleport(staff, DANGEROUS_PLACE)
 
   await staff.type('/bunker info Hermines', /Hermines: level 1, look default/)

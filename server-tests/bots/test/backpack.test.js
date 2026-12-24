@@ -6,6 +6,8 @@ import { waitUntil } from '../src/wait.js'
 
 const BACKPACK = 'bundle'
 const CONTENT = 'diamond'
+const EMPTY_SLOT = 8
+const TICKS_TO_FALL = 40
 
 let server
 
@@ -40,6 +42,7 @@ test('a filled backpack does not enter a chest', async () => {
   await server.runAndWait(`setblock ${x} ${y} ${z} chest`, /Changed the block/)
   const chest = await waitUntil(() => player.bot.blockAt(player.position.floored().offset(1, 0, 0)), 'the chest')
   await waitUntil(() => player.bot.blockAt(chest.position).name === 'chest', 'the chest')
+  player.bot.setQuickBarSlot(EMPTY_SLOT)
   await player.openMenu(() => player.bot.activateBlock(player.bot.blockAt(chest.position)))
 
   await player.store(BACKPACK)
@@ -98,6 +101,8 @@ test('a backpack given to another player brings its content once', async () => {
   await giver.bot.lookAt(taker.position.offset(0, 1, 0), true)
   await giver.bot.tossStack(giver.bot.inventory.items().find(item => item.name === BACKPACK))
 
+  await giver.bot.waitForTicks(TICKS_TO_FALL)
+  server.run('execute at @e[type=item,limit=1] run tp Taker ~ ~ ~')
   await waitUntil(() => taker.count(BACKPACK) === 1, 'the backpack picked up')
   assert.equal(await countInside(taker), 5)
   assert.equal(giver.count(CONTENT) + giver.count(BACKPACK), 0)

@@ -82,10 +82,19 @@ test('the main menu asks for the nation first, and only the staff opens it with 
   await player.type('/hub', /Unknown or incomplete command/)
   server.run('hub open Guest')
   assert.equal((await player.readDialog()).title, 'Choose your nation')
-  await player.openMenu(() => player.clickDialog('the State'))
-  player.closeMenu()
+  player.clickDialog('the State')
+  await player.waitForMessage(/the State/)
   await player.openMenu(() => server.run('hub open Guest'))
 })
+
+for (const icon of ['bell', 'firework_rocket', 'dead_fire_coral', 'player_head']) {
+  test(`the button ${icon} of the main menu opens a menu`, async () => {
+    const player = await server.join(`M_${icon}`.slice(0, 16))
+    await server.runAndWait(`lp user ${player.name} permission set fireland.hub.open true`, /Set fireland/)
+    await player.openMenu(() => player.bot.chat('/hub'))
+    await player.follow(icon)
+  })
+}
 
 test('the staff commands group and rename the items', async () => {
   const staff = await server.join('Admin')

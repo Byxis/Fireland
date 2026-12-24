@@ -77,7 +77,7 @@ One head for each connected player, those in combat first, then by name. Under t
 |---|---|
 | Rows 1 to 4 | The inventory, in the order of the game |
 | Row 5 | The armor and the left hand |
-| Row 6 | State, combat, money, bank, backpack, and the buttons to give an item and to go to the player |
+| Row 6 | State, combat, money, bank, backpack, how to move an item, and the button to go to the player |
 
 - It shows copies, read again twice a second. An item only moves with the clicks of the next part.
 - **State:** health, hunger, thirst, infection, broken leg, stealth.
@@ -98,7 +98,7 @@ A moderator can also take and give items there, with the same clicks. The player
 |---|---|
 | Left click on an item | The whole stack goes to the inventory of the moderator |
 | Right click on an item | Only one goes |
-| Button "Give" | Shows the inventory of the moderator. The same clicks send an item to the player |
+| The same clicks on an item of the moderator, in their inventory under the sheet | It goes to the player |
 
 - To remove an item from the game, the moderator takes it, and throws it away after the mode.
 - The player is not told.

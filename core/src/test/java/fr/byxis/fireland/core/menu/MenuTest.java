@@ -43,6 +43,7 @@ class MenuTest
     private static final int BUTTON = 4;
     private static final int EMPTY = 5;
     private static final int PLAYER_INVENTORY = 30;
+    private static final int FIRST_HOTBAR_SLOT = 54;
 
     private final List<ClickType> m_clicks = new ArrayList<>();
     private final Queue<Runnable> m_nextTick = new ArrayDeque<>();
@@ -118,6 +119,22 @@ class MenuTest
         assertTrue(clickAndWait(PLAYER_INVENTORY, _type).isCancelled());
 
         assertEquals(List.of(), m_clicks);
+    }
+
+    @Test
+    void runsTheActionOfTheInventoryWithTheSlotOfThePlayer()
+    {
+        List<Integer> slots = new ArrayList<>();
+        m_menu.onInventoryClick((click, slot) -> slots.add(slot));
+        m_menu.open(m_player);
+
+        assertTrue(clickAndWait(PLAYER_INVENTORY, ClickType.LEFT).isCancelled());
+        clickAndWait(FIRST_HOTBAR_SLOT, ClickType.RIGHT);
+        clickAndWait(FIRST_HOTBAR_SLOT, ClickType.DOUBLE_CLICK);
+        clickAndWait(BUTTON, ClickType.LEFT);
+
+        assertEquals(List.of(12, 0), slots);
+        assertEquals(List.of(ClickType.LEFT), m_clicks);
     }
 
     @Test

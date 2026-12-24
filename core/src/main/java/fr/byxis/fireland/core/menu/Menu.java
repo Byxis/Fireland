@@ -3,6 +3,7 @@ package fr.byxis.fireland.core.menu;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.ObjIntConsumer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -23,6 +24,9 @@ public class Menu implements InventoryHolder
     private final Map<Integer, MenuButton> m_plain = new HashMap<>();
     private final Map<Integer, MenuButton> m_drawn = new HashMap<>();
     private boolean m_isDrawn;
+    private ObjIntConsumer<MenuClick> m_inventoryAction = (click, slot) ->
+    {
+    };
 
     /**
      * Create an empty menu with the common panel.
@@ -98,6 +102,17 @@ public class Menu implements InventoryHolder
     }
 
     /**
+     * Choose what a click in the inventory of the player does, under the menu. Without it, such a click does nothing. The items
+     * never move by themselves.
+     *
+     * @param _action receives the click and the slot of the inventory, with 0 to 8 for the hotbar
+     */
+    public void onInventoryClick(ObjIntConsumer<MenuClick> _action)
+    {
+        this.m_inventoryAction = _action;
+    }
+
+    /**
      * Show the menu.
      *
      * @param _player who sees it
@@ -161,5 +176,10 @@ public class Menu implements InventoryHolder
         {
             button.action().accept(_click);
         }
+    }
+
+    void clickInventory(int _slot, MenuClick _click)
+    {
+        m_inventoryAction.accept(_click, _slot);
     }
 }

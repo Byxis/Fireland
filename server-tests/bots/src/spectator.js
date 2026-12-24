@@ -79,6 +79,16 @@ export class Spectator {
   }
 
   /**
+   * Gives a stack of the moderator to the player of the open sheet, with a click in the inventory under it.
+   *
+   * @param {string} item the material
+   */
+  async give(item) {
+    const window = this.player.bot.currentWindow
+    await this.player.click(window.slots.findIndex((slot, index) => index >= window.inventoryStart && slot?.name === item))
+  }
+
+  /**
    * Tells if the player looks through the eyes of another one.
    *
    * @param {import('./test-player.js').TestPlayer} target the other player

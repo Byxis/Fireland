@@ -83,15 +83,15 @@ test('the treasury takes only what fits, and only the leader takes money back', 
   await joinFaction(server, leader, member, 'Castors')
   await giveMoney(server, member, 2500)
 
-  await member.type('/faction deposit 2500', /You deposited 2000 \$\. The faction has 2000\/2000/)
+  await member.type('/faction deposit 2500', /You deposited 2000\$\. The faction has 2000\/2000/)
   assert.equal(await member.money(), '500')
   await member.type('/faction withdraw 100', /Your role in the faction does not allow it/)
 
   await leader.openMenu(() => leader.bot.chat('/faction'))
   await leader.openMenu(() => leader.bot.clickWindow(MONEY_SLOT, 1, 0))
-  await leader.waitForMessage(/You withdrew 100 \$/)
+  await leader.waitForMessage(/You withdrew 100\$/)
   await leader.openMenu(() => leader.bot.clickWindow(MONEY_SLOT, 0, 0))
-  await leader.waitForMessage(/You deposited 100 \$/)
+  await leader.waitForMessage(/You deposited 100\$/)
   leader.bot.closeWindow(leader.bot.currentWindow)
   assert.equal(await leader.money(), '0')
 })
@@ -143,7 +143,7 @@ test('a deposit that a crash cancels is back in the pocket', async () => {
   await createFaction(server, leader, 'Hiboux')
   await giveMoney(server, leader, 500)
   await server.save()
-  await leader.type('/faction deposit 500', /You deposited 500 \$/)
+  await leader.type('/faction deposit 500', /You deposited 500\$/)
 
   await server.crashAndRestart()
 
@@ -172,7 +172,7 @@ test('a deposit is not lost nor doubled when only its author has left before a c
   await joinFaction(server, leader, member, 'Blaireaux')
   await giveMoney(server, member, 300)
   await server.save()
-  await member.type('/faction deposit 300', /You deposited 300 \$/)
+  await member.type('/faction deposit 300', /You deposited 300\$/)
   await leader.leave()
   await server.settle()
 

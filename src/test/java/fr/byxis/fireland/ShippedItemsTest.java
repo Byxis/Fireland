@@ -7,6 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import fr.byxis.fireland.core.config.ConfigurationFile;
+import fr.byxis.fireland.faction.FactionRules;
+import fr.byxis.fireland.faction.bunker.BunkerRules;
+import fr.byxis.fireland.faction.bunker.Product;
 import fr.byxis.fireland.items.CustomItem;
 import fr.byxis.fireland.items.ItemCategory;
 import fr.byxis.fireland.items.ItemFile;
@@ -90,6 +93,19 @@ class ShippedItemsTest
         stealth.camouflage().items().values()
                 .forEach(items -> assertTrue(m_items.categories().keySet().containsAll(items)));
         assertTrue(titles.containsAll(stealth.shot().silencers()));
+    }
+
+    @Test
+    void theMachinesOfTheBunkersMakeItemsThatExist()
+    {
+        ClassLoader resources = getClass().getClassLoader();
+        Map<String, ItemCategory> categories = m_items.categories();
+
+        BunkerRules rules = BunkerRules.load(m_folder, resources, FactionRules.load(m_folder, resources),
+                categories::containsKey);
+
+        assertEquals(List.of(), rules.products().stream().map(Product::item)
+                .filter(item -> !categories.containsKey(item)).toList());
     }
 
     @Test

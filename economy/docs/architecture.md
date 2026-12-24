@@ -14,6 +14,7 @@ flowchart TD
         token["<b>token</b><br/>[Component: JDBC]<br/>Payments, gifts, invoices and the copy of the old ones"]:::inside
         bank["<b>bank</b><br/>[Component: JDBC, sessions]<br/>Money, levels and chests"]:::inside
         booster["<b>booster</b><br/>[Component: JDBC]<br/>The line of boosters and their effects"]:::inside
+        unlock["<b>unlock</b><br/>[Component: JDBC]<br/>Permissions sold for tokens, such as a skin"]:::inside
         task["<b>task</b><br/>[Component: Java]<br/>Asks the database off the main thread, answers on it"]:::inside
     end
     vault["<b>Vault</b><br/>[External system]<br/>Gives the pocket money to the other plugins"]:::outside
@@ -31,6 +32,10 @@ flowchart TD
     modules -- Read the bonus --> booster
     bank -- Moves money --> wallet
     booster -- Sold by --> token
+    modules -- Sell a skin --> unlock
+    unlock -- Sold by --> token
+    unlock -- Runs on --> task
+    unlock -- Reads and writes --> database
     booster -- Gives money --> wallet
     booster -- Improves --> phatloots
     token -- Runs on --> task
@@ -78,6 +83,12 @@ sequenceDiagram
         Cashier-->>Menu: nothing is delivered
     end
 ```
+
+## Selling a permission
+
+A permission is stored by LuckPerms and its payment by MariaDB, so they can never be one transaction. `Unlocks` writes what is
+bought in `economy_unlocks` before the payment, and removes it once LuckPerms has stored the permission. After a crash between
+the two, the next start gives what was paid. Giving a permission twice changes nothing, so nobody loses or wins anything.
 
 ## When the database does not answer
 

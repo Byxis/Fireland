@@ -168,7 +168,7 @@ public class FactionMenu
         Component name = m_messages.text(_player, FactionMessage.MENU_MEMBERS,
                 number("members", _faction.members().size()),
                 number("maximum", m_rules.levelOf(_faction).members()));
-        return MembersMenu.head(_faction.leader(), name, m_messages.text(_player, FactionMessage.MENU_LEADER,
+        return PlayerHead.of(_faction.leader(), name, m_messages.text(_player, FactionMessage.MENU_LEADER,
                 m_texts.player(_faction.leader())));
     }
 

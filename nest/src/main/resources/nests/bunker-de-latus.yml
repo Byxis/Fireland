@@ -1,0 +1,297 @@
+name:
+  fr: Bunker de Latus
+  en: Latus Bunker
+icon: DEEPSLATE_BRICKS
+rating: 9
+open: true
+key:
+  item: latus_bunker_key
+  door: -35 -6 -291
+conditions:
+- type: level
+  minimum: 10
+  who: leader
+- type: item
+  item: DIAMOND_SWORD
+  who: all
+rewards:
+  tokens: 12
+  experience: 500
+  item: toxic_secretion
+  pet: fireland.pet.aberration
+places:
+  hall: -55.5 -6 -137.5
+  entrance:
+    world: world
+    at: 32 58 574
+signals:
+  reset: -64 11 -177
+  start: -61 11 -177
+  solo: -58 11 -177
+  difficulty:
+  - -46 14 -217
+  - -44 14 -217
+  - -42 14 -217
+waves:
+  bunker1:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: -56 -6 -188
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -55 11 -183 redstone_block
+  bunker1-1:
+    monster: Blinde
+    amount: 5
+    follows-group-size: true
+    at: -57 -6 -186
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -54 11 -183 redstone_block
+  bunker1-2:
+    monster: Blinde
+    amount: 5
+    follows-group-size: true
+    at: -32 -6 -225
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -54 13 -199 redstone_block
+  bunker1-3:
+    monster: Exploseur
+    amount: 5
+    follows-group-size: true
+    at: -27 -6 -198
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -55 13 -199 redstone_block
+  bunker1-4:
+    monster: Blinde
+    amount: 5
+    follows-group-size: true
+    at: -77 -6 -228
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -57 13 -199 redstone_block
+  bunker1-5:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: -81 -6 -198
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -58 13 -199 redstone_block
+  bunker1-6:
+    monster: Malabar
+    amount: 2
+    follows-group-size: true
+    at: -90 -6 -216
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -59 13 -199 redstone_block
+  bunker2-1:
+    monster: Blinde
+    amount: 5
+    follows-group-size: true
+    at: -90 5 -184
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -91 4 -173 redstone_block
+  bunker2-2:
+    monster: Vautour
+    amount: 4
+    follows-group-size: true
+    at: -105 5 -255
+    first-delay: 3
+    delay: 2
+    actions:
+    - essaim setblock -106 15 -229 redstone_block
+  bunker2-3:
+    monster: Vautour
+    amount: 4
+    follows-group-size: true
+    at: -92 5 -256
+    first-delay: 3
+    delay: 2
+    actions:
+    - essaim setblock -107 15 -229 redstone_block
+  bunker2-4:
+    monster: Blinde
+    amount: 5
+    follows-group-size: true
+    at: -106 5 -246
+    first-delay: 3
+    delay: 2
+    actions:
+    - essaim setblock -105 15 -239 redstone_block
+  bunker2-5:
+    monster: Blinde
+    amount: 5
+    follows-group-size: true
+    at: -90 5 -229
+    first-delay: 3
+    delay: 2
+    actions:
+    - essaim setblock -106 15 -239 redstone_block
+  bunker2-6:
+    monster: Infecte
+    amount: 7
+    follows-group-size: true
+    at: -89 5 -255
+    first-delay: 3
+    delay: 2
+    actions:
+    - essaim setblock -107 15 -239 redstone_block
+  bunker2-7:
+    monster: Putrifieur
+    amount: 12
+    follows-group-size: true
+    at: -79 1 -272
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -84 16 -262 redstone_block
+  bunker2-8:
+    monster: Vautour
+    amount: 4
+    follows-group-size: true
+    at: -66 1 -265
+    first-delay: 5
+    delay: 0
+    actions:
+    - essaim setblock -85 16 -262 redstone_block
+  bunker3:
+    monster: Blinde
+    amount: 3
+    follows-group-size: true
+    at: -8 -6 -240
+    first-delay: 2
+    delay: 1
+    actions:
+    - essaim setblock -17 6 -222 redstone_block
+  bunker3-1:
+    monster: Blinde
+    amount: 3
+    follows-group-size: true
+    at: -9 -6 -215
+    first-delay: 2
+    delay: 1
+    actions:
+    - essaim setblock -17 6 -221 redstone_block
+  bunker3-2:
+    monster: Blinde
+    amount: 3
+    follows-group-size: true
+    at: -21 -6 -228
+    first-delay: 2
+    delay: 1
+    actions:
+    - essaim setblock -17 6 -220 redstone_block
+  bunker3-3:
+    monster: Malabar
+    amount: 1
+    follows-group-size: true
+    at: -15 -6 -196
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -17 6 -208 redstone_block
+  bunker3-4:
+    monster: Exploseur
+    amount: 2
+    follows-group-size: true
+    at: 2 -6 -192
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -17 6 -207 redstone_block
+  bunker3-5:
+    monster: Infecte
+    amount: 7
+    follows-group-size: true
+    at: 1 -6 -196
+    first-delay: 0
+    delay: 0
+    actions:
+    - essaim setblock -17 6 -206 redstone_block
+  bunker4:
+    monster: Exploseur
+    amount: 5
+    follows-group-size: true
+    at: -24 -6 -198
+    first-delay: 5
+    delay: 12
+  bunker4-1:
+    monster: Blinde
+    amount: 7
+    follows-group-size: true
+    at: -87 -6 -198
+    first-delay: 5
+    delay: 8
+  bunker4-2:
+    monster: Putrifieur
+    amount: 7
+    follows-group-size: true
+    at: -55 -6 -240
+    first-delay: 5
+    delay: 8
+  bunker5:
+    monster: Blinde
+    amount: 10
+    follows-group-size: true
+    at: -43 -6 -279
+    first-delay: 2
+    delay: 1
+    actions:
+    - essaim setblock -30 7 -269 redstone_block
+  bunker5-1:
+    monster: Blinde
+    amount: 10
+    follows-group-size: true
+    at: -16 -6 -263
+    first-delay: 2
+    delay: 1
+    actions:
+    - essaim setblock -31 7 -269 redstone_block
+  bunker5-2:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: -32 -6 -249
+    first-delay: 2
+    delay: 1
+    actions:
+    - essaim setblock -32 7 -269 redstone_block
+  bunker5-3:
+    monster: Chimere
+    amount: 1
+    follows-group-size: true
+    at: -46 -58 -244
+    first-delay: 2
+    delay: 10
+    actions:
+    - essaim setblock -17 -49 -284 redstone_block
+  bunker5-4:
+    monster: Chimere
+    amount: 2
+    follows-group-size: true
+    at: -42 -58 -283
+    first-delay: 2
+    delay: 10
+    actions:
+    - essaim setblock -17 -49 -283 redstone_block
+  bunker5-5:
+    monster: Mycoris
+    amount: 6
+    follows-group-size: true
+    at: -14 -58 -243
+    first-delay: 10
+    delay: 6

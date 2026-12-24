@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import mineflayer from 'mineflayer'
 import nbt from 'prismarine-nbt'
 import { waitUntil } from './wait.js'
@@ -105,6 +106,13 @@ export class TestPlayer {
    */
   async tokens() {
     return Number((await this.type('/tokens', /Your tokens:/)).match(/tokens: (-?\d+)/)[1])
+  }
+
+  /**
+   * Tells the server that the player loaded its resource pack, as the game does. The bot does not need the files.
+   */
+  loadResourcePack() {
+    this.bot._client.write('resource_pack_receive', { uuid: randomUUID(), result: 0 })
   }
 
   /**

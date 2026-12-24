@@ -16,9 +16,11 @@ import fr.byxis.fireland.hub.discord.DiscordCommand;
 import fr.byxis.fireland.hub.language.LanguageCommand;
 import fr.byxis.fireland.hub.menu.Auctions;
 import fr.byxis.fireland.hub.menu.HubCommand;
+import fr.byxis.fireland.hub.menu.InvisibleIcon;
 import fr.byxis.fireland.hub.menu.LegacyMenus;
 import fr.byxis.fireland.hub.menu.MainMenu;
 import fr.byxis.fireland.hub.menu.MainMenuEntries;
+import fr.byxis.fireland.hub.menu.MenuFigures;
 import fr.byxis.fireland.hub.player.HubPlayer;
 import fr.byxis.fireland.hub.player.HubPlayerRepository;
 import fr.byxis.fireland.hub.player.HubPlayers;
@@ -145,7 +147,11 @@ public class HubModule
             m_plugin.getLogger().warning(Auctions.PLUGIN + " is missing, so the main menu does not show the auctions");
         }
         m_menu = new MainMenu(m_support.messages(),
-                new MainMenuEntries(_economy, _progression, _factions, _menus, auctions).list(this::openMenu));
+                new MainMenuEntries(_economy, _progression, _factions, _menus, auctions).list(this::openMenu),
+                Player::hasResourcePack,
+                player -> new MenuFigures(_economy.wallet().balance(player),
+                        _economy.tokens().balance(player.getUniqueId()), _progression.levels().levelOf(player)),
+                InvisibleIcon::of);
         m_nationChoice = _progression.nationDialog()::openPending;
     }
 

@@ -257,6 +257,16 @@ public class WorldModule
     }
 
     /**
+     * Get the notes of the map, to show again one that has a name. Call it on the main thread.
+     *
+     * @return the notes
+     */
+    public Notes notes()
+    {
+        return m_notes;
+    }
+
+    /**
      * Get the commands of the module.
      *
      * @return the commands, to register

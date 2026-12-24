@@ -1,6 +1,10 @@
 package fr.byxis.fireland.nest.expedition;
 
+import fr.byxis.fireland.nest.definition.Difficulty;
+import fr.byxis.fireland.nest.definition.Nest;
 import java.time.Duration;
+import java.util.Set;
+import java.util.UUID;
 import org.bukkit.event.HandlerList;
 
 /**
@@ -15,12 +19,14 @@ public class ExpeditionLostEvent extends ExpeditionEvent
     /**
      * Create the event.
      *
-     * @param _expedition the expedition
+     * @param _nest       the nest
+     * @param _difficulty the difficulty
+     * @param _players    the members at the start of the expedition
      * @param _duration   the time since the start
      */
-    ExpeditionLostEvent(Expedition _expedition, Duration _duration)
+    public ExpeditionLostEvent(Nest _nest, Difficulty _difficulty, Set<UUID> _players, Duration _duration)
     {
-        super(_expedition.nest().id(), _expedition.difficulty().orElseThrow(), _expedition.participants());
+        super(_nest, _difficulty, _players);
         this.m_duration = _duration;
     }
 

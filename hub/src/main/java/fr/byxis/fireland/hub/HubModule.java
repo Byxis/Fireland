@@ -41,6 +41,8 @@ import fr.byxis.fireland.hub.statistics.InfectionFactListener;
 import fr.byxis.fireland.hub.statistics.InfectionFactType;
 import fr.byxis.fireland.hub.statistics.InjuryFactListener;
 import fr.byxis.fireland.hub.statistics.InjuryFactType;
+import fr.byxis.fireland.hub.statistics.NestFactListener;
+import fr.byxis.fireland.hub.statistics.NestFactType;
 import fr.byxis.fireland.hub.statistics.ProgressionFactListener;
 import fr.byxis.fireland.hub.statistics.ProgressionFactType;
 import fr.byxis.fireland.hub.welcome.AgeCommand;
@@ -52,6 +54,7 @@ import fr.byxis.fireland.hub.welcome.WelcomeDialogs;
 import fr.byxis.fireland.hub.welcome.WelcomeListener;
 import fr.byxis.fireland.hub.welcome.WelcomeSettings;
 import fr.byxis.fireland.items.ItemCatalog;
+import fr.byxis.fireland.nest.NestModule;
 import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.survival.SurvivalModule;
 import java.time.InstantSource;
@@ -59,7 +62,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.function.BiPredicate;
-import java.util.function.Consumer;
 import java.util.stream.Stream;
 import org.bukkit.Server;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -130,16 +132,17 @@ public class HubModule
      * @param _survival    the thirst, the infection and the stealth
      * @param _factions    the menu of the faction
      * @param _bounties    the players with a bounty, and their menu
-     * @param _nestMenu    opens the calendar of the nests, which is still in the old code
+     * @param _nests       the calendar of the nests
      */
     public void start(PlayerFacts _facts, EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival,
-                      FactionModule _factions, BountyModule _bounties, Consumer<Player> _nestMenu)
+                      FactionModule _factions, BountyModule _bounties, NestModule _nests)
     {
         m_plugin.getServer().getPluginManager().registerEvents(new EconomyFactListener(_facts), m_plugin);
         m_plugin.getServer().getPluginManager().registerEvents(new ProgressionFactListener(_facts), m_plugin);
         m_plugin.getServer().getPluginManager().registerEvents(new InfectionFactListener(_facts), m_plugin);
         m_plugin.getServer().getPluginManager().registerEvents(new InjuryFactListener(_facts), m_plugin);
-        createMenu(_economy, _progression, _factions, _bounties, _nestMenu);
+        m_plugin.getServer().getPluginManager().registerEvents(new NestFactListener(_facts), m_plugin);
+        createMenu(_economy, _progression, _factions, _bounties, _nests);
         startSidebars(new SidebarReader(_economy, _progression, _survival, _bounties.bounties()));
         Server server = m_plugin.getServer();
         Welcome welcome = new Welcome(m_players, m_welcomeSettings.rulesVersion(), m_clock);
@@ -152,7 +155,7 @@ public class HubModule
     }
 
     private void createMenu(EconomyModule _economy, ProgressionModule _progression, FactionModule _factions,
-                            BountyModule _bounties, Consumer<Player> _nestMenu)
+                            BountyModule _bounties, NestModule _nests)
     {
         Optional<Auctions> auctions = Optional.of(new Auctions(m_plugin))
                 .filter(access -> m_plugin.getServer().getPluginManager().getPlugin(Auctions.PLUGIN) != null);
@@ -161,17 +164,12 @@ public class HubModule
             m_plugin.getLogger().warning(Auctions.PLUGIN + " is missing, so the main menu does not show the auctions");
         }
         m_menu = new MainMenu(m_support.messages(),
-                new MainMenuEntries(_economy, _progression, _factions, _bounties, _nestMenu, auctions)
+                new MainMenuEntries(_economy, _progression, _factions, _bounties, _nests, auctions)
                         .list(this::openMenu));
         m_nationChoice = _progression.nationDialog()::openPending;
     }
 
-    /**
-     * Open the main menu, for the button that goes back to it.
-     *
-     * @param _player who reads it
-     */
-    public void openMenu(Player _player)
+    private void openMenu(Player _player)
     {
         m_menu.open(_player);
     }
@@ -201,7 +199,7 @@ public class HubModule
     public static FactType[] factTypes()
     {
         return Stream.<FactType[]>of(EconomyFactType.values(), ProgressionFactType.values(), InfectionFactType.values(),
-                        InjuryFactType.values()).flatMap(Stream::of).toArray(FactType[]::new);
+                        InjuryFactType.values(), NestFactType.values()).flatMap(Stream::of).toArray(FactType[]::new);
     }
 
     /**

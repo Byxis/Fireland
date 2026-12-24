@@ -177,6 +177,7 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 4. **Resource pack:** merge the notebook of `resource-pack/assets`. If the pack of the server already changes `gui/book.png` or the button of
    the recipes, choose which one stays.
 5. **Story:** the letter of a complete page is the value `letter` of its texts. Without it, the page has no letter.
+6. **Bosses of the nests:** none has a page yet. Write each one in `creatures`, like the others, with its texts in both files.
 
 ## Factions
 

@@ -16,6 +16,8 @@ import fr.byxis.fireland.faction.PerkText;
 import fr.byxis.fireland.faction.Refusal;
 import fr.byxis.fireland.faction.Role;
 import fr.byxis.fireland.faction.RoleName;
+import fr.byxis.fireland.faction.bunker.BunkerMessage;
+import fr.byxis.fireland.faction.bunker.BunkerRefusal;
 import fr.byxis.fireland.hub.HubMessage;
 import fr.byxis.fireland.hub.welcome.WelcomeAnswer;
 import fr.byxis.fireland.hub.welcome.WelcomeOutcome;
@@ -90,8 +92,8 @@ class MessageFilesTest
                         WorkshopMessage.values(), HubMessage.values(), ItemsMessage.values(),
                         ProgressionMessage.values(), LevelRewards.Result.values(), rankNames(), SurvivalMessage.values(),
                         WorldMessage.values(),
-                        FactionMessage.values(), Refusal.values(), roleNames(), perkTexts(),
-                        WelcomeAnswer.values(), disconnections())
+                        FactionMessage.values(), Refusal.values(), BunkerMessage.values(), BunkerRefusal.values(),
+                        roleNames(), perkTexts(), WelcomeAnswer.values(), disconnections())
                 .flatMap(Stream::of)
                 .forEach(key -> assertTrue(texts.isString(key.path()), key.path()));
     }

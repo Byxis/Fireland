@@ -1,0 +1,55 @@
+name: Server tests
+
+on:
+  push:
+    branches: [v6]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  bots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 25 for the server and JDK 22 for the build
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            25
+            22
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: server-tests/bots/package-lock.json
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Prepare the server
+        run: ./gradlew :server-tests:prepareServer
+
+      - name: Play the scenarios
+        working-directory: server-tests/bots
+        env:
+          EULA: 'TRUE'
+        run: |
+          export JAVA_HOME="$JAVA_HOME_25_X64"
+          npm ci
+          npm test
+
+      - name: Upload the logs of the server
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: server-logs
+          path: server-tests/build/server/logs/

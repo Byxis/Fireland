@@ -111,16 +111,24 @@ public class Treasury
     }
 
     /**
-     * Take the money that something costs from the treasury of the leader.
+     * Take the money that something costs from a treasury. The caller checks who buys it.
      *
-     * @param _player the leader
-     * @param _price  the price, at least 1
+     * @param _faction the number of the faction
+     * @param _price   the price, at least 1
      * @return why it is refused, or empty if it is done
      */
-    public Optional<Refusal> spend(Player _player, int _price)
+    public Optional<Refusal> spend(int _faction, int _price)
     {
         requirePositive(_price);
-        return pay(_player, _price, this::put);
+        Optional<Faction> found = m_factions.find(_faction);
+        if (found.isEmpty())
+        {
+            return Optional.of(Refusal.NO_FACTION);
+        }
+        Faction faction = found.get();
+        return faction.money() < _price
+                ? Optional.of(Refusal.TREASURY_EMPTY)
+                : put(faction.withMoney(faction.money() - _price));
     }
 
     /**

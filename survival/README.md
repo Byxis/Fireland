@@ -3,8 +3,7 @@
 What keeps a player alive or kills them: infection, thirst, broken legs, discretion, combat and equipment. This module uses
 `core`, `common` and `items`.
 
-The parts move here one pull request at a time. The thirst, the infection, the broken legs and the stealth are done. The rest is
-still in `src`, in the package `player.items`.
+Every part of the design is here.
 
 - Design: [RFC 0001, the survival module](docs/rfc/0001-survival-module.md)
 - Diagrams: [architecture](docs/architecture.md)
@@ -37,6 +36,75 @@ Every value is in `thirst.yml`. The thirst is saved with the world, in `survival
 
 While a player cannot sprint, their hunger bar shows three drumsticks at most. Their real hunger does not change: this is how
 the game of the player is told to refuse the sprint, see [ADR 0002](docs/adr/0002-states-shown-as-vanilla-effects.md).
+
+## Combat
+
+A player who hurts another one puts both in combat for 30 seconds, and each new hit starts the time again. A red bar shows the time
+left. It counts for a blow, an arrow, a shot of WeaponMechanics and an explosion. A creature puts nobody in combat, and neither does
+a player who hurts themselves.
+
+| Leaving the server during a combat | Result |
+|---|---|
+| The player disconnects, or loses the connection | They die, and the last player who hit them during this combat is their killer |
+| The player is kicked | They stay alive. The combat goes on, and still counts if they come back before its end |
+| The server stops or restarts | They stay alive, and the combat is forgotten |
+
+One rule, `FightRules`, says whether two players can fight. It refuses the damage in this order:
+
+1. One of the two is in a safe zone, or protected for a moment.
+2. They are in the same faction, whose friendly fire is off.
+3. One of the two is below level 10. The attacker is told why, at most once every three seconds.
+
+This module knows neither the levels, nor the factions, nor the safe zones. The plugin puts their answers together in a
+`CombatPermission`, given with `SurvivalLinks`. A module that protects a player adds its answer there, and never cancels a hit itself.
+
+A refused shot of WeaponMechanics is stopped before it becomes damage, so the statistics do not count it as a hit.
+
+The armor also protects from other damage:
+
+| Full set | Fire, lava and hot blocks | Wither effect |
+|---|---|---|
+| Chainmail | −40 % | |
+| Iron | | −12 % |
+| Diamond | | −18 % |
+| Copper | | −25 % |
+| Netherite | | −30 % |
+
+Every piece counts alone. The values are in `combat.yml` and `armor.yml`. Nothing is saved.
+
+## Equipment
+
+| Object | A right click | Limit |
+|---|---|---|
+| Lamp | Turns it on or off | Lasts 1000 seconds with a full battery, used only in one of the two hands |
+| Parachute | Opens it until the ground, the water or a ladder. It needs two empty blocks under the player | Breaks when it lands for the 20th time. Does not open in a nest |
+| Compass | Shows the position to the player and to the connected members of their faction | Once every 10 seconds |
+
+A click on a lamp or on night vision goggles with a battery in the inventory refills them. A full one keeps the battery. What
+remains of an object is hidden in the item and shown in its description, see `Durability`. Every value is in `equipment.yml`.
+
+The module does not know the nests and the factions: the plugin links them with `SurvivalLinks`.
+
+## Backpacks
+
+A right click with the main hand opens a backpack. How many places each one has is in `backpacks.yml`.
+
+- **The content follows the number of the backpack**, which is hidden in its item, whoever carries it. It is saved with the world,
+  in `survival_backpacks`.
+- A player opens a backpack only when they carry a single one, and a backpack never goes in another one.
+- A filled backpack goes in no chest, except the ones of a bunker. It can always be taken out.
+- A copy, for example made in creative mode, becomes a new and empty backpack when it opens.
+- Fewer places in `backpacks.yml` never delete what is already inside.
+
+An open backpack counts as filled until it closes. Its description then shows how many places are
+used, and its preview shows the items as a vanilla bundle does. The preview only holds copies: they never leave the bundle, even
+when it burns, and the real items are lost with it.
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/backpack <player> [position]` | `fireland.backpack.see` | Shows a backpack of a connected player, live, without taking anything |
+
+The module does not know the bunkers: the plugin links them with `SurvivalLinks`.
 
 ## Infection
 
@@ -79,7 +147,7 @@ closed roof stops the spores.
 - **Gas mask:** stops the spores, the poison, the blindness and the nausea, and loses 0.5 % for each damage it stops. It does not
   stop the effects of an infection.
 - **Netherite helmet:** protects as a gas mask, and never wears out.
-- **Night vision goggles:** last about 33 minutes. A click with an ink sac on them in the inventory recharges them.
+- **Night vision goggles:** last about 33 minutes. A click with a battery on them in the inventory recharges them.
 
 A right click exchanges a mask with the helmet.
 
@@ -141,10 +209,11 @@ The thirst, the infection and the broken leg are shown as effects of the player,
 
 ```java
 boolean isThirsty = survival.isThirsty(player.getUniqueId());
+boolean isInCombat = survival.isInCombat(player.getUniqueId());
 boolean isInfected = survival.infections().isInfected(player.getUniqueId());
 boolean isLegBroken = survival.injuries().isLegBroken(player.getUniqueId());
 Stealth stealth = survival.stealthOf(player);
 ```
 
 `PlayerInfectedEvent` and `PlayerCuredEvent` tell who catches an infection and who is healed. A death publishes neither.
-`LegBrokenEvent` tells who breaks a leg.
+`LegBrokenEvent` tells who breaks a leg. `CombatStartedEvent` tells who enters combat.

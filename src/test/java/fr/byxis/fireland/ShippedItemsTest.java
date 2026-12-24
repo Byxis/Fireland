@@ -15,6 +15,7 @@ import fr.byxis.fireland.items.ItemCategory;
 import fr.byxis.fireland.items.ItemFile;
 import fr.byxis.fireland.items.MechanicsItem;
 import fr.byxis.fireland.items.MechanicsKind;
+import fr.byxis.fireland.survival.backpack.BackpackSettings;
 import fr.byxis.fireland.survival.stealth.StealthSettings;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -78,6 +79,16 @@ class ShippedItemsTest
                 .toList();
 
         assertEquals(List.of(), orphans);
+    }
+
+    @Test
+    void everyBackpackHasPlaces()
+    {
+        BackpackSettings backpacks = BackpackSettings.from(
+                ConfigurationFile.load(m_folder, "backpacks.yml", getClass().getClassLoader()));
+
+        assertEquals(backpacks.places().keySet(), m_items.categories().entrySet().stream()
+                .filter(item -> item.getValue() == ItemCategory.BACKPACK).map(Map.Entry::getKey).collect(Collectors.toSet()));
     }
 
     @Test

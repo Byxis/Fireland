@@ -15,6 +15,28 @@ public enum SurvivalMessage implements MessageKey
     PURIFICATION_READY("thirst.purification-ready"),
     /** The staff changed the thirst of a player. */
     THIRST_CHANGED("thirst.changed"),
+    /** The player enters combat. */
+    COMBAT_STARTED("combat.started"),
+    /** The time left in combat. */
+    COMBAT_BAR("combat.bar"),
+    /** The player is no longer in combat. */
+    COMBAT_ENDED("combat.ended"),
+    /** A player left the server during a combat, and died. */
+    COMBAT_FLED("combat.fled"),
+    /** The level of the attacker is too low to fight. */
+    COMBAT_ATTACKER_LEVEL("combat.attacker-level"),
+    /** The level of the victim is too low to fight. */
+    COMBAT_VICTIM_LEVEL("combat.victim-level"),
+    /** The battery of the lamp is empty. */
+    LAMP_EMPTY("equipment.lamp-empty"),
+    /** No parachute opens here. */
+    PARACHUTE_FORBIDDEN("equipment.parachute-forbidden"),
+    /** The parachute was used too many times. */
+    PARACHUTE_BROKEN("equipment.parachute-broken"),
+    /** Where the player is. */
+    COMPASS_OWN_POSITION("equipment.compass-own-position"),
+    /** Where a member of the faction is. */
+    COMPASS_POSITION("equipment.compass-position"),
     /** The player caught an infection. */
     INFECTED("infection.infected"),
     /** The large title of a new infection. */
@@ -60,7 +82,19 @@ public enum SurvivalMessage implements MessageKey
     /** The staff asked for the season. */
     SEASON_CURRENT("season.current"),
     /** The staff changed the season. */
-    SEASON_CHANGED("season.changed");
+    SEASON_CHANGED("season.changed"),
+    /** The player carries more than one backpack. */
+    BACKPACK_TOO_MANY("backpack.too-many"),
+    /** A backpack cannot go in another one. */
+    BACKPACK_INSIDE_ANOTHER("backpack.inside-another"),
+    /** A filled backpack cannot go in this inventory. */
+    BACKPACK_FILLED("backpack.filled"),
+    /** The content could not be read. */
+    BACKPACK_UNAVAILABLE("backpack.unavailable"),
+    /** How many backpacks a player carries. */
+    BACKPACK_COUNT("backpack.count"),
+    /** The backpack was never opened, so it is empty. */
+    BACKPACK_NEVER_OPENED("backpack.never-opened");
 
     private final String m_path;
 

@@ -9,6 +9,8 @@ import fr.byxis.fireland.core.player.PlayerDirectory;
 import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.items.ItemCatalog;
+import fr.byxis.fireland.survival.backpack.BackpackPart;
+import fr.byxis.fireland.survival.backpack.BackpackSettings;
 import fr.byxis.fireland.survival.combat.ArmorListener;
 import fr.byxis.fireland.survival.combat.CombatBars;
 import fr.byxis.fireland.survival.combat.CombatSettings;
@@ -81,14 +83,13 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 
 /**
- * What acts on the body of a player. This is the only class that the plugin has to know: it creates the others. For now
- * it holds the thirst, the infection, the broken legs, the stealth, the combat, the lamp, the parachute and the
- * compass. The other parts of the RFC follow, one at a time.
+ * What acts on the body of a player. This is the only class that the plugin has to know: it creates the others.
  */
 public class SurvivalModule
 {
     private static final String THIRST_FILE = "thirst.yml";
     private static final String EQUIPMENT_FILE = "equipment.yml";
+    private static final String BACKPACK_FILE = "backpacks.yml";
     private static final String INFECTION_FILE = "infections.yml";
     private static final String ARMOR_FILE = "armor.yml";
     private static final String MYTHIC_MOBS = "MythicMobs";
@@ -119,6 +120,7 @@ public class SurvivalModule
     private final CombatSettings m_combatSettings;
     private final Combats m_combats;
     private final CommandSupport m_support;
+    private final BackpackPart m_backpacks;
 
     /**
      * Create the module. Call it when the main world is loaded, before the first player joins.
@@ -160,6 +162,8 @@ public class SurvivalModule
         this.m_combatSettings = CombatSettings.from(load(COMBAT_FILE));
         this.m_combats = new Combats(m_combatSettings.length(), m_clock);
         this.m_support = new CommandSupport(_messages, _players);
+        this.m_backpacks = new BackpackPart(_plugin, _database, m_support, _items,
+                BackpackSettings.from(load(BACKPACK_FILE)), _links.isBunkerChest());
     }
 
     private ConfigurationSection load(String _file)
@@ -179,6 +183,7 @@ public class SurvivalModule
         startInfection(_redScreen);
         startMasks();
         m_equipment.start();
+        m_backpacks.start();
         startInjuries();
         startStealth();
         startCombat();
@@ -262,11 +267,13 @@ public class SurvivalModule
     }
 
     /**
-     * Put the equipment away. Call it when the server stops, before the inventories are saved.
+     * Put the equipment away, then close and save the backpacks. Call it when the server stops, before the inventories are
+     * saved and before the database closes.
      */
     public void stop()
     {
         m_equipment.stop();
+        m_backpacks.stop();
     }
 
     /**
@@ -330,6 +337,6 @@ public class SurvivalModule
     public List<CommandProvider> commands()
     {
         return List.of(new ThirstCommand(m_support, m_thirst), new InfectionCommand(m_support, m_infections),
-                new SeasonCommand(m_messages, m_seasons));
+                new SeasonCommand(m_messages, m_seasons), m_backpacks.command());
     }
 }

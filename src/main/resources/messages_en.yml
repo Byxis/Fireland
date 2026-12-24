@@ -523,6 +523,14 @@ combat:
   attacker-level: "Your level is too low to attack a player."
   victim-level: "The level of this player is too low to be attacked."
 
+backpack:
+  too-many: "You can only carry one backpack at a time!"
+  inside-another: "A backpack does not fit in another one."
+  filled: "Empty this backpack before storing it here."
+  unavailable: "This backpack is not available, try again later."
+  count: "Backpacks carried by <player>: <count>."
+  never-opened: "This backpack was never opened."
+
 equipment:
   lamp-empty: "The battery of your lamp is empty."
   parachute-forbidden: "The parachute does not open in the nests!"

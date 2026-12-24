@@ -74,7 +74,7 @@ chance is therefore 33 % × 20 %, about 7 %.
 ### Configuration files
 
 `infections.yml` (duration, damage, effects, sources, zombie at death), `thirst.yml`, `injuries.yml`, `stealth.yml`,
-`combat.yml`, `armor.yml` and `equipment.yml`.
+`combat.yml`, `armor.yml`, `equipment.yml` and `backpacks.yml`.
 
 ### Tables
 
@@ -158,6 +158,12 @@ Choices that this document left open. Each one is easy to change.
 | They leave more than five seconds after the last hit | Decided: the last attacker is still their killer for the whole combat. If they are connected, they get the pocket money, the experience and the bounty |
 | A backpack changes hand while it is open | The content follows the number of the backpack |
 | Two backpacks with the same number, for example after a copy in creative mode | The second one gets a new number and is empty |
+| A player carries two backpacks | None opens, and a message says why |
+| A filled backpack goes in a chest | Refused, except in a chest of a bunker |
+| `backpacks.yml` gives fewer places than before | The items already inside keep their places |
+| A filled backpack is destroyed, for example in lava | Its content is lost with it |
+| The staff looks at a backpack that is in use | They see it live and cannot take anything |
+| The database does not answer | The backpack does not open, and nothing already in memory is lost before the server stops |
 | The lamp is not in the hand | It does not use its battery |
 | The parachute | One click opens it until the ground, and it breaks after 20 times, when it lands for the last time |
 | A parachute lost during its last fall | It breaks at the next click, without opening |

@@ -47,6 +47,7 @@ import fr.byxis.fireland.faction.FactionModule;
 import fr.byxis.fireland.faction.FactionPermission;
 import fr.byxis.fireland.faction.FactionSchema;
 import fr.byxis.fireland.faction.bunker.BunkerAccess;
+import fr.byxis.fireland.faction.bunker.BunkerChest;
 import fr.byxis.fireland.faction.bunker.BunkerModule;
 import fr.byxis.fireland.items.ItemsModule;
 import fr.byxis.fireland.items.ItemsPermission;
@@ -205,6 +206,7 @@ public class Fireland extends JavaPlugin
         progression.start();
         survival = new SurvivalModule(this, database, messages, players, sessions, items.catalog(),
                 new SurvivalLinks(player -> "essaim".equals(player.getWorld().getName()), this::connectedTeammatesOf,
+                        BunkerChest::isOpenIn,
                         new PlayerFights(progression.levels()::levelOf,
                                 (attacker, victim) -> factions.factions().areAllies(attacker, victim),
                                 player -> world.isSheltered(player))));

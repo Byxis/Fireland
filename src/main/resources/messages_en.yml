@@ -872,6 +872,7 @@ note:
   edit-title: "Write a note"
   french: "French text"
   english: "English text (optional)"
+  name: "Name for the notebook (optional), such as plant-1"
   save: "<green>Save"
   cancel: "<gray>Cancel"
   saved: "The note is saved."

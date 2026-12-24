@@ -25,7 +25,7 @@ Commands and their permissions are declared in [plugin.yml](src/main/resources/p
 
 - Paper 1.21.10
 - Java 22 or newer
-- MariaDB or MySQL
+- MariaDB, see [why](core/docs/adr/0001-mariadb-only.md)
 - Vault, ProtocolLib, WorldGuard and WGRegionEvents
 
 ## Modules

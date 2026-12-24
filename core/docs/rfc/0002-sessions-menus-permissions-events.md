@@ -49,10 +49,10 @@ The design first used `PlayerConnectionCloseEvent`. Paper does not send it when 
 same player can have two connections for a moment. So a session now remembers that a player is expected, and an abandoned
 connection is forgotten after ten minutes.
 
-The changed sessions are also saved every five minutes, and all of them when the server stops.
+The changed sessions are also saved with the main world, and all of them when the server stops, see [ADR 0008](../adr/0008-save-the-players-with-the-world.md).
 
-Tokens are bought with real money, so they do not wait: the `economy` module writes each change of tokens to the database at
-once. Its own RFC will describe it.
+Tokens are bought with real money, so most of their changes do not wait: the `economy` module writes them to the database at
+once. Only the tokens tied to an item, a quest or a craft wait for the world. The RFC of `economy` describes it.
 
 ### Menus
 
@@ -107,7 +107,7 @@ it a list, then checks what was published.
 | A save fails | The data stays in memory, the error is logged, and the next save tries again |
 | A player comes back before the end of their save | They get the data still in memory, which is the newest |
 | The server stops | Every session is saved before the database closes |
-| The server crashes | At most five minutes are lost, and never tokens |
+| The server crashes | Everything goes back to the last save of the world, at most five minutes before. The tokens written at once are kept |
 | A player moves an item into a menu, with a click, a drag, a number key or a double click | Nothing moves |
 | A player connects twice | The new connection keeps the session when the old one closes |
 | A player clicks very fast | The service checks again before it pays. The menu is never the protection |
@@ -129,5 +129,5 @@ it does not have, so the build fails when a test is skipped. Opening a menu with
 ## Decided
 
 1. **A player whose data cannot be loaded is refused.** The other choice is to let them in with a risk of loss.
-2. **Saves every five minutes.** More often means more work for the database, less often means more loss after a
-   crash.
+2. **Saves with the main world**, by default every five minutes. This replaces a separate timer, see
+   [ADR 0008](../adr/0008-save-the-players-with-the-world.md).

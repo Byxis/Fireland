@@ -4,6 +4,7 @@ import { waitUntil } from './wait.js'
 
 const PROTOCOL_VERSION = '1.21.9'
 const PORT = 25599
+const TICKS_TO_RESPAWN = 10
 const WELCOME_ANSWERS = ['fireland:welcome/english', 'fireland:welcome/accept', 'fireland:welcome/old-enough']
 
 /**
@@ -34,6 +35,12 @@ export class TestPlayer {
     this.bot = bot
     this.name = name
     bot.on('messagestr', message => this.#messages.push(message))
+    bot._client.on('player_chat', ({ unsignedChatContent }) => {
+      if (unsignedChatContent) {
+        this.#messages.push(textOf(nbt.simplify(unsignedChatContent)))
+      }
+    })
+    bot._client.on('action_bar', ({ text }) => this.#messages.push(textOf(nbt.simplify(text))))
     bot.on('error', error => { this.error = error })
     bot.on('end', reason => { this.error ??= new Error(`${this.name} is disconnected: ${reason}`) })
     bot.on('kicked', reason => { this.error = new Error(`${this.name} was kicked: ${JSON.stringify(reason)}`) })
@@ -46,13 +53,14 @@ export class TestPlayer {
   }
 
   /**
-   * Waits until the player is in the world.
+   * Waits until the player is in the world, even one who died by leaving and comes back to life at once.
    */
   async arrive() {
     await waitUntil(() => this.error || this.bot.player?.entity, `${this.name} in the world`, 30_000)
     if (this.error) {
       throw this.error
     }
+    await this.bot.waitForTicks(TICKS_TO_RESPAWN)
     await this.bot.waitForChunksToLoad()
   }
 
@@ -78,7 +86,7 @@ export class TestPlayer {
    */
   waitForMessage(pattern, limit) {
     return waitUntil(() => this.#messages.find(message => pattern.test(message)),
-      `${pattern} for ${this.name}`, limit)
+      () => `${pattern} for ${this.name}, who read: ${this.#messages.join(' | ')}`, limit)
   }
 
   /**
@@ -122,7 +130,36 @@ export class TestPlayer {
   }
 
   /**
-   * Moves an item from the inventory to the open chest with Shift and a click.
+   * Finds the first button of the open menu that shows an item.
+   *
+   * @param {string} item the material
+   * @returns {number} the slot, or -1 if there is none
+   */
+  slotOf(item) {
+    const window = this.bot.currentWindow
+    return window.slots.slice(0, window.inventoryStart).findIndex(slot => slot?.name === item)
+  }
+
+  /**
+   * Opens a menu from the button of another one.
+   *
+   * @param {string} item the material of the button
+   * @returns {Promise<import('prismarine-windows').Window>} the new menu
+   */
+  async follow(item) {
+    return this.openMenu(() => this.click(this.slotOf(item)))
+  }
+
+  /**
+   * Closes the open menu.
+   */
+  closeMenu() {
+    this.bot.closeWindow(this.bot.currentWindow)
+  }
+
+  /**
+   * Moves an item from the inventory to the open chest with Shift and a click, then gives the server the time to do it,
+   * since a command of the console may otherwise overtake the click.
    *
    * @param {string} item the material
    */
@@ -130,6 +167,7 @@ export class TestPlayer {
     const window = this.bot.currentWindow
     const found = window.slots.findIndex((slot, index) => index >= window.inventoryStart && slot?.name === item)
     await this.bot.clickWindow(found, 0, 1)
+    await this.bot.waitForTicks(10)
   }
 
   /**
@@ -212,6 +250,70 @@ export class TestPlayer {
   }
 
   /**
+   * Accepts what a dialog asks to confirm.
+   */
+  async confirm() {
+    await this.readDialog()
+    this.clickDialog('Confirm')
+  }
+
+  /**
+   * Tells where the player stands.
+   *
+   * @returns {import('vec3').Vec3} the place
+   */
+  get position() {
+    return this.bot.entity.position
+  }
+
+  /**
+   * Tells the health of the player.
+   *
+   * @returns {number} the health, 20 at most
+   */
+  get health() {
+    return this.bot.health
+  }
+
+  /**
+   * Hits another player in reach with a full blow.
+   *
+   * @param {TestPlayer} target the other player
+   */
+  async hit(target) {
+    const entity = await waitUntil(() => this.bot.players[target.name]?.entity, `${target.name} seen by ${this.name}`)
+    await this.bot.lookAt(entity.position.offset(0, 1.5, 0), true)
+    await this.bot.waitForTicks(12)
+    this.bot.attack(entity)
+    await this.bot.waitForTicks(12)
+  }
+
+  /**
+   * Uses the item in hand with a right click.
+   *
+   * @param {string} item the material of the item to take in hand first
+   */
+  async use(item) {
+    await this.hold(item)
+    this.#messages = []
+    this.bot.activateItem()
+  }
+
+  /**
+   * Uses an item on another player in reach.
+   *
+   * @param {TestPlayer} target the other player
+   * @param {string} item the material of the item to take in hand first
+   */
+  async useOn(target, item) {
+    const entity = await waitUntil(() => this.bot.players[target.name]?.entity, `${target.name} seen by ${this.name}`)
+    await this.hold(item)
+    await this.bot.lookAt(entity.position.offset(0, 1.5, 0), true)
+    this.#messages = []
+    this.bot.useOn(entity)
+  }
+
+  /**
    * Leaves the server.
    */
   async leave() {
@@ -235,7 +337,8 @@ function textOf(component) {
   if (typeof component === 'string') {
     return component
   }
-  return (component.text ?? '') + (component.extra ?? []).map(textOf).join('')
+  const values = (component.with ?? []).map(textOf).join(' ')
+  return (component.text ?? component[''] ?? '') + values + (component.extra ?? []).map(textOf).join('')
 }
 
 /**

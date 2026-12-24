@@ -522,6 +522,22 @@ thirst:
   purification-ready: "Vous pouvez de nouveau purifier une bouteille d'eau."
   changed: "La soif de <player> est maintenant de <amount>."
 
+combat:
+  started: "Vous entrez en combat pendant <seconds> s. Si vous vous déconnectez, vous mourrez et perdrez votre stuff."
+  bar: "<red><bold>En combat pendant <seconds> s"
+  ended: "Vous n'êtes plus en combat."
+  fled: "<player> est mort en se déconnectant pendant un combat."
+  attacker-level: "Votre niveau est trop bas pour attaquer un joueur."
+  victim-level: "Le niveau de ce joueur est trop bas pour qu'il soit attaqué."
+
+backpack:
+  too-many: "Vous ne pouvez porter qu'un seul sac à dos à la fois !"
+  inside-another: "Un sac à dos n'entre pas dans un autre."
+  filled: "Videz ce sac à dos avant de le ranger ici."
+  unavailable: "Ce sac à dos est indisponible, réessayez plus tard."
+  count: "Sacs à dos portés par <player> : <count>."
+  never-opened: "Ce sac à dos n'a jamais été ouvert."
+
 equipment:
   lamp-empty: "La pile de votre lampe est vide."
   parachute-forbidden: "Le parachute ne s'ouvre pas dans les essaims !"

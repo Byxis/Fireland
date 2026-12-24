@@ -62,6 +62,9 @@ test('a group enters, clears a wave, wins and comes back with the reward', async
   const before = await leader.tokens()
 
   await enter(leader)
+  await server.teleport(member, DOORSTEP)
+  await member.clickFrame()
+  await member.waitForMessage(/A group is already in this nest/)
   await invite(leader, member)
   await startExpedition(leader)
   await member.waitForMessage(/The expedition starts/)
@@ -249,7 +252,8 @@ async function invite(leader, member) {
   await leader.follow(INVITE_BUTTON)
   await leader.click(FIRST_GUEST_SLOT)
   await member.waitForMessage(/invites you to the nest Cave/)
-  await member.clickLink()
+  assert.equal(isAt(member, HALL), false)
+  await member.clickFrame()
   await leader.waitForMessage(/Follower joined the group/, TRAVEL_LIMIT_MS)
   await waitUntil(() => isAt(member, HALL), 'the member in the hall')
 }

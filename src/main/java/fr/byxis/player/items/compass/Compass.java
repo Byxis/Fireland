@@ -1,19 +1,15 @@
 package fr.byxis.player.items.compass;
 
-import fr.byxis.faction.faction.FactionFunctions;
-import fr.byxis.faction.faction.FactionPlayerInformation;
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.utilities.InGameUtilities;
+import java.util.UUID;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
 
 public class Compass implements @NotNull Listener
@@ -36,44 +32,17 @@ public class Compass implements @NotNull Listener
                 e.getPlayer().setCooldown(Material.COMPASS, 200);
                 InGameUtilities.sendPlayerInformation(e.getPlayer(), "X:" + e.getPlayer().getLocation().getBlockX() + "   Y:"
                         + e.getPlayer().getLocation().getBlockY() + "   Z:" + e.getPlayer().getLocation().getBlockZ());
-                FactionFunctions ff = new FactionFunctions(main, e.getPlayer());
-                String faction = ff.playerFactionName(e.getPlayer());
-
-                if (!faction.isEmpty())
+                String position = e.getPlayer().getName() + " se trouve aux coordonnées :   X:" + e.getPlayer().getLocation().getBlockX()
+                        + "   Y:" + e.getPlayer().getLocation().getBlockY() + "   Z:" + e.getPlayer().getLocation().getBlockZ();
+                for (UUID member : Fireland.getFactions().factions().membersOf(e.getPlayer().getUniqueId()))
                 {
-                    for (FactionPlayerInformation p : ff.getPlayersFromFaction(faction))
+                    Player ally = Bukkit.getPlayer(member);
+                    if (ally != null && !ally.equals(e.getPlayer()))
                     {
-                        Player bukkitPlayer = Bukkit.getPlayer(p.getUuid());
-                        if (bukkitPlayer != null && bukkitPlayer.isOnline() && bukkitPlayer.getUniqueId() != e.getPlayer().getUniqueId())
-                        {
-                            InGameUtilities.sendPlayerInformation(bukkitPlayer,
-                                    e.getPlayer().getName() + " se trouve aux coordonnées :   X:" + e.getPlayer().getLocation().getBlockX()
-                                            + "   Y:" + e.getPlayer().getLocation().getBlockY() + "   Z:"
-                                            + e.getPlayer().getLocation().getBlockZ());
-                        }
+                        InGameUtilities.sendPlayerInformation(ally, position);
                     }
                 }
-
             }
-        }
-    }
-
-    @EventHandler
-    public void firstPlayerJoin(PlayerJoinEvent e)
-    {
-        if (!main.getCfgm().getPlayerDB().contains("hasplayedbefore." + e.getPlayer().getUniqueId()))
-        {
-            main.getCfgm().getPlayerDB().set("hasplayedbefore." + e.getPlayer().getUniqueId(), true);
-            main.getCfgm().savePlayerDB();
-            e.getPlayer().teleport(new Location(Bukkit.getWorld("tutorial"), 0.5, -51, -0.5));
-            new BukkitRunnable()
-            {
-                @Override
-                public void run()
-                {
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "wm give " + e.getPlayer().getName() + " Boussole");
-                }
-            }.runTaskLater(main, 20);
         }
     }
 }

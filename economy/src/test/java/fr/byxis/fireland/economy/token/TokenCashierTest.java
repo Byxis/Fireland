@@ -2,9 +2,9 @@ package fr.byxis.fireland.economy.token;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.economy.Reason;
-import fr.byxis.fireland.economy.task.Background;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.util.ArrayDeque;
@@ -81,6 +81,21 @@ class TokenCashierTest
         charge(SKIN);
         assertEquals(List.of("economy.unavailable"), answer());
         assertEquals(List.of(), m_delivered);
+    }
+
+    @Test
+    void tellsWhenNothingIsBought()
+    {
+        List<String> refused = new ArrayList<>();
+        m_cashier.charge(m_player, SKIN, invoice -> m_delivered.add(1), () -> refused.add("first"));
+        m_cashier.charge(m_player, SKIN, invoice -> m_delivered.add(2), () -> refused.add("double click"));
+        answer();
+        m_cashier.charge(m_player, Purchase.of(26, Reason.SKIN, ""), invoice -> m_delivered.add(3),
+                () -> refused.add("poor"));
+        answer();
+
+        assertEquals(List.of(1), m_delivered);
+        assertEquals(List.of("double click", "poor"), refused);
     }
 
     @Test

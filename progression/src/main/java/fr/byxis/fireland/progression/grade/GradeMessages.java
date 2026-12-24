@@ -1,7 +1,7 @@
 package fr.byxis.fireland.progression.grade;
 
+import fr.byxis.fireland.common.config.FileSection;
 import fr.byxis.fireland.core.config.ConfigurationFile;
-import fr.byxis.fireland.progression.config.FileSection;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;

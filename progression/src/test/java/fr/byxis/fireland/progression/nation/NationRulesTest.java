@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import fr.byxis.fireland.progression.config.ShippedFiles;
+import fr.byxis.fireland.core.config.ShippedFiles;
 import java.io.IOException;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
@@ -89,6 +89,7 @@ class NationRulesTest
             outcasts:            | neutral:        | ranks.neutral
             discount-per-rank: 5 | discount-per-rank: 30 | discount-per-rank
             tokens: 5            | tokens: -5      | change.4.tokens
+            tokens: 5            | tokens: 0       | change.4.tokens
             4: {                 | 5: {            | change.5
             """)
     void refusesAMistakeAndNamesIt(String _right, String _wrong, String _expected)

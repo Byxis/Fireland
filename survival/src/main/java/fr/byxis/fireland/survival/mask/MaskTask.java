@@ -13,8 +13,8 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 /**
- * Give the night vision of the goggles, which last about 33 minutes, and clear the view of who wears a gas mask. Run it on the
- * main thread every two seconds.
+ * Give the night vision of the goggles, which last about 33 minutes. Clear the view of who wears a gas mask, and show its edge on
+ * their screen. Run it on the main thread every two seconds.
  */
 public class MaskTask
 {
@@ -58,6 +58,7 @@ public class MaskTask
             {
                 stopVision(player);
             }
+            m_masks.updateView(player);
             if (m_masks.isFiltering(player) && !m_infections.isInfected(player.getUniqueId()))
             {
                 player.removePotionEffect(PotionEffectType.BLINDNESS);

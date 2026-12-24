@@ -6,6 +6,8 @@ import { waitUntil } from './wait.js'
 const PROTOCOL_VERSION = '1.21.9'
 const PORT = 25599
 const TICKS_TO_RESPAWN = 10
+/** The slots of the body and of the saddle, which carry the images of the screen. */
+const SCREEN_SLOTS = [6, 7]
 const WELCOME_ANSWERS = ['fireland:welcome/english', 'fireland:welcome/accept', 'fireland:welcome/old-enough']
 
 /**
@@ -13,7 +15,10 @@ const WELCOME_ANSWERS = ['fireland:welcome/english', 'fireland:welcome/accept', 
  */
 export class TestPlayer {
   #messages = []
+  #sounds = new Set()
+  #images = []
   #dialog
+  #menu
 
   /**
    * Connects a bot, which may first have to answer the questions of the first connection.
@@ -42,7 +47,12 @@ export class TestPlayer {
       }
     })
     bot._client.on('action_bar', ({ text }) => this.#messages.push(textOf(nbt.simplify(text))))
-    bot.on('error', error => { this.error = error })
+    for (const packet of ['sound_effect', 'entity_sound_effect']) {
+      bot._client.on(packet, ({ sound }) => this.#sounds.add(nameOf(sound, bot.registry)))
+    }
+    bot._client.on('entity_equipment', packet => this.#rememberImages(packet))
+    bot.on('windowOpen', window => { this.#menu = window })
+    bot.on('error', error => { this.error ??= error })
     bot.on('end', reason => { this.error ??= new Error(`${this.name} is disconnected: ${reason}`) })
     bot.on('kicked', reason => { this.error = new Error(`${this.name} was kicked: ${JSON.stringify(reason)}`) })
     bot._client.on('show_dialog', packet => {
@@ -116,15 +126,15 @@ export class TestPlayer {
   }
 
   /**
-   * Runs what opens a menu, and waits for the menu.
+   * Runs what opens a menu, and waits for the menu and its items.
    *
    * @param {() => void} action opens the menu
    * @returns {Promise<import('prismarine-windows').Window>} the menu
    */
   async openMenu(action) {
-    const previous = this.bot.currentWindow
+    this.#menu = undefined
     action()
-    return waitUntil(() => this.bot.currentWindow !== previous && this.bot.currentWindow, `a menu for ${this.name}`)
+    return waitUntil(() => this.#menu, `a menu for ${this.name}`)
   }
 
   /**
@@ -258,6 +268,41 @@ export class TestPlayer {
   }
 
   /**
+   * Tells whether the player has heard a sound since they joined.
+   *
+   * @param {string} name the name of the sound, without its namespace
+   * @returns {boolean} true if it was played at least once
+   */
+  hasHeard(name) {
+    return this.#sounds.has(name)
+  }
+
+  /**
+   * Waits until an image was drawn over the view of the player.
+   *
+   * @param {string} name the name of the file, without its extension
+   * @returns {Promise<boolean>} true once it was drawn
+   */
+  waitForImage(name) {
+    return waitUntil(() => this.#images.includes(name), `${name} for ${this.name}, who saw: ${this.#images.join(', ')}`)
+  }
+
+  /**
+   * Tells which image was drawn last over the view, or that it was removed.
+   *
+   * @returns {string | undefined} the name of the file, `nothing`, or undefined when no image was ever drawn
+   */
+  get lastImage() {
+    return this.#images.at(-1)
+  }
+
+  #rememberImages({ entityId, equipments }) {
+    if (entityId === this.bot.entity?.id) {
+      this.#images.push(...equipments.filter(({ slot }) => SCREEN_SLOTS.includes(slot)).map(({ item }) => imageOf(item)))
+    }
+  }
+
+  /**
    * Accepts what a dialog asks to confirm.
    */
   async confirm() {
@@ -335,6 +380,19 @@ export class TestPlayer {
   forget() {
     this.bot.end()
   }
+}
+
+/**
+ * Finds the name of a sound, which the game sends as a name or as a number. The numbers of minecraft-data start at 1, and the
+ * ones of the game at 0.
+ */
+function nameOf(sound, registry) {
+  return sound.data?.soundName.replace('minecraft:', '') ?? registry.sounds[sound.soundId + 1]?.name
+}
+
+function imageOf(item) {
+  const overlay = item.components?.find(({ type }) => type === 'equippable')?.data.cameraOverlay
+  return overlay?.replace('fireland:misc/', '') ?? 'nothing'
 }
 
 function buttonsOf(dialog) {

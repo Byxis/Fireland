@@ -24,6 +24,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class FactionMenuTest
@@ -111,6 +112,16 @@ class FactionMenuTest
         assertEquals("faction.members.offline", EconomyServer.icon(m_leader, 1).getFirst());
         EconomyServer.click(m_leader, BACK, ClickType.LEFT);
         assertEquals("faction.menu.money", EconomyServer.icon(m_leader, MONEY).getFirst());
+    }
+
+    @Test
+    void aHiddenMemberLooksAway()
+    {
+        m_leader.hidePlayer(MockBukkit.createMockPlugin(), m_member);
+        m_menu.open(m_leader);
+        EconomyServer.click(m_leader, MEMBERS, ClickType.LEFT);
+
+        assertEquals("faction.members.offline", EconomyServer.icon(m_leader, 1).getFirst());
     }
 
     @Test

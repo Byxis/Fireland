@@ -8,7 +8,11 @@ Every part of the design is here.
 - Design: [RFC 0001, the survival module](docs/rfc/0001-survival-module.md)
 - Diagrams: [architecture](docs/architecture.md)
 - Decisions: [ADR 0001, rules apart from the game](docs/adr/0001-rules-apart-from-the-game.md),
-  [ADR 0002, states shown as vanilla effects](docs/adr/0002-states-shown-as-vanilla-effects.md)
+  [ADR 0002, states shown as vanilla effects](docs/adr/0002-states-shown-as-vanilla-effects.md),
+  [ADR 0003, gas mask drawn by the game](docs/adr/0003-gas-mask-drawn-by-the-game.md),
+  [ADR 0004, phantoms only in packets](docs/adr/0004-phantoms-only-in-packets.md),
+  [ADR 0005, screen effects in unused slots](docs/adr/0005-screen-effects-in-unused-slots.md),
+  [ADR 0006, light of the lamps only in packets](docs/adr/0006-lamp-light-only-in-packets.md)
 
 ## Thirst
 
@@ -80,6 +84,10 @@ Every piece counts alone. The values are in `combat.yml` and `armor.yml`. Nothin
 | Parachute | Opens it until the ground, the water or a ladder. It needs two empty blocks under the player | Breaks when it lands for the 20th time. Does not open in a nest |
 | Compass | Shows the position to the player and to the connected members of their faction | Once every 10 seconds |
 
+A lamp that is on lights where its holder looks, up to 20 blocks, and stops at the first wall. Every player within 64 blocks sees this
+light, except the light of a hidden player. In a crowd, each player only sees the 8 closest lamps. It only exists in their games: it never changes the map, the monsters or the
+light of a place that is already brighter. See [ADR 0006](docs/adr/0006-lamp-light-only-in-packets.md).
+
 A click on a lamp or on night vision goggles with a battery in the inventory refills them. A full one keeps the battery. What
 remains of an object is hidden in the item and shown in its description, see `Durability`. Every value is in `equipment.yml`.
 
@@ -139,17 +147,52 @@ they sneak. A remedy that would do nothing is kept.
 | `/infection give <player> <kind>` | `fireland.infection.give` | Infects, even an immune player |
 | `/infection cure <player>` | `fireland.infection.cure` | Heals |
 
+## Hallucinations
+
+From 40 % of an infection, the player imagines things, more and more often. Nobody else sees or hears them.
+
+| Hallucination | What the player notices | It ends |
+|---|---|---|
+| Footsteps, two times in three | Someone walks behind them and comes closer, with the sound of the ground | After ten steps, before it reaches them, or when they turn around |
+| A creature, one time in three | A zombie growls 10 to 18 blocks away, on a side of the screen, and stares at them | After four seconds, or when they come within 7 blocks |
+
+- **Never real:** the creature is not in the world, so it hurts nobody and stops no shot. It vanishes before the player can touch it,
+  so it never takes the place of a real target. See [ADR 0004](docs/adr/0004-phantoms-only-in-packets.md).
+- **How often:** every five seconds, 10 % of chances at 40 % of the infection, and up to 35 % just before the death. Never two at once.
+- **In a small room:** when no place is in sight, the player hears footsteps instead of seeing the creature.
+
+A remedy ends them at once. The values, and the choice to turn them off, are in the part `hallucinations` of `infections.yml`.
+
 ## Spores and masks
 
 A spore blossom within 10 blocks, and up to 20 blocks above, hurts by 1 every second and exposes to the mycelial infection. A
 closed roof stops the spores.
 
-- **Gas mask:** stops the spores, the poison, the blindness and the nausea, and loses 0.5 % for each damage it stops. It does not
+- **Gas mask:** stops the spores, the poison, the blindness and the nausea, and loses 0.2 % for each damage it stops. It does not
   stop the effects of an infection.
 - **Netherite helmet:** protects as a gas mask, and never wears out.
 - **Night vision goggles:** last about 33 minutes. A click with a battery on them in the inventory recharges them.
 
 A right click exchanges a mask with the helmet.
+
+The gas mask also shows its edge around the screen of the player who wears it. The glass cracks at 75, 50 and 25 %, and turns green
+at 0 %, when the mask protects no more. The images are in the [resource pack](../resource-pack/README.md): a player who did not load
+it sees nothing, see [ADR 0003](docs/adr/0003-gas-mask-drawn-by-the-game.md).
+
+## Effects on the screen
+
+| Effect | When | What the player notices |
+|---|---|---|
+| Smoke | They breathe spores without a gas mask, even already infected | A green smoke that moves around the screen, until one second and a half after the last breath |
+| Blood | They lose 3 hearts within one second, or 5 for a lot of blood | Blood on the edges, which fades in three seconds |
+| Shock | An explosion hurts them, or takes 3 hearts for the strongest one | A white veil that breaks up in one second or one second and a half, and ears that ring for four seconds |
+
+- **Only real damage:** a hit refused by a safe zone, a faction or the level shows nothing.
+- **No blinking:** a second explosion within four seconds makes no new veil.
+- **Under the texts:** the titles, the hearts and the hotbar stay in front, and nothing shows in third person.
+
+The damage of each effect is in `screen.yml`. The images and the sound are in the [resource pack](../resource-pack/README.md): a player
+who did not load it sees and hears nothing. See [ADR 0005](docs/adr/0005-screen-effects-in-unused-slots.md).
 
 ## Broken legs
 

@@ -8,6 +8,7 @@ dependencies {
     implementation(project(":economy"))
     implementation(project(":faction"))
     implementation(project(":items"))
+    implementation(project(":nest"))
     implementation(project(":progression"))
     implementation(project(":survival"))
 

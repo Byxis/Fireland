@@ -116,6 +116,38 @@ place. The list and the sheet of the players, the names and the trace follow, se
 
 The return point is in the persistent data of the player, so the server saves it in the same file as the inventory and the position.
 
+## Build mode
+
+`/build` lets a builder work in creative mode in the world `build`, a copy of the real map, while the inventory of the game waits. The zones
+and the updates follow, see [RFC 0003](docs/rfc/0003-build-mode-and-map-updates.md).
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/build` | `fireland.build.use` | Enters the mode, where the builder was the last time |
+| `/build off` | `fireland.build.use` | Comes back to the place, the game mode and the inventory of before |
+
+- It is refused in combat, in a nest, in a bunker, during a trip, in the staff mode, or dead.
+- A disconnection, a stop or a crash does not end the mode. Losing the permission, or `/mod`, ends it.
+- The world `build` is only entered and left with the mode, so no creative item reaches the game. The ender chests stay closed, and only
+  the commands of `build.yml` work. A spectator can visit it without the mode.
+- What a builder receives during the mode, such as an item given by the console, is lost at the end like the rest of the creative inventory.
+- An operation of WorldEdit has a limit of blocks while somebody plays, because the server waits for its end. It is in `build.yml`.
+
+The inventory, the return point and the last place are in the persistent data of the player, so they are always from the same save as the
+inventory that the builder holds.
+
+## Real map
+
+The worlds listed in `closed-worlds` of `build.yml` are closed to WorldEdit, to Axiom and to the blocks placed or broken by hand in creative
+mode, for everybody, operators included.
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/map open` | `fireland.map.publish` | Opens them for a maintenance. It is refused while a player who is not of the staff is connected |
+| `/map close` | `fireland.map.publish` | Closes them again |
+
+The map stays open after a restart, and each reviewer who connects is reminded of it.
+
 ## Statistics
 
 `hub` turns the events of the modules into facts for `analytics`, so these modules do not know each other. `/stats top` and

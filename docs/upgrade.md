@@ -98,6 +98,25 @@ the rules and the age at their next connection, the old ones too. To change a ru
 - `/mod` replaces `/vanish` and `/invsee` of EssentialsX. Decide if the staff keeps `essentials.vanish` and `essentials.invsee`: the
   second one can change an inventory without a trace.
 
+## Build mode and closed map
+
+The real map is closed to the builders from the first start, also to the operators. To go on building on it before the opening, a
+reviewer types `/map open`, then `/map close` once the map is ready.
+
+Create the world of the builders when the map is ready:
+
+1. **Copy:** stop the server and copy the folder of the real map as `build`. In the copy, delete `uid.dat`, otherwise the server does not
+   load it, and the folders `playerdata`, `stats` and `advancements`.
+2. **Load:** make the plugin that manages the worlds load `build` at each start.
+3. **Quiet:** in `build`, set the gamerules `doMobSpawning`, `doFireTick`, `doDaylightCycle` and `doWeatherCycle` to `false`, and
+   `randomTickSpeed` to `0`.
+4. **Permissions:** give `fireland.build.use` to the builders, and `fireland.map.publish` to Byxis and Fyrelix. Give the permissions of
+   WorldEdit and Axiom to the builders with the LuckPerms context `world=build`: `axiom.default`, `axiom.entity.*` and
+   `axiom.blueprint.*` for Axiom.
+5. **Axiom:** in its configuration, set `blueprint-sharing` to `true`. Its free access is asked on its Discord, then renewed.
+
+The other settings are in `build.yml`, created at the first start. Without the world `build`, `/build` only says that it does not exist.
+
 ## Planned restart
 
 `/frestart` asks the server to restart. For that, `settings.restart-script` of `spigot.yml` must name a script that starts the server.

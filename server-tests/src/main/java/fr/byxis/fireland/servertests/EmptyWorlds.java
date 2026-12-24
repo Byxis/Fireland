@@ -13,7 +13,7 @@ import java.util.Random;
  */
 public final class EmptyWorlds
 {
-    private static final List<String> NAMES = List.of("bunker");
+    private static final List<String> NAMES = List.of("bunker", "build");
     private static final int SPAWN_HEIGHT = 64;
 
     private EmptyWorlds()

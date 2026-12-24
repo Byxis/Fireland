@@ -6,6 +6,9 @@ import { waitUntil } from '../src/wait.js'
 
 const INFECTION_EFFECT = 'Infested'
 const SYRINGE = 'sugar'
+const STEP_SOUND = 'block.grass.step'
+const GROWL_SOUND = 'entity.zombie.ambient'
+const IMAGINATION_LIMIT_MS = 120_000
 
 let server
 
@@ -21,6 +24,24 @@ test('an infection is announced, shown, and removed by the staff', async () => {
 
   await server.runAndWait('infection cure Sick', /Sick/)
   await waitUntil(() => !player.hasEffect(INFECTION_EFFECT), 'no more effect')
+})
+
+test('an infected player alone hears steps and sees a creature, which vanishes when they come closer', async () => {
+  const sick = await server.join('Dreamer')
+  const friend = await server.join('Awake')
+
+  await infect(sick, 'primary')
+  const creature = await waitUntil(() => creatureSeenBy(sick), 'an imagined creature', IMAGINATION_LIMIT_MS)
+  assert.equal(creatureSeenBy(friend), undefined)
+  assert.ok(!await server.ask('execute if entity @e[type=zombie]', /Test passed/))
+  assert.ok(creature.position.distanceTo(sick.position) > 8)
+
+  await server.teleport(sick, creature.position.offset(3, 0, 0))
+  await waitUntil(() => !creatureSeenBy(sick), 'no more creature', 1_000)
+
+  await waitUntil(() => sick.hasHeard(STEP_SOUND), 'imagined steps', IMAGINATION_LIMIT_MS)
+  assert.ok(sick.hasHeard(GROWL_SOUND))
+  assert.ok(!friend.hasHeard(STEP_SOUND) && !friend.hasHeard(GROWL_SOUND))
 })
 
 test('the antidote heals the primary infection, not the mycelial one', async () => {
@@ -128,6 +149,10 @@ test('a crash after a save keeps a healed player healthy and without the syringe
 
 async function infect(player, kind) {
   await server.runAndWait(`infection give ${player.name} ${kind}`, new RegExp(`${player.name} est maintenant infecté`))
+}
+
+function creatureSeenBy(player) {
+  return Object.values(player.bot.entities).find(entity => entity.name === 'zombie')
 }
 
 async function use(player) {

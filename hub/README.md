@@ -8,7 +8,7 @@ The parts move here one pull request at a time. The first connection, the choice
 restart and the commands of the staff are done. The rest is still in `src`, in the packages `player.intendant`, `player.scoreboard`,
 `fireland.statistics` and `command`.
 
-- Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md)
+- Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md), [RFC 0002, the staff mode](docs/rfc/0002-staff-mode.md)
 - Diagrams: [architecture](docs/architecture.md)
 
 ## First connection

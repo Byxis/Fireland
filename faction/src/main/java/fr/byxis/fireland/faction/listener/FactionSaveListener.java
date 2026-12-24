@@ -23,13 +23,13 @@ public class FactionSaveListener implements Listener
     }
 
     /**
-     * Save every faction, or the one of the player who leaves.
+     * Save every faction.
      *
      * @param _event the save of the players
      */
     @EventHandler
     public void onSave(PlayerDataSaveEvent _event)
     {
-        _event.getPlayerId().ifPresentOrElse(m_factions::save, m_factions::saveAll);
+        m_factions.saveAll();
     }
 }

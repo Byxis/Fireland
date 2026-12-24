@@ -4,7 +4,7 @@
 world: bunker
 
 # How many days a skin is kept before another one can be chosen.
-skin-days: 7
+skin-days: 1
 
 # What each level needs and allows. The treasury pays the maximum money of the required level of the faction, see
 # factions.yml, and the leader pays the tokens. The first level is free.

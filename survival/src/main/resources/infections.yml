@@ -14,7 +14,7 @@ serum-chance: 0.25
 
 # What the spores do every second. A gas mask loses some of its durability, in percent, for each damage it stops.
 spore-damage: 1
-mask-wear: 0.5
+mask-wear: 0.2
 
 # For each infection: the minutes before the death, the damage every five seconds, the creatures that give it, the one that
 # appears when the player dies, and the effects. An effect has a level from each minute: { 0: 1, 2: 3 } is the level 1 at

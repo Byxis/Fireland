@@ -117,8 +117,8 @@ place. See [RFC 0002](docs/rfc/0002-staff-mode.md).
   sheet.
 - The sheet shows the inventory and the state, read again twice a second. The buttons of the bank and of the backpack need
   `fireland.bank.see` and `fireland.backpack.see`. The money of a player who is not connected needs `fireland.money.others`.
-- In the sheet, a left click on an item takes the stack, and a right click takes one. The button "Give" shows the inventory of the
-  moderator, where the same clicks send an item to the player. The player is not told.
+- In the sheet, a left click on an item takes the stack, and a right click takes one. The same clicks on an item of
+  the moderator, in their inventory under the sheet, give it to the player. The player is not told.
 - Inside the mode, every name is visible, with the faction, and a player in combat is red with a `⚔`. Nothing changes for the others.
 - The line above the hotbar reminds of the mode, or gives the health, the item in the hand and the combat of the watched player.
 - During the mode, the damage, the clicks, the shots and the changes of game mode are refused.

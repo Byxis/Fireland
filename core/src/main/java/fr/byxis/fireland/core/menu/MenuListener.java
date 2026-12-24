@@ -9,6 +9,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.inventory.Inventory;
 
 /**
  * Run the buttons of every menu. While a menu is open, no item can move, even in the inventory of the player.
@@ -33,7 +34,8 @@ public class MenuListener implements Listener
     }
 
     /**
-     * Block the click, then run the button under it at the next tick, if the menu is still open.
+     * Block the click, then run what it does at the next tick, if the menu is still open: the button under it, or the action of the
+     * menu for the inventory of the player.
      *
      * @param _event the click
      */
@@ -45,12 +47,23 @@ public class MenuListener implements Listener
             return;
         }
         _event.setCancelled(true);
-        boolean isInMenu = menu.getInventory().equals(_event.getClickedInventory());
-        if (isInMenu && BUTTON_CLICKS.contains(_event.getClick()) && _event.getWhoClicked() instanceof Player player)
+        Inventory clicked = _event.getClickedInventory();
+        if (clicked != null && BUTTON_CLICKS.contains(_event.getClick()) && _event.getWhoClicked() instanceof Player player)
         {
             int slot = _event.getSlot();
             MenuClick click = new MenuClick(player, _event.getClick());
-            m_nextTick.execute(() -> run(menu, slot, click));
+            boolean isInMenu = menu.getInventory().equals(clicked);
+            m_nextTick.execute(() -> run(menu, click, () ->
+            {
+                if (isInMenu)
+                {
+                    menu.click(slot, click);
+                }
+                else
+                {
+                    menu.clickInventory(slot, click);
+                }
+            }));
         }
     }
 
@@ -68,11 +81,11 @@ public class MenuListener implements Listener
         }
     }
 
-    private static void run(Menu _menu, int _slot, MenuClick _click)
+    private static void run(Menu _menu, MenuClick _click, Runnable _action)
     {
         if (_menu.getInventory().getViewers().contains(_click.player()))
         {
-            _menu.click(_slot, _click);
+            _action.run();
         }
     }
 }

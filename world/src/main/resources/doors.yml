@@ -1,0 +1,14 @@
+# The doors opened by a reader. A reader is a block fixed to a wall, next to an iron door.
+
+# The readers work only in these worlds.
+worlds: [world]
+
+# Each reader has the name of its block, and the seconds during which the door stays open.
+# pass: the item of items.yml that opens it. Without a pass, the reader accepts an empty hand, out of combat and not infected.
+# shop: the shop of levels.yml whose level is needed too. A shop that is not in levels.yml needs no level.
+readers:
+  DEAD_TUBE_CORAL_WALL_FAN: { pass: green_pass, shop: passv, seconds: 10 }
+  DEAD_BRAIN_CORAL_WALL_FAN: { pass: blue_pass, shop: passb, seconds: 10 }
+  DEAD_BUBBLE_CORAL_WALL_FAN: { pass: yellow_pass, shop: passj, seconds: 10 }
+  DEAD_FIRE_CORAL_WALL_FAN: { pass: red_pass, shop: passr, seconds: 10 }
+  DEAD_HORN_CORAL_WALL_FAN: { seconds: 2 }

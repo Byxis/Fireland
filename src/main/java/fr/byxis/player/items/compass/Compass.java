@@ -4,15 +4,12 @@ import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import java.util.UUID;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
 
 public class Compass implements @NotNull Listener
@@ -46,25 +43,6 @@ public class Compass implements @NotNull Listener
                     }
                 }
             }
-        }
-    }
-
-    @EventHandler
-    public void firstPlayerJoin(PlayerJoinEvent e)
-    {
-        if (!main.getCfgm().getPlayerDB().contains("hasplayedbefore." + e.getPlayer().getUniqueId()))
-        {
-            main.getCfgm().getPlayerDB().set("hasplayedbefore." + e.getPlayer().getUniqueId(), true);
-            main.getCfgm().savePlayerDB();
-            e.getPlayer().teleport(new Location(Bukkit.getWorld("tutorial"), 0.5, -51, -0.5));
-            new BukkitRunnable()
-            {
-                @Override
-                public void run()
-                {
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "wm give " + e.getPlayer().getName() + " Boussole");
-                }
-            }.runTaskLater(main, 20);
         }
     }
 }

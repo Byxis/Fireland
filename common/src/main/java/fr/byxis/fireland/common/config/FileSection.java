@@ -155,6 +155,36 @@ public final class FileSection
     }
 
     /**
+     * Get a decimal number that must exist.
+     *
+     * @param _key     its name
+     * @param _minimum the smallest accepted value
+     * @param _maximum the largest accepted value
+     * @return the number
+     */
+    public double decimal(String _key, double _minimum, double _maximum)
+    {
+        check(m_values.isDouble(_key) || m_values.isInt(_key), _key, "must be a number");
+        double value = m_values.getDouble(_key);
+        check(value >= _minimum && value <= _maximum, _key, "must be between " + _minimum + " and " + _maximum);
+        return value;
+    }
+
+    /**
+     * Get a list of texts that must exist, but that can be empty.
+     *
+     * @param _key its name
+     * @return the texts, in the order of the file
+     */
+    public List<String> texts(String _key)
+    {
+        List<?> values = m_values.getList(_key);
+        check(values != null && values.stream().allMatch(value -> value instanceof String text && !text.isBlank()), _key,
+                "must be a list of texts");
+        return values.stream().map(String.class::cast).toList();
+    }
+
+    /**
      * Get a text that can be missing.
      *
      * @param _key its name

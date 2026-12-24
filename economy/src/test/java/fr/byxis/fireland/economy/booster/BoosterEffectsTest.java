@@ -78,11 +78,16 @@ class BoosterEffectsTest
 
     private LivingEntity zombie()
     {
-        return (LivingEntity) m_player.getWorld().spawnEntity(m_player.getLocation(), EntityType.ZOMBIE);
+        return spawn(EntityType.ZOMBIE);
+    }
+
+    private LivingEntity spawn(EntityType _type)
+    {
+        return (LivingEntity) m_player.getWorld().spawnEntity(m_player.getLocation(), _type);
     }
 
     @Test
-    void givesMoneyForSomeCreaturesDuringABooster()
+    void givesMoneyForSomeMonstersDuringABooster()
     {
         kill(zombie());
         start(3);
@@ -95,6 +100,17 @@ class BoosterEffectsTest
 
         assertEquals(List.of("3 BOOSTER", "1 BOOSTER"), m_server.wallet().changes());
         assertEquals(List.of("booster.creature", "booster.creature"), EconomyServer.read(m_player));
+    }
+
+    @Test
+    void givesNothingForAPeacefulCreature()
+    {
+        start(3);
+        m_dice.addAll(List.of(0, 2));
+        kill(spawn(EntityType.COW));
+
+        assertEquals(List.of(), m_server.wallet().changes());
+        assertEquals(List.of(), EconomyServer.read(m_player));
     }
 
     @Test

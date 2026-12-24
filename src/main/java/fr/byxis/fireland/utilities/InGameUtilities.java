@@ -182,31 +182,11 @@ public class InGameUtilities implements Listener
         }
     }
 
-    public static void playEveryoneSoundExcept(String sound, SoundCategory category, float vol, float pitch, World world)
-    {
-        for (Player p : Bukkit.getOnlinePlayers())
-        {
-            if (!p.getWorld().getName().equalsIgnoreCase(world.getName()))
-            {
-                playPlayerSound(p, sound, category, vol, pitch);
-            }
-        }
-    }
-
     public static void playEveryoneTitle(String title, String subtitle, int i1, int i2, int i3)
     {
         for (Player p : Bukkit.getOnlinePlayers())
         {
             p.sendTitle(title, subtitle, i1, i2, i3);
-        }
-    }
-
-    public static void playEveryoneTitleExcept(String title, String subtitle, int i1, int i2, int i3, World world)
-    {
-        for (Player p : Bukkit.getOnlinePlayers())
-        {
-            if (!p.getWorld().getName().equalsIgnoreCase(world.getName()))
-                p.sendTitle(title, subtitle, i1, i2, i3);
         }
     }
 

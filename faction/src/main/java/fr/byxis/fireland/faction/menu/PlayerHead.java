@@ -9,7 +9,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
 
 /**
- * An icon with the head of a player.
+ * The icon that shows a player in a menu.
  */
 public final class PlayerHead
 {

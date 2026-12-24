@@ -9,6 +9,7 @@ Pocket money, tokens, invoices, bank and boosters. This module only uses `core` 
   - [ADR 0002, pocket money stays in Vault](docs/adr/0002-pocket-money-stays-in-vault.md), replaced by the next one
   - [ADR 0003, Fireland keeps the pocket money](docs/adr/0003-fireland-keeps-the-pocket-money.md)
   - [ADR 0004, the tokens won in the game are saved with the world](docs/adr/0004-won-tokens-are-saved-with-the-world.md)
+  - [ADR 0005, a payment can wait for the save of the world](docs/adr/0005-a-payment-can-wait-for-the-world.md)
 
 ## Use it
 
@@ -32,17 +33,26 @@ The answer comes a moment later, because the database decides. Deliver in the an
 player waits is ignored.
 
 ```java
-economy.cashier().charge(player, Purchase.of(200, Reason.SKIN, "M4 winter"), invoice -> giveSkin(player));
+economy.cashier().charge(player, Purchase.of(200, Reason.TRAVEL, "Harbour"), invoice -> openTheDoor(player));
 economy.tokens().give(playerId, 5, Reason.QUEST, "");
 ```
 
 `tokens().give(...)` is for what is won in the game: it is shown at once and saved with the world. If it is spent before
 the save, its invoice is pending, and a crash cancels it.
 
+When what is bought is saved with the world, like the upgrade of a bunker, the payment waits for the same save with
+`Purchase.of(...).savedWithWorld()`. A crash before it undoes both.
+
 What cannot be delivered is given back with `tokens().refund(...)`. `tokens().balance(...)` is only there to be shown, and it is
 empty while the database does not answer.
 
 Payments that belong together go on one invoice with `groupedAs(...)`. The workshop does it: one craft, one invoice.
+
+A permission, such as a skin, is sold with `unlocks()`. A crash after the payment only delays it until the next start:
+
+```java
+economy.unlocks().sell(player, Purchase.of(200, Reason.SKIN, "M4 winter"), "csp.skin.Winter", () -> thank(player));
+```
 
 ### Events
 

@@ -1,7 +1,5 @@
 package fr.byxis.fireland;
 
-import fr.byxis.event.SaveEvent;
-
 public class Save
 {
 
@@ -15,9 +13,6 @@ public class Save
         {
             main.getEssaimManager().getConfigService().saveConfiguration();
         }
-
-        SaveEvent.saveAllPlayerDatas();
-
     }
 
     public static void reloadAll(Fireland main)

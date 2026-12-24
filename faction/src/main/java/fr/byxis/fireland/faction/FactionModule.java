@@ -34,10 +34,10 @@ public class FactionModule
 {
     private final Plugin m_plugin;
     private final DatabaseWorker m_worker;
-    private final FactionRules m_rules;
     private final Factions m_factions;
     private final Treasury m_treasury;
     private final FactionTexts m_texts;
+    private final FactionRules m_rules;
     private final CommandSupport m_support;
     private final FactionMenu m_menu;
     private final List<CommandProvider> m_commands;
@@ -69,8 +69,8 @@ public class FactionModule
                 new ConfirmationDialog(_messages));
         this.m_menu = new FactionMenu(m_factions, m_rules, actions, m_texts);
         this.m_support = new CommandSupport(_messages, _players);
-        this.m_commands = List.of(new FactionCommand(m_support, m_factions, memberships,
-                m_rules, actions, m_menu, m_texts));
+        this.m_commands = List.of(new FactionCommand(m_support, m_factions, memberships, m_rules, actions, m_menu,
+                m_texts));
     }
 
     /**
@@ -122,17 +122,7 @@ public class FactionModule
     }
 
     /**
-     * Get the menu of a faction, for the intendant.
-     *
-     * @return the menu
-     */
-    public FactionMenu menu()
-    {
-        return m_menu;
-    }
-
-    /**
-     * Get the prices, the limits and the durations.
+     * Get the prices and the limits, for the other parts of the factions.
      *
      * @return the rules
      */
@@ -142,7 +132,7 @@ public class FactionModule
     }
 
     /**
-     * Get the texts that the parts of the module share.
+     * Get the texts, for the other parts of the factions.
      *
      * @return the texts
      */
@@ -152,9 +142,9 @@ public class FactionModule
     }
 
     /**
-     * Get what the commands of the parts of the module share.
+     * Get what the commands need, for the other parts of the factions.
      *
-     * @return the support
+     * @return the support of the commands
      */
     public CommandSupport support()
     {
@@ -162,13 +152,23 @@ public class FactionModule
     }
 
     /**
-     * Get what runs the tasks of the database, so everything is saved in the order of the changes.
+     * Get what uses the database, so the other parts of the factions are saved in the same order.
      *
-     * @return the runner
+     * @return the runner of the tasks
      */
     public Background background()
     {
         return m_worker.background();
+    }
+
+    /**
+     * Get the menu of a faction, for the intendant.
+     *
+     * @return the menu
+     */
+    public FactionMenu menu()
+    {
+        return m_menu;
     }
 
     /**

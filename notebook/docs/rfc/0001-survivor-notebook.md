@@ -40,11 +40,20 @@ The notebook is not an item. It takes no slot, and it cannot be lost, sold, stol
 | Page | Appears | Fills with | Complete when |
 |---|---|---|---|
 | Summary | Always | One line for each page, with a tick when it is complete. A click goes to the page | Never |
-| Guide | Always, proposed | A rule of the game in a few lines: thirst, infection, broken legs, stealth, passes, bunkers | Never |
+| Guide | The first time that the player meets it | A rule of the game in a few lines: thirst, infection, broken legs, stealth, passes, bunkers, nests | At once |
 | Creature | At the first kill | A sketch, the number of kills, then a remark at each threshold | The last threshold is reached |
 | Place | When the player enters its region | A sketch, a remark, the papers found there, the nest if there is one | Every paper is read, and the nest is won |
 | Letter | When its page is complete | The text of Fyrelix | Never |
 | Papers found | At the first named note | Every named note already read, to read it again | Never |
+
+A rule is learned by living it:
+
+| Guide | Appears with |
+|---|---|
+| Thirst, infection, broken leg | The first time that the effect is shown |
+| Stealth | The first kill of an infected |
+| Passes | The first click on a reader |
+| Bunker, nests | The first entrance |
 
 - An unknown page is a line `? ? ?` in the summary. It says that something is missing, never what.
 - A remark still missing is an unreadable scribble. The player sees that there is more to learn, but not the number of kills needed.
@@ -88,6 +97,7 @@ A new module `notebook`. It listens to facts and never asks the other modules fo
 | A player enters a region | `RegionEnteredEvent` of WGRegionEvents, as in `progression` |
 | A note is read | `NoteReadEvent`, new, published by `world` |
 | A nest is won | `ExpeditionWonEvent` of `nest` |
+| A state of the body, a click on a block, a new world | The events of Paper |
 
 So `notebook` uses `core`, `common`, `world` and `nest`, and only the class that starts the modules uses `notebook`.
 The rules of the pages do not depend on Bukkit.
@@ -95,9 +105,9 @@ The rules of the pages do not depend on Bukkit.
 | Class | Role |
 |---|---|
 | `NotebookFile` | Reads the pages and their conditions. A mistake stops the start and names the wrong value |
-| `Progress` | What a player knows: kills, places, notes, nests. Immutable |
-| `Pages` | From the file and a `Progress`: what is visible, what is complete. No Bukkit |
-| `Notebooks` | Records a fact, announces a discovery or a complete page |
+| `Fact`, `Progress` | What happened, and all that happened to a player. Immutable |
+| `Page`, `Pages` | From the file and a `Progress`: what is known, what is complete, what is new. No Bukkit |
+| `Notebooks` | Keeps a fact, and has a discovery or a complete page announced |
 | `NotebookBook` | Turns the visible pages into a book |
 | `RecipeButtonListener` | Opens the notebook in place of the recipes |
 
@@ -106,11 +116,12 @@ The rules of the pages do not depend on Bukkit.
 A click on the button tells the server that the recipes are open, and Paper announces it with `PlayerRecipeBookSettingsChangeEvent`.
 At the next tick, the listener:
 
-1. says to the client that the recipes are closed, so the button works again and the inventory stays in its place;
+1. tells the client that the recipes are closed, so the button works again and the inventory stays in its place;
 2. closes the inventory, which puts back the item held by the cursor;
 3. opens the notebook.
 
-Step 1 has no method in the API of Paper, so it sends one packet of the game. Tried with the real client on Paper 1.21.10-130:
+Step 1 has no method in the API of Paper, so it sends one packet of the game with ProtocolLib. The server still remembers an open panel, so
+the same packet is sent when a player joins. Tried with the real client on Paper 1.21.10-130:
 
 | Checked | Result |
 |---|---|
@@ -131,9 +142,12 @@ The notebook keeps the name, and `world` gives the text. A corrected text is the
 `notebook.yml` has the conditions, `notebook_fr.yml` and `notebook_en.yml` have the texts, like the quests.
 
 ```yaml
-pages:
+guide:
+  infection: { effects: [infested] }
+creatures:
   infected: { creature: Infecte, thresholds: [1, 25, 100], sketch: infected }
-  power-plant: { region: centrale, notes: [plant-1, plant-2, plant-3], nest: centrale-nucleaire, sketch: power_plant }
+places:
+  power-plant: { region: centrale, notes: [plant-1, plant-2, plant-3], nest: centrale-nucleaire, sketch: power-plant }
 ```
 
 The name of a page is stored for the players, so it never changes.
@@ -143,7 +157,7 @@ The name of a page is stored for the players, so it never changes.
 | Table | Content |
 |---|---|
 | `notebook_kills` | Player, creature, number |
-| `notebook_discoveries` | Player, kind (place, note, nest), name, date |
+| `notebook_discoveries` | Player, kind of fact (region, note, nest, effect, block, world), name |
 
 They are a session of `core`, saved with the world, so a crash brings the notebook back to the same moment as the rest. Whether a page is
 complete is never stored: it comes from these facts.
@@ -158,7 +172,7 @@ the drawn menus. This was tried in the real game:
 | Sketch, handwriting and text on a drawing | Shown in the right order |
 | Click on a line of the summary, or on a letter | Goes to the right page |
 | Width of a page | 114 pixels. A longer line is cut and moves the rest down, so a test measures each line |
-| Height of a page | 14 lines. The sketch takes 7 |
+| Height of a page | 14 lines. The sketch takes 8 |
 
 | | Book of the game | Drawn menu, with an inventory |
 |---|---|---|
@@ -194,12 +208,12 @@ flowchart TD
 | The staff watches with `/mod`, or plays in creative mode | Nothing is recorded |
 | The player enters a region by dying or by teleport | It counts: they were there |
 | A name of note in the file is on no note | A warning at the start. The page cannot be completed until the note is placed |
-| A region or a nest does not exist | A warning at the start, as for the quests |
+| A region or a nest does not exist | The page never appears, or never becomes complete. Nothing checks it |
 | MythicMobs or WGRegionEvents is missing | The pages that need it stay as they are, and the log says it |
 
 ## Tests
 
-1. `Pages`: hidden, visible, each threshold, complete, for a creature and for a place.
+1. `Pages`: hidden, visible, each threshold, complete, for a guide, a creature and a place.
 2. `NotebookFile`: each wrong value stops the start with its name.
 3. The title of a complete page shows once, also after a new connection.
 4. The button opens the notebook, and the item of the cursor goes back to the inventory.
@@ -209,19 +223,18 @@ flowchart TD
 ## Steps
 
 1. Names of the notes and `NoteReadEvent` in `world`.
-2. The module, its file, its tables, the button, the guide and the creatures.
-3. The places, the papers and the nests.
-4. The paper, the handwriting and the sketches in the resource pack.
+2. The module, with its file, its tables, the button and every kind of page.
+3. The paper, the handwriting and the sketches in the resource pack.
 
-The trial of the drawings is ready for step 4. The places wait for the regions of the new map.
+The places wait for the regions of the new map: the file has none until then.
 
 ## Decisions of the review
 
 - The notebook opens with the button of the recipes, and a complete page has no reward (Alexis, 2026-12-24).
+- The guide is discovered like the rest, instead of being visible from the start (Alexis, 2026-12-24). A new player learns a rule when they
+  meet it.
 
 ## Open questions
 
-1. **Guide?** Proposed: its pages are visible from the start, because a new player needs them at once. The story, the creatures and the
-   places are the only things to discover.
-2. **Paper for every book?** Proposed: yes, the notes of the map have the same old paper.
-3. **When?** Proposed: after 6.0.0, with the new map, because the places and the notes depend on it.
+1. **Paper for every book?** Proposed: yes, the notes of the map have the same old paper.
+2. **When?** Proposed: after 6.0.0, with the new map, because the places and the notes depend on it.

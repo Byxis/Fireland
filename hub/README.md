@@ -118,13 +118,15 @@ The return point is in the persistent data of the player, so the server saves it
 
 ## Build mode
 
-`/build` lets a builder work in creative mode in the world `build`, a copy of the real map, while the inventory of the game waits. The zones
-and the updates follow, see [RFC 0003](docs/rfc/0003-build-mode-and-map-updates.md).
+`/build` lets a builder work in creative mode in the world `build`, a copy of the real map, while the inventory of the game waits. The
+updates of the real map follow, see [RFC 0003](docs/rfc/0003-build-mode-and-map-updates.md).
 
 | Command | Permission | What it does |
 |---|---|---|
-| `/build` | `fireland.build.use` | Enters the mode, where the builder was the last time |
+| `/build` | `fireland.build.use` | Enters the mode, where the builder was the last time. Inside, shows the zones, and a click goes to one |
 | `/build off` | `fireland.build.use` | Comes back to the place, the game mode and the inventory of before |
+| `/build note <text>` | `fireland.build.use` | Leaves a floating text for the other builders |
+| `/build note remove` | `fireland.build.use` | Removes the nearest one, within 10 blocks |
 
 - It is refused in combat, in a nest, in a bunker, during a trip, in the staff mode, or dead.
 - A disconnection, a stop or a crash does not end the mode. Losing the permission, or `/mod`, ends it.
@@ -135,6 +137,33 @@ and the updates follow, see [RFC 0003](docs/rfc/0003-build-mode-and-map-updates.
 
 The inventory, the return point and the last place are in the persistent data of the player, so they are always from the same save as the
 inventory that the builder holds.
+
+## Zones
+
+A zone is a part of the world `build` that will reach the real map in one go. The line above the hotbar tells the builders in which one they
+stand. Outside any zone, nothing reaches the players.
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/build zone create <zone>` | `fireland.build.use` | Creates a zone from the selection of WorldEdit |
+| `/build zone resize <zone>` | `fireland.build.use` | Gives it the current selection. It must be submitted again |
+| `/build zone go <zone>` | `fireland.build.use` | Goes to its middle |
+| `/build zone check <zone>` | `fireland.build.use` | Counts the blocks that differ from the real map, inside and within 16 blocks around |
+| `/build zone submit <zone>` | `fireland.build.use` | Asks for the review. The reviewers are told now, or at their next connection |
+| `/map approve <zone>` | `fireland.map.publish` | Freezes the zone in a file, for the next update |
+| `/map refuse <zone> <reason>` | `fireland.map.publish` | Gives it back. Its builder reads the reason now, or at their next connection |
+
+- A zone covers the whole height of the world, so only the two corners seen from above matter. Two zones never overlap, and a side has
+  `zone-limit` blocks at most.
+- The approved file is a photo: what the builders change later stays out of it, until a new approval.
+- Refusing an approved zone takes it out of the next update. If it was submitted again after an approval, refusing it keeps the version approved
+  before.
+- The file has the blocks, the biomes, the frames, the paintings, the armor stands and the displays. It never has the notes, the creatures or
+  the items on the ground.
+- The copy is made one slice at each tick. A zone of 256 by 256 takes about 45 seconds and 200 MB of memory.
+
+Everything is in the folder `map` of the plugin: `zones/<zone>.yml` for the limits and the state, `approved/<zone>.schem` for the photo. They are
+written at once, so a crash keeps them.
 
 ## Real map
 

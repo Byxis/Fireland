@@ -1,6 +1,6 @@
 # RFC 0002: the staff mode
 
-- Status: draft
+- Status: accepted
 - Date: 2026-12-24
 
 ## Goal
@@ -13,11 +13,10 @@ The staff comes before the game: nothing refuses the mode to a moderator who pla
 Left out:
 
 - `/build`, which will have its own RFC;
-- the sanctions: ban, mute, kick and freeze;
+- the sanctions: ban, mute, kick and freeze.
 - changing what is in the bank or in a backpack. A moderator reads the first, and can take the second as a whole;
-- the inventory of a player who is not connected.
 
-The answers of Alexis are in [Decisions of the review](#decisions-of-the-review), and what is left in [Open questions](#open-questions).
+The choices of Alexis are in [Decisions of the review](#decisions-of-the-review).
 
 ## In the game
 
@@ -27,7 +26,7 @@ The answers of Alexis are in [Decisions of the review](#decisions-of-the-review)
 |---|---|
 | `/mod` | Enters the mode. Inside, opens the list of the players |
 | `/mod <player>` | Goes to a player and watches them. Enters the mode first if needed |
-| `/mod see <player>` | Opens the sheet of a player. Only inside the mode |
+| `/mod see <player>` | Opens the sheet of a player, connected or not. Only inside the mode |
 | `/mod off` | Leaves the mode |
 
 One permission for all: `fireland.staff.mod`.
@@ -86,6 +85,13 @@ One head for each connected player, those in combat first, then by name. Under t
 - **Money:** pocket money, tokens, level and bounty.
 - **Bank and backpack** open the views for the staff that exist already, with their own permissions.
 
+### Sheet of a player who is not connected
+
+`/mod see <player>` shows what the player had when they left: the inventory, the armor, the left hand, the health, the place, and the
+date of the departure. The money, the bank and the backpack open as for a connected player. The title says that the player is away.
+
+A moderator can also take and give items there, with the same clicks. The player finds the change at their next connection.
+
 ### Taking and giving an item
 
 | Gesture in the sheet | Result |
@@ -95,7 +101,7 @@ One head for each connected player, those in combat first, then by name. Under t
 | Button "Give" | Shows the inventory of the moderator. The same clicks send an item to the player |
 
 - To remove an item from the game, the moderator takes it, and throws it away after the mode.
-- The player reads that the staff took or gave the item, without the name of the moderator, so they do not report a bug.
+- The player is not told.
 - Each move is in the [trace](#trace), with the item and the quantity.
 
 ## Design
@@ -147,7 +153,7 @@ sequenceDiagram
 - A crash before the first save of the mode brings the player back to a moment when they had not entered it. Nothing is to repair.
 - An item taken or given leaves one player and arrives at the other in the same tick, and both are saved together. A crash undoes the
   two sides or none.
-- No table and no immediate save, so the [rule of the saves](../../../CLAUDE.md#saving) does not change.
+- The mode needs no table and no immediate save, so the [rule of the saves](../../../CLAUDE.md#saving) does not change.
 
 ### Parts
 
@@ -165,6 +171,8 @@ flowchart TD
     list --> sheet["<b>PlayerSheet</b>"]
     sheet --> reader["<b>PlayerReader</b><br/>Reads each module"]
     sheet --> transfer["<b>ItemTransfer</b><br/>Takes and gives"]
+    sheet --> away["<b>AwayInventory</b><br/>Reads the file of a player"]
+    transfer --> orders["<b>AwayChanges</b><br/>What waits for the player"]
     bar["<b>WatchBar</b><br/>Line above the hotbar"] --> reader
     names["<b>StaffNames</b><br/>Teams of the board of a moderator"] --> reader
 ```
@@ -173,6 +181,47 @@ The choice of the place to come back to and the order of the list do not depend 
 
 `ItemTransfer` compares the item of the inventory with the one on the screen at the moment of the click. If the player moved it in
 between, nothing happens and the sheet is read again, so a click never takes another item.
+
+### The inventory of a player who is not connected
+
+The server already writes the inventory in the file of the player, `playerdata/<uuid>.dat` of the main world, when they leave. Paper has
+no method to read it, so `AwayInventory` does:
+
+1. It reads the file off the main thread, with `adventure-nbt`, a small library of the same authors as the texts of Paper.
+2. It gives each item to `ItemStack.deserializeBytes`, with the version of the file. Paper then updates an item saved by an older version.
+3. The sheet opens on the main thread. If the player came back in the meantime, it shows their real inventory.
+
+A copy in the database was left out: it would only know the players who leave after the update, and it could differ from the file.
+
+### Changing the inventory of a player who is not connected
+
+The file of the player is never written by the plugin. The moderator gets the item at once, but the inventory of the moderator is only
+saved later: with a file changed at once, a crash in between would lose the item. The server could also read the file at this moment,
+because the player connects, and the item would be in both inventories.
+
+So a change waits for the player, in the table `hub_away_items`: the player, the number of the slot, its item before, and its item after.
+
+```mermaid
+sequenceDiagram
+    participant Staff as Moderator
+    participant Changes as AwayChanges
+    participant Save as Complete save
+    participant Player as Player who comes back
+
+    Staff->>Changes: takes the item of slot 12
+    Changes->>Staff: the item, in the same tick
+    Save->>Save: writes the moderator and the change together
+    Player->>Changes: connects
+    Changes->>Player: empties slot 12, before any other listener
+    Changes->>Changes: forgets the change, in the same tick
+    Save->>Save: writes the player and the change that is gone together
+```
+
+- The waiting changes are in memory, read when the server starts, and saved with the world like the rest. The sheet shows the file with them.
+- Nobody else can touch the inventory of a player who is away, so the slot is still the same at the connection.
+- **Crash before the save:** the moderator no longer has the item, and the change does not exist. Nothing happened.
+- **Crash after the save:** the moderator has the item, and the change still waits.
+- **Crash just after the connection of the player:** their file and the change both come back, and the next connection applies it again.
 
 ### What the other modules change
 
@@ -219,6 +268,7 @@ Tried on 2026-12-24 with two bots on Paper 1.21.10, build 130, and a small test 
 | Is the place still there after `save-all` and a killed server? | Yes, and the inventory too |
 | Does a disconnection bring the player back to the place? | Yes, at the next connection |
 | The watched player changes world | The moderator arrives with them, but no longer sees through their eyes |
+| Can the inventory of a player who left be read from their file? | Yes, off the main thread. A sword with a name, an enchantment and hidden data, a stack, two pieces of armor and a shield were all the same as before the departure |
 | Can a spectator die? | Yes, with `/kill`, so the mode must refuse the damage |
 | Is a hidden player in creative mode on the way of a shot? | An arrow goes through, a straight ray of the server stops on them |
 
@@ -263,8 +313,21 @@ Tried on 2026-12-24 with two bots on Paper 1.21.10, build 130, and a small test 
 | The player has a chest or a menu open | It works, because only their inventory changes |
 | The player has their backpack open, and it is taken | It closes first, so its content stays with it |
 | The player dies or leaves at the same moment | The sheet closes, and nothing moves |
-| Two moderators click on the same item | The first one takes it, the second one reads the sheet again |
+| The player reports a missing item | The trace tells the staff who took it |
+| Two moderators click on the same item | The first one takes it, the second one reads the sheet again, also for a player who is away |
 | A piece of armor is given | It goes in the inventory, never on the body |
+| **Player who is not connected** | |
+| The name is unknown | A message says it |
+| The player has no file, or it cannot be read | A message says it, with a line in the log for the second one. The rest of the sheet still opens |
+| One item cannot be read | It is replaced by a barrier, and the others are shown |
+| The player connects while the sheet is open | The changes already made are applied, then the sheet closes with a message. The next one is the live one |
+| The moderator clicks while the player is connecting | The change waits like the others, and is applied when the player enters the world |
+| The same slot is changed twice | One change is kept, from the first item to the last one |
+| An item is taken, then given back | The change disappears if the slot is as before |
+| A slot is not the expected one at the connection, for example after an old file was put back by hand | This change is not applied, and the log gives the item, the player and the slot |
+| The player never comes back | The change waits, without any effect |
+| The player left in the mode | Their inventory never moved, so it is complete |
+| The server stopped without a save | The file is the one of the last save, like the rest of the game |
 | **Connection** | |
 | A moderator disconnects during the mode | Only the staff reads the message of departure, because the players did not know that they were there |
 | They come back | Normal arrival, visible, at their place, outside the mode |
@@ -294,22 +357,27 @@ Written before the code:
 - **List and sheet:** the order, the pages, and a player who leaves.
 - **Items:** a stack, one item, a full inventory, a part that fits, an item that moved, a backpack that is open. The total of both
   inventories never changes.
+- **Player who is not connected:** the armor, the left hand, an unknown item, a file that is missing or broken, and a player who comes back
+  during the reading.
+- **Changes that wait:** one taken, one given, two on the same slot, one undone, a connection with the sheet open, and a slot that is not
+  the expected one.
 - **Names:** a faction that hides its names, a combat that starts and ends, and the normal board after the mode.
 - **Other modules:** arrival, departure, suggestions, and the menu of the members with a hidden player.
 
 By the bots, on a real server: a full visit, then a killed server during the mode, before and after a save. The inventory, the money and
 the place must be the same as before `/mod`. Then a server killed after an item was taken: it must be in one inventory, never in two
-or in none.
+or in none. The same with a player who is away, killed before the save, after it, and just after the player comes back.
 
 ## Order of the work
 
-After the pull requests of the hub, because the names need its boards. One pull request for each step:
+One pull request for each step. The first one does not need the others of the hub. The next ones come after them, because the names use the
+boards of the sidebar.
 
-1. The mode: entering, leaving, hidden, refused actions, what ends at the entrance, and the changes of the other modules. The bots play
-   the crash.
-2. The list, the sheet, and the combat of `survival`.
-3. Taking and giving an item.
-4. The names, the line above the hotbar, and the trace.
+1. The changes of the other modules, except the nests and the bunkers.
+2. The mode: entering, leaving, hidden, refused actions, and what ends at the entrance. The bots play the crash.
+3. The list, the sheet, and the sheet of a player who is not connected.
+4. Taking and giving an item, to a connected player, then to one who is away.
+5. The names, the line above the hotbar, and the trace.
 
 ## Decisions of the review
 
@@ -318,14 +386,10 @@ Answered by Alexis on 2026-12-24:
 - **The items of a player:** a moderator can take and change them.
 - **Combat, nest and bunker:** the mode is never refused, because the staff is more important than playing.
 - **Who sees a moderator in the mode:** all the staff sees all the staff, in the mode or not.
-
-## Open questions
-
-| N° | Question | Recommendation |
-|---|---|---|
-| 1 | Spectator with the inventory in place, spectator with the inventory set aside, or creative mode with tools? | Spectator with the inventory in place |
-| 2 | Where is the moderator after `/mod off`? | Where they entered, or at the exit of the nest or of the bunker |
-| 3 | What happens after a disconnection? | The mode is over. Staying hidden from the connection needs another command |
-| 4 | Do the players read a false "has left" message at the entrance? | No. The name only disappears from the list of the Tab key |
-| 5 | Are the entrances, the sheets, the players watched and the items moved recorded? | Yes, in the statistics, with the name of the moderator |
-| 6 | Does a player read that the staff took or gave them an item? | Yes, without the name of the moderator |
+- **The inventory of the moderator:** it stays in place, and the moderator is a spectator.
+- **After `/mod off`:** the moderator is where they entered, or at the exit of the nest or of the bunker.
+- **After a disconnection:** the mode is over.
+- **Entering:** the players do not read a false "has left" message.
+- **Trace:** the entrances, the sheets, the players watched and the items moved are in the statistics, with the name of the moderator.
+- **An item taken or given:** the player is not told.
+- **A player who is not connected:** the staff can see their inventory, and take or give items there too.

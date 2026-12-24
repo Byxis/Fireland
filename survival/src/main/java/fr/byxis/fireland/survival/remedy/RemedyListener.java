@@ -3,6 +3,7 @@ package fr.byxis.fireland.survival.remedy;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.survival.SurvivalMessage;
+import fr.byxis.fireland.survival.effect.Mortals;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -87,7 +88,8 @@ public class RemedyListener implements Listener
 
     private Optional<Remedy> findRemedy(Player _player)
     {
-        return m_items.identify(_player.getInventory().getItemInMainHand()).flatMap(Remedy::of);
+        return Mortals.canUseItems(_player)
+                ? m_items.identify(_player.getInventory().getItemInMainHand()).flatMap(Remedy::of) : Optional.empty();
     }
 
     private void use(Remedy _remedy, Player _giver, Player _receiver)

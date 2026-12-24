@@ -139,13 +139,30 @@ class CommandSupportTest
     {
         m_server.addPlayer("Plague");
         m_server.addPlayer("Other");
+
+        assertEquals(List.of("Plague", "Player"), suggest(m_player));
+    }
+
+    private static List<String> suggest(CommandSender _sender)
+    {
         CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
         dispatcher.register(Commands.literal("test").then(CommandSupport.playerArgument()));
-
-        List<String> names = dispatcher.getCompletionSuggestions(dispatcher.parse("test pLa", source(m_player))).join()
+        return dispatcher.getCompletionSuggestions(dispatcher.parse("test pLa", source(_sender))).join()
                 .getList().stream().map(Suggestion::getText).toList();
+    }
 
-        assertEquals(List.of("Plague", "Player"), names);
+    @Test
+    void aHiddenPlayerIsOnlyKnownToThoseWhoSeeThem() throws CommandSyntaxException
+    {
+        PlayerMock hidden = m_server.addPlayer("Plague");
+        m_player.hidePlayer(MockBukkit.createMockPlugin(), hidden);
+
+        assertEquals(List.of("Player"), suggest(m_player));
+        assertEquals("", run(m_player, m_support::findConnected, "Plague"));
+        assertTrue(said(m_player).contains("command.not-connected"));
+        assertEquals(List.of("Plague", "Player"), suggest(m_server.getConsoleSender()));
+        assertEquals("Plague",
+                run(m_server.getConsoleSender(), context -> m_support.findConnected(context).map(Player::getName), "Plague"));
     }
 
     @Test

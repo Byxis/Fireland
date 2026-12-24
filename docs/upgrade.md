@@ -122,6 +122,11 @@ booster that is still active is not copied.
 3. **Values:** they are in `infections.yml` and `armor.yml`, created at the first start.
 4. **Repair kit:** only the kit of WeaponMechanics repairs the weapons. An ordinary iron ingot no longer does.
 
+## Broken legs
+
+1. **Injured players:** they start with healthy legs. The part `legs` of `playerdb.yml` is no longer read and can be removed.
+2. **Values:** they are in `injuries.yml`, created at the first start.
+
 ## World
 
 1. **Protected worlds:** write the name of each world of the map in `protection.worlds` of `world.yml`, and in `night.worlds` if the
@@ -167,7 +172,7 @@ booster that is still active is not copied.
 ## Items
 
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the
-   "Thirst" and "Infection" effects: without it, the players see the vanilla "Unluck" and "Infested" effects.
+   "Thirst", "Infection" and "Broken leg" effects: without it, the players see the vanilla "Unluck", "Infested" and "Oozing" effects.
 2. **PhatLoots:** convert the items made before version 6, such as the plans. The game does not recognize them otherwise.
    1. Copy the folder `plugins/PhatLoots/LootTables`, because the command writes the files.
    2. Wait one minute after the start, then run `/items convert-loots` with the permission `fireland.item.convert`.

@@ -7,7 +7,7 @@ Only the parts already moved here are drawn.
 flowchart TD
     player(["<b>Player</b><br/>[Person]"]):::person
     staff(["<b>Staff</b><br/>[Person]"]):::person
-    legacy["<b>src</b><br/>[Container: Java]<br/>Sidebar, red screen, other parts"]:::outside
+    legacy["<b>src</b><br/>[Container: Java]<br/>Sidebar, red screen, other parts. Knows the nests"]:::outside
     subgraph survival ["survival [Container]"]
         listener["<b>ThirstListener and ThirstTask</b><br/>[Component: Paper]<br/>Bottles, drinks, health, gauge"]:::inside
         rules["<b>ThirstRules</b><br/>[Component: Java]<br/>The rules, without Paper"]:::inside
@@ -18,8 +18,12 @@ flowchart TD
         infectionrules["<b>InfectionRules and ArmorProtection</b><br/>[Component: Java]<br/>The rules, without Paper"]:::inside
         remedies["<b>RemedyListener and Remedies</b><br/>[Component: Paper]<br/>Syringes, vaccine, serum"]:::inside
         masks["<b>MaskListener, MaskTask and SporeTask</b><br/>[Component: Paper]<br/>Masks, goggles, spores"]:::inside
+        injury["<b>FallListener and InjuryTask</b><br/>[Component: Paper]<br/>Falls, slowness, screen"]:::inside
+        morphine["<b>MorphineListener</b><br/>[Component: Paper]<br/>Heals oneself or a friend"]:::inside
+        injuries["<b>Injuries</b><br/>[Component: Java]<br/>Breaks and heals the legs"]:::inside
+        injuryrules["<b>InjuryRules</b><br/>[Component: Java]<br/>The rules, without Paper"]:::inside
         command["<b>ThirstCommand and InfectionCommand</b><br/>[Component: Brigadier]<br/>/thirst and /infection"]:::inside
-        repository["<b>ThirstRepository and InfectionRepository</b><br/>[Component: JDBC, sessions]<br/>Saved with the world"]:::inside
+        repository["<b>ThirstRepository, InfectionRepository and BrokenLegRepository</b><br/>[Component: JDBC, sessions]<br/>Saved with the world"]:::inside
         stealthListener["<b>StealthListener</b><br/>[Component: Paper]<br/>Movements, meals, targets"]:::inside
         shots["<b>ShotListener and ShotNoise</b><br/>[Component: Paper, WeaponMechanics]<br/>Shots that bring the monsters"]:::inside
         traces["<b>Traces</b><br/>[Component: Java]<br/>The last actions, in memory"]:::inside
@@ -53,6 +57,16 @@ flowchart TD
     infections -- Shows the state --> effects
     infections -- Reads and changes --> repository
     legacy -- Reads the thirst, the infection and the stealth --> survival
+    player -- Falls, dies --> injury
+    player -- Injects --> morphine
+    injury -- "Is it a nest?" --> legacy
+    injury -- Asks --> injuryrules
+    injury -- "Breaks, heals, asks who suffers" --> injuries
+    injury -- Shows the state --> effects
+    morphine -- Heals --> injuries
+    morphine -- Recognizes the morphine --> items
+    injuries -- Shows the state --> effects
+    injuries -- Reads and changes --> repository
     command -- Changes --> repository
     command -- Infects, heals --> infections
     listener -- Reads and changes --> repository

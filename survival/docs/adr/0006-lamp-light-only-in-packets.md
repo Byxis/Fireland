@@ -17,6 +17,9 @@ server sends the real block of this place again.
 The beam is made of four lights at most: 7, 9 and 11 at a ninth, a third and three fifths of the range, then 13 where it stops. A wall
 stops it, and the last light is then in front of this wall, so the brightness changes little when the holder turns their head.
 
+Each player sees the 8 closest lamps at most. With 100 lamps in the same place, each update took 16 ms of the main thread without this
+limit, and 7 ms with it. In groups of five, 100 lamps take 4 ms. There is one update every two ticks.
+
 A light only takes the place of air or still water, never of a plant.
 
 ## Other options

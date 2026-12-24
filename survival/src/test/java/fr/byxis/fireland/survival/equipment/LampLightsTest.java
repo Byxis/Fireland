@@ -5,11 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.papermc.paper.math.Position;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -45,7 +48,7 @@ class LampLightsTest
         m_server.addWorld(m_world);
         m_world.loadChunk(0, 0);
         m_world.loadChunk(0, 1);
-        setSkyLight(0);
+        darken(0);
         m_holder = join("Holder", 0);
         m_friend = join("Friend", 5);
         m_holder.getInventory().setItemInMainHand(lampOn());
@@ -59,15 +62,15 @@ class LampLightsTest
     }
 
     /**
-     * Light the blocks in front of the holder. The fake server has a bright sky everywhere.
+     * Put the night in front of a player. The fake server has a bright sky everywhere else.
      *
-     * @param _level the light that comes from the sky
+     * @param _x where the player stands
      */
-    private void setSkyLight(int _level)
+    private void darken(int _x)
     {
         for (int z = 0; z <= EquipmentFixture.SETTINGS.lampBeam().range(); z++)
         {
-            m_world.getBlockAt(0, GROUND + 1, z).setLightFromSky((byte) _level);
+            m_world.getBlockAt(_x, GROUND + 1, z).setLightFromSky((byte) 0);
         }
     }
 
@@ -109,9 +112,26 @@ class LampLightsTest
     }
 
     @Test
+    void showsOnlyTheClosestLampsOfACrowd()
+    {
+        List<Viewer> crowd = new ArrayList<>(List.of(m_friend));
+        for (int i = 0; i < 9; i++)
+        {
+            Viewer player = join("Crowd" + i, 6 + i);
+            player.getInventory().setItemInMainHand(lampOn());
+            crowd.add(player);
+        }
+        IntStream.rangeClosed(6, 14).forEach(this::darken);
+        m_lights.run(crowd);
+
+        Set<Integer> lampsSeen = m_friend.lights().keySet().stream().map(Position::blockX).collect(Collectors.toSet());
+        assertEquals(IntStream.rangeClosed(6, 13).boxed().collect(Collectors.toSet()), lampsSeen);
+    }
+
+    @Test
     void addsNothingInTheDaylight()
     {
-        setSkyLight(15);
+        m_holder.teleport(new Location(m_world, 3, GROUND, 0.5, 0, 0));
         run();
 
         assertEquals(List.of(), m_holder.levels());

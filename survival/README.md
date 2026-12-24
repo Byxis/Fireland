@@ -84,8 +84,8 @@ Every piece counts alone. The values are in `combat.yml` and `armor.yml`. Nothin
 | Parachute | Opens it until the ground, the water or a ladder. It needs two empty blocks under the player | Breaks when it lands for the 20th time. Does not open in a nest |
 | Compass | Shows the position to the player and to the connected members of their faction | Once every 10 seconds |
 
-A lamp that is on lights where its holder looks, up to 18 blocks, and stops at the first wall. Every player within 64 blocks sees this
-light, except the light of a hidden player. It only exists in their games: it never changes the map, the monsters or the
+A lamp that is on lights where its holder looks, up to 20 blocks, and stops at the first wall. Every player within 64 blocks sees this
+light, except the light of a hidden player. In a crowd, each player only sees the 8 closest lamps. It only exists in their games: it never changes the map, the monsters or the
 light of a place that is already brighter. See [ADR 0006](docs/adr/0006-lamp-light-only-in-packets.md).
 
 A click on a lamp or on night vision goggles with a battery in the inventory refills them. A full one keeps the battery. What

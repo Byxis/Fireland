@@ -4,7 +4,9 @@ import fr.byxis.fireland.items.ItemCatalog;
 import io.papermc.paper.math.BlockPosition;
 import io.papermc.paper.math.Position;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -19,6 +21,7 @@ import org.bukkit.block.data.Levelled;
 import org.bukkit.block.data.type.Light;
 import org.bukkit.entity.Player;
 import org.bukkit.util.RayTraceResult;
+import org.bukkit.util.Vector;
 
 /**
  * Light what the players look at when they hold a lamp that is on. The lights are only sent to the games of the players around, and
@@ -30,6 +33,8 @@ class LampLights
     static final long PERIOD_TICKS = 2;
 
     private static final double VISIBLE_DISTANCE = 64;
+    /** Each lamp makes the game of the viewer draw the places around again, so a crowd must not slow it down. */
+    private static final int VISIBLE_LAMPS = 8;
     private static final double STEP_BACK = 0.5;
     private static final double BEFORE_THE_WALL = 0.1;
 
@@ -46,8 +51,7 @@ class LampLights
     void run(Collection<? extends Player> _players)
     {
         m_shown.keySet().retainAll(_players.stream().map(Player::getUniqueId).collect(Collectors.toSet()));
-        Map<Player, Map<BlockPosition, Integer>> beams = new HashMap<>();
-        _players.stream().filter(this::isLighting).forEach(player -> beams.put(player, findLights(player)));
+        List<Beam> beams = _players.stream().filter(this::isLighting).map(this::createBeam).toList();
         _players.forEach(viewer -> show(viewer, findVisible(viewer, beams)));
     }
 
@@ -56,17 +60,19 @@ class LampLights
         return !_player.isDead() && _player.getGameMode() != GameMode.SPECTATOR && Lamp.isHeld(_player.getInventory(), m_items);
     }
 
-    private Map<BlockPosition, Integer> findLights(Player _player)
+    private Beam createBeam(Player _player)
     {
         Location eyes = _player.getEyeLocation();
+        Vector direction = eyes.getDirection();
         Map<BlockPosition, Integer> lights = new HashMap<>();
-        m_beam.lightsWithin(findFreeDistance(eyes)).forEach((distance, level) -> placeLight(lights, eyes, distance, level));
-        return lights;
+        m_beam.lightsWithin(findFreeDistance(eyes, direction)).forEach((distance, level) ->
+                placeLight(lights, eyes, direction.clone().multiply(distance), level));
+        return new Beam(_player, eyes, lights);
     }
 
-    private double findFreeDistance(Location _eyes)
+    private double findFreeDistance(Location _eyes, Vector _direction)
     {
-        RayTraceResult wall = _eyes.getWorld().rayTraceBlocks(_eyes, _eyes.getDirection(), m_beam.range(),
+        RayTraceResult wall = _eyes.getWorld().rayTraceBlocks(_eyes, _direction, m_beam.range(),
                 FluidCollisionMode.NEVER, true);
         return wall == null ? m_beam.range()
                 : Math.max(0, wall.getHitPosition().distance(_eyes.toVector()) - BEFORE_THE_WALL);
@@ -78,14 +84,15 @@ class LampLights
      *
      * @param _lights   the lights of the lamp, to complete
      * @param _eyes     the eyes of the player
-     * @param _distance how far the light should be
+     * @param _offset   where the light should be, from the eyes
      * @param _level    its level
      */
-    private static void placeLight(Map<BlockPosition, Integer> _lights, Location _eyes, double _distance, int _level)
+    private static void placeLight(Map<BlockPosition, Integer> _lights, Location _eyes, Vector _offset, int _level)
     {
-        for (double distance = _distance; distance >= 0; distance -= STEP_BACK)
+        int steps = (int) (_offset.length() / STEP_BACK);
+        for (int step = 0; step <= steps; step++)
         {
-            Block block = _eyes.clone().add(_eyes.getDirection().multiply(distance)).getBlock();
+            Block block = _eyes.clone().add(_offset.clone().multiply(steps == 0 ? 1 : 1 - (double) step / steps)).getBlock();
             if (canHoldLight(block))
             {
                 if (block.getLightLevel() < _level)
@@ -103,23 +110,15 @@ class LampLights
                 || _block.getType() == Material.WATER && ((Levelled) _block.getBlockData()).getLevel() == 0;
     }
 
-    private static Map<BlockPosition, Integer> findVisible(Player _viewer, Map<Player, Map<BlockPosition, Integer>> _beams)
+    private static Map<BlockPosition, Integer> findVisible(Player _viewer, List<Beam> _beams)
     {
+        Location eyes = _viewer.getEyeLocation();
         Map<BlockPosition, Integer> lights = new HashMap<>();
-        _beams.forEach((holder, beam) ->
-        {
-            if (isNear(_viewer, holder) && _viewer.canSee(holder))
-            {
-                beam.forEach((place, level) -> lights.merge(place, level, Math::max));
-            }
-        });
+        _beams.stream().filter(beam -> beam.isNear(eyes) && _viewer.canSee(beam.holder()))
+                .sorted(Comparator.comparingDouble(beam -> beam.eyes().distanceSquared(eyes)))
+                .limit(VISIBLE_LAMPS)
+                .forEach(beam -> beam.lights().forEach((place, level) -> lights.merge(place, level, Math::max)));
         return lights;
-    }
-
-    private static boolean isNear(Player _viewer, Player _holder)
-    {
-        return _viewer.getWorld().equals(_holder.getWorld())
-                && _viewer.getLocation().distanceSquared(_holder.getLocation()) <= VISIBLE_DISTANCE * VISIBLE_DISTANCE;
     }
 
     /**
@@ -165,6 +164,15 @@ class LampLights
         light.setLevel(_level);
         light.setWaterlogged(_isInWater);
         return light;
+    }
+
+    private record Beam(Player holder, Location eyes, Map<BlockPosition, Integer> lights)
+    {
+        private boolean isNear(Location _viewer)
+        {
+            return eyes.getWorld().equals(_viewer.getWorld())
+                    && eyes.distanceSquared(_viewer) <= VISIBLE_DISTANCE * VISIBLE_DISTANCE;
+        }
     }
 
     private record Shown(UUID world, Map<BlockPosition, Integer> lights)

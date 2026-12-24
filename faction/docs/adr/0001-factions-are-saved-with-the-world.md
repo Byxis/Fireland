@@ -1,6 +1,8 @@
 # ADR 0001: the factions are saved with the world
 
-- Status: accepted with [RFC 0001](../rfc/0001-faction-module.md)
+- Status: accepted with [RFC 0001](../rfc/0001-faction-module.md), completed by
+  [ADR 0010 of core](../../../core/docs/adr/0010-one-save-for-everyone.md), which saves everyone when a member leaves and removes the
+  last limit of the consequences
 - Date: 2026-12-23
 
 ## Context

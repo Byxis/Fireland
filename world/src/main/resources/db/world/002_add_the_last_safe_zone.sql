@@ -1,0 +1,3 @@
+ALTER TABLE world_players
+    ADD COLUMN IF NOT EXISTS last_safe_zone VARCHAR(128) NULL,
+    ADD COLUMN IF NOT EXISTS is_welcomed    BOOLEAN      NOT NULL DEFAULT FALSE;

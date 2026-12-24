@@ -64,6 +64,7 @@ flowchart TD
     economy -- Uses --> core
     hub -- Uses --> common
     hub -- Uses --> core
+    hub -- Uses --> items
     survival -- Uses --> common
     survival -- Uses --> core
     survival -- Uses --> items

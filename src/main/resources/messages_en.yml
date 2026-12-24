@@ -524,6 +524,21 @@ restart:
   not-planned: "No restart is planned."
   kick: "<red>The server is restarting. Come back in a few minutes!"
 
+staff:
+  vision:
+    enabled: "Night vision on."
+    disabled: "Night vision off."
+  fly:
+    changed: "Your flight speed is <speed>."
+    not-allowed: "You cannot fly for now."
+  rename:
+    done: "This item is now called <name>."
+    reset: "This item has its original name again."
+    empty-hand: "Hold an item to rename it."
+  stack:
+    done: "Items grouped, free slots gained: <slots>."
+    nothing: "There is nothing to group."
+
 thirst:
   thirsty: "<dark_gray>You are thirsty!"
   purified: "Your survival skills let you purify this bottle of water."
@@ -570,8 +585,8 @@ nest:
     no-blood-moon: "This difficulty needs a blood moon."
     must-stay: "Nobody leaves before the end with this difficulty."
   invitation:
-    received: "<gold><player></gold> invites you to the nest <gold><nest></gold>. <accept><green><bold>[Join]</bold></green></accept>"
-    sent: "<gold><player></gold> received your invitation, which lasts two minutes."
+    received: "<gold><player></gold> invites you to the nest <gold><nest></gold>. Click the frame at its entrance to join the group."
+    sent: "<gold><player></gold> received your invitation, which lasts until the expedition starts."
     pending: "<gold><player></gold> already has an invitation."
     refused: "<gold><player></gold> cannot come: <reason>"
   menu:

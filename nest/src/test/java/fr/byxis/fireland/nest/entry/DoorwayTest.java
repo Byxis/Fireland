@@ -144,7 +144,7 @@ class DoorwayTest
 
         m_doorway.invite(m_anna, m_ben, group);
         assertEquals(List.of("nest.invitation.received"), read(m_ben));
-        m_doorway.accept(m_ben, group);
+        m_doorway.enter(m_ben, CRYPT);
         waitForArrival();
 
         assertTrue(isInside(m_ben));
@@ -162,7 +162,7 @@ class DoorwayTest
 
         assertEquals(List.of("nest.refused.message"), read(m_ben));
         assertEquals(List.of("nest.invitation.refused"), read(m_anna));
-        m_doorway.accept(m_ben, group);
+        m_doorway.enter(m_ben, CRYPT);
         waitForArrival();
         assertFalse(isInside(m_ben));
     }
@@ -181,18 +181,71 @@ class DoorwayTest
     }
 
     @Test
-    void anOldInvitationIsRefused()
+    void anInvitationMovesNobodyBeforeTheClickOnTheFrame()
     {
         Expedition group = openWithAnna();
         m_doorway.invite(m_anna, m_ben, group);
-        read(m_ben);
-        m_server.clock().advance(Duration.ofMinutes(2));
 
-        m_doorway.accept(m_ben, group);
-
-        assertEquals(List.of("nest.refused.message"), read(m_ben));
         waitForArrival();
+
         assertFalse(isInside(m_ben));
+        assertEquals(m_server.overworld(), m_ben.getWorld());
+    }
+
+    @Test
+    void aPlayerWithoutInvitationIsRefusedWhileAGroupIsInside()
+    {
+        openWithAnna();
+
+        assertRefused(m_ben, CRYPT);
+    }
+
+    @Test
+    void anInvitationLastsAsLongAsTheGroupWaitsInTheHall()
+    {
+        Expedition group = openWithAnna();
+        m_doorway.invite(m_anna, m_ben, group);
+        m_server.clock().advance(Duration.ofMinutes(14));
+
+        m_doorway.enter(m_ben, CRYPT);
+        waitForArrival();
+
+        assertTrue(group.members().contains(m_ben.getUniqueId()));
+    }
+
+    @Test
+    void anInvitationWorksOnce()
+    {
+        Expedition group = openWithAnna();
+        m_doorway.invite(m_anna, m_ben, group);
+        m_doorway.enter(m_ben, CRYPT);
+        waitForArrival();
+        m_server.expeditions().leave(m_ben);
+
+        assertRefused(m_ben, CRYPT);
+    }
+
+    @Test
+    void anInvitedPlayerWhoComesAfterTheStartStaysOutside()
+    {
+        Expedition group = openWithAnna();
+        m_doorway.invite(m_anna, m_ben, group);
+        m_server.expeditions().start(group, Difficulty.ESCAPE);
+
+        assertRefused(m_ben, CRYPT);
+    }
+
+    @Test
+    void anInvitedPlayerWhoComesAfterTheEndLeadsTheirOwnGroup()
+    {
+        Expedition group = openWithAnna();
+        m_doorway.invite(m_anna, m_ben, group);
+        m_server.expeditions().close("crypte");
+
+        m_doorway.enter(m_ben, CRYPT);
+        waitForArrival();
+
+        assertTrue(m_server.expeditions().in("crypte").orElseThrow().isLedBy(m_ben.getUniqueId()));
     }
 
     @Test
@@ -200,7 +253,7 @@ class DoorwayTest
     {
         Expedition group = openWithAnna();
         m_doorway.invite(m_anna, m_ben, group);
-        m_doorway.accept(m_ben, group);
+        m_doorway.enter(m_ben, CRYPT);
 
         m_server.expeditions().start(group, Difficulty.ESCAPE);
         waitForArrival();

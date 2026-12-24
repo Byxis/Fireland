@@ -80,8 +80,7 @@ each difficulty adds.
 | Class | Role |
 |---|---|
 | `EntryRules` | Who may enter, from what is known about the player. No rule depends on the server |
-| `Invitations` | One player, one group, two minutes, once |
-| `Expedition` | The state of one group. It keeps the nest as it was on arrival, so a file can change while a group is inside |
+| `Expedition` | The state of one group and its invited players. It keeps the nest as it was on arrival, so a file can change while a group is inside |
 | `ExpeditionService` | The only class that starts, finishes and stops an expedition. Every way out cleans the nest in one method |
 | `Exits` | The way back to the entrance, with five seconds of protection |
 | `Rewards` | The tokens, the experience and the trophy once a week, the pet once |

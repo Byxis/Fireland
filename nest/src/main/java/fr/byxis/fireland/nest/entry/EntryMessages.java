@@ -11,8 +11,6 @@ import java.time.Duration;
 import java.util.Optional;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickCallback;
-import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -23,8 +21,6 @@ import org.bukkit.inventory.ItemStack;
  */
 public class EntryMessages
 {
-    /** Longer than an invitation, so a late click receives an answer. */
-    private static final Duration CLICK_LIFE = Duration.ofMinutes(10);
     private static final String PLAYER = "player";
 
     private final Messages m_messages;
@@ -61,12 +57,10 @@ public class EntryMessages
                 Placeholder.component("reason", reason(_leader, _refusal)));
     }
 
-    void invite(Player _leader, Player _guest, Nest _nest, Runnable _onClick)
+    void invite(Player _leader, Player _guest, Nest _nest)
     {
-        ClickEvent click = ClickEvent.callback(reader -> _onClick.run(), ClickCallback.Options.builder()
-                .uses(ClickCallback.UNLIMITED_USES).lifetime(CLICK_LIFE).build());
         m_messages.info(_guest, NestMessage.INVITATION_RECEIVED, Placeholder.unparsed(PLAYER, _leader.getName()),
-                NestTexts.name(_guest, _nest), Placeholder.styling("accept", click));
+                NestTexts.name(_guest, _nest));
         m_messages.success(_leader, NestMessage.INVITATION_SENT, Placeholder.unparsed(PLAYER, _guest.getName()));
     }
 

@@ -23,6 +23,11 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin`, for `/rank` | `fireland.rank.manage` |
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
 | `fireland.chat.admin` | `fireland.chat.everyone` |
+| `fireland.command.n` | `fireland.staff.vision` |
+| `fireland.command.flyspeed` | `fireland.staff.fly` |
+| `fireland.command.Rename` | `fireland.staff.rename` |
+| `fireland.command.stack` | `fireland.staff.stack` |
+| Two names in the code, for the elytra | `fireland.staff.boost` |
 | Operator, for `/frestart` | `fireland.restart.manage` |
 | `fireland.command.backpack` | `fireland.backpack.see` |
 | `fireland.command.infect` | `fireland.infection.give` |
@@ -134,6 +139,7 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
    `/infection cure <player>`. Change them in the command blocks and in the files of the other plugins that use them.
 2. **Infected players:** they start healthy. The part `infected` of `config.yml` is no longer read and can be removed.
 3. **Values:** they are in `infections.yml` and `armor.yml`, created at the first start.
+4. **Hallucinations:** to turn them off, set `enabled` to `false` in the part `hallucinations` of `infections.yml`, then restart.
 4. **Repair kit:** only the kit of WeaponMechanics repairs the weapons. An ordinary iron ingot no longer does.
 
 ## Broken legs

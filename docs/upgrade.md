@@ -29,6 +29,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.command.stack` | `fireland.staff.stack` |
 | Two names in the code, for the elytra | `fireland.staff.boost` |
 | Operator, for `/frestart` | `fireland.restart.manage` |
+| `fireland.command.backpack` | `fireland.backpack.see` |
 | `fireland.command.infect` | `fireland.infection.give` |
 | `fireland.command.cure` | `fireland.infection.cure` |
 | `fireland.command.notes` | `fireland.note.edit` |
@@ -123,6 +124,12 @@ booster that is still active is not copied.
    server, write them again there. `§` codes become tags such as `<red>`, and `{player}` becomes `<player>`.
 3. **Places of the quests:** the "Radio tower" and "Wandering" quests of `quests.yml` use the places of the old map. Change them
    before the opening.
+
+## Backpacks
+
+The content of the backpacks made before version 6 is not copied: they are empty when they open. `/backpack` no longer gives a
+backpack, it shows the ones of a player. Use the command of WeaponMechanics to give one. The places are in `backpacks.yml`,
+created at the first start.
 
 ## Equipment
 

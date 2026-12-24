@@ -158,6 +158,8 @@ fireland:
   snow_ghillie_chestplate: { category: armor, material: GOLDEN_CHESTPLATE, model: 1, name: "<gray>Veste Gillie Neige" }
   snow_ghillie_leggings: { category: armor, material: GOLDEN_LEGGINGS, model: 1, name: "<gray>Jambières Gillie Neige" }
   snow_ghillie_boots: { category: armor, material: GOLDEN_BOOTS, model: 1, name: "<gray>Bottes Gillie Neige" }
+  steak: { category: food, material: COOKED_BEEF, name: "<white>Steak" }
+  medicine: { category: medicine, material: HONEYCOMB, name: "<white>Médicaments" }
 
 # The items of WeaponMechanics. The title is their name in its files.
 weapons:

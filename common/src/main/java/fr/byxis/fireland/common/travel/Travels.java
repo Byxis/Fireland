@@ -2,8 +2,8 @@ package fr.byxis.fireland.common.travel;
 
 import fr.byxis.fireland.common.CommonMessage;
 import fr.byxis.fireland.core.message.Messages;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
@@ -21,7 +21,7 @@ public class Travels
 
     private final Plugin m_plugin;
     private final Messages m_messages;
-    private final Set<UUID> m_travelers = new HashSet<>();
+    private final Map<UUID, Countdown> m_countdowns = new HashMap<>();
 
     /**
      * Create the service.
@@ -53,9 +53,10 @@ public class Travels
         }
         else if (_trip.isAllowed().getAsBoolean())
         {
-            m_travelers.add(_player.getUniqueId());
+            Countdown countdown = new Countdown(this, m_messages, _player, _trip);
+            m_countdowns.put(_player.getUniqueId(), countdown);
             _player.playSound(HELICOPTER);
-            new Countdown(this, m_messages, _player, _trip).runTaskTimer(m_plugin, 0, TICKS_PER_SECOND);
+            countdown.runTaskTimer(m_plugin, 0, TICKS_PER_SECOND);
         }
     }
 
@@ -67,7 +68,21 @@ public class Travels
      */
     public boolean isTraveling(Player _player)
     {
-        return m_travelers.contains(_player.getUniqueId());
+        return m_countdowns.containsKey(_player.getUniqueId());
+    }
+
+    /**
+     * Cancel the trip that a player waits for, without a message. Nothing happens if there is none.
+     *
+     * @param _player the player
+     */
+    public void cancel(Player _player)
+    {
+        Countdown countdown = m_countdowns.get(_player.getUniqueId());
+        if (countdown != null)
+        {
+            countdown.stop();
+        }
     }
 
     void leave(Player _player, Trip _trip)
@@ -88,6 +103,6 @@ public class Travels
 
     void forget(Player _player)
     {
-        m_travelers.remove(_player.getUniqueId());
+        m_countdowns.remove(_player.getUniqueId());
     }
 }

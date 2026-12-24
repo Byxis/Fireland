@@ -5,6 +5,7 @@ import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.survival.SurvivalLinks;
 import java.util.List;
 import org.bukkit.Server;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 
@@ -48,6 +49,16 @@ public class Equipment
                 LampTask.PERIOD_TICKS, LampTask.PERIOD_TICKS);
         server.getScheduler().runTaskTimer(m_plugin, () -> m_parachutes.run(server.getOnlinePlayers()),
                 Parachutes.PERIOD_TICKS, Parachutes.PERIOD_TICKS);
+    }
+
+    /**
+     * Close the parachute of a player before they land. Nothing happens if it is not open.
+     *
+     * @param _player the player
+     */
+    public void closeParachute(Player _player)
+    {
+        m_parachutes.close(_player);
     }
 
     /**

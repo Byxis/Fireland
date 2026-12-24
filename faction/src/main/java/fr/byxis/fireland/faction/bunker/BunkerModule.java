@@ -27,6 +27,8 @@ import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
@@ -45,6 +47,7 @@ public class BunkerModule
     private final Plugin m_plugin;
     private final BunkerRules m_rules;
     private final BuildQueue m_queue;
+    private final Visits m_visits;
     private final BunkerChests m_chests;
     private final BunkerSaver m_saver;
     private final BunkerActions m_actions;
@@ -77,24 +80,24 @@ public class BunkerModule
         this.m_queue = new BuildQueue(BUILD_TIME, System::nanoTime);
         BunkerSites sites = new BunkerSites(new SchematicBuilder(_plugin, m_rules.world(), m_queue));
         this.m_chests = new BunkerChests(_plugin.getLogger());
-        Visits visits = new Visits(factions, bunkers, m_rules, sites, _access, texts);
-        BunkerWorks works = new BunkerWorks(bunkers, sites, visits, this::runLater);
+        this.m_visits = new Visits(factions, bunkers, m_rules, sites, _access, texts);
+        BunkerWorks works = new BunkerWorks(bunkers, sites, m_visits, this::runLater);
         BunkerUpgrades upgrades = new BunkerUpgrades(factions, bunkers, m_rules, sites, works, _module.treasury(),
                 _economy.cashier(), _economy.tokens(), events);
-        BunkerSkins skins = new BunkerSkins(bunkers, m_rules, sites, works, visits);
-        BunkerMachines machines = new BunkerMachines(bunkers, visits, _items);
-        this.m_actions = new BunkerActions(factions, bunkers, m_rules, visits, works, upgrades, skins, machines, m_chests, texts,
+        BunkerSkins skins = new BunkerSkins(bunkers, m_rules, sites, works, m_visits);
+        BunkerMachines machines = new BunkerMachines(bunkers, m_visits, _items);
+        this.m_actions = new BunkerActions(factions, bunkers, m_rules, m_visits, works, upgrades, skins, machines, m_chests, texts,
                 new ConfirmationDialog(m_messages));
-        this.m_saver = new BunkerSaver(new BunkerRepository(_database), bunkers, m_chests, visits,
+        this.m_saver = new BunkerSaver(new BunkerRepository(_database), bunkers, m_chests, m_visits,
                 _module.background(), _plugin.getLogger());
-        SkinMenu skinMenu = new SkinMenu(bunkers, m_rules, sites, skins, visits, m_actions, m_messages);
+        SkinMenu skinMenu = new SkinMenu(bunkers, m_rules, sites, skins, m_visits, m_actions, m_messages);
         this.m_listeners = List.of(
-                new BunkerListener(visits, new BunkerDisbander(bunkers, sites, m_chests, visits), m_saver, texts),
-                new BunkerBlocks(visits,
-                        new BunkerMenu(factions, bunkers, m_rules, visits, m_actions, machines, skinMenu, texts),
-                        new MachineMenu(m_rules, machines, visits, m_actions, _items, m_messages),
-                        new ChestMenu(m_rules, visits, m_actions, m_messages)));
-        this.m_command = new BunkerCommand(_module.support(), factions, bunkers, visits, m_actions);
+                new BunkerListener(m_visits, new BunkerDisbander(bunkers, sites, m_chests, m_visits), m_saver, texts),
+                new BunkerBlocks(m_visits,
+                        new BunkerMenu(factions, bunkers, m_rules, m_visits, m_actions, machines, skinMenu, texts),
+                        new MachineMenu(m_rules, machines, m_visits, m_actions, _items, m_messages),
+                        new ChestMenu(m_rules, m_visits, m_actions, m_messages)));
+        this.m_command = new BunkerCommand(_module.support(), factions, bunkers, m_visits, m_actions);
         _module.menu().addButton(MENU_SLOT, this::button);
     }
 
@@ -115,6 +118,17 @@ public class BunkerModule
     {
         m_chests.closeAll();
         m_saver.saveAll();
+    }
+
+    /**
+     * Find where the exit of a bunker leads.
+     *
+     * @param _player the player
+     * @return the place, or empty if the player is not in a bunker
+     */
+    public Optional<Location> exitOf(Player _player)
+    {
+        return m_visits.exitOf(_player);
     }
 
     /**

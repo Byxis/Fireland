@@ -92,6 +92,17 @@ class VisitsTest
     }
 
     @Test
+    void theExitIsKnownDuringTheVisit()
+    {
+        Location exit = visits().exitOf(m_leader).orElseThrow();
+
+        assertEquals(Optional.empty(), visits().exitOf(m_member));
+        visits().leave(m_leader);
+        assertEquals(exit, m_leader.getLocation());
+        assertEquals(Optional.empty(), visits().exitOf(m_leader));
+    }
+
+    @Test
     void theEntryIsRefusedWithItsReason()
     {
         assertEquals(refused(Refusal.NO_FACTION), visits().enter(m_visitor));

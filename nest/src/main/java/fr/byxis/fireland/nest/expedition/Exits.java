@@ -45,16 +45,27 @@ public class Exits
      */
     public void leave(Player _player, Entrance _entrance)
     {
+        if (!_player.teleport(destinationOf(_player, _entrance)))
+        {
+            m_logger.log(Level.WARNING, "{0} could not be brought out of a nest", _player.getName());
+        }
+        m_protections.start(_player, PROTECTION);
+    }
+
+    /**
+     * Find where a player goes when they leave a nest.
+     *
+     * @param _player   the player
+     * @param _entrance the place in front of the nest
+     * @return this place, or the respawn point of the player if its world does not exist
+     */
+    public Location destinationOf(Player _player, Entrance _entrance)
+    {
         World world = Bukkit.getWorld(_entrance.world());
         if (world == null)
         {
             m_logger.log(Level.WARNING, "The world {0} of an entrance does not exist", _entrance.world());
         }
-        Location destination = world == null ? m_respawn.apply(_player) : _entrance.at().toLocation(world);
-        if (!_player.teleport(destination))
-        {
-            m_logger.log(Level.WARNING, "{0} could not be brought out of a nest", _player.getName());
-        }
-        m_protections.start(_player, PROTECTION);
+        return world == null ? m_respawn.apply(_player) : _entrance.at().toLocation(world);
     }
 }

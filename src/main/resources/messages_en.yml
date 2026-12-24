@@ -401,9 +401,43 @@ shop:
   bought: "You bought <white><item></white> for <gold><price> $</gold>."
   bought-skin: "The skin <white><item></white> is yours, thank you!"
   owned: "You already have this skin."
+  no-longer-sold: "This item is no longer on sale."
   sold: "You sold <white><count> × <item></white> for <gold><price> $</gold>."
   not-enough: "You do not have enough money."
   nothing-to-sell: "You do not carry this item."
+
+skins:
+  sale:
+    title: "<dark_gray>Skins on sale"
+    open: "<green>See the skins on sale"
+    count: "<white><count></white> <gray>skins on sale out of <total>"
+    chosen: "<green>On sale"
+    left-out: "<gray>Not on sale"
+    remove: "<yellow>Click: stop the sale"
+    add: "<yellow>Click: put on sale"
+  next:
+    title: "<dark_gray>Next rotation"
+    open: "<aqua>Prepare the next rotation"
+    count: "<white><count></white> <gray>skins in the next rotation out of <total>"
+    chosen: "<aqua>In the next rotation"
+    left-out: "<gray>Not in the next rotation"
+    remove: "<yellow>Click: take out of the next rotation"
+    add: "<yellow>Click: add to the next rotation"
+    empty: "The next rotation must keep at least one skin."
+  date:
+    value: "<gray>Start: <white><date>"
+    none: "<gray>No date chosen"
+    choose: "<yellow>Click: start tomorrow at 18:00"
+    day: "<yellow>Left or right click: one day more or less"
+    hour: "<yellow>With Shift: one hour more or less"
+    cancel: "<red>Cancel the date"
+    cancel-about: "<gray>The selection is kept."
+    past: "The date must be in the future."
+  price: "<gray>Price: <aqua><price></aqua><white>⛁"
+  none: "<red>The shop has no skin"
+  previous: "<yellow>Previous page"
+  following: "<yellow>Next page"
+  unavailable: "The skins are not available. Try again in a few minutes."
 
 workshop:
   faster: "Your rank makes your crafts <percent>% faster. Thank you for supporting Fireland!"

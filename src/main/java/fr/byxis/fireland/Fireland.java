@@ -66,6 +66,9 @@ import fr.byxis.fireland.survival.SurvivalLinks;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.fireland.utilities.WorldUtilities;
+import fr.byxis.fireland.trade.TradeModule;
+import fr.byxis.fireland.trade.TradePermission;
+import fr.byxis.fireland.trade.TradeSchema;
 import fr.byxis.fireland.world.WorldModule;
 import fr.byxis.fireland.world.WorldPermission;
 import fr.byxis.fireland.world.WorldSchema;
@@ -101,6 +104,7 @@ public class Fireland extends JavaPlugin
     private static FactionModule factions;
     private static BountyModule bounties;
     private ZoneModule zones;
+    private TradeModule trade;
     private static Messages messages;
     private final VaultEconomy vaultEconomy = new VaultEconomy();
 
@@ -164,6 +168,7 @@ public class Fireland extends JavaPlugin
         WorldSchema.migrate(migrations);
         FactionSchema.migrate(migrations);
         HubSchema.migrate(migrations);
+        TradeSchema.migrate(migrations);
         databaseManager = new DatabaseManager(database);
 
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
@@ -216,6 +221,9 @@ public class Fireland extends JavaPlugin
         bounties = new BountyModule(this, database, factions, economy.wallet());
         bounties.start();
 
+        trade = new TradeModule(this, database, messages, players);
+        trade.start();
+
         hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
         hub.start(analytics.facts(), economy, progression, survival, factions, bounties,
                 player -> MenuEssaim.openEssaimMenu(this, player));
@@ -223,7 +231,8 @@ public class Fireland extends JavaPlugin
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         Stream<PermissionNode> nodes = Stream.<PermissionNode[]>of(AnalyticsPermission.values(),
                 EconomyPermission.values(), HubPermission.values(), ItemsPermission.values(),
-                ProgressionPermission.values(), SurvivalPermission.values(), WorldPermission.values(), FactionPermission.values())
+                ProgressionPermission.values(), SurvivalPermission.values(), WorldPermission.values(), FactionPermission.values(),
+                TradePermission.values())
                 .flatMap(Stream::of);
         permissions.register(Stream.concat(nodes, bunkers.permissions().stream()).toList());
         CommandCase commandCase = new CommandCase();
@@ -239,6 +248,7 @@ public class Fireland extends JavaPlugin
         bunkers.commands().forEach(commands::register);
         hub.commands().forEach(commands::register);
         zones.commands().forEach(commands::register);
+        trade.commands().forEach(commands::register);
     }
 
     private boolean isInCombat(Player _player)
@@ -393,6 +403,7 @@ public class Fireland extends JavaPlugin
         getLogger().info(Ansi.ansi().fg(Ansi.Color.RED).toString() + "================================");
 
         world.stop();
+        trade.stop();
         permissions.unregister();
         saveServer();
         sessions.close();

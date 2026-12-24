@@ -23,7 +23,7 @@ Left out:
 | `Levels` | The level of a player, `addExperience`, and whether a level opens a shop |
 | `Nations` | The nation and the rank, and the change of a price for a merchant |
 | `Quests` | `record` an action: an item made, bought or sold |
-| `RankMessages` | Nothing, this one only listens to the game |
+| `GradeMessages` | Nothing, this one only listens to the game |
 
 A module above, such as `trade`, calls `Quests.record` and `Levels.addExperience`. This module never knows a shop or an essaim.
 
@@ -31,7 +31,7 @@ A module above, such as `trade`, calls `Quests.record` and `Levels.addExperience
 
 ```mermaid
 flowchart LR
-    mythic["MythicMobs<br/>a zombie dies"] --> listener["KillListener"]
+    mythic["MythicMobs<br/>a zombie dies"] --> listener["CreatureKillListener"]
     listener -- "type of the zombie" --> levels["Levels"]
     listener -- "one kill" --> nations["Nations"]
     listener -- "type of the zombie" --> quests["Quests"]

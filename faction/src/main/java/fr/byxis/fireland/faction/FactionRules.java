@@ -98,6 +98,17 @@ public final class FactionRules
     }
 
     /**
+     * Get what a level allows.
+     *
+     * @param _number the level, from 0
+     * @return the level, or empty if the file does not have it
+     */
+    public Optional<FactionLevel> level(int _number)
+    {
+        return _number < m_levels.size() ? Optional.of(m_levels.get(_number)) : Optional.empty();
+    }
+
+    /**
      * Get what the next level of a faction allows.
      *
      * @param _faction the faction
@@ -105,8 +116,7 @@ public final class FactionRules
      */
     public Optional<FactionLevel> nextLevelOf(Faction _faction)
     {
-        int next = _faction.level() + 1;
-        return next < m_levels.size() ? Optional.of(m_levels.get(next)) : Optional.empty();
+        return level(_faction.level() + 1);
     }
 
     /**

@@ -39,9 +39,12 @@ public class BunkerModule
 {
     private static final int MENU_SLOT = 22;
     private static final int TICKS = 20;
+    /** A tick lasts 50 ms, so most of it stays for the game. */
+    private static final Duration BUILD_TIME = Duration.ofMillis(10);
 
     private final Plugin m_plugin;
     private final BunkerRules m_rules;
+    private final BuildQueue m_queue;
     private final BunkerChests m_chests;
     private final BunkerSaver m_saver;
     private final BunkerActions m_actions;
@@ -71,8 +74,8 @@ public class BunkerModule
         this.m_messages = texts.messages();
         EventPublisher events = _plugin.getServer().getPluginManager()::callEvent;
         Bunkers bunkers = new Bunkers(m_rules, Clock.systemUTC());
-        BunkerSites sites = new BunkerSites(
-                new SchematicBuilder(_plugin.getDataPath(), m_rules.world(), _plugin.getLogger()));
+        this.m_queue = new BuildQueue(BUILD_TIME, System::nanoTime);
+        BunkerSites sites = new BunkerSites(new SchematicBuilder(_plugin, m_rules.world(), m_queue));
         this.m_chests = new BunkerChests(_plugin.getLogger());
         Visits visits = new Visits(factions, bunkers, m_rules, sites, _access, texts);
         BunkerWorks works = new BunkerWorks(bunkers, sites, visits, this::runLater);
@@ -80,7 +83,7 @@ public class BunkerModule
                 _economy.cashier(), _economy.tokens(), events);
         BunkerSkins skins = new BunkerSkins(bunkers, m_rules, sites, works, visits);
         BunkerMachines machines = new BunkerMachines(bunkers, visits, _items);
-        this.m_actions = new BunkerActions(bunkers, m_rules, visits, upgrades, skins, machines, m_chests, texts,
+        this.m_actions = new BunkerActions(factions, bunkers, m_rules, visits, works, upgrades, skins, machines, m_chests, texts,
                 new ConfirmationDialog(m_messages));
         this.m_saver = new BunkerSaver(new BunkerRepository(_database), bunkers, m_chests, visits,
                 _module.background(), _plugin.getLogger());
@@ -102,6 +105,7 @@ public class BunkerModule
     {
         m_saver.load();
         m_listeners.forEach(listener -> m_plugin.getServer().getPluginManager().registerEvents(listener, m_plugin));
+        m_plugin.getServer().getScheduler().runTaskTimer(m_plugin, m_queue::run, 1, 1);
     }
 
     /**

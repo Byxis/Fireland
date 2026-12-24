@@ -51,7 +51,7 @@ public class VillagerInteraction implements Listener
         }
         else if (e.getRightClicked().getCustomName().contains("Héliport"))
         {
-            PermissionUtilities.commandExecutor(p, "heliport", "fireland.command.heliport");
+            PermissionUtilities.commandExecutor(p, "heliport", "fireland.heliport.open");
         }
         else if (e.getRightClicked().getCustomName().contains("Banquier"))
         {

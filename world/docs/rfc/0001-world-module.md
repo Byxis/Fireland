@@ -1,6 +1,6 @@
 # RFC 0001: the world module
 
-- Status: draft, accepted when its pull request is merged
+- Status: accepted
 - Date: 2026-12-23
 
 ## Goal
@@ -159,8 +159,8 @@ flowchart TD
 ### Heliport
 
 Four destinations at 500 $, in `heliport.yml`: city center, north-east zone, south zone and military base. The travel takes 15 seconds
-without moving. The money is checked at the click and at the arrival, the combat and the infection also during the wait. The payment and
-the teleport happen in the same tick, and the money comes back if another plugin refuses the teleport.
+without moving. The money, the combat and the infection are checked at the click, each second of the wait and at the arrival. The payment
+happens in the same tick as the teleport, just after it, so nothing is paid if another plugin refuses the teleport.
 
 ### Notes
 
@@ -184,8 +184,8 @@ looks at. A page is cut between two words.
 
 These rules do not apply in creative mode, except those of the creatures and of nature.
 
-- The furnaces, anvils, beds, barrels, hoppers, brewing stands, flower pots and the other blocks of `world.yml` do nothing on a right
-  click. A family counts as a whole: every color of shulker box, every state of an anvil.
+- The furnaces, anvils, beds, barrels, hoppers, brewing stands, flower pots, smithing tables, stonecutters, looms, cartography
+  tables and the other blocks of `world.yml` do nothing on a right click. A family counts as a whole: every color of shulker box, every state of an anvil.
 - The crafts of Minecraft are refused.
 - An item frame cannot be broken, also with an arrow or an explosion. An iron door on the ground disappears instead of being picked up.
 - The phantoms and the pillagers never appear, and the silverfish are silent.
@@ -225,6 +225,7 @@ from the old files: the players start from zero, and the positions of the notes 
 |---|---|---|---|
 | `/heliport` | `fireland.heliport.open` | Administrators | Opens the heliport anywhere |
 | `/heliport open <player>` | `fireland.heliport.open` | The console, for the NPCs | Opens it for a player |
+| `/safezone send <player>` | `fireland.safezone.send` | The console, at the end of the tutorial | Sends a player to a safe zone drawn at random |
 | `/fnote` | `fireland.note.edit` | Staff | Writes the note in front of the player |
 | `/ambientsound` | `fireland.ambience.sound` | Players | Turns the ambient sounds on or off |
 
@@ -284,11 +285,11 @@ Found by reading the code. None was tried in the game.
 | The pass is thrown away, or the player leaves, during the 2.5 seconds | The door opens anyway |
 | The door is broken while it is open | Nothing is put back |
 | The server stops while a door is open | It is closed before the stop |
-| The server crashes while a door is open | It can stay open. It closes after the next use of its reader |
+| The server crashes while a door is open | It is closed when its chunk loads, because the chunk remembers its open doors |
 | **Heliport** | |
 | The player moves, dies, disconnects, is infected, or enters combat | The travel stops, and nothing is paid |
 | The player only turns the head | The travel continues |
-| The money is spent during the wait | Refused at the arrival |
+| The money is spent during the wait | The travel stops, and nothing is paid |
 | Two clicks, or another travel already started | Only the first one counts |
 | Creative or spectator mode | Free and immediate |
 | **Notes** | |
@@ -313,7 +314,7 @@ Written before the code. The rules receive the clock, the dice and the position,
 - **Respawn:** each nation with a zone of each side, a removed zone, and no zone.
 - **Doors:** each pass on each reader, one level before and at the level, both halves of a simple and of a double door, and the timer that
   starts again.
-- **Heliport:** each refusal leaves the money unchanged, and a refused teleport gives it back.
+- **Heliport:** each refusal leaves the money unchanged, and so does a refused teleport.
 - **Night:** a full cycle of eight nights, a change of the time, and a start at each moment. `isBloodMoon()` at each limit of the night.
 - **Ambient sounds and notes:** each draw at its limit, and a page cut in the middle of a word.
 - **Files:** each kind of mistake, and the shipped files are valid.

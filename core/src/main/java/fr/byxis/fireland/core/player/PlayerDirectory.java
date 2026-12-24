@@ -1,6 +1,6 @@
 package fr.byxis.fireland.core.player;
 
-import java.time.Instant;
+import java.time.InstantSource;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
@@ -16,6 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class PlayerDirectory
 {
     private final PlayerRepository m_repository;
+    private final InstantSource m_clock;
     private final Map<UUID, KnownPlayer> m_byUuid = new ConcurrentHashMap<>();
     private final Map<String, KnownPlayer> m_byName = new ConcurrentHashMap<>();
 
@@ -26,7 +27,19 @@ public class PlayerDirectory
      */
     public PlayerDirectory(PlayerRepository _repository)
     {
+        this(_repository, InstantSource.system());
+    }
+
+    /**
+     * Create the directory with another clock.
+     *
+     * @param _repository the stored players
+     * @param _clock      the current time
+     */
+    PlayerDirectory(PlayerRepository _repository, InstantSource _clock)
+    {
         this.m_repository = _repository;
+        this.m_clock = _clock;
         _repository.findAll().forEach(this::remember);
     }
 
@@ -39,9 +52,9 @@ public class PlayerDirectory
     public void register(UUID _uuid, String _name)
     {
         KnownPlayer player = new KnownPlayer(_uuid, _name);
-        if (!player.equals(m_byUuid.get(_uuid)))
+        if (!player.equals(m_byUuid.get(_uuid)) || !player.equals(m_byName.get(toKey(_name))))
         {
-            m_repository.save(player, Instant.now());
+            m_repository.save(player, m_clock.instant());
         }
         remember(player);
     }

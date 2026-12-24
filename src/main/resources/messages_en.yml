@@ -301,7 +301,7 @@ economy:
     workshop: "Faster craft"
     quest: "Quest"
     level: "Level reward"
-    essaim: "Swarm"
+    essaim: "Nest"
     zone: "Captured zone"
     bunker: "Bunker upgrade"
     faction: "Faction"
@@ -544,6 +544,28 @@ thirst:
   purified: "Your survival skills let you purify this bottle of water."
   purification-ready: "You can purify a bottle of water again."
   changed: "The thirst of <player> is now <amount>."
+
+nest:
+  group:
+    welcome: "<green>Welcome to the nest <gold><nest></gold>."
+    joined: "<gold><player></gold> joined the group."
+    left: "<gold><player></gold> is no longer in the group."
+    leader: "<gold><player></gold> now leads the group."
+    minutes-left: "You have <gold><minutes> min</gold> left before leaving the nest."
+  expedition:
+    started: "<green>The expedition starts!"
+    won: "<green>Expedition complete! You have <gold><minutes> min</gold> to open the chests."
+    side-mission: "Side mission: the countdown before leaving stops."
+  closed:
+    hall: "<red>The expedition did not start in time, so you are back at the entrance."
+    chests: "Time is up, so you are back at the entrance."
+    too-long: "<red>The expedition lasted too long, so you are back at the entrance."
+    by-staff: "<red>The nest is closing, so you are back at the entrance."
+  reward:
+    tokens: "You receive <gold><tokens> tokens</gold>."
+    item: "You receive the trophy of this nest."
+    pet: "You unlock the pet of this nest!"
+    later: "Only the chests reward you this time."
 
 combat:
   started: "You are in combat for <seconds> s. If you disconnect, you will die and lose your items."

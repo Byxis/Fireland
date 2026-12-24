@@ -1,6 +1,7 @@
 package fr.byxis.fireland.hub.player;
 
 import fr.byxis.fireland.core.message.TestMessages;
+import fr.byxis.fireland.core.persistence.RepositoryException;
 import fr.byxis.fireland.core.session.PlayerDataRepository;
 import fr.byxis.fireland.core.session.SessionListener;
 import fr.byxis.fireland.core.session.SessionStore;
@@ -21,6 +22,7 @@ public class MemoryHubPlayers implements PlayerDataRepository<HubPlayer>
     private final Map<UUID, HubPlayer> m_rows = new ConcurrentHashMap<>();
     private final Sessions m_sessions = new Sessions(event -> m_rows.size(), Logger.getAnonymousLogger());
     private final SessionStore<HubPlayer> m_store = m_sessions.add(this);
+    private volatile boolean m_isBroken;
 
     @Override
     public HubPlayer load(UUID _uuid)
@@ -31,6 +33,10 @@ public class MemoryHubPlayers implements PlayerDataRepository<HubPlayer>
     @Override
     public void save(UUID _uuid, HubPlayer _data)
     {
+        if (m_isBroken)
+        {
+            throw new RepositoryException("The database is broken", new IllegalStateException());
+        }
         m_rows.put(_uuid, _data);
     }
 
@@ -42,6 +48,14 @@ public class MemoryHubPlayers implements PlayerDataRepository<HubPlayer>
     public SessionStore<HubPlayer> store()
     {
         return m_store;
+    }
+
+    /**
+     * Make every next save fail.
+     */
+    public void breakDown()
+    {
+        m_isBroken = true;
     }
 
     /**

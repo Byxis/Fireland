@@ -551,6 +551,35 @@ progression:
     no-space: "Faites de la place dans votre inventaire, la récompense reste disponible."
     unavailable: "Cette récompense n'est pas disponible pour le moment, réessayez plus tard."
 
+welcome:
+  language:
+    title: "Langue"
+    text: "Dans quelle langue voulez-vous lire les textes du serveur ? Le nom des objets suit la langue de votre jeu. Vous pourrez changer avec la commande /language."
+  rules:
+    title: "Règles du serveur"
+  age:
+    title: "Votre âge"
+    text: "Fireland est un jeu de survie violent, réservé aux joueurs de <age> ans ou plus. Votre âge exact n'est ni demandé ni conservé."
+    warning: "<red>Si vous confirmez avoir moins de <age> ans, vous ne pourrez plus entrer sur le serveur.</red> En cas d'erreur, revenez en arrière."
+  button:
+    french: "Français"
+    english: "English"
+    accept: "<green>J'accepte les règles"
+    refuse: "<red>Je refuse"
+    old-enough: "J'ai <age> ans ou plus"
+    too-young: "J'ai moins de <age> ans"
+    back: "Revenir en arrière"
+    confirm: "<red>Je confirme"
+  outcome:
+    rules-refused: "<red>Il faut accepter les règles pour jouer sur Fireland. Vous pouvez revenir quand vous voulez."
+    blocked: "<red>Fireland est réservé aux joueurs de <age> ans ou plus.</red><newline><newline>Une erreur ? Contactez le staff sur le Discord : https://discord.gg/GagAyGEbNF"
+    too-late: "<red>Vous avez mis trop de temps à répondre. Reconnectez-vous pour continuer."
+
+age:
+  unblocked: "<player> n'est plus bloqué. La question de l'âge lui sera posée de nouveau."
+  not-blocked: "<player> n'est pas bloqué à cause de son âge."
+  unavailable: "La base de données n'est pas disponible, rien n'a changé. Réessayez dans quelques minutes."
+
 language:
   changed: "Fireland vous parle maintenant en français. Le nom des objets suit la langue de votre jeu."
   automatic: "Fireland suit de nouveau la langue de votre jeu."
@@ -668,6 +697,50 @@ nest:
     minutes: "<amount> min"
     hours: "<amount> h"
     days: "<amount> j"
+  state:
+    hall: "dans le hall"
+    in-progress: "en expédition"
+    won: "expédition réussie"
+    side-mission: "en mission annexe"
+    closed: "groupe parti"
+  command:
+    unknown-nest: "Aucun essaim ne s'appelle <gold><nest></gold>."
+    broken: "L'essaim <gold><nest></gold> reste fermé : <mistake>"
+    warning: "L'essaim <gold><nest></gold> : <warning>"
+    invalid-name: "Un nom n'a que des minuscules sans accent, des chiffres et des tirets."
+    already-exists: "L'essaim <gold><nest></gold> existe déjà."
+    file-error: "Le fichier de l'essaim <gold><nest></gold> n'a pas pu être modifié. La cause est dans la console."
+    saved: "L'essaim <gold><nest></gold> est enregistré."
+    opened: "L'essaim <gold><nest></gold> est ouvert."
+    closed: "L'essaim <gold><nest></gold> est fermé."
+    occupied: "Un groupe est dans l'essaim <gold><nest></gold>. Fermez-le d'abord."
+    remove-confirm: "Le fichier de l'essaim <gold><nest></gold> sera supprimé. <confirm><red><bold>[Supprimer]</bold></red></confirm> ou <gray>/essaim remove <nest> confirm</gray>"
+    removed: "L'essaim <gold><nest></gold> est supprimé."
+    reloaded: "<gold><amount></gold> essaims lus, dont <gold><broken></gold> avec une erreur."
+    frame-marked: "Ce cadre ouvre maintenant l'essaim <gold><nest></gold>."
+    no-frame: "Regardez un cadre à moins de cinq blocs."
+    unknown-block: "Aucun bloc ne s'appelle <gold><block></gold>."
+    block-placed: "Le bloc est posé."
+    won: "L'expédition de l'essaim <gold><nest></gold> est réussie."
+    no-expedition: "Aucune expédition n'est en cours dans l'essaim <gold><nest></gold>."
+    side-mission: "La mission annexe de l'essaim <gold><nest></gold> commence."
+    no-side-mission: "Aucun groupe ne peut commencer une mission annexe dans l'essaim <gold><nest></gold>."
+    reset: "Les salles de l'essaim <gold><nest></gold> sont remises en place."
+    info:
+      free: "L'essaim <gold><nest></gold> est libre."
+      group: "L'essaim <gold><nest></gold> : <state>, chef <gold><leader></gold>, membres <gold><members></gold>."
+      difficulty: "Difficulté : <difficulty>"
+      waves: "Vagues en cours : <gold><waves></gold>"
+    joined: "<gold><player></gold> est dans l'essaim <gold><nest></gold>."
+    kicked: "<gold><player></gold> est de retour à l'entrée."
+    not-inside: "<gold><player></gold> n'est dans aucun essaim."
+    wave:
+      unknown: "L'essaim <gold><nest></gold> n'a pas de vague <gold><wave></gold>."
+      started: "La vague <gold><wave></gold> commence."
+      running: "La vague <gold><wave></gold> est déjà en cours."
+      stopped: "La vague <gold><wave></gold> est arrêtée."
+      not-running: "La vague <gold><wave></gold> n'est pas en cours."
+      line: "<go><gold><wave></gold></go> : <amount> <monster>, <position>"
 
 combat:
   started: "Vous entrez en combat pendant <seconds> s. Si vous vous déconnectez, vous mourrez et perdrez votre stuff."

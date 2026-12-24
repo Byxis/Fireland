@@ -35,6 +35,7 @@ import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -51,6 +52,8 @@ import org.mockbukkit.mockbukkit.world.WorldMock;
  */
 public final class NestServer implements AutoCloseable
 {
+    private static final int LOWEST = -64;
+    private static final int HIGHEST = 320;
     private static final NamespacedKey ITEM = new NamespacedKey("test", "item");
 
     private final EconomyServer m_server;
@@ -67,7 +70,6 @@ public final class NestServer implements AutoCloseable
     private final SessionStore<Completions> m_completions;
     private final WaveSpawner m_waves;
     private final Rewards m_rewards;
-    private final Protections m_protections;
     private final ExpeditionService m_expeditions;
     private final Doorway m_doorway;
     private boolean m_isBloodMoon;
@@ -88,18 +90,18 @@ public final class NestServer implements AutoCloseable
         this.m_completions = m_server.sessions().add(new CompletionRepository(m_server.database().get()));
         this.m_items = new ItemCatalog(Map.of(TestNests.REWARD.item(), ItemCategory.values()[0],
                 "latus_bunker_key", ItemCategory.values()[0]), List.of(new FakeItems()));
-        this.m_links = new NestLinks(uuid -> m_faction.contains(uuid) ? m_faction : Set.of(), player -> 10,
+        this.m_links = new NestLinks(new Protections(m_server.messages(), m_clock),
+                uuid -> m_faction.contains(uuid) ? m_faction : Set.of(), player -> 10,
                 m_fighters::contains, () -> m_isBloodMoon, player -> new Location(m_overworld, 0, 70, 0),
                 (player, points) -> m_given.add(player.getName() + " " + points), this::allow);
         this.m_waves = new WaveSpawner(TestNests.SETTINGS.sizes(), new FakeMonsters(), line ->
         {
         }, EconomyServer.logger());
-        NestWorld world = new NestWorld(m_world);
+        NestWorld world = new NestWorld("essaim");
         this.m_rewards = new Rewards(m_completions, m_server.tokens(), m_items, m_links, TestNests.SETTINGS,
                 EconomyServer.logger());
-        this.m_protections = new Protections(m_server.messages(), m_clock);
         this.m_expeditions = new ExpeditionService(TestNests.SETTINGS, world, m_waves, m_rewards,
-                new Exits(m_links.respawnOf(), m_protections, EconomyServer.logger()),
+                new Exits(m_links.respawnOf(), m_links.protections(), EconomyServer.logger()),
                 new Revivals(m_server.plugin(), TestNests.SETTINGS.revivalPermission()),
                 new GroupMessages(m_server.messages()), m_server.events(), m_links.isBloodMoon(), m_clock);
         this.m_doorway = new Doorway(m_expeditions, new EntryRules(TestNests.SETTINGS.cooldown()), world,
@@ -136,6 +138,17 @@ public final class NestServer implements AutoCloseable
         PlayerMock player = join(_name);
         player.teleport(new Location(m_world, 0.5, 20, 0.5));
         return player;
+    }
+
+    /**
+     * Turn a player towards an entity.
+     *
+     * @param _player a player of {@link #join(String)}
+     * @param _target the entity in front of them
+     */
+    public static void lookAt(Player _player, Entity _target)
+    {
+        ((ConnectedPlayer) _player).m_target = _target;
     }
 
     /**
@@ -328,7 +341,7 @@ public final class NestServer implements AutoCloseable
      */
     public Protections protections()
     {
-        return m_protections;
+        return m_links.protections();
     }
 
     /**
@@ -369,6 +382,8 @@ public final class NestServer implements AutoCloseable
 
     private static final class ConnectedPlayer extends PlayerMock
     {
+        private Entity m_target;
+
         ConnectedPlayer(ServerMock _server, String _name)
         {
             super(_server, _name);
@@ -378,6 +393,12 @@ public final class NestServer implements AutoCloseable
         public boolean isConnected()
         {
             return isOnline();
+        }
+
+        @Override
+        public Entity getTargetEntity(int _reach, boolean _throughBlocks)
+        {
+            return m_target;
         }
     }
 
@@ -416,6 +437,11 @@ public final class NestServer implements AutoCloseable
 
     private final class DropWorld extends WorldMock
     {
+        DropWorld()
+        {
+            super(Material.STONE, LOWEST, HIGHEST, 0);
+        }
+
         @Override
         public Item dropItem(Location _at, ItemStack _item)
         {

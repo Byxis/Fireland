@@ -91,7 +91,20 @@ public class Messages
      */
     public Component text(Audience _audience, MessageKey _key, TagResolver... _placeholders)
     {
-        return MINI_MESSAGE.deserialize(m_translations.find(_key, languageOf(_audience)), _placeholders);
+        return text(languageOf(_audience), _key, _placeholders);
+    }
+
+    /**
+     * Get a text without the prefix in a given language, for a player who is not in the game yet.
+     *
+     * @param _language     the language
+     * @param _key          the text
+     * @param _placeholders the variables of the text
+     * @return the text
+     */
+    public Component text(Language _language, MessageKey _key, TagResolver... _placeholders)
+    {
+        return MINI_MESSAGE.deserialize(m_translations.find(_key, _language), _placeholders);
     }
 
     /**
@@ -104,7 +117,7 @@ public class Messages
     public Component textInEveryLanguage(MessageKey _key, TagResolver... _placeholders)
     {
         return Component.join(JoinConfiguration.separator(Component.text("\n\n")), Arrays.stream(Language.values())
-                .map(language -> MINI_MESSAGE.deserialize(m_translations.find(_key, language), _placeholders))
+                .map(language -> text(language, _key, _placeholders))
                 .toList());
     }
 

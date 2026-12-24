@@ -124,10 +124,12 @@ A group that is already inside when the day ends can finish.
 
 | Class | Role |
 |---|---|
-| `NestFile`, `NestFiles` | Read, check and write `nests/<name>.yml` |
+| `NestFiles`, `NestReader` | Read and check `nests/<name>.yml` |
+| `NestEditor` | Changes a file for a command, and reads it again at once |
 | `Nest` | What the file says: places, conditions, waves, rewards, opening. An immutable record |
-| `Nests` | Every nest, and whether it is open, closed or occupied |
+| `Nests` | Every nest whose file is right, and the mistakes of the others |
 | `EntryRules` | Who may enter, and the reason of a refusal. Knows nothing of Paper |
+| `Doorway` | The ways in: the frame for the leader and the invited players, and the staff |
 | `Expedition` | One group: members, invited players, leader, difficulty, state |
 | `ExpeditionService` | The only class that starts, finishes and stops an expedition |
 | `WaveProgress` | What is left in one wave, and when the next monster appears. Knows nothing of Paper |
@@ -252,7 +254,7 @@ block and from the console. `/nest` is another name of the same command.
 | `frame <nest>` | Administrators | Makes the frame in front of them an entrance. New |
 | `forcejoin <nest> <player>` | Administrators | Adds a player, without the rules of faction, permission and waiting, even after the start. The player then arrives beside the leader |
 | `forcekick <player>` | Administrators | Brings a player back to the entrance |
-| `reload` | Administrators | Reads the files again. A nest with a group inside waits until it is empty. New |
+| `reload` | Administrators | Reads the files again. A group that is inside keeps its nest as it was on arrival. New |
 
 `/essaim join <nest> <code>` disappears: the invited player clicks the frame in front of the nest, and joins the group once.
 

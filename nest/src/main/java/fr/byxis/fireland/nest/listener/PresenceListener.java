@@ -122,7 +122,7 @@ public class PresenceListener implements Listener
     public void onJoin(PlayerJoinEvent _event)
     {
         Player player = _event.getPlayer();
-        if (player.getWorld().equals(m_world.get()) && !player.getGameMode().isInvulnerable() && !player.isDead())
+        if (m_world.is(player.getWorld()) && !player.getGameMode().isInvulnerable() && !player.isDead())
         {
             player.teleport(m_links.respawnOf().apply(player));
         }
@@ -136,7 +136,7 @@ public class PresenceListener implements Listener
     @EventHandler
     public void onWorldChange(PlayerChangedWorldEvent _event)
     {
-        if (_event.getFrom().equals(m_world.get()))
+        if (m_world.is(_event.getFrom()))
         {
             m_expeditions.remove(_event.getPlayer());
         }
@@ -150,7 +150,7 @@ public class PresenceListener implements Listener
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onItem(ItemSpawnEvent _event)
     {
-        if (_event.getEntity().getWorld().equals(m_world.get()))
+        if (m_world.is(_event.getEntity().getWorld()))
         {
             _event.getEntity().setPersistent(false);
         }

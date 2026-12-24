@@ -48,7 +48,7 @@ class PresenceListenerTest
     void setUp() throws SQLException
     {
         m_server = new NestServer();
-        m_listener = new PresenceListener(m_server.expeditions(), new NestWorld(m_server.world()),
+        m_listener = new PresenceListener(m_server.expeditions(), new NestWorld("essaim"),
                 m_server.links());
         m_anna = m_server.joinInside("Anna");
         m_ben = m_server.joinInside("Ben");

@@ -150,5 +150,7 @@
   "item.fireland.steak": "Steak",
   "item.fireland.medicine": "Médicaments",
   "item.fireland.plan.use": "Gardez ce plan pour fabriquer cet objet.",
-  "item.fireland.plan.learn": "Faites un clic droit pour l'apprendre."
+  "item.fireland.plan.learn": "Faites un clic droit pour l'apprendre.",
+  "item.fireland.durability": "Durabilité : %s",
+  "death.fireland.infection": "%s a succombé à son infection"
 }

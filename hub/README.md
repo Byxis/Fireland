@@ -7,7 +7,7 @@ the others, and none of them uses it.
 The parts move here one pull request at a time. The planned restart is done. The rest is still in `src`, in the packages
 `player.intendant`, `player.scoreboard`, `fireland.statistics`, `command` and `event`.
 
-- Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md)
+- Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md), [RFC 0002, the staff mode](docs/rfc/0002-staff-mode.md), a draft
 - Diagrams: [architecture](docs/architecture.md)
 
 ## Planned restart

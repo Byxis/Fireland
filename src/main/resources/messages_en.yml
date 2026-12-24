@@ -541,6 +541,22 @@ thirst:
   purification-ready: "You can purify a bottle of water again."
   changed: "The thirst of <player> is now <amount>."
 
+combat:
+  started: "You are in combat for <seconds> s. If you disconnect, you will die and lose your items."
+  bar: "<red><bold>In combat for <seconds> s"
+  ended: "You are no longer in combat."
+  fled: "<player> died by leaving the server during a combat."
+  attacker-level: "Your level is too low to attack a player."
+  victim-level: "The level of this player is too low to be attacked."
+
+backpack:
+  too-many: "You can only carry one backpack at a time!"
+  inside-another: "A backpack does not fit in another one."
+  filled: "Empty this backpack before storing it here."
+  unavailable: "This backpack is not available, try again later."
+  count: "Backpacks carried by <player>: <count>."
+  never-opened: "This backpack was never opened."
+
 equipment:
   lamp-empty: "The battery of your lamp is empty."
   parachute-forbidden: "The parachute does not open in the nests!"

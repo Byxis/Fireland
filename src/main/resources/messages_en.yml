@@ -585,7 +585,7 @@ sidebar:
   money: "<dark_gray>Money: <gold><money>$</gold>  | <aqua><tokens></aqua><white>⛁"
   bank: "<dark_gray>Bank: <gold><money>$"
   state: "<dark_gray>State: <state>"
-  infected: "<dark_green>Infection <infection>"
+  infected: "<dark_green><infection> infection"
   thirsty: "<dark_aqua>thirsty"
   hungry: "<red>hungry"
   healthy: "<gray>healthy"

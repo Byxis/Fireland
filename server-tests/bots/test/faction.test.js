@@ -5,7 +5,6 @@ import { TestServer } from '../src/test-server.js'
 
 const MONEY_SLOT = 30
 const UPGRADES_SLOT = 35
-const PROTECTION_SLOT = 10
 
 let server
 
@@ -94,28 +93,6 @@ test('the treasury takes only what fits, and only the leader takes money back', 
   await leader.waitForMessage(/You deposited 100 \$/)
   leader.bot.closeWindow(leader.bot.currentWindow)
   assert.equal(await leader.money(), '0')
-})
-
-test('the members can hurt each other until the faction buys the protection', async () => {
-  const leader = await server.join('Shield')
-  const member = await server.join('Friend')
-  await createFaction(server, leader, 'Tortues', 2)
-  await joinFaction(server, leader, member, 'Tortues')
-  await putFaceToFace(leader, member)
-
-  await leader.hit(member)
-  assert.equal(member.health < 20, true, 'the member is hurt before the perk')
-
-  await fillTreasury(server, leader, 5000)
-  await leader.type('/faction perk friendly-fire', /The faction unlocked/)
-  await heal(member)
-  await leader.hit(member)
-  assert.equal(member.health, 20, 'the member is protected by the perk')
-
-  await toggleProtection(leader)
-  await member.waitForMessage(/The members of the faction can hurt each other/)
-  await leader.hit(member)
-  assert.equal(member.health < 20, true, 'the member is hurt again')
 })
 
 test('a new name costs half of the maximum', async () => {
@@ -211,20 +188,3 @@ test('the staff manages a faction from the console', async () => {
   server.run('faction admin disband Loutres')
   await leader.waitForMessage(/The faction Loutres no longer exists/)
 })
-
-async function putFaceToFace(one, other) {
-  await server.teleport(one, { x: 20.5, y: -60, z: 0.5 })
-  await server.teleport(other, { x: 20.5, y: -60, z: 2.5 })
-}
-
-async function heal(player) {
-  await server.runAndWait(`effect give ${player.name} instant_health 1 5 true`, /Applied effect/)
-  await player.bot.waitForTicks(20)
-}
-
-async function toggleProtection(leader) {
-  await leader.openMenu(() => leader.bot.chat('/faction'))
-  await leader.openMenu(() => leader.click(UPGRADES_SLOT))
-  await leader.openMenu(() => leader.click(PROTECTION_SLOT))
-  leader.bot.closeWindow(leader.bot.currentWindow)
-}

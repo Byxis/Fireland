@@ -3,7 +3,6 @@ package fr.byxis.fireland.faction.menu;
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
 import fr.byxis.fireland.core.menu.MenuClick;
-import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.faction.Faction;
@@ -15,12 +14,9 @@ import fr.byxis.fireland.faction.RoleName;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.SkullMeta;
 
 /**
  * The list of the members of a faction, from the leader to the newest member.
@@ -71,28 +67,13 @@ class MembersMenu
         });
     }
 
-    /**
-     * Create an icon with the head of a player.
-     *
-     * @param _owner the player, connected or not
-     * @param _name  the name of the icon
-     * @param _lines the lines under the name
-     * @return the icon
-     */
-    static ItemStack head(UUID _owner, Component _name, Component... _lines)
-    {
-        ItemStack icon = MenuIcon.of(Material.PLAYER_HEAD, _name, _lines);
-        icon.editMeta(SkullMeta.class, meta -> meta.setOwningPlayer(Bukkit.getOfflinePlayer(_owner)));
-        return icon;
-    }
-
     private ItemStack icon(Player _reader, Faction _faction, UUID _player)
     {
         Member member = _faction.members().get(_player);
         FactionMessage name = Bukkit.getPlayer(_player) == null
                 ? FactionMessage.MEMBERS_OFFLINE
                 : FactionMessage.MEMBERS_ONLINE;
-        return head(_player, m_messages.text(_reader, name, m_texts.player(_player)),
+        return PlayerHead.of(_player, m_messages.text(_reader, name, m_texts.player(_player)),
                 m_messages.text(_reader, new RoleName(member.role())),
                 m_messages.text(_reader, FactionMessage.MEMBERS_SINCE, FactionTexts.date(member.since())));
     }

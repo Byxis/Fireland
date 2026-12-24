@@ -55,4 +55,5 @@ sequenceDiagram
     Listener-->>Paper: the player enters the world
 ```
 
-If the database fails, the error is logged and the player still enters.
+If the database fails here, the error is logged and the name is stored at the next connection. The player is still
+refused if their data cannot be loaded either, see [RFC 0002](rfc/0002-sessions-menus-permissions-events.md).

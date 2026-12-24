@@ -13,12 +13,12 @@ import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.economy.EconomyModule;
 import fr.byxis.fireland.faction.FactionModule;
+import fr.byxis.fireland.faction.bounty.BountyModule;
 import fr.byxis.fireland.hub.chat.MentionListener;
 import fr.byxis.fireland.hub.discord.DiscordCommand;
 import fr.byxis.fireland.hub.language.LanguageCommand;
 import fr.byxis.fireland.hub.menu.Auctions;
 import fr.byxis.fireland.hub.menu.HubCommand;
-import fr.byxis.fireland.hub.menu.LegacyMenus;
 import fr.byxis.fireland.hub.menu.MainMenu;
 import fr.byxis.fireland.hub.menu.MainMenuEntries;
 import fr.byxis.fireland.hub.player.HubPlayer;
@@ -59,7 +59,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.function.BiPredicate;
-import java.util.function.Predicate;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 import org.bukkit.Server;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -129,18 +129,18 @@ public class HubModule
      * @param _progression the ranks, the levels and the quests
      * @param _survival    the thirst, the infection and the stealth
      * @param _factions    the menu of the faction
-     * @param _isWanted    tells if a player has a bounty, as long as no module knows it
-     * @param _menus       the menus that no module owns yet
+     * @param _bounties    the players with a bounty, and their menu
+     * @param _nestMenu    opens the calendar of the nests, which is still in the old code
      */
     public void start(PlayerFacts _facts, EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival,
-                      FactionModule _factions, Predicate<Player> _isWanted, LegacyMenus _menus)
+                      FactionModule _factions, BountyModule _bounties, Consumer<Player> _nestMenu)
     {
         m_plugin.getServer().getPluginManager().registerEvents(new EconomyFactListener(_facts), m_plugin);
         m_plugin.getServer().getPluginManager().registerEvents(new ProgressionFactListener(_facts), m_plugin);
         m_plugin.getServer().getPluginManager().registerEvents(new InfectionFactListener(_facts), m_plugin);
         m_plugin.getServer().getPluginManager().registerEvents(new InjuryFactListener(_facts), m_plugin);
-        createMenu(_economy, _progression, _factions, _menus);
-        startSidebars(new SidebarReader(_economy, _progression, _survival, _isWanted));
+        createMenu(_economy, _progression, _factions, _bounties, _nestMenu);
+        startSidebars(new SidebarReader(_economy, _progression, _survival, _bounties.bounties()));
         Server server = m_plugin.getServer();
         Welcome welcome = new Welcome(m_players, m_welcomeSettings.rulesVersion(), m_clock);
         server.getPluginManager().registerEvents(new WelcomeListener(welcome, m_players, m_dialogs, m_answers,
@@ -152,7 +152,7 @@ public class HubModule
     }
 
     private void createMenu(EconomyModule _economy, ProgressionModule _progression, FactionModule _factions,
-                            LegacyMenus _menus)
+                            BountyModule _bounties, Consumer<Player> _nestMenu)
     {
         Optional<Auctions> auctions = Optional.of(new Auctions(m_plugin))
                 .filter(access -> m_plugin.getServer().getPluginManager().getPlugin(Auctions.PLUGIN) != null);
@@ -161,7 +161,8 @@ public class HubModule
             m_plugin.getLogger().warning(Auctions.PLUGIN + " is missing, so the main menu does not show the auctions");
         }
         m_menu = new MainMenu(m_support.messages(),
-                new MainMenuEntries(_economy, _progression, _factions, _menus, auctions).list(this::openMenu));
+                new MainMenuEntries(_economy, _progression, _factions, _bounties, _nestMenu, auctions)
+                        .list(this::openMenu));
         m_nationChoice = _progression.nationDialog()::openPending;
     }
 

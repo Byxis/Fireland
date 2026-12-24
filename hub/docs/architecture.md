@@ -27,10 +27,9 @@ flowchart TD
         statistics["<b>The fact listeners</b><br/>[Components: Paper]<br/>Turn events into facts"]:::inside
     end
     analytics["<b>analytics</b><br/>[Container: Java]<br/>Keeps the facts"]:::outside
-    modules["<b>economy, faction, progression, survival</b><br/>[Containers: Java]<br/>Money, rank and level, thirst, infection, stealth, menus"]:::outside
-    oldMenus["<b>OldMenus</b> in src<br/>[Component: Java]<br/>Nests, bounties"]:::outside
+    modules["<b>economy, faction, progression, survival</b><br/>[Containers: Java]<br/>Money, bounties, rank and level, thirst, infection, stealth, menus"]:::outside
+    oldMenu["<b>MenuEssaim</b> in src<br/>[Component: Java]<br/>The nests"]:::outside
     auctions["<b>CrazyAuctions</b><br/>[External system]<br/>The auctions"]:::outside
-    legacy["<b>PrimeEvent</b> in src<br/>[Component: Java]<br/>The bounties"]:::outside
     languages["<b>Languages</b> in core<br/>[Component: Java]<br/>The language of each reader"]:::outside
     database[("<b>MariaDB</b><br/>[External system]<br/>hub_players")]:::outside
     items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::outside
@@ -51,7 +50,7 @@ flowchart TD
     hubCommand -- Opens --> mainMenu
     player -- Clicks --> mainMenu
     mainMenu -- Opens the menus --> modules
-    mainMenu -- Opens the menus --> oldMenus
+    mainMenu -- Opens the menu --> oldMenu
     mainMenu -- Types /ah for the player --> auctions
     modules -- Send events --> statistics
     statistics -- Record --> analytics
@@ -59,7 +58,6 @@ flowchart TD
     sidebars -- Asks if it is hidden --> players
     sidebars -- Asks twice a second --> reader
     reader -- Reads --> modules
-    reader -- Reads --> legacy
     staff -- Types --> restartCommand
     staff -- Types, glides --> staffCommands
     staffCommands -- Original name of an item --> items

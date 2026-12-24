@@ -3,6 +3,7 @@ package fr.byxis.fireland.nest.file;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -11,6 +12,7 @@ import org.bukkit.configuration.MemoryConfiguration;
 
 /**
  * A part of the file of a nest. A wrong value is noted and replaced by an empty one, so one reading finds every mistake.
+ * The values are read without a default of their own, because it would hide the ones that the plugin ships.
  */
 final class CheckedSection
 {
@@ -148,7 +150,7 @@ final class CheckedSection
     double decimal(String _key, double _default)
     {
         boolean isNumber = m_values.isDouble(_key) || m_values.isInt(_key);
-        double value = m_values.getDouble(_key, _default);
+        double value = has(_key) ? m_values.getDouble(_key) : _default;
         if (has(_key) && (!isNumber || !Double.isFinite(value) || value < 0))
         {
             mistake(_key, "must be a number of 0 or more");
@@ -163,7 +165,7 @@ final class CheckedSection
 
     String text(String _key)
     {
-        String value = m_values.getString(_key, "");
+        String value = Objects.requireNonNullElse(m_values.getString(_key), "");
         if (value.isBlank())
         {
             mistake(_key, "is missing or empty");
@@ -193,7 +195,7 @@ final class CheckedSection
             mistake(_key, "is missing");
             return _default;
         }
-        Optional<T> value = _parser.apply(m_values.getString(_key, ""));
+        Optional<T> value = _parser.apply(Objects.requireNonNullElse(m_values.getString(_key), ""));
         if (value.isEmpty())
         {
             mistake(_key, "must be " + _format);

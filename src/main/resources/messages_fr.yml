@@ -753,3 +753,27 @@ zone:
     name-invalid: "Le nom d'une zone n'a que des minuscules, des chiffres et des tirets, 32 au maximum."
     unknown-value: "La valeur <value> n'existe pas."
     too-small: "La valeur <value> est au minimum de <minimum>."
+
+bounty:
+  offer:
+    done: "Vous offrez <gold><money> $</gold> pour la tête de <player>."
+    received: "Une prime de <gold><money> $</gold> a été mise sur votre tête."
+  paid:
+    killer: "Vous gagnez <gold><money> $</gold> de prime en tuant <target>."
+    target: "<killer> gagne <gold><money> $</gold> de prime en vous tuant."
+    everyone: "<killer> gagne <gold><money> $</gold> de prime en tuant <target>."
+  refused:
+    yourself: "Vous ne pouvez pas mettre une prime sur vous-même."
+    same-faction: "Vous ne pouvez pas mettre une prime sur un membre de votre faction."
+    away: "Ce joueur n'est plus connecté."
+  menu:
+    title: "<dark_red>Primes"
+    add: "<red>Ajouter une prime"
+    list: "<yellow>Consulter les primes"
+    player: "<yellow><player>"
+    amount: "<gray>Montant : <gold><money> $"
+    end: "<gray>Jusqu'au <white><date>"
+    empty: "<gray>Il n'y a personne ici"
+    more: "<yellow>Ajouter <money> $"
+    less: "<red>Enlever <money> $"
+    confirm: "<green>Offrir <money> $"

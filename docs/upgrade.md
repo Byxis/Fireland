@@ -22,6 +22,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin.level` | `fireland.level.manage` |
 | `fireland.admin`, for `/rank` | `fireland.rank.manage` |
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
+| `fireland.chat.admin` | `fireland.chat.everyone` |
 | Operator, for `/frestart` | `fireland.restart.manage` |
 | `fireland.command.backpack` | `fireland.backpack.see` |
 | `fireland.command.infect` | `fireland.infection.give` |
@@ -190,6 +191,11 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 4. **Blocks:** the mast keeps its look: stained glass on wool in a square of 7 by 7 blocks around it, and four banners on it, 6 blocks
    above the glass.
 5. **WorldGuard:** the regions `zonecapture-...` and `zoneenter-...` are not used any more, so they can be deleted.
+
+## Bounties
+
+1. **Start:** the bounties start from nothing. Delete `plugins/Fireland/prime.yml`, which is not used any more.
+2. **Permission:** `fireland.bounty.self` lets a player put a bounty on themselves, for the tests. Nobody has it, not even the operators.
 
 ## Skins
 

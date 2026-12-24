@@ -306,6 +306,7 @@ With the perk, a member can go to an owned zone from the menu: 15 seconds withou
 | The killer was in the same faction less than 7 days ago | The same, whoever left: the killer or the target |
 | The target dies without a killer | The bounty stays |
 | The target is killed by a shot or an explosion of a player | It counts as a kill |
+| The target disconnects during a combat | The last attacker is paid during the 30 seconds of the combat, if they are still connected |
 | The bounty ends | The money is lost |
 | The target does not come back for 14 days | The same |
 | More than 45 bounties | The list has pages |
@@ -586,6 +587,12 @@ Chosen while coding the zones, to be confirmed in the review:
   teleport, its price and its hour together.
 - A zone deleted by the staff gives nothing to its owner.
 - The mast of a zone still opens the menu of the faction that owns it.
+
+Chosen while coding the bounties, to be confirmed in the review:
+
+- The amount is chosen by steps, up to the pocket money of the player.
+- The list to choose a target hides the reader and the members of their faction.
+- When two former allies both left the faction in the last 7 days, the bounty is not paid.
 
 ## Later
 

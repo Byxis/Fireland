@@ -1,15 +1,13 @@
 # faction
 
-The factions: members, roles, treasury, levels and perks, their bunkers and the zones they capture. The bounties will come next. This
-module uses `progression`, `economy`, `items`, `common` and `core`.
+The factions: members, roles, treasury, levels and perks, their bunkers, the zones they capture and the bounties. This module uses
+`progression`, `economy`, `items`, `common` and `core`.
 
 - Design: [RFC 0001, the faction module](docs/rfc/0001-faction-module.md)
 - Diagrams: [architecture](docs/architecture.md)
 - Decisions:
   - [ADR 0001, the factions are saved with the world](docs/adr/0001-factions-are-saved-with-the-world.md)
   - [ADR 0002, the bunkers share one world](docs/adr/0002-bunkers-share-one-world.md)
-
-The code of the bounties is still in `src`, in the package `player.primes`.
 
 ## Use it
 
@@ -26,14 +24,18 @@ boolean areAllies = module.factions().areAllies(victimId, attackerId);
 | `Factions` | Finds the factions. They are all in memory |
 | `Treasury.give(factionId, amount)` | Adds what fits in the treasury, for the gains of the zones |
 | `Treasury.spend(factionId, price)` | Pays with the treasury, for the bunker |
+| `Factions.wereTogether(first, second, date)` | Tells whether two players share a faction, or shared one after a date |
 | `FactionMenu.addButton(slot, button)` | Adds the button of another part to the menu |
+| `Bounties.amountOn(playerId)` | The money offered for a player, for the sidebar |
+| `BountyMenu.open(player, back)` | The menu of the bounties, for the hub |
 
-The zones are in the package `faction.zone`. The plugin only creates `ZoneModule`, after the factions.
+The zones are in the package `faction.zone`. The bounties are in `faction.bounty`. The plugin only creates `ZoneModule` and
+`BountyModule`, after the factions.
 
 Every action answers with a `Refusal`, or with nothing when it is done. The caller shows the refusal.
 
-The factions and their zones are saved with the event `PlayerDataSaveEvent`, at the same moment as the inventory and the money of the
-members.
+The factions, their zones and the bounties are saved with the event `PlayerDataSaveEvent`, at the same moment as the inventory and the
+money of the members.
 
 ### Add a perk
 
@@ -65,7 +67,7 @@ add it under `production`, with an identifier of `items.yml`.
 ### Events
 
 `FactionCreatedEvent`, `FactionDisbandedEvent`, `FactionChangedEvent`, `MemberJoinedEvent`, `MemberLeftEvent`, `PerkBoughtEvent`,
-`BunkerUpgradedEvent` and `ZoneCapturedEvent`.
+`BunkerUpgradedEvent`, `ZoneCapturedEvent` and `BountyPaidEvent`.
 
 ## Commands
 
@@ -97,9 +99,9 @@ add it under `production`, with an identifier of `items.yml`.
 
 ## Configuration
 
-`factions.yml` has the price of a creation, the level a player needs, the duration of an invitation, the limits of each level, and the
-price of each perk. `bunkers.yml` has the levels, the production and the looks of the bunkers. A mistake stops the start of the server,
-and the log names the wrong value.
+`factions.yml` has the price of a creation, the level a player needs, the duration of an invitation and of a bounty, the limits of each
+level, and the price of each perk. `bunkers.yml` has the levels, the production and the looks of the bunkers. A mistake stops the start
+of the server, and the log names the wrong value.
 
 `zones.yml` has the hours of the captures, the values of a new zone and every zone. The commands write in it and keep its comments, and
 a change made by hand needs a restart.

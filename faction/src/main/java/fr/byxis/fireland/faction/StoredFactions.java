@@ -6,9 +6,9 @@ import java.util.List;
  * What the database holds when the server starts.
  *
  * @param factions   every faction
- * @param unread     the departures that the players do not know yet
+ * @param departures the players who left a faction
  * @param lastNumber the highest number that a faction ever had, or 0
  */
-record StoredFactions(List<Faction> factions, List<Departure> unread, int lastNumber)
+record StoredFactions(List<Faction> factions, List<Departure> departures, int lastNumber)
 {
 }

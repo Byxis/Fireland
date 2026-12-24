@@ -10,6 +10,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -117,9 +118,9 @@ class MapZonesTest
     @Test
     void anApprovalThatFailsKeepsTheOlderOne() throws IOException
     {
-        m_files.approve("harbor", file -> Files.writeString(file, "first"));
+        m_files.approve("harbor", Set.of(), file -> Files.writeString(file, "first"));
 
-        assertThrows(UncheckedIOException.class, () -> m_files.approve("harbor", file ->
+        assertThrows(UncheckedIOException.class, () -> m_files.approve("harbor", Set.of(), file ->
         {
             Files.writeString(file, "half");
             throw new IOException("The disk is full");

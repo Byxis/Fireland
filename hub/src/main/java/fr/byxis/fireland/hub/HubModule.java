@@ -17,6 +17,7 @@ import fr.byxis.fireland.economy.EconomyModule;
 import fr.byxis.fireland.faction.FactionModule;
 import fr.byxis.fireland.faction.bounty.BountyModule;
 import fr.byxis.fireland.faction.bunker.BunkerModule;
+import fr.byxis.fireland.faction.zone.ZoneModule;
 import fr.byxis.fireland.hub.building.AllowedCommands;
 import fr.byxis.fireland.hub.building.AxiomLock;
 import fr.byxis.fireland.hub.building.BuildCommand;
@@ -32,21 +33,7 @@ import fr.byxis.fireland.hub.building.WorldEditLock;
 import fr.byxis.fireland.hub.chat.MentionListener;
 import fr.byxis.fireland.hub.discord.DiscordCommand;
 import fr.byxis.fireland.hub.language.LanguageCommand;
-import fr.byxis.fireland.hub.map.MapCommand;
-import fr.byxis.fireland.hub.map.MapUpdater;
-import fr.byxis.fireland.hub.map.MapUpdates;
-import fr.byxis.fireland.hub.map.MapZones;
-import fr.byxis.fireland.hub.map.RealMap;
-import fr.byxis.fireland.hub.map.UpdateFiles;
-import fr.byxis.fireland.hub.map.UpdateListener;
-import fr.byxis.fireland.hub.map.WallListener;
-import fr.byxis.fireland.hub.map.ZoneBar;
-import fr.byxis.fireland.hub.map.ZoneCommand;
-import fr.byxis.fireland.hub.map.ZoneEditor;
-import fr.byxis.fireland.hub.map.ZoneFiles;
-import fr.byxis.fireland.hub.map.ZoneListener;
-import fr.byxis.fireland.hub.map.ZoneReview;
-import fr.byxis.fireland.hub.map.ZoneWorker;
+import fr.byxis.fireland.hub.map.MapPublishing;
 import fr.byxis.fireland.hub.menu.Auctions;
 import fr.byxis.fireland.hub.menu.HubCommand;
 import fr.byxis.fireland.hub.menu.MainMenu;
@@ -97,7 +84,6 @@ import fr.byxis.fireland.nest.NestModule;
 import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.survival.SurvivalModule;
 import fr.byxis.fireland.world.WorldModule;
-import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.Optional;
@@ -137,10 +123,7 @@ public class HubModule
     private StaffMode m_staffMode;
     private BuildMode m_buildMode;
     private MapLock m_mapLock;
-    private MapZones m_zones;
-    private ZoneReview m_zoneReview;
-    private ZoneEditor m_zoneEditor;
-    private MapUpdates m_updates;
+    private MapPublishing m_publishing;
     private MainMenu m_menu;
     private BiPredicate<Player, Runnable> m_nationChoice;
 
@@ -214,11 +197,12 @@ public class HubModule
      * @param _travels  tells who waits for a trip
      * @param _nests    tells who is in a nest
      * @param _bunkers  tells who is in a bunker
-     * @param _world    gives the respawn points
+     * @param _world    gives the respawn points and the places of the map
+     * @param _captures knows the capture zones
      * @throws IllegalStateException if {@code build.yml} has a mistake
      */
     public void startBuildMode(SurvivalModule _survival, Travels _travels, NestModule _nests, BunkerModule _bunkers,
-                               WorldModule _world)
+                               WorldModule _world, ZoneModule _captures)
     {
         BuildSettings settings = BuildSettings.load(m_plugin.getDataPath(), HubModule.class.getClassLoader());
         List<BuildRefusal> refusals = List.of(
@@ -244,30 +228,8 @@ public class HubModule
         WorldEdit.getInstance().getEventBus().register(new WorldEditLock(m_mapLock, settings.operationLimit(),
                 () -> server.getOnlinePlayers().stream().anyMatch(player -> !m_buildMode.isInside(player))));
         server.getScheduler().runTaskTimer(m_plugin, m_buildMode::run, BuildMode.PERIOD_TICKS, BuildMode.PERIOD_TICKS);
-        startZones(settings, places);
-    }
-
-    private void startZones(BuildSettings _settings, ReturnPlaces _places)
-    {
-        Path folder = m_plugin.getDataPath().resolve("map");
-        ZoneFiles files = new ZoneFiles(folder);
-        ZoneWorker worker = new ZoneWorker(m_plugin, _settings.world(), _settings.map(), files);
-        m_zones = new MapZones(files);
-        m_zoneReview = new ZoneReview(m_buildMode, m_zones, files, worker::compare, worker::freeze, worker::refresh,
-                m_support.messages(), m_plugin.getLogger());
-        m_zoneEditor = new ZoneEditor(m_buildMode, m_zones, m_zoneReview::isBusy, ZoneEditor::readSelection,
-                _settings.zoneLimit(), m_support.messages());
-        UpdateFiles updateFiles = new UpdateFiles(folder, files);
-        RealMap map = new RealMap(m_plugin, _settings.map());
-        m_updates = new MapUpdates(updateFiles, m_zones, m_zoneReview::isBusy, map, m_support.messages());
-        MapUpdater updater = new MapUpdater(updateFiles, m_zones, map, m_plugin.getLogger());
-        Server server = m_plugin.getServer();
-        server.getPluginManager().registerEvents(new UpdateListener(updater, m_support.messages()), m_plugin);
-        server.getPluginManager().registerEvents(new WallListener(m_plugin, _settings.map(), map, _places), m_plugin);
-        server.getScheduler().runTask(m_plugin, updater::run);
-        server.getPluginManager().registerEvents(new ZoneListener(m_zoneReview), m_plugin);
-        server.getScheduler().runTaskTimer(m_plugin, new ZoneBar(m_buildMode, m_zones, m_support.messages())::run,
-                ZoneBar.PERIOD_TICKS, ZoneBar.PERIOD_TICKS);
+        m_publishing = new MapPublishing(m_plugin, settings, m_buildMode, _world, _captures, _nests, m_support.messages());
+        m_publishing.start(m_buildMode, places);
     }
 
     private Optional<String> findOwner(String _command)
@@ -371,7 +333,7 @@ public class HubModule
                 new DiscordCommand(m_support.messages()), new SidebarCommand(m_support, m_choices),
                 new HubCommand(m_support, m_menu, m_nationChoice), new ModCommand(m_support, m_staffMode),
                 new BuildCommand(m_support, m_buildMode, new BuildNotes(m_plugin, m_buildMode, m_support.messages()),
-                        m_zoneEditor::list, new ZoneCommand(m_support, m_zones, m_zoneEditor, m_zoneReview).build()),
-                new MapCommand(m_support, m_mapLock, m_zones, m_zoneReview, m_updates));
+                        m_publishing.editor()::list, m_publishing.zoneCommand(m_support).build()),
+                m_publishing.mapCommand(m_support, m_mapLock));
     }
 }

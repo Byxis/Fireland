@@ -1,9 +1,13 @@
 package fr.byxis.fireland.hub.map;
 
+import fr.byxis.fireland.hub.landmark.Landmark;
+import fr.byxis.fireland.hub.landmark.LandmarkKind;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -18,6 +22,7 @@ class FakeMap implements UpdatedMap
     static final String DAMAGED = "damaged";
 
     private final Map<Integer, String> m_places = new TreeMap<>();
+    private final Map<String, List<Landmark>> m_problems = new HashMap<>();
     private Optional<PlannedUpdate> m_last = Optional.empty();
     private int m_writesBeforeFailure = Integer.MAX_VALUE;
     private int m_failures;
@@ -31,6 +36,11 @@ class FakeMap implements UpdatedMap
     Map<Integer, String> places()
     {
         return m_places;
+    }
+
+    void refuse(String _content, LandmarkKind _kind)
+    {
+        m_problems.put(_content, List.of(new Landmark(_kind, "north", 1, 64, 1, blocks -> false)));
     }
 
     void failAfter(int _writes, int _failures)
@@ -51,9 +61,13 @@ class FakeMap implements UpdatedMap
     }
 
     @Override
-    public CompletableFuture<Area> check(Path _content)
+    public CompletableFuture<Check> check(Path _content)
     {
-        return m_disk.thenApply(done -> areaAt(Integer.parseInt(read(_content)[0])));
+        return m_disk.thenApply(done ->
+        {
+            String[] words = read(_content);
+            return new Check(areaAt(Integer.parseInt(words[0])), m_problems.getOrDefault(words[1], List.of()));
+        });
     }
 
     static Area areaAt(int _place)
@@ -86,7 +100,7 @@ class FakeMap implements UpdatedMap
     }
 
     @Override
-    public CompletableFuture<Void> write(Path _content)
+    public CompletableFuture<Void> write(Path _content, boolean _isExact)
     {
         if (m_writesBeforeFailure <= 0 && m_failures > 0)
         {

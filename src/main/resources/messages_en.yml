@@ -665,6 +665,10 @@ build:
     none: "There is no note within 10 blocks."
 
 map-zone:
+  problem: "Would break: <gold><landmark></gold> at <gold><place></gold>."
+  more-problems: "And <gold><count></gold> more."
+  blocked: "The zone <gold><zone></gold> is not approved. The builders must correct this first."
+  confirm: "These loot chests would disappear. If it is wanted: <gold>/map approve <zone> confirm</gold>"
   refresh-ask: "The zone <gold><zone></gold> becomes the same as the real map again, and the work inside is lost. <gold>/build zone refresh <zone> confirm</gold>"
   refreshing: "Copying the real map into <gold><zone></gold>..."
   refreshed: "The zone <gold><zone></gold> is the same as the real map."
@@ -701,8 +705,20 @@ map-zone:
   bar: "<gold><zone></gold><gray>, <state></gray>"
   bar-outside: "<gray>Outside any zone: nothing here reaches the players</gray>"
 
+landmark:
+  arrival: "arrival <name>"
+  heliport: "heliport <name>"
+  mast: "mast of <name>"
+  capture-arrival: "arrival of the trip to <name>"
+  note: "note"
+  nest: "entrance of the nest <name>"
+  door: "reader without an iron door"
+  container: "<name> with items inside"
+  loot: "loot chest <name>"
+
 map:
   update:
+    left-out: "Left out of the update, because they would break something: <gold><zones></gold>. The details are in the log."
     name: "A name has letters without accent, digits, - and _, 32 at most."
     exists: "An update is already called <gold><update></gold>."
     empty: "No zone is approved."

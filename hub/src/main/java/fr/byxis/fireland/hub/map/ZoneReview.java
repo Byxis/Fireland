@@ -5,11 +5,12 @@ import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.hub.HubMessage;
 import fr.byxis.fireland.hub.HubPermission;
 import fr.byxis.fireland.hub.building.BuildMode;
+import fr.byxis.fireland.hub.landmark.Landmark;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -27,13 +28,13 @@ public class ZoneReview
 {
     private static final String REASON = "reason";
     private static final String BLOCKS = "blocks";
+    /** How many problems are written in the chat. */
+    private static final int SHOWN = 8;
 
     private final BuildMode m_mode;
     private final MapZones m_zones;
     private final ZoneFiles m_files;
-    private final Function<Area, CompletableFuture<ZoneDifference>> m_comparison;
-    private final Function<MapZone, CompletableFuture<Void>> m_freezer;
-    private final Function<MapZone, CompletableFuture<Void>> m_refresher;
+    private final ZoneWork m_work;
     private final Messages m_messages;
     private final Logger m_logger;
     private final Set<String> m_busy = new HashSet<>();
@@ -41,26 +42,19 @@ public class ZoneReview
     /**
      * Create the review.
      *
-     * @param _mode       tells who builds
-     * @param _zones      every zone
-     * @param _files      where the approved zones are
-     * @param _comparison compares a place with the real map, and answers on the main thread
-     * @param _freezer    writes the file of a zone, and answers on the main thread
-     * @param _refresher  copies the real map into a zone, and answers on the main thread
-     * @param _messages   the texts
-     * @param _logger     where the failures are written
+     * @param _mode     tells who builds
+     * @param _zones    every zone
+     * @param _files    where the approved zones are
+     * @param _work     reads and writes the worlds
+     * @param _messages the texts
+     * @param _logger   where the failures are written
      */
-    public ZoneReview(BuildMode _mode, MapZones _zones, ZoneFiles _files,
-                      Function<Area, CompletableFuture<ZoneDifference>> _comparison,
-                      Function<MapZone, CompletableFuture<Void>> _freezer,
-                      Function<MapZone, CompletableFuture<Void>> _refresher, Messages _messages, Logger _logger)
+    public ZoneReview(BuildMode _mode, MapZones _zones, ZoneFiles _files, ZoneWork _work, Messages _messages, Logger _logger)
     {
         this.m_mode = _mode;
         this.m_zones = _zones;
         this.m_files = _files;
-        this.m_comparison = _comparison;
-        this.m_freezer = _freezer;
-        this.m_refresher = _refresher;
+        this.m_work = _work;
         this.m_messages = _messages;
         this.m_logger = _logger;
     }
@@ -84,7 +78,9 @@ public class ZoneReview
      */
     public void check(CommandSender _sender, MapZone _zone)
     {
-        compare(_sender, _zone, difference -> report(_sender, _zone, difference));
+        examine(_sender, _zone, () ->
+        {
+        });
     }
 
     /**
@@ -95,9 +91,8 @@ public class ZoneReview
      */
     public void submit(Player _player, MapZone _zone)
     {
-        compare(_player, _zone, difference ->
+        examine(_player, _zone, () ->
         {
-            report(_player, _zone, difference);
             MapZone submitted = _zone.submit(_player.getName());
             m_zones.put(submitted);
             m_messages.success(_player, HubMessage.ZONE_SENT, MapZone.placeholder(_zone.name()));
@@ -111,9 +106,29 @@ public class ZoneReview
         });
     }
 
-    private void compare(CommandSender _sender, MapZone _zone, Consumer<ZoneDifference> _next)
+    private void examine(CommandSender _sender, MapZone _zone, Runnable _next)
     {
-        work(_sender, _zone, HubMessage.ZONE_CHECKING, () -> m_comparison.apply(_zone.area()), _next);
+        work(_sender, _zone, HubMessage.ZONE_CHECKING, () -> m_work.compare(_zone.area()).thenCompose(difference ->
+                m_work.findProblems(_zone.area()).thenAccept(problems ->
+                {
+                    report(_sender, _zone, difference);
+                    report(_sender, problems);
+                })), done -> _next.run());
+    }
+
+    private void report(CommandSender _sender, List<Landmark> _problems)
+    {
+        for (Landmark problem : _problems.subList(0, Math.min(_problems.size(), SHOWN)))
+        {
+            m_messages.error(_sender, HubMessage.ZONE_PROBLEM,
+                    Placeholder.component("landmark", m_messages.text(_sender, problem.kind().title(),
+                            Placeholder.unparsed("name", problem.name()))),
+                    Placeholder.unparsed("place", problem.x() + " " + problem.y() + " " + problem.z()));
+        }
+        if (_problems.size() > SHOWN)
+        {
+            m_messages.error(_sender, HubMessage.ZONE_MORE_PROBLEMS, Placeholders.number("count", _problems.size() - SHOWN));
+        }
     }
 
     private void report(CommandSender _sender, MapZone _zone, ZoneDifference _difference)
@@ -127,12 +142,14 @@ public class ZoneReview
     }
 
     /**
-     * Accept a zone for the next update. What the builders change later in the zone stays out of it.
+     * Accept a zone for the next update, except if it breaks something of the game. What the builders change later in the zone
+     * stays out of it.
      *
-     * @param _sender the reviewer
-     * @param _zone   the zone
+     * @param _sender      the reviewer
+     * @param _zone        the zone
+     * @param _isConfirmed whether the reviewer accepts to lose loot chests
      */
-    public void approve(CommandSender _sender, MapZone _zone)
+    public void approve(CommandSender _sender, MapZone _zone, boolean _isConfirmed)
     {
         if (!_zone.state().isReviewed())
         {
@@ -142,8 +159,16 @@ public class ZoneReview
         boolean isUsed = Bukkit.getOnlinePlayers().stream().anyMatch(player -> !player.equals(_sender)
                 && m_mode.isInside(player)
                 && _zone.area().contains(player.getLocation().getBlockX(), player.getLocation().getBlockZ()));
-        work(_sender, _zone, HubMessage.ZONE_FREEZING, () -> m_freezer.apply(_zone), done ->
+        work(_sender, _zone, HubMessage.ZONE_FREEZING, () -> m_work.freeze(_zone, _isConfirmed), problems ->
         {
+            if (!problems.isEmpty())
+            {
+                report(_sender, problems);
+                boolean canConfirm = problems.stream().allMatch(problem -> problem.kind().canDisappear());
+                m_messages.error(_sender, canConfirm ? HubMessage.ZONE_CONFIRM : HubMessage.ZONE_BLOCKED,
+                        MapZone.placeholder(_zone.name()));
+                return;
+            }
             m_zones.put(_zone.approve());
             m_messages.success(_sender, HubMessage.ZONE_FROZEN, MapZone.placeholder(_zone.name()));
             if (isUsed)
@@ -207,7 +232,7 @@ public class ZoneReview
      */
     public void refresh(Player _player, MapZone _zone)
     {
-        work(_player, _zone, HubMessage.ZONE_REFRESHING, () -> m_refresher.apply(_zone), done ->
+        work(_player, _zone, HubMessage.ZONE_REFRESHING, () -> m_work.refresh(_zone), done ->
         {
             m_zones.put(_zone.resize(_zone.area()));
             m_messages.success(_player, HubMessage.ZONE_REFRESHED, MapZone.placeholder(_zone.name()));

@@ -62,8 +62,10 @@ public class MapCommand implements CommandProvider
                     m_updates.publish(context.getSource().getSender(), StringArgumentType.getString(context, UPDATE));
                     return Command.SINGLE_SUCCESS;
                 })))
-                .then(Commands.literal("approve").then(ZoneCommand.argument(m_zones).executes(context ->
-                        run(context, m_review::approve))))
+                .then(Commands.literal("approve").then(ZoneCommand.argument(m_zones)
+                        .executes(context -> run(context, (sender, zone) -> m_review.approve(sender, zone, false)))
+                        .then(Commands.literal("confirm").executes(context ->
+                                run(context, (sender, zone) -> m_review.approve(sender, zone, true))))))
                 .then(Commands.literal("refuse").then(ZoneCommand.argument(m_zones)
                         .then(Commands.argument(REASON, StringArgumentType.greedyString()).executes(context ->
                                 run(context, (sender, zone) -> m_review.refuse(sender, zone,

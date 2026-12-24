@@ -1,7 +1,9 @@
 package fr.byxis.fireland.hub.map;
 
+import fr.byxis.fireland.hub.landmark.Landmark;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -20,6 +22,7 @@ public class MapUpdater
     private final MapZones m_zones;
     private final UpdatedMap m_map;
     private final Logger m_logger;
+    private final List<String> m_leftOut = new ArrayList<>();
     private volatile UpdateState m_state;
 
     /**
@@ -47,6 +50,16 @@ public class MapUpdater
     public UpdateState state()
     {
         return m_state;
+    }
+
+    /**
+     * Get the zones that stayed out of the update because they would break something. Call it on the main thread.
+     *
+     * @return the names of the zones, which are still approved
+     */
+    public List<String> leftOut()
+    {
+        return List.copyOf(m_leftOut);
     }
 
     /**
@@ -91,6 +104,9 @@ public class MapUpdater
             if (failure != null)
             {
                 m_logger.log(Level.SEVERE, "The update cannot be read or prepared. The map did not change", failure);
+            }
+            if (failure != null || m_files.zones(_update.name()).isEmpty())
+            {
                 m_state = UpdateState.FAILED;
                 return CompletableFuture.completedFuture(null);
             }
@@ -100,11 +116,33 @@ public class MapUpdater
 
     private CompletableFuture<Void> prepare(PlannedUpdate _update)
     {
-        return forEach(_update, zone -> m_map.check(content(_update, zone)).thenCompose(area ->
+        return forEach(_update, zone -> m_map.check(content(_update, zone)).thenCompose(check ->
         {
             Path before = m_files.file(_update.name(), zone, true);
-            return Files.exists(before) ? CompletableFuture.completedFuture(null) : m_map.save(area, before);
+            if (Files.exists(before))
+            {
+                return CompletableFuture.completedFuture(null);
+            }
+            List<Landmark> problems = check.problems().stream().filter(problem -> !problem.kind().canDisappear()).toList();
+            if (problems.isEmpty())
+            {
+                return m_map.save(check.area(), before);
+            }
+            leaveOut(_update, zone, problems);
+            return CompletableFuture.completedFuture(null);
         }));
+    }
+
+    private void leaveOut(PlannedUpdate _update, String _zone, List<Landmark> _problems)
+    {
+        for (Landmark problem : _problems)
+        {
+            m_logger.log(Level.WARNING, "The zone {0} stays out of the update, because it would break {1} {2} at {3} {4} {5}",
+                    new Object[] {_zone, problem.kind(), problem.name(), Integer.toString(problem.x()),
+                            Integer.toString(problem.y()), Integer.toString(problem.z())});
+        }
+        m_files.leaveOut(_update.name(), _zone);
+        m_leftOut.add(_zone);
     }
 
     private Path content(PlannedUpdate _update, String _zone)
@@ -115,7 +153,7 @@ public class MapUpdater
     private CompletableFuture<Void> write(PlannedUpdate _update)
     {
         Optional<PlannedUpdate> last = m_map.last();
-        return start(() -> forEach(_update, zone -> m_map.write(content(_update, zone))))
+        return start(() -> forEach(_update, zone -> m_map.write(content(_update, zone), _update.isUndo())))
                 .thenRun(() -> m_map.finish(Optional.of(_update)))
                 .handle((done, failure) -> failure).thenCompose(failure ->
                 {
@@ -125,7 +163,7 @@ public class MapUpdater
                     }
                     m_logger.log(Level.SEVERE, "The update stopped in the middle. The map goes back to what it was", failure);
                     PlannedUpdate reverse = new PlannedUpdate(_update.name(), !_update.isUndo());
-                    return forEach(reverse, zone -> m_map.write(content(reverse, zone))).thenRun(() ->
+                    return forEach(reverse, zone -> m_map.write(content(reverse, zone), reverse.isUndo())).thenRun(() ->
                     {
                         m_map.finish(last);
                         m_state = UpdateState.FAILED;

@@ -26,6 +26,7 @@ import fr.byxis.fireland.world.heliport.HeliportMenu;
 import fr.byxis.fireland.world.note.NoteCommand;
 import fr.byxis.fireland.world.note.NoteDialog;
 import fr.byxis.fireland.world.note.NoteListener;
+import fr.byxis.fireland.world.note.NotePlace;
 import fr.byxis.fireland.world.note.NoteRepository;
 import fr.byxis.fireland.world.note.Notes;
 import fr.byxis.fireland.world.protection.CobwebTask;
@@ -254,6 +255,46 @@ public class WorldModule
     public Location respawnPointOf(Player _player)
     {
         return m_respawnPoints.of(_player);
+    }
+
+    /**
+     * Get where the players come back to life.
+     *
+     * @return the settings of the safe zones and of the bases
+     */
+    public SafeZoneSettings safeZones()
+    {
+        return m_places;
+    }
+
+    /**
+     * Get where the helicopter goes.
+     *
+     * @return the settings of the heliport
+     */
+    public HeliportSettings heliport()
+    {
+        return m_heliportSettings;
+    }
+
+    /**
+     * Get which blocks open the doors.
+     *
+     * @return the settings of the doors
+     */
+    public DoorSettings doors()
+    {
+        return m_doorSettings;
+    }
+
+    /**
+     * Get where the notes are. Call it on the main thread.
+     *
+     * @return the places of the notes that have a text
+     */
+    public Set<NotePlace> notes()
+    {
+        return m_notes.places();
     }
 
     /**

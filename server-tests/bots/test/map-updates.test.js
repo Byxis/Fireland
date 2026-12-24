@@ -24,7 +24,7 @@ test('an update changes the real map at the restart, and an undo takes it back',
   server.run(`execute in ${MAP} run forceload add 96 96 111 111`)
   await server.settle()
   server.run(`execute in ${MAP} run setblock 98 -60 98 chest{Items:[{Slot:0b,id:"minecraft:apple",count:1}]}`)
-  server.run(`execute in ${MAP} run setblock 99 -60 98 chest{Items:[{Slot:0b,id:"minecraft:apple",count:2}]}`)
+  server.run(`execute in ${MAP} run setblock 99 -60 98 barrel`)
   await server.runAndWait(`execute in ${MAP} run summon armor_stand 105.5 -60 105.5 {Tags:["old"]}`, /Summoned/)
   await enterBuildMode(builder)
   await createZone(builder, 'harbor', 96, 16)
@@ -69,7 +69,7 @@ test('an update changes the real map at the restart, and an undo takes it back',
   server.run(`execute in ${MAP} run forceload add 96 96 111 111`)
 
   await waitForBlock(server, MAP, '100 -60 100', 'air')
-  assert.ok(await server.ask(`execute in ${MAP} run data get block 99 -60 98 Items`, /minecraft:apple.*count: 2|count: 2.*minecraft:apple/))
+  assert.ok(await isBlock(server, MAP, '99 -60 98', 'barrel'))
   assert.ok(await server.ask(`execute in ${MAP} run data get block 98 -60 98 Items`, /minecraft:apple/))
   assert.equal(await isBlock(server, MAP, '101 -60 100', 'oak_sign'), false)
   assert.ok(await server.ask(`execute in ${MAP} unless biome 105 -60 105 minecraft:desert`, /Test passed/))

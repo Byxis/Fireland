@@ -191,6 +191,11 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
    above the glass.
 5. **WorldGuard:** the regions `zonecapture-...` and `zoneenter-...` are not used any more, so they can be deleted.
 
+## Skins
+
+1. **Permission:** give `fireland.skins.manage` to the staff who chooses the skins on sale with `/skins`.
+2. **Time zone:** the date of a rotation uses the time zone of the server. Check that the first date proposed is tomorrow at 18:00 for you.
+
 ## Items
 
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the

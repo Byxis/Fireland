@@ -1,0 +1,194 @@
+package fr.byxis.fireland.trade.skin;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import fr.byxis.fireland.economy.EconomyServer;
+import fr.byxis.fireland.trade.TradePermission;
+import java.sql.SQLException;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.time.ZoneOffset;
+import java.util.List;
+import org.bukkit.Material;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+
+class SkinMenuTest
+{
+    private static final Instant NOW = Instant.parse("2027-01-03T12:00:00Z");
+    private static final Instant TOMORROW = Instant.parse("2027-01-04T18:00:00Z");
+    private static final int WINTER = 0;
+    private static final int DESERT = 1;
+    private static final int PREVIOUS = 45;
+    private static final int FOLLOWING = 46;
+    private static final int OTHER_VIEW = 49;
+    private static final int DATE = 50;
+    private static final int CANCEL = 51;
+
+    private EconomyServer m_server;
+    private SkinRepository m_skins;
+    private PlayerMock m_anna;
+
+    @BeforeEach
+    void setUp() throws SQLException
+    {
+        m_server = new EconomyServer();
+        SkinTables.create(m_server.database());
+        m_skins = new SkinRepository(m_server.database().get());
+        m_server.register(new SkinCommand(m_server.commandSupport(), new SkinMenu(m_skins, m_server.background(),
+                m_server.messages(), new RotationDate(InstantSource.fixed(NOW), ZoneOffset.UTC), ZoneOffset.UTC)));
+        m_anna = m_server.join("Anna");
+        m_server.allow(m_anna, TradePermission.SKINS_MANAGE);
+    }
+
+    @AfterEach
+    void tearDown()
+    {
+        m_server.close();
+    }
+
+    private void openNext() throws CommandSyntaxException
+    {
+        m_server.run(m_anna, "skins");
+        click(OTHER_VIEW, ClickType.LEFT);
+    }
+
+    private void click(int _slot, ClickType _type)
+    {
+        EconomyServer.click(m_anna, _slot, _type);
+    }
+
+    private ItemStack item(int _slot)
+    {
+        return m_anna.getOpenInventory().getTopInventory().getItem(_slot);
+    }
+
+    @Test
+    void isOnlyForTheStaff()
+    {
+        PlayerMock bob = m_server.join("Bob");
+        assertThrows(CommandSyntaxException.class, () -> m_server.run(bob, "skins"));
+    }
+
+    @Test
+    void showsEverySkinWithItsState() throws CommandSyntaxException
+    {
+        m_server.run(m_anna, "skins");
+        assertEquals(List.of("AK Winter", "skins.price", "skins.sale.chosen", "skins.next.left-out", "skins.sale.remove"),
+                EconomyServer.icon(m_anna, WINTER));
+        assertEquals(List.of("SCAR Été", "skins.price", "skins.sale.left-out", "skins.next.left-out", "skins.sale.add"),
+                EconomyServer.icon(m_anna, 2));
+        assertEquals(12, item(WINTER).getItemMeta().getCustomModelData());
+        assertTrue(item(WINTER).getItemMeta().getEnchantmentGlintOverride());
+        assertFalse(item(2).getItemMeta().getEnchantmentGlintOverride());
+    }
+
+    @Test
+    void stopsAndStartsASaleAtOnce() throws CommandSyntaxException
+    {
+        m_server.run(m_anna, "skins");
+        click(WINTER, ClickType.LEFT);
+        assertEquals("skins.sale.left-out", EconomyServer.icon(m_anna, WINTER).get(2));
+        assertFalse(m_skins.find().skins().getFirst().isOnSale());
+
+        click(WINTER, ClickType.LEFT);
+        assertTrue(m_skins.find().skins().getFirst().isOnSale());
+    }
+
+    @Test
+    void changesNothingAfterThePermissionIsLost() throws CommandSyntaxException
+    {
+        m_server.run(m_anna, "skins");
+        m_anna.addAttachment(m_server.plugin(), TradePermission.SKINS_MANAGE.path(), false);
+        click(WINTER, ClickType.LEFT);
+        assertTrue(m_skins.find().skins().getFirst().isOnSale());
+    }
+
+    @Test
+    void preparesTheNextRotationWithoutTouchingTheSale() throws CommandSyntaxException
+    {
+        openNext();
+        click(DESERT, ClickType.LEFT);
+        click(DATE, ClickType.LEFT);
+
+        SkinRotation rotation = m_skins.find();
+        assertEquals(2, rotation.countOnSale());
+        assertTrue(rotation.skins().get(DESERT).isNext());
+        assertEquals(TOMORROW, rotation.startsAt());
+        assertEquals("skins.date.value", EconomyServer.icon(m_anna, DATE).getFirst());
+    }
+
+    @Test
+    void movesTheDateWithTheClicks() throws CommandSyntaxException
+    {
+        openNext();
+        click(DESERT, ClickType.LEFT);
+        click(DATE, ClickType.LEFT);
+        click(DATE, ClickType.LEFT);
+        click(DATE, ClickType.SHIFT_LEFT);
+        assertEquals(Instant.parse("2027-01-05T19:00:00Z"), m_skins.find().startsAt());
+
+        click(DATE, ClickType.SHIFT_RIGHT);
+        click(DATE, ClickType.RIGHT);
+        click(DATE, ClickType.RIGHT);
+        click(DATE, ClickType.RIGHT);
+        assertEquals(Instant.parse("2027-01-03T18:00:00Z"), m_skins.find().startsAt());
+        assertEquals(List.of("skins.date.past"), EconomyServer.read(m_anna));
+    }
+
+    @Test
+    void neverPlansAnEmptyRotation() throws CommandSyntaxException
+    {
+        openNext();
+        click(DATE, ClickType.LEFT);
+        assertEquals(List.of("skins.next.empty"), EconomyServer.read(m_anna));
+
+        click(DESERT, ClickType.LEFT);
+        click(DATE, ClickType.LEFT);
+        click(DESERT, ClickType.LEFT);
+        assertEquals(List.of("skins.next.empty"), EconomyServer.read(m_anna));
+        assertEquals(1, m_skins.find().countNext());
+
+        click(CANCEL, ClickType.LEFT);
+        click(DESERT, ClickType.LEFT);
+        assertEquals(new SkinRotation(m_skins.find().skins(), null), m_skins.find());
+        assertEquals(0, m_skins.find().countNext());
+    }
+
+    @Test
+    void sharesTheSkinsBetweenPages() throws CommandSyntaxException, SQLException
+    {
+        for (int i = 10; i < 53; i++)
+        {
+            SkinTables.add(m_server.database(), "Z" + i, "skin", "J", true);
+        }
+        m_server.run(m_anna, "skins");
+        click(FOLLOWING, ClickType.LEFT);
+        assertEquals("Z52", EconomyServer.icon(m_anna, WINTER).getFirst());
+        assertEquals(List.of(), EconomyServer.icon(m_anna, DESERT));
+
+        click(WINTER, ClickType.LEFT);
+        assertFalse(m_skins.find().skins().getLast().isOnSale());
+        click(PREVIOUS, ClickType.LEFT);
+        assertEquals("AK Winter", EconomyServer.icon(m_anna, WINTER).getFirst());
+    }
+
+    @Test
+    void tellsWhenThereIsNoSkinOrNoDatabase() throws CommandSyntaxException, SQLException
+    {
+        m_server.database().execute("DELETE FROM item_shop");
+        m_server.run(m_anna, "skins");
+        assertEquals(Material.BARRIER, item(22).getType());
+
+        m_server.database().hide("item_shop");
+        assertEquals(List.of("skins.unavailable"), m_server.run(m_anna, "skins"));
+    }
+}

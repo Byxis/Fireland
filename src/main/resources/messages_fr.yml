@@ -395,9 +395,43 @@ shop:
   bought: "Vous avez acheté <white><item></white> pour <gold><price> $</gold>."
   bought-skin: "Le skin <white><item></white> est à vous, merci pour votre achat !"
   owned: "Vous avez déjà ce skin."
+  no-longer-sold: "Cet article n'est plus en vente."
   sold: "Vous avez vendu <white><count> × <item></white> pour <gold><price> $</gold>."
   not-enough: "Vous n'avez pas assez d'argent."
   nothing-to-sell: "Vous n'avez pas cet objet sur vous."
+
+skins:
+  sale:
+    title: "<dark_gray>Skins en vente"
+    open: "<green>Voir les skins en vente"
+    count: "<white><count></white> <gray>skins en vente sur <total>"
+    chosen: "<green>En vente"
+    left-out: "<gray>Pas en vente"
+    remove: "<yellow>Clic : retirer de la vente"
+    add: "<yellow>Clic : mettre en vente"
+  next:
+    title: "<dark_gray>Prochaine rotation"
+    open: "<aqua>Préparer la prochaine rotation"
+    count: "<white><count></white> <gray>skins dans la prochaine rotation sur <total>"
+    chosen: "<aqua>Dans la prochaine rotation"
+    left-out: "<gray>Pas dans la prochaine rotation"
+    remove: "<yellow>Clic : retirer de la prochaine rotation"
+    add: "<yellow>Clic : ajouter à la prochaine rotation"
+    empty: "La prochaine rotation doit garder au moins un skin."
+  date:
+    value: "<gray>Départ : <white><date>"
+    none: "<gray>Aucune date choisie"
+    choose: "<yellow>Clic : partir demain à 18 h"
+    day: "<yellow>Clic gauche ou droit : un jour de plus ou de moins"
+    hour: "<yellow>Avec Maj : une heure de plus ou de moins"
+    cancel: "<red>Annuler la date"
+    cancel-about: "<gray>La sélection est gardée."
+    past: "La date doit être dans le futur."
+  price: "<gray>Prix : <aqua><price></aqua> <white>⛁"
+  none: "<red>La boutique n'a aucun skin"
+  previous: "<yellow>Page précédente"
+  following: "<yellow>Page suivante"
+  unavailable: "Les skins ne sont pas disponibles. Réessayez dans quelques minutes."
 
 workshop:
   faster: "Grâce à votre grade, vous fabriquez <percent> % plus vite. Merci de soutenir Fireland !"

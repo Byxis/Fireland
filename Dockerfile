@@ -15,6 +15,7 @@ COPY survival ./survival
 COPY items ./items
 COPY nest ./nest
 COPY progression ./progression
+COPY trade ./trade
 COPY world ./world
 COPY src ./src
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon assemble

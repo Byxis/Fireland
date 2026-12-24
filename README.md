@@ -35,6 +35,7 @@ Commands and their permissions are declared in [plugin.yml](src/main/resources/p
 - [hub](hub): what touches every module, or belongs to none of them. For now, the planned restart.
 - [items](items): every item of the game, by its identifier.
 - [survival](survival): what acts on the body of a player: thirst, infection, broken legs, stealth, combat, equipment and backpacks.
+- [trade](trade): the shops, the workshop and the recycling. For now, the rotation of the skins.
 - [world](world): the notes, the ambience and the protected blocks of the map.
 - [src](src): the code that is not split into modules yet.
 

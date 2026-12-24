@@ -82,13 +82,13 @@ class BunkerSkinsTest
     }
 
     @Test
-    void aLookIsKeptForSevenDays()
+    void aLookIsKeptForOneDay()
     {
         own("tropical");
         choose(m_leader, "tropical");
         m_server.finishWorks();
         m_server.services().visits().enter(m_leader);
-        m_server.wait(Duration.ofDays(7).minusSeconds(1));
+        m_server.wait(Duration.ofDays(1).minusSeconds(1));
         assertEquals(refused(BunkerRefusal.SKIN_TOO_SOON), choose(m_leader, "default"));
 
         m_server.wait(Duration.ofSeconds(1));

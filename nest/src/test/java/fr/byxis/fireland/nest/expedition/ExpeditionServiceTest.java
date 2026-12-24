@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.common.protection.Protections;
 import fr.byxis.fireland.core.persistence.MigrationRunner;
 import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.economy.EconomyServer;
@@ -73,7 +74,7 @@ class ExpeditionServiceTest
     private WorldMock m_world;
     private SessionStore<Completions> m_completions;
     private WaveSpawner m_waves;
-    private Exits m_exits;
+    private Protections m_protections;
     private ExpeditionService m_service;
     private PlayerMock m_anna;
     private PlayerMock m_ben;
@@ -100,8 +101,9 @@ class ExpeditionServiceTest
                 Map.of(TestNests.REWARD.item(), ItemCategory.values()[0]), List.of(new FakeItems())),
                 new RewardLinks((player, points) -> m_given.add(player.getName() + " " + points), permission),
                 TestNests.SETTINGS, EconomyServer.logger());
-        m_exits = new Exits(player -> new Location(m_overworld, 0, 70, 0), m_clock, EconomyServer.logger());
-        m_service = new ExpeditionService(TestNests.SETTINGS, new NestWorld(m_world), m_waves, rewards, m_exits,
+        m_protections = new Protections(m_server.messages(), m_clock);
+        Exits exits = new Exits(player -> new Location(m_overworld, 0, 70, 0), m_protections, EconomyServer.logger());
+        m_service = new ExpeditionService(TestNests.SETTINGS, new NestWorld(m_world), m_waves, rewards, exits,
                 new Revivals(m_server.plugin(), TestNests.SETTINGS.revivalPermission()),
                 new GroupMessages(m_server.messages()), m_server.events(), () -> m_isBloodMoon, m_clock);
         m_anna = arrive("Anna");
@@ -411,9 +413,10 @@ class ExpeditionServiceTest
         assertEquals(Optional.empty(), m_service.leave(m_anna));
 
         assertOutside(m_anna);
-        assertTrue(m_exits.isProtected(m_anna.getUniqueId()));
+        assertTrue(m_protections.isProtected(m_anna));
         m_clock.advance(Duration.ofSeconds(5));
-        assertFalse(m_exits.isProtected(m_anna.getUniqueId()));
+        m_protections.run(List.of(m_anna));
+        assertFalse(m_protections.isProtected(m_anna));
         assertTrue(group.isLedBy(m_ben.getUniqueId()));
         assertEquals(List.of("nest.group.left", "nest.group.leader"), read(m_ben));
     }

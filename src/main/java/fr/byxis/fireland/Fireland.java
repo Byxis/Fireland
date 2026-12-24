@@ -48,6 +48,8 @@ import fr.byxis.fireland.faction.bunker.BunkerAccess;
 import fr.byxis.fireland.faction.bunker.BunkerChest;
 import fr.byxis.fireland.faction.bunker.BunkerModule;
 import fr.byxis.fireland.faction.zone.ZoneModule;
+import fr.byxis.fireland.hub.HubModule;
+import fr.byxis.fireland.hub.HubPermission;
 import fr.byxis.fireland.items.ItemsModule;
 import fr.byxis.fireland.items.ItemsPermission;
 import fr.byxis.fireland.link.PlayerFights;
@@ -59,7 +61,6 @@ import fr.byxis.fireland.survival.SurvivalModule;
 import fr.byxis.fireland.survival.SurvivalPermission;
 import fr.byxis.fireland.survival.SurvivalSchema;
 import fr.byxis.fireland.survival.SurvivalLinks;
-import fr.byxis.fireland.restart.RestartManager;
 import fr.byxis.fireland.statistics.EconomyFactListener;
 import fr.byxis.fireland.statistics.EconomyFactType;
 import fr.byxis.fireland.statistics.InfectionFactListener;
@@ -224,10 +225,14 @@ public class Fireland extends JavaPlugin
                 player -> !isInCombat(player) && !isInfected(player));
         zones.start();
 
+        HubModule hub = new HubModule(this, messages);
+        hub.start();
+
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         Stream<PermissionNode> nodes = Stream.<PermissionNode[]>of(AnalyticsPermission.values(),
-                EconomyPermission.values(), ItemsPermission.values(), ProgressionPermission.values(),
-                SurvivalPermission.values(), WorldPermission.values(), FactionPermission.values()).flatMap(Stream::of);
+                EconomyPermission.values(), HubPermission.values(), ItemsPermission.values(),
+                ProgressionPermission.values(), SurvivalPermission.values(), WorldPermission.values(), FactionPermission.values())
+                .flatMap(Stream::of);
         permissions.register(Stream.concat(nodes, bunkers.permissions().stream()).toList());
         CommandCase commandCase = new CommandCase();
         registerCoreListeners(new CommandCaseListener(commandCase));
@@ -243,6 +248,7 @@ public class Fireland extends JavaPlugin
         progression.commands().forEach(commands::register);
         factions.commands().forEach(commands::register);
         bunkers.commands().forEach(commands::register);
+        hub.commands().forEach(commands::register);
         zones.commands().forEach(commands::register);
     }
 
@@ -305,8 +311,6 @@ public class Fireland extends JavaPlugin
 
         enableCommand();
         enableEvent();
-
-        restartManager = new RestartManager(this);
 
         // changeItemsStackSize();
 
@@ -556,6 +560,5 @@ public class Fireland extends JavaPlugin
         return playerAddonsEnabler;
     }
 
-    private RestartManager restartManager;
 
 }

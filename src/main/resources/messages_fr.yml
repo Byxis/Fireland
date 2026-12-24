@@ -144,6 +144,7 @@ bunker:
     received: "<player> vous invite dans le bunker de <faction>. <join><green>[Entrer]</green></join>"
     sent: "<player> peut entrer tant que vous êtes dans le bunker."
   works:
+    building: "Le bunker se prépare, vous entrerez dans un instant."
     soon: "Le bunker va changer, tout le monde sort dans <seconds> secondes."
     upgraded: "Le bunker passe au niveau <level>."
     skin: "Le bunker change d'apparence : <skin>."
@@ -207,6 +208,7 @@ bunker:
     not-safe: "Vous devez être dans une zone sécurisée."
     in-combat: "Vous êtes en combat."
     under-works: "Le bunker est en travaux, réessayez dans quelques secondes."
+    not-built: "Le bunker n'a pas pu être construit, prévenez un membre du staff."
     unavailable: "Le bunker est indisponible, prévenez un membre du staff."
     already-inside: "Vous êtes déjà dans un bunker."
     not-inside: "Vous n'êtes pas dans votre bunker."
@@ -223,7 +225,7 @@ bunker:
     skin-unchanged: "Le bunker a déjà cette apparence."
     skin-locked: "Vous ne possédez pas cette apparence."
     skin-missing: "Cette apparence n'existe pas pour ce niveau de bunker."
-    skin-too-soon: "L'apparence ne peut changer que tous les <days> jours."
+    skin-too-soon: "Délai entre deux changements d'apparence : <days> j."
 
 items:
   loots:
@@ -514,6 +516,13 @@ progression:
     already-taken: "Vous avez déjà pris cette récompense."
     no-space: "Faites de la place dans votre inventaire, la récompense reste disponible."
     unavailable: "Cette récompense n'est pas disponible pour le moment, réessayez plus tard."
+
+restart:
+  announced: "<red>Le serveur redémarre dans <bold><time></bold>. Veuillez prendre vos dispositions !"
+  bar: "<bold>Redémarrage du serveur dans <time>"
+  cancelled: "Le redémarrage planifié est annulé."
+  not-planned: "Aucun redémarrage n'est planifié."
+  kick: "<red>Le serveur redémarre. Revenez dans quelques minutes !"
 
 thirst:
   thirsty: "<dark_gray>Vous avez soif !"

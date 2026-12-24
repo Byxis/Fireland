@@ -1,6 +1,7 @@
 package fr.byxis.fireland.faction.bunker;
 
 import java.util.Optional;
+import java.util.function.Consumer;
 import org.bukkit.Location;
 
 /**
@@ -19,14 +20,15 @@ public interface BunkerBuilder
 
     /**
      * Build a bunker over what stands at its place, unless it is already there. The default look replaces one that is missing.
+     * The answer can come some seconds later, because the work is spread over the ticks.
      *
-     * @param _bunker the bunker
-     * @return where the players arrive, or empty if nothing could be built
+     * @param _bunker  the bunker
+     * @param _onBuilt receives where the players arrive, or empty if nothing could be built
      */
-    Optional<Location> build(Bunker _bunker);
+    void build(Bunker _bunker, Consumer<Optional<Location>> _onBuilt);
 
     /**
-     * Empty the place of a bunker.
+     * Empty the place of a bunker, after the works that are already asked.
      *
      * @param _bunker the bunker
      */

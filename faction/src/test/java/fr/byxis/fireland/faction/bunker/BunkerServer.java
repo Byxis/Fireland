@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
@@ -47,12 +48,14 @@ public final class BunkerServer implements AutoCloseable
     private final Set<UUID> m_unsafe = new HashSet<>();
     private final Set<UUID> m_fighting = new HashSet<>();
     private final Deque<Runnable> m_scheduled = new ArrayDeque<>();
+    private final Deque<Runnable> m_builds = new ArrayDeque<>();
     private final World m_world;
     private final World m_bunkerWorld;
     private final BunkerRules m_rules;
     private final BunkerRepository m_repository;
     private int m_replayed;
     private boolean m_isBroken;
+    private boolean m_isSlow;
     private boolean m_hasItems = true;
     private Services m_services;
 
@@ -82,6 +85,7 @@ public final class BunkerServer implements AutoCloseable
             HandlerList.unregisterAll(m_services.listener());
         }
         m_scheduled.clear();
+        m_builds.clear();
         Bunkers bunkers = new Bunkers(m_rules, m_factions.clock());
         BunkerSites sites = new BunkerSites(new ListBuilder());
         BunkerChests chests = new BunkerChests(EconomyServer.logger());
@@ -94,8 +98,8 @@ public final class BunkerServer implements AutoCloseable
                 economy().events());
         BunkerSkins skins = new BunkerSkins(bunkers, m_rules, sites, works, visits);
         BunkerMachines machines = new BunkerMachines(bunkers, visits, items());
-        BunkerActions actions = new BunkerActions(bunkers, m_rules, visits, upgrades, skins, machines, chests,
-                m_factions.texts(), m_factions.confirmation());
+        BunkerActions actions = new BunkerActions(m_factions.factions(), bunkers, m_rules, visits, works, upgrades,
+                skins, machines, chests, m_factions.texts(), m_factions.confirmation());
         BunkerSaver saver = new BunkerSaver(m_repository, bunkers, chests, visits, economy().background(),
                 EconomyServer.logger());
         BunkerListener listener = new BunkerListener(visits, new BunkerDisbander(bunkers, sites, chests, visits), saver,
@@ -256,6 +260,25 @@ public final class BunkerServer implements AutoCloseable
     }
 
     /**
+     * Make the next builds wait for {@link #finishBuilds()}, as on a real server.
+     */
+    public void slowBuilds()
+    {
+        m_isSlow = true;
+    }
+
+    /**
+     * End the builds that are asked.
+     */
+    public void finishBuilds()
+    {
+        while (!m_builds.isEmpty())
+        {
+            m_builds.remove().run();
+        }
+    }
+
+    /**
      * Let the time pass.
      *
      * @param _duration how long
@@ -378,10 +401,15 @@ public final class BunkerServer implements AutoCloseable
         }
 
         @Override
-        public Optional<Location> build(Bunker _bunker)
+        public void build(Bunker _bunker, Consumer<Optional<Location>> _onBuilt)
         {
             m_built.add(_bunker.skin() + _bunker.level() + "@" + _bunker.place());
-            return m_isBroken ? Optional.empty() : Optional.of(new Location(m_bunkerWorld, 0, 64, 0));
+            m_builds.add(() -> _onBuilt.accept(
+                    m_isBroken ? Optional.empty() : Optional.of(new Location(m_bunkerWorld, 0, 64, 0))));
+            if (!m_isSlow)
+            {
+                finishBuilds();
+            }
         }
 
         @Override

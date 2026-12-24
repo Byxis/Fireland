@@ -21,6 +21,8 @@ public enum BunkerMessage implements MessageKey
     INVITATION_SENT("invitation.sent"),
     /** Those who are inside will be taken out. */
     WORKS_SOON("works.soon"),
+    /** The player waits for the end of the build. */
+    BUILDING("works.building"),
     /** The members learn the new level. */
     UPGRADED("works.upgraded"),
     /** The members learn the new look. */

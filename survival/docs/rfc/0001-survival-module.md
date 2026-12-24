@@ -112,7 +112,8 @@ Choices that this document left open. Each one is easy to change.
 - **Order of the infections:** a vaccine goes from the mildest to the worst: primary, bubonic, keratinic, necrophagic, mycelial, brutal. It
   does nothing to the brutal one, and is kept.
 - **Dirty water:** the armor does not protect from a drink.
-- **Gas mask:** the spores wear it out as the poison does, 0.5 % every second. It does not stop the effects of an infection.
+- **Gas mask:** the spores wear it out as the poison does, 0.2 % every second, so a new one lasts 500 seconds. It
+  does not stop the effects of an infection.
 - **Withering:** a death by Wither counts as a death by infection for an infected player.
 - **Useless remedy:** it is kept, and a message says why.
 

@@ -53,7 +53,7 @@ class BunkerCommandTest
     @Test
     void aMemberInvitesAVisitor() throws CommandSyntaxException
     {
-        assertEquals(List.of("bunker.entered"), m_economy.run(m_leader, "bunker"));
+        assertEquals(List.of("bunker.works.building", "bunker.entered"), m_economy.run(m_leader, "bunker"));
         assertEquals(List.of("bunker.refused.not-invited"), m_economy.run(m_visitor, "bunker join loups"));
         m_server.services().actions().invite(m_leader, m_visitor);
         assertEquals(List.of("bunker.invitation.received"), EconomyServer.read(m_visitor));

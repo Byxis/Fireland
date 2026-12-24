@@ -5,7 +5,9 @@ import { waitUntil } from '../src/wait.js'
 
 const LANGUAGE_TITLE = 'Language / Langue'
 const RESTART_LIMIT_MS = 75_000
-const LAST_SLOT_OF_THE_QUESTS = 10
+const PLAIN_SLOT_OF_THE_QUESTS = 10
+const FIRST_SLOT_OF_THE_CARD = 0
+const LAST_SLOT_OF_THE_CARD = 10
 
 let server
 
@@ -86,13 +88,13 @@ test('the main menu asks for the nation first, and is drawn for a player with th
   player.clickDialog('the State')
   await player.waitForMessage(/State/)
   await player.openMenu(() => server.run('hub open Guest'))
-  assert.notEqual(player.slotOf('bell'), -1)
+  assert.equal(player.slotOf('bell'), PLAIN_SLOT_OF_THE_QUESTS)
 
   player.loadResourcePack()
   await server.settle()
   await player.openMenu(() => server.run('hub open Guest'))
-  assert.equal(player.slotOf('bell'), -1)
-  await player.openMenu(() => player.click(LAST_SLOT_OF_THE_QUESTS))
+  assert.equal(player.slotOf('bell'), FIRST_SLOT_OF_THE_CARD)
+  await player.openMenu(() => player.click(LAST_SLOT_OF_THE_CARD))
   assert.notEqual(player.slotOf('item_frame'), -1)
 })
 

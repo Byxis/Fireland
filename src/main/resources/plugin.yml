@@ -17,10 +17,6 @@ commands:
   fireland:
     description: Permet de gerer le plugin
     permission: fireland.admin
-  heliport:
-    description: Permet de voir la map et se teleporter
-    permission: fireland.command.heliport
-    aliases: [menu]
   cure:
     description: Permet d'enlever l'infection
     permission: fireland.command.cure
@@ -32,12 +28,6 @@ commands:
   shop:
     description: Permet d'ouvrir les differents shops disponible
     permission: fireland.command.shop
-  ambientsound:
-    description: Permet de desactiver les sons d'ambiance
-    permission: fireland.command.ambientsound
-  faction:
-    description: commandes destinees aux actions des factions
-    aliases: [f,fac]
   workshop:
     description: commandes pour le workshop
     aliases: [ ws ]
@@ -50,8 +40,5 @@ commands:
   essaim:
     description: commande pour l essaim
     permission: fireland.command.essaim
-  fnote:
-    description: permet de modifier les notes
-    permission: fireland.command.notes
   bunker:
     description: permet de rejoindre les bunkers

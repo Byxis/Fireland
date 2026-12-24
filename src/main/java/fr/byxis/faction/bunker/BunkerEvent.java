@@ -3,15 +3,15 @@ package fr.byxis.faction.bunker;
 import static fr.byxis.fireland.utilities.BasicUtilities.getUuid;
 import static fr.byxis.player.intendant.menu.MenuBunker.*;
 
-import fr.byxis.faction.faction.FactionFunctions;
-import fr.byxis.faction.faction.FactionInformation;
-import fr.byxis.faction.faction.FactionPlayerInformation;
+import fr.byxis.faction.FactionLink;
 import fr.byxis.fireland.Fireland;
 import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.economy.token.Invoice;
 import fr.byxis.fireland.economy.token.Purchase;
+import fr.byxis.fireland.faction.Faction;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.InventoryUtilities;
+import java.util.Objects;
 import net.md_5.bungee.api.chat.ClickEvent;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
@@ -95,11 +95,7 @@ public class BunkerEvent implements Listener
             }
             else if (e.getCurrentItem().getType() == Material.RABBIT_HIDE)
             {
-                FactionFunctions ff = new FactionFunctions(main, p);
-                FactionPlayerInformation pInfos = ff.getInformationOfPlayerInAFaction(p.getUniqueId(), p.getName());
-                FactionInformation infos = ff.getFactionInfo(pInfos.getFactionName());
-
-                if (infos != null && pInfos != null && pInfos.getRole() == 2)
+                if (FactionLink.isLeader(p))
                 {
                     openBunkerSkin(main, p);
                 }
@@ -107,17 +103,18 @@ public class BunkerEvent implements Listener
             else if (e.getCurrentItem().getType() == Material.ANVIL)
             {
                 BunkerClass bk = main.getBunkerManager().findBunkerEnteredByPlayer(p.getName());
-                FactionFunctions ff = new FactionFunctions(main, p);
-                FactionPlayerInformation pInfos = ff.getInformationOfPlayerInAFaction(p.getUniqueId(), p.getName());
-                FactionInformation infos = ff.getFactionInfo(pInfos.getFactionName());
-
-                if (infos != null && pInfos != null && pInfos.getRole() == 2)
+                if (bk != null && FactionLink.isLeader(p))
                 {
-                    if (bk.getAmeliorationFactionLevel() <= infos.getCurrentUpgrade())
+                    Faction faction = FactionLink.factionOf(p).orElseThrow();
+                    if (bk.getAmeliorationPriceMoney() < 0)
                     {
-                        if (infos.getCurrentMoney() >= bk.getAmeliorationPriceMoney())
+                        InGameUtilities.sendPlayerError(p, "Le bunker est déjà au dernier niveau.");
+                    }
+                    else if (bk.getAmeliorationFactionLevel() <= faction.level())
+                    {
+                        if (faction.money() >= bk.getAmeliorationPriceMoney())
                         {
-                            upgradeBunker(p, bk, infos.getName());
+                            upgradeBunker(p, bk, faction.name());
                         }
                         else
                         {
@@ -376,28 +373,28 @@ public class BunkerEvent implements Listener
         int money = _bunker.getAmeliorationPriceMoney();
         if (tokens <= 0)
         {
-            finishUpgrade(_player, _bunker, _faction, money);
+            finishUpgrade(_player, _bunker, money);
             return;
         }
         Purchase purchase = Purchase.of(tokens, Reason.BUNKER, _faction + ", " + (_bunker.getBunkerLevel() + 1));
         Fireland.getEconomy().cashier().charge(_player, purchase, invoice ->
         {
-            if (!finishUpgrade(_player, _bunker, _faction, money))
+            if (!finishUpgrade(_player, _bunker, money))
             {
                 refund(_player, invoice);
             }
         });
     }
 
-    private boolean finishUpgrade(Player _player, BunkerClass _bunker, String _faction, int _money)
+    private boolean finishUpgrade(Player _player, BunkerClass _bunker, int _money)
     {
-        FactionFunctions functions = new FactionFunctions(main, _player);
-        if (!functions.take(_faction, _money))
+        if (Fireland.getFactions().treasury().spend(_player, _money).isPresent())
         {
             InGameUtilities.sendPlayerError(_player, "La faction n'a pas les fonds pour améliorer le bunker.");
             return false;
         }
-        functions.sendFactionPlayer(_faction, "Le bunker de votre faction a été amélioré !");
+        Fireland.getFactions().factions().membersOf(_player.getUniqueId()).stream().map(Bukkit::getPlayer).filter(Objects::nonNull)
+                .forEach(member -> InGameUtilities.sendPlayerInformation(member, "Le bunker de votre faction a été amélioré !"));
         _bunker.upgrade();
         return true;
     }

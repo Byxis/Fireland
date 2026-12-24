@@ -18,10 +18,12 @@ dependencies {
     implementation(project(":common"))
     implementation(project(":core"))
     implementation(project(":economy"))
+    implementation(project(":faction"))
     implementation(project(":hub"))
     implementation(project(":survival"))
     implementation(project(":items"))
     implementation(project(":progression"))
+    implementation(project(":world"))
     implementation(libs.commons.io)
     implementation(libs.jansi)
 

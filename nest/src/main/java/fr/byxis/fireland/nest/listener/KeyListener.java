@@ -59,7 +59,7 @@ public class KeyListener implements Listener
         Block block = _event.getClickedBlock();
         ItemStack item = _event.getItem();
         if (_event.getAction() != Action.RIGHT_CLICK_BLOCK || block == null || block.getType() != Material.IRON_DOOR
-                || item == null || !block.getWorld().equals(m_world.get()))
+                || item == null || !m_world.is(block.getWorld()))
         {
             return;
         }

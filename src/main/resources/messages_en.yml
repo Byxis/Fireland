@@ -551,6 +551,50 @@ progression:
     no-space: "Make some space in your inventory, the reward stays available."
     unavailable: "This reward is not available for now, try again later."
 
+welcome:
+  language:
+    title: "Language"
+    text: "In which language do you want to read the texts of the server? The names of the items follow the language of your game. You can change it later with the command /language."
+  rules:
+    title: "Rules of the server"
+  age:
+    title: "Your age"
+    text: "Fireland is a violent survival game, only for players of <age> or older. Your exact age is neither asked nor kept."
+    warning: "<red>If you confirm that you are under <age>, you will not be able to enter the server any more.</red> If this is a mistake, go back."
+  button:
+    french: "Français"
+    english: "English"
+    accept: "<green>I accept the rules"
+    refuse: "<red>I refuse"
+    old-enough: "I am <age> or older"
+    too-young: "I am under <age>"
+    back: "Go back"
+    confirm: "<red>I confirm"
+  outcome:
+    rules-refused: "<red>You must accept the rules to play on Fireland. You can come back whenever you want."
+    blocked: "<red>Fireland is only for players of <age> or older.</red><newline><newline>A mistake? Contact the staff on the Discord: https://discord.gg/GagAyGEbNF"
+    too-late: "<red>You took too long to answer. Connect again to continue."
+
+age:
+  unblocked: "<player> is no longer blocked. The question about the age will be asked again."
+  not-blocked: "<player> is not blocked because of their age."
+  unavailable: "The database is not available, and nothing changed. Try again in a few minutes."
+
+sidebar:
+  title: "<white><bold>Statistics"
+  money: "<dark_gray>Money: <gold><money>$</gold>  | <aqua><tokens></aqua><white>⛁"
+  bank: "<dark_gray>Bank: <gold><money>$"
+  state: "<dark_gray>State: <state>"
+  infected: "<dark_green><infection> infection"
+  thirsty: "<dark_aqua>thirsty"
+  hungry: "<red>hungry"
+  healthy: "<gray>healthy"
+  stealth: "<dark_gray>Stealth: <score>"
+  wanted: "<red> (Wanted)"
+  level: "<dark_gray>Level: <gray><rank></gray> (Lvl. <level>)"
+  shown: "The board on the right is shown."
+  hidden: "The board on the right is hidden. Type /sidebar again to show it."
+
 language:
   changed: "Fireland now speaks English to you. The names of the items follow the language of your game."
   automatic: "Fireland follows the language of your game again."
@@ -668,6 +712,50 @@ nest:
     minutes: "<amount> min"
     hours: "<amount> h"
     days: "<amount> d"
+  state:
+    hall: "in the hall"
+    in-progress: "in an expedition"
+    won: "expedition won"
+    side-mission: "in a side mission"
+    closed: "group gone"
+  command:
+    unknown-nest: "No nest is called <gold><nest></gold>."
+    broken: "The nest <gold><nest></gold> stays closed: <mistake>"
+    warning: "The nest <gold><nest></gold>: <warning>"
+    invalid-name: "A name has only small letters without accents, numbers and dashes."
+    already-exists: "The nest <gold><nest></gold> already exists."
+    file-error: "The file of the nest <gold><nest></gold> could not be changed. The cause is in the console."
+    saved: "The nest <gold><nest></gold> is saved."
+    opened: "The nest <gold><nest></gold> is open."
+    closed: "The nest <gold><nest></gold> is closed."
+    occupied: "A group is in the nest <gold><nest></gold>. Close it first."
+    remove-confirm: "The file of the nest <gold><nest></gold> will be deleted. <confirm><red><bold>[Delete]</bold></red></confirm> or <gray>/essaim remove <nest> confirm</gray>"
+    removed: "The nest <gold><nest></gold> is removed."
+    reloaded: "<gold><amount></gold> nests read, <gold><broken></gold> of them with a mistake."
+    frame-marked: "This frame now opens the nest <gold><nest></gold>."
+    no-frame: "Look at a frame less than five blocks away."
+    unknown-block: "No block is called <gold><block></gold>."
+    block-placed: "The block is placed."
+    won: "The expedition of the nest <gold><nest></gold> is a success."
+    no-expedition: "No expedition is in progress in the nest <gold><nest></gold>."
+    side-mission: "The side mission of the nest <gold><nest></gold> starts."
+    no-side-mission: "No group can start a side mission in the nest <gold><nest></gold>."
+    reset: "The rooms of the nest <gold><nest></gold> are put back."
+    info:
+      free: "The nest <gold><nest></gold> is free."
+      group: "The nest <gold><nest></gold>: <state>, leader <gold><leader></gold>, members <gold><members></gold>."
+      difficulty: "Difficulty: <difficulty>"
+      waves: "Running waves: <gold><waves></gold>"
+    joined: "<gold><player></gold> is in the nest <gold><nest></gold>."
+    kicked: "<gold><player></gold> is back at the entrance."
+    not-inside: "<gold><player></gold> is in no nest."
+    wave:
+      unknown: "The nest <gold><nest></gold> has no wave <gold><wave></gold>."
+      started: "The wave <gold><wave></gold> starts."
+      running: "The wave <gold><wave></gold> is already running."
+      stopped: "The wave <gold><wave></gold> is stopped."
+      not-running: "The wave <gold><wave></gold> is not running."
+      line: "<go><gold><wave></gold></go>: <amount> <monster>, <position>"
 
 combat:
   started: "You are in combat for <seconds> s. If you disconnect, you will die and lose your items."

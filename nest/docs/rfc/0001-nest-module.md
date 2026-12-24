@@ -124,10 +124,12 @@ A group that is already inside when the day ends can finish.
 
 | Class | Role |
 |---|---|
-| `NestFile`, `NestFiles` | Read, check and write `nests/<name>.yml` |
+| `NestFiles`, `NestReader` | Read and check `nests/<name>.yml` |
+| `NestEditor` | Changes a file for a command, and reads it again at once |
 | `Nest` | What the file says: places, conditions, waves, rewards, opening. An immutable record |
-| `Nests` | Every nest, and whether it is open, closed or occupied |
+| `Nests` | Every nest whose file is right, and the mistakes of the others |
 | `EntryRules` | Who may enter, and the reason of a refusal. Knows nothing of Paper |
+| `Doorway` | The ways in: the frame for the leader and the invited players, and the staff |
 | `Expedition` | One group: members, invited players, leader, difficulty, state |
 | `ExpeditionService` | The only class that starts, finishes and stops an expedition |
 | `WaveProgress` | What is left in one wave, and when the next monster appears. Knows nothing of Paper |
@@ -218,13 +220,13 @@ minutes, the two hours, the size factors, the bonus of each difficulty, and the 
 
 | Table | Content |
 |---|---|
-| `nest_completions` | Player, nest, last success, last reward, number of successes. One row for each player and nest |
+| `nest_completions` | Player, nest, last success, last reward, number of successes, pet won. One row for each player and nest |
 
 It is a session of `core`, so a menu never waits for the database. The success, the tokens, the experience and the trophy are
 all saved with the world: after a crash, either all of them stay or none.
 
-The pet is a permission of LuckPerms and is written at once. It is given only when the player does not have it, so nothing else
-remembers it.
+The pet follows the same rule. Its permission is never written in LuckPerms: a connected player has it because the table says so. A
+player who already has the pet, for example bought, does not win it again.
 
 Nothing is copied from `player_essaim_log` and `player_essaim_rewards`, because the reset before the opening clears them.
 
@@ -252,7 +254,7 @@ block and from the console. `/nest` is another name of the same command.
 | `frame <nest>` | Administrators | Makes the frame in front of them an entrance. New |
 | `forcejoin <nest> <player>` | Administrators | Adds a player, without the rules of faction, permission and waiting, even after the start. The player then arrives beside the leader |
 | `forcekick <player>` | Administrators | Brings a player back to the entrance |
-| `reload` | Administrators | Reads the files again. A nest with a group inside waits until it is empty. New |
+| `reload` | Administrators | Reads the files again. A group that is inside keeps its nest as it was on arrival. New |
 
 `/essaim join <nest> <code>` disappears: the invited player clicks the frame in front of the nest, and joins the group once.
 
@@ -425,3 +427,5 @@ Answered on 2026-12-23:
 8. **The map without command blocks:** groups of waves, and commands instead of the `start` signal, wait for a 6.0.X, because
    they need changes on the map.
 9. **The English name in the game:** "Nest" everywhere. The invoices of tokens say "Swarm" today and change with the code.
+10. **The diamond sword of the Latus bunker:** each member still needs one. The condition comes from version 5 and its reason is
+    forgotten, so it stays until the staff decides otherwise. It is in `nests/bunker-de-latus.yml`.

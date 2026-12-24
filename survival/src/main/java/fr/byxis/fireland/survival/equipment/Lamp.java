@@ -3,6 +3,7 @@ package fr.byxis.fireland.survival.equipment;
 import fr.byxis.fireland.items.ItemCatalog;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 
 /**
  * The lamp as an item: its two looks and its battery.
@@ -30,6 +31,18 @@ public final class Lamp
     public static boolean isOn(ItemStack _item, ItemCatalog _items)
     {
         return _item.getType() == ON && _items.identify(_item).filter(ID::equals).isPresent();
+    }
+
+    /**
+     * Tell if a player holds a lamp that is on, in one of the two hands.
+     *
+     * @param _inventory what the player carries
+     * @param _items     recognizes the lamp
+     * @return false for a lamp that is not in a hand
+     */
+    public static boolean isHeld(PlayerInventory _inventory, ItemCatalog _items)
+    {
+        return isOn(_inventory.getItemInMainHand(), _items) || isOn(_inventory.getItemInOffHand(), _items);
     }
 
     /**

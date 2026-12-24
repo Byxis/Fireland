@@ -20,8 +20,8 @@ class CompletionRepositoryTest
     private static final UUID ANNA = UUID.randomUUID();
     private static final UUID BEN = UUID.randomUUID();
     private static final Instant NOW = Instant.parse("2026-12-23T12:34:56.123456Z");
-    private static final Completions FULL = new Completions(Map.of("crypte", new Completion(NOW, NOW.minusSeconds(9), 3),
-            "laboratoire", new Completion(NOW, null, 1)));
+    private static final Completions FULL = new Completions(Map.of("crypte", new Completion(NOW, NOW.minusSeconds(9), 3, "fireland.pet.martyr"),
+            "laboratoire", new Completion(NOW, null, 1, null)));
 
     private Database m_database;
     private CompletionRepository m_repository;
@@ -52,7 +52,7 @@ class CompletionRepositoryTest
     @Test
     void replacesOnlyThePlayer()
     {
-        Completions once = Completions.NONE.withSuccess("crypte", true, NOW);
+        Completions once = Completions.NONE.withSuccess("crypte", true, null, NOW);
         m_repository.save(ANNA, FULL);
         m_repository.save(BEN, FULL);
         m_repository.save(ANNA, once);

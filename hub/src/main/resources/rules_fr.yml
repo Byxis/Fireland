@@ -1,0 +1,16 @@
+# The rules shown at the first connection and with /rules. Each line is one rule, and the numbers are added by the plugin.
+# After a change that everyone must read, raise welcome.rules-version in hub.yml.
+rules:
+  - "Restez respectueux : pas d'insultes, de harcèlement, de flood ni de divulgation d'informations personnelles."
+  - "Aucune remarque raciste, homophobe ou contre une religion n'est tolérée."
+  - "Pas de sujets politiques. On est là pour jouer."
+  - "Pas de publicité sans l'accord d'un administrateur."
+  - "Un lien pornographique, gore ou choquant entraîne un bannissement direct."
+  - "Le TP-kill, les arnaques et l'exploitation de bugs sont interdits. Signalez les bugs sur le Discord."
+  - "La triche est interdite : clients modifiés, X-ray, macros, et mods qui donnent un avantage, comme une minimap ou un fullbright."
+  - "L'AFK farm est interdit."
+  - "Le staff est là pour aider, pas pour servir. Respectez-le. Pour tout problème, passez par le support du Discord."
+  - "N'insistez pas auprès des administrateurs ou des joueurs après un refus."
+  - "Les remboursements se font uniquement avec une preuve."
+  - "Les règles sont les mêmes pour tous. Acheter un grade ne protège pas d'un bannissement."
+  - "Le serveur est en bêta : des bugs et des pertes peuvent arriver, et l'équipe ne peut pas en être tenue responsable."

@@ -40,13 +40,13 @@ flowchart TD
         progression["<b>progression</b><br/>[Container: Java]<br/>Levels, nations, quests and paid ranks"]:::inside
         faction["<b>faction</b><br/>[Container: Java]<br/>Factions, bunkers, zones and bounties"]:::inside
         survival["<b>survival</b><br/>[Container: Java]<br/>Thirst, infection, broken legs, stealth, combat, equipment and backpacks"]:::inside
-        nest["<b>nest</b><br/>[Container: Java]<br/>The group expeditions, not linked yet"]:::inside
+        nest["<b>nest</b><br/>[Container: Java]<br/>The group expeditions"]:::inside
         notebook["<b>notebook</b><br/>[Container: Java]<br/>The notebook that each player fills"]:::inside
         trade["<b>trade</b><br/>[Container: Java]<br/>Rotation of the skins, then shops, workshop and recycling"]:::inside
         world["<b>world</b><br/>[Container: Java]<br/>Safe zones, respawn, pass doors, heliport, notes, ambience and protected blocks"]:::inside
         common["<b>common</b><br/>[Container: Java]<br/>Helpers shared by the modules"]:::inside
         core["<b>core</b><br/>[Container: Java]<br/>Database, messages, commands, known players"]:::inside
-        hub["<b>hub</b><br/>[Container: Java]<br/>What touches every module: restart, chat, menu"]:::inside
+        hub["<b>hub</b><br/>[Container: Java]<br/>What touches every module: restart, chat, sidebar, menu"]:::inside
     end
     database[("<b>MariaDB</b><br/>[External system]<br/>One database for the whole plugin")]:::outside
 
@@ -55,6 +55,7 @@ flowchart TD
     legacy -- Uses --> faction
     legacy -- Uses --> hub
     legacy -- Uses --> items
+    legacy -- Uses --> nest
     legacy -- Uses --> notebook
     legacy -- Uses --> progression
     legacy -- Uses --> survival
@@ -67,7 +68,11 @@ flowchart TD
     economy -- Uses --> core
     hub -- Uses --> common
     hub -- Uses --> core
+    hub -- Uses --> economy
+    hub -- Uses --> faction
     hub -- Uses --> items
+    hub -- Uses --> progression
+    hub -- Uses --> survival
     survival -- Uses --> common
     survival -- Uses --> core
     survival -- Uses --> items

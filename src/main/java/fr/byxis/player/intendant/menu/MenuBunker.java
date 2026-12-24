@@ -1,9 +1,9 @@
 package fr.byxis.player.intendant.menu;
 
+import fr.byxis.faction.FactionLink;
 import fr.byxis.faction.bunker.BunkerClass;
-import fr.byxis.faction.faction.FactionFunctions;
-import fr.byxis.faction.faction.FactionPlayerInformation;
 import fr.byxis.fireland.Fireland;
+import fr.byxis.fireland.faction.Role;
 import fr.byxis.fireland.utilities.BasicUtilities;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.InventoryUtilities;
@@ -36,10 +36,8 @@ public class MenuBunker
 
     private static void setBunkerItem(Fireland main, Inventory inv, Player p, BunkerClass bk)
     {
-
-        FactionFunctions ff = new FactionFunctions(main, p);
-        FactionPlayerInformation pInfos = ff.getInformationOfPlayerInAFaction(p.getUniqueId(), p.getName());
-        if (bk != null && pInfos.getRole() == 2 && bk.getName().equalsIgnoreCase(pInfos.getFactionName()))
+        Role role = roleIn(bk, p);
+        if (role == Role.LEADER)
         {
             inv.setItem(10, InventoryUtilities.setItemMeta(Material.BARRIER, "§cQuitter le Bunker", (short) 0));
             List<String> lore = new ArrayList<String>();
@@ -48,7 +46,7 @@ public class MenuBunker
             inv.setItem(14, InventoryUtilities.setItemMeta(Material.RABBIT_HIDE, "§dChanger de skin", (short) 0));
             inv.setItem(16, InventoryUtilities.setItemMeta(Material.MAP, "§eInviter un joueur", (short) 0));
         }
-        else if (bk != null && pInfos.getRole() == 1 && bk.getName().equalsIgnoreCase(pInfos.getFactionName()))
+        else if (role == Role.MODERATOR)
         {
             inv.setItem(12, InventoryUtilities.setItemMeta(Material.BARRIER, "§cQuitter le Bunker", (short) 0));
             inv.setItem(14, InventoryUtilities.setItemMeta(Material.MAP, "§eInviter un joueur", (short) 0));
@@ -283,15 +281,18 @@ public class MenuBunker
         }
     }
 
+    private static Role roleIn(BunkerClass _bunker, Player _player)
+    {
+        return FactionLink.factionOf(_player).filter(faction -> _bunker != null && faction.name().equalsIgnoreCase(_bunker.getName()))
+                .flatMap(faction -> faction.roleOf(_player.getUniqueId())).orElse(null);
+    }
+
     public static void openBunkerChest(Fireland main, Player p)
     {
         BunkerClass bk = main.getBunkerManager().findBunkerEnteredByPlayer(p.getName());
         Inventory zoneInv = null;
         zoneInv = Bukkit.createInventory(null, 54, "§8Stockage du bunker");
-        FactionFunctions ff = new FactionFunctions(main, p);
-        FactionPlayerInformation pInfos = ff.getInformationOfPlayerInAFaction(p.getUniqueId(), p.getName());
-        if (bk != null
-                && (p.hasPermission("fireland.bunker.mod") || pInfos != null && pInfos.getFactionName().equalsIgnoreCase(bk.getName())))
+        if (bk != null && (p.hasPermission("fireland.bunker.mod") || roleIn(bk, p) != null))
         {
             InGameUtilities.playPlayerSound(p, Sound.BLOCK_CHEST_OPEN, SoundCategory.BLOCKS, 1, 1);
             setBunkerChestItem(main, zoneInv, p, bk);

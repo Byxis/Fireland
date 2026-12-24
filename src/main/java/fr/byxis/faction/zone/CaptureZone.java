@@ -1,6 +1,6 @@
 package fr.byxis.faction.zone;
 
-import fr.byxis.faction.faction.FactionFunctions;
+import fr.byxis.faction.FactionLink;
 import fr.byxis.faction.zone.zoneclass.FactionCapturingClass;
 import fr.byxis.faction.zone.zoneclass.ZoneClass;
 import fr.byxis.fireland.Fireland;
@@ -307,11 +307,10 @@ public class CaptureZone
             nextProg = 0;
         }
 
-        FactionFunctions ff = new FactionFunctions(main, null);
         String color;
         if (seconds > 0)
         {
-            color = ff.getFactionInfo(faction.getName()).getColorcode();
+            color = FactionLink.colorOf(faction.getName());
         }
         else
         {

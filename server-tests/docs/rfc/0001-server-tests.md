@@ -92,8 +92,12 @@ is added when a scenario needs it.
 The switch of the command and the refusal to start are tested without a server. The scenarios are themselves tests: the first
 ones take the steps of the pull requests 34, 38, 42 and 43.
 
+## Decided
+
+- **CI (2026-12-23):** the scenarios run for each pull request, in their own job of about 12 minutes. The CI accepts the Minecraft
+  EULA.
+
 ## Open questions
 
-1. Run the scenarios in the CI for each pull request? They add about 12 minutes, and the CI would accept the Minecraft EULA.
-2. Add WeaponMechanics from a private place, to check the weapons too?
-3. Give the bots a copy of the files of MythicMobs and WorldGuard, for the creatures, the quests in a place and the shops?
+1. Add WeaponMechanics from a private place, to check the weapons too?
+2. Give the bots a copy of the files of MythicMobs and WorldGuard, for the creatures, the quests in a place and the shops?

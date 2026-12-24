@@ -48,7 +48,7 @@ class MapLockTest
         m_reviewer = m_server.join("Anna");
         m_reviewer.addAttachment(m_server.plugin(), HubPermission.MAP_PUBLISH.path(), true);
         CommandSupport support = new CommandSupport(TestMessages.create(), null);
-        m_commands = new CommandRunner(new MapCommand(support, m_lock, new MapZones(new ZoneFiles(m_folder)), null, null),
+        m_commands = new CommandRunner(new MapCommand(support, m_lock, new MapZones(new ZoneFiles(m_folder)), null, null, null),
                 new BuildCommand(support, m_server.mode(), null, m_listed::add, Commands.literal("zone")));
     }
 

@@ -16,6 +16,7 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
@@ -134,25 +135,44 @@ public class ZoneEditor
             m_messages.error(_player, HubMessage.ZONE_NO_SELECTION);
             return selection;
         }
-        Area area = selection.get();
-        if (area.width() > m_limit || area.length() > m_limit)
-        {
-            m_messages.error(_player, HubMessage.ZONE_TOO_LARGE, Placeholders.number("width", area.width()),
-                    Placeholders.number("length", area.length()), Placeholders.number("limit", m_limit));
-            return Optional.empty();
-        }
-        Optional<MapZone> other = m_zones.findOverlap(_name, area);
-        if (other.isPresent())
-        {
-            m_messages.error(_player, HubMessage.ZONE_OVERLAPS, MapZone.placeholder(other.get().name()));
-            return Optional.empty();
-        }
-        return selection;
+        return accepts(_player, _name, selection.get()) ? selection : Optional.empty();
     }
 
-    private void tell(Player _player, MapZone _zone, HubMessage _message)
+    /**
+     * Tell if a zone can have some limits, and explain why it cannot.
+     *
+     * @param _sender who chose them
+     * @param _name   the name of the zone, which can exist already
+     * @param _area   the limits
+     * @return whether they are not too large and not over another zone
+     */
+    boolean accepts(CommandSender _sender, String _name, Area _area)
     {
-        m_messages.success(_player, _message, MapZone.placeholder(_zone.name()), Placeholders.number("width", _zone.area().width()),
+        if (_area.width() > m_limit || _area.length() > m_limit)
+        {
+            m_messages.error(_sender, HubMessage.ZONE_TOO_LARGE, Placeholders.number("width", _area.width()),
+                    Placeholders.number("length", _area.length()), Placeholders.number("limit", m_limit));
+            return false;
+        }
+        Optional<MapZone> other = m_zones.findOverlap(_name, _area);
+        if (other.isPresent())
+        {
+            m_messages.error(_sender, HubMessage.ZONE_OVERLAPS, MapZone.placeholder(other.get().name()));
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Tell the name and the size of a zone.
+     *
+     * @param _reader  who reads it
+     * @param _zone    the zone
+     * @param _message the text, with the placeholders {@code zone}, {@code width} and {@code length}
+     */
+    void tell(CommandSender _reader, MapZone _zone, HubMessage _message)
+    {
+        m_messages.success(_reader, _message, MapZone.placeholder(_zone.name()), Placeholders.number("width", _zone.area().width()),
                 Placeholders.number("length", _zone.area().length()));
     }
 

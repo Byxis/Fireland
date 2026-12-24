@@ -263,6 +263,12 @@ public enum HubMessage implements MessageKey
     UPDATE_DONE("map.update.done"),
     /** A reviewer connects after an update that failed. */
     UPDATE_FAILED("map.update.failed"),
+    /** There is no schematic with this name. */
+    IMPORT_MISSING("map.import.missing"),
+    /** The import starts. */
+    IMPORT_READING("map.import.reading"),
+    /** A build is in the world of the builders. */
+    IMPORT_DONE("map.import.done"),
     /** A zone would break something of the game. */
     ZONE_PROBLEM("map-zone.problem"),
     /** There are too many problems for the chat. */

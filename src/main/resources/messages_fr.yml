@@ -717,6 +717,10 @@ landmark:
   loot: "coffre de loot <name>"
 
 map:
+  import:
+    missing: "Il n'y a pas de fichier <gold><zone>.schem</gold> dans le dossier <gold>plugins/Fireland/map/imports</gold>."
+    reading: "Import de <gold><zone></gold>..."
+    done: "<gold><zone></gold> est dans le monde des builders : <width> sur <length> blocs. <gold>/build zone go <zone></gold> pour le voir."
   update:
     left-out: "Restées hors de la mise à jour, car elles casseraient quelque chose : <gold><zones></gold>. Le détail est dans les journaux du serveur."
     name: "Un nom ne contient que des lettres sans accent, des chiffres, - et _, 32 au plus."

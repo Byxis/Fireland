@@ -23,8 +23,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * The sheets of the players: their inventory and their state, read again while the sheet is open. A click on an item takes it,
- * and a click in the inventory of the moderator gives it.
+ * The sheets of the players: their inventory and their state, read again while the sheet is open. The items move like in
+ * a chest, see {@link SheetItems}.
  */
 public class PlayerSheets
 {
@@ -37,7 +37,6 @@ public class PlayerSheets
     private static final int MONEY_SLOT = 48;
     private static final int BANK_SLOT = 49;
     private static final int BACKPACK_SLOT = 50;
-    private static final int MOVE_SLOT = 51;
     private static final int GO_SLOT = 52;
 
     private final Function<Player, PlayerState> m_reader;
@@ -148,19 +147,6 @@ public class PlayerSheets
         _menu.set(BACKPACK_SLOT, new MenuButton(m_text.icon(Material.LEATHER, _moderator, SheetMessage.BACKPACK),
                 click -> m_backpacks.inspect(click.player(), IntStream.range(0, SheetLayout.INVENTORY_SIZE)
                         .mapToObj(_items::at).toList())));
-        _menu.set(MOVE_SLOT, MenuButton.decoration(m_text.icon(Material.HOPPER, _moderator, SheetMessage.MOVE,
-                SheetMessage.MOVE_TAKE, SheetMessage.MOVE_GIVE, SheetMessage.MOVE_AMOUNT)));
-    }
-
-    private static Exchange takeFrom(Player _moderator, Belongings _items)
-    {
-        return new Exchange(_items, new CarriedItems(_moderator), SheetMessage.FULL_MODERATOR,
-                StaffFactType.STAFF_TOOK);
-    }
-
-    private static Exchange giveTo(Player _moderator, Belongings _items)
-    {
-        return new Exchange(new CarriedItems(_moderator), _items, SheetMessage.FULL_PLAYER, StaffFactType.STAFF_GAVE);
     }
 
     private Menu create(Player _moderator, KnownPlayer _target, SheetMessage _title, Consumer<MenuClick> _back)
@@ -178,14 +164,61 @@ public class PlayerSheets
 
     private void show(Player _moderator, Sheet _sheet)
     {
-        _sheet.items().ifPresent(items -> _sheet.menu().onInventoryClick((click, slot) ->
-        {
-            Exchange exchange = giveTo(_moderator, items);
-            move(click, _sheet, exchange, slot, exchange.from().at(slot));
-        }));
+        _sheet.items().ifPresent(items -> _sheet.menu().setItems(new SheetItems(_moderator, items, deskOf(_moderator, _sheet))));
         update(_moderator, _sheet);
         _sheet.menu().open(_moderator);
         m_open.put(_moderator.getUniqueId(), _sheet);
+    }
+
+    private ItemDesk deskOf(Player _moderator, Sheet _sheet)
+    {
+        return new ItemDesk()
+        {
+            @Override
+            public Optional<SheetMessage> refusal()
+            {
+                Player target = Bukkit.getPlayer(_sheet.target().uuid());
+                if (!_sheet.isCurrent())
+                {
+                    return Optional.of(_sheet.changeOfTarget());
+                }
+                return target != null && target.isDead() ? Optional.of(SheetMessage.PLAYER_DEAD) : Optional.empty();
+            }
+
+            @Override
+            public void release(ItemStack _item)
+            {
+                Optional.ofNullable(Bukkit.getPlayer(_sheet.target().uuid()))
+                        .ifPresent(target -> m_backpacks.close(target, _item));
+            }
+
+            @Override
+            public void refuse(SheetMessage _reason)
+            {
+                m_text.messages().error(_moderator, _reason);
+            }
+
+            @Override
+            public void record(ItemStack _item, int _amount)
+            {
+                m_trace.move(_amount > 0 ? StaffFactType.STAFF_GAVE : StaffFactType.STAFF_TOOK, _moderator,
+                        _sheet.target().name(), _item, Math.abs(_amount));
+            }
+
+            @Override
+            public void refresh()
+            {
+                update(_moderator, _sheet);
+            }
+        };
+    }
+
+    /**
+     * Put away what the moderators have on their cursor. Call it before the inventories are saved.
+     */
+    public void clearCursors()
+    {
+        m_open.values().forEach(sheet -> sheet.menu().clearCursor());
     }
 
     /**
@@ -230,7 +263,7 @@ public class PlayerSheets
             }
             else
             {
-                close(moderator, sheet.isConnected() ? SheetMessage.PLAYER_LEFT : SheetMessage.PLAYER_BACK);
+                close(moderator, sheet.changeOfTarget());
             }
         }
     }
@@ -244,7 +277,7 @@ public class PlayerSheets
 
     private void update(Player _moderator, Sheet _sheet)
     {
-        _sheet.items().ifPresent(items -> showItems(_moderator, _sheet, takeFrom(_moderator, items)));
+        _sheet.items().ifPresent(items -> showItems(_moderator, _sheet.menu(), items));
         Player target = Bukkit.getPlayer(_sheet.target().uuid());
         if (target != null)
         {
@@ -255,53 +288,13 @@ public class PlayerSheets
         }
     }
 
-    private void showItems(Player _moderator, Sheet _sheet, Exchange _exchange)
+    private void showItems(Player _moderator, Menu _menu, Belongings _items)
     {
         for (int slot = 0; slot < SheetLayout.INVENTORY_SIZE; slot++)
         {
             int place = SheetLayout.inventorySlot(slot).orElseThrow();
-            ItemStack item = _exchange.from().at(place);
-            _sheet.menu().set(slot, _exchange.from().isReadable(place)
-                    ? new MenuButton(item, click -> move(click, _sheet, _exchange, place, item))
-                    : MenuButton.decoration(MenuIcon.of(Material.BARRIER,
-                            m_text.text(_moderator, SheetMessage.UNREADABLE))));
-        }
-    }
-
-    private void move(MenuClick _click, Sheet _sheet, Exchange _exchange, int _slot, ItemStack _shown)
-    {
-        Player moderator = _click.player();
-        Player target = Bukkit.getPlayer(_sheet.target().uuid());
-        if (!_sheet.isCurrent())
-        {
-            run();
-        }
-        else if (target != null && target.isDead())
-        {
-            close(moderator, SheetMessage.PLAYER_DEAD);
-        }
-        else
-        {
-            if (!_shown.isEmpty() && _exchange.from().at(_slot).equals(_shown))
-            {
-                move(moderator, _sheet.target(), _exchange, _slot, _click.type().isRightClick() ? 1 : _shown.getAmount());
-            }
-            update(moderator, _sheet);
-        }
-    }
-
-    private void move(Player _moderator, KnownPlayer _target, Exchange _exchange, int _slot, int _amount)
-    {
-        ItemStack item = _exchange.from().at(_slot);
-        Optional.ofNullable(Bukkit.getPlayer(_target.uuid())).ifPresent(player -> m_backpacks.close(player, item));
-        int moved = ItemTransfer.move(_exchange.from(), _slot, _amount, _exchange.to());
-        if (moved == 0)
-        {
-            m_text.messages().error(_moderator, _exchange.full());
-        }
-        else
-        {
-            m_trace.move(_exchange.fact(), _moderator, _target.name(), item, moved);
+            _menu.set(slot, MenuButton.decoration(_items.isReadable(place) ? _items.at(place)
+                    : MenuIcon.of(Material.BARRIER, m_text.text(_moderator, SheetMessage.UNREADABLE))));
         }
     }
 
@@ -311,23 +304,16 @@ public class PlayerSheets
         _moderator.performCommand(_command);
     }
 
-    /**
-     * Where the clicked items go.
-     *
-     * @param from the inventory that loses what is clicked
-     * @param to   the inventory that receives it
-     * @param full tells that nothing fits in it
-     * @param fact what the trace keeps
-     */
-    private record Exchange(Belongings from, Belongings to, SheetMessage full, StaffFactType fact)
-    {
-    }
-
     private record Sheet(Menu menu, KnownPlayer target, boolean isConnected, Optional<Belongings> items)
     {
         private boolean isCurrent()
         {
             return isConnected == (Bukkit.getPlayer(target.uuid()) != null);
+        }
+
+        private SheetMessage changeOfTarget()
+        {
+            return isConnected ? SheetMessage.PLAYER_LEFT : SheetMessage.PLAYER_BACK;
         }
     }
 }

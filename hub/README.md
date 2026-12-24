@@ -117,8 +117,9 @@ place. See [RFC 0002](docs/rfc/0002-staff-mode.md).
   sheet.
 - The sheet shows the inventory and the state, read again twice a second. The buttons of the bank and of the backpack need
   `fireland.bank.see` and `fireland.backpack.see`. The money of a player who is not connected needs `fireland.money.others`.
-- In the sheet, a left click on an item takes the stack, and a right click takes one. The same clicks on an item of
-  the moderator, in their inventory under the sheet, give it to the player. The player is not told.
+- The items move between the sheet and the inventory of the moderator, under it, like in a chest: cursor, right click, Shift, double
+  click, drag and keys of the hotbar. The player is not told. A save, or the end of the sheet, puts the item of the cursor in the
+  inventory of the moderator.
 - Inside the mode, every name is visible, with the faction, and a player in combat is red with a `⚔`. Nothing changes for the others.
 - The line above the hotbar reminds of the mode, or gives the health, the item in the hand and the combat of the watched player.
 - During the mode, the damage, the clicks, the shots and the changes of game mode are refused.
@@ -152,4 +153,5 @@ The return point is in the persistent data of the player, so the server saves it
 | `STAFF_WATCHED`, `STAFF_READ` | The player who was watched, or whose sheet was opened | |
 | `STAFF_TOOK`, `STAFF_GAVE` | The player and the item, such as `Name: M4A4` | The quantity |
 
-The player of the `STAFF_` facts is the moderator.
+The player of the `STAFF_` facts is the moderator. An item counts once the cursor is empty: one that only changes its slot is not
+kept.

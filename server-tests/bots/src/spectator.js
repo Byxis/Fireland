@@ -1,6 +1,7 @@
 import { waitUntil } from './wait.js'
 
 const RIGHT_CLICK = 0
+const SHIFT_CLICK = 1
 const LEFT_CLICK = 1
 
 /** Where the moderators and the players of the scenarios start. */
@@ -79,13 +80,22 @@ export class Spectator {
   }
 
   /**
-   * Gives a stack of the moderator to the player of the open sheet, with a click in the inventory under it.
+   * Sends a stack of the moderator to the player of the open sheet, with Shift and a click in the inventory under it.
    *
    * @param {string} item the material
    */
   async give(item) {
     const window = this.player.bot.currentWindow
-    await this.player.click(window.slots.findIndex((slot, index) => index >= window.inventoryStart && slot?.name === item))
+    await this.send(window.slots.findIndex((slot, index) => index >= window.inventoryStart && slot?.name === item))
+  }
+
+  /**
+   * Sends a stack to the other side of the open sheet, with Shift and a click.
+   *
+   * @param {number} slot the slot of the window
+   */
+  async send(slot) {
+    await this.player.bot.clickWindow(slot, 0, SHIFT_CLICK)
   }
 
   /**

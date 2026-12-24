@@ -3,8 +3,8 @@
 What keeps a player alive or kills them: infection, thirst, broken legs, discretion, combat and equipment. This module uses
 `core`, `common` and `items`.
 
-The parts move here one pull request at a time. The thirst, the infection, the broken legs, the stealth, the lamp, the
-parachute and the compass are done. The rest is still in `src`, in the package `player.items`.
+The parts move here one pull request at a time. The thirst, the infection, the broken legs, the stealth, the
+equipment and the backpacks are done. The combat is still in `src`.
 
 - Design: [RFC 0001, the survival module](docs/rfc/0001-survival-module.md)
 - Diagrams: [architecture](docs/architecture.md)
@@ -50,6 +50,27 @@ A click on a lamp or on night vision goggles with a battery in the inventory ref
 remains of an object is hidden in the item and shown in its description, see `Durability`. Every value is in `equipment.yml`.
 
 The module does not know the nests and the factions: the plugin links them with `SurvivalLinks`.
+
+## Backpacks
+
+A right click with the main hand opens a backpack. How many places each one has is in `backpacks.yml`.
+
+- **The content follows the number of the backpack**, which is hidden in its item, whoever carries it. It is saved with the world,
+  in `survival_backpacks`.
+- A player opens a backpack only when they carry a single one, and a backpack never goes in another one.
+- A filled backpack goes in no chest, except the ones of a bunker. It can always be taken out.
+- A copy, for example made in creative mode, becomes a new and empty backpack when it opens.
+- Fewer places in `backpacks.yml` never delete what is already inside.
+
+An open backpack counts as filled until it closes. Its description then shows how many places are
+used, and its preview shows the items as a vanilla bundle does. The preview only holds copies: they never leave the bundle, even
+when it burns, and the real items are lost with it.
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/backpack <player> [position]` | `fireland.backpack.see` | Shows a backpack of a connected player, live, without taking anything |
+
+The module does not know the bunkers: the plugin links them with `SurvivalLinks`.
 
 ## Infection
 

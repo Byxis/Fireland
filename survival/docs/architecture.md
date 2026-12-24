@@ -7,7 +7,7 @@ Only the parts already moved here are drawn.
 flowchart TD
     player(["<b>Player</b><br/>[Person]"]):::person
     staff(["<b>Staff</b><br/>[Person]"]):::person
-    legacy["<b>src</b><br/>[Container: Java]<br/>Sidebar, red screen, other parts. Links the nests and the factions"]:::outside
+    legacy["<b>src</b><br/>[Container: Java]<br/>Sidebar, red screen, other parts. Links the nests, the factions and the bunkers"]:::outside
     subgraph survival ["survival [Container]"]
         listener["<b>ThirstListener and ThirstTask</b><br/>[Component: Paper]<br/>Bottles, drinks, health, gauge"]:::inside
         rules["<b>ThirstRules</b><br/>[Component: Java]<br/>The rules, without Paper"]:::inside
@@ -15,6 +15,9 @@ flowchart TD
         effects["<b>BodyEffect and BodyEffectListener</b><br/>[Component: Paper]<br/>Vanilla effects used as states"]:::inside
         equipment["<b>LampListener, LampTask, Parachutes and CompassListener</b><br/>[Component: Paper]<br/>The special objects"]:::inside
         durability["<b>Durability</b><br/>[Component: Paper]<br/>What remains of an object"]:::inside
+        backpackListener["<b>BackpackListener and BackpackCommand</b><br/>[Component: Paper]<br/>Opens a backpack, and decides where it can go"]:::inside
+        backpacks["<b>Backpacks</b><br/>[Component: Paper]<br/>One open inventory for each number"]:::inside
+        backpackRepository["<b>BackpackRepository</b><br/>[Component: JDBC]<br/>Saved with the world, off the main thread"]:::inside
         infected["<b>InfectionListener and InfectionTask</b><br/>[Component: Paper]<br/>Hits, deaths, effects"]:::inside
         infections["<b>Infections</b><br/>[Component: Java]<br/>Infects and heals"]:::inside
         infectionrules["<b>InfectionRules and ArmorProtection</b><br/>[Component: Java]<br/>The rules, without Paper"]:::inside
@@ -37,10 +40,17 @@ flowchart TD
     mythicmobs["<b>MythicMobs</b><br/>[External system]<br/>The creatures"]:::outside
     weapons["<b>WeaponMechanics</b><br/>[External system]"]:::outside
     monsters["<b>Monsters</b><br/>[External system]<br/>Creatures that choose a target"]:::outside
-    database[("<b>MariaDB</b><br/>[External system]<br/>survival_players")]:::outside
+    database[("<b>MariaDB</b><br/>[External system]<br/>survival_players, survival_backpacks")]:::outside
 
     player -- Drinks, fills, runs --> listener
     player -- Right clicks --> equipment
+    player -- "Opens, moves items" --> backpackListener
+    staff -- Types /backpack --> backpackListener
+    backpackListener -- Asks --> backpacks
+    backpackListener -- "Is it a chest of a bunker?" --> legacy
+    backpacks -- Asks --> items
+    backpacks -- Reads and saves --> backpackRepository
+    backpackRepository -- JDBC --> database
     equipment -- Wears and refills --> durability
     equipment -- Asks --> items
     equipment -- "Is it a nest? Who is in the faction?" --> legacy

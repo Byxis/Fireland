@@ -11,6 +11,8 @@ public enum SurvivalPermission implements PermissionNode
 {
     /** Change the thirst of a player. */
     THIRST_SET("fireland.thirst.set", PermissionDefault.OP, "Change the thirst of a player with /thirst"),
+    /** Look into the backpacks of a player. */
+    BACKPACK_SEE("fireland.backpack.see", PermissionDefault.OP, "Look into the backpacks of a player with /backpack"),
     /** Infect a player. */
     INFECTION_GIVE("fireland.infection.give", PermissionDefault.OP, "Infect a player with /infection give"),
     /** Heal the infection of a player. */

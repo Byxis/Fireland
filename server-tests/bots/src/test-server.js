@@ -57,7 +57,7 @@ export class TestServer {
   async restart() {
     this.#log = []
     const java = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, 'bin', 'java') : 'java'
-    this.#process = spawn(java, ['-Xmx2G', '-Dfireland.servertests=true', '-Dstdout.encoding=UTF-8',
+    this.#process = spawn(java, ['-Xmx2G', '-XX:TieredStopAtLevel=1', '-Dfireland.servertests=true', '-Dstdout.encoding=UTF-8',
       '-jar', 'paper.jar', 'nogui'],
       { cwd: FOLDER, stdio: ['pipe', 'pipe', 'inherit'] })
     createInterface({ input: this.#process.stdout }).on('line', line => this.#log.push(stripVTControlCharacters(line)))

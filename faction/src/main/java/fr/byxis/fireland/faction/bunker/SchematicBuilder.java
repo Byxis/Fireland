@@ -1,33 +1,22 @@
 package fr.byxis.fireland.faction.bunker;
 
-import com.sk89q.worldedit.EditSession;
-import com.sk89q.worldedit.WorldEdit;
-import com.sk89q.worldedit.WorldEditException;
-import com.sk89q.worldedit.bukkit.BukkitAdapter;
-import com.sk89q.worldedit.extent.clipboard.Clipboard;
-import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormat;
-import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormats;
-import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
-import com.sk89q.worldedit.function.operation.Operations;
-import com.sk89q.worldedit.math.BlockVector3;
-import com.sk89q.worldedit.session.ClipboardHolder;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.logging.Level;
-import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.util.BoundingBox;
 
 /**
  * Pastes the schematics of the folder {@code bunker} with WorldEdit. Each file is named after a look and a level, such as
- * {@code tropical3.schem}. A schematic that already stands at its place is not pasted again, because it stops the server for a moment.
+ * {@code tropical3.schem}. A schematic that already stands at its place is not pasted again.
  */
-public class SchematicBuilder implements BunkerBuilder
+class SchematicBuilder implements BunkerBuilder
 {
     private static final String EMPTY = "emptyspace.schem";
     private static final double ENTRANCE_X = -48.5;
@@ -37,20 +26,22 @@ public class SchematicBuilder implements BunkerBuilder
 
     private final Path m_folder;
     private final String m_world;
-    private final Logger m_logger;
+    private final Plugin m_plugin;
+    private final BuildQueue m_queue;
 
     /**
      * Create the builder.
      *
-     * @param _folder the folder of the plugin
+     * @param _plugin the plugin, whose folder holds the schematics
      * @param _world  the name of the world of the bunkers
-     * @param _logger where the missing files are written
+     * @param _queue  spreads the works over the ticks
      */
-    public SchematicBuilder(Path _folder, String _world, Logger _logger)
+    SchematicBuilder(Plugin _plugin, String _world, BuildQueue _queue)
     {
-        this.m_folder = _folder.resolve("bunker");
+        this.m_plugin = _plugin;
+        this.m_folder = _plugin.getDataPath().resolve("bunker");
         this.m_world = _world;
-        this.m_logger = _logger;
+        this.m_queue = _queue;
     }
 
     @Override
@@ -60,27 +51,25 @@ public class SchematicBuilder implements BunkerBuilder
     }
 
     @Override
-    public Optional<Location> build(Bunker _bunker)
+    public void build(Bunker _bunker, Consumer<Optional<Location>> _onBuilt)
     {
         Path file = fileOf(_bunker.skin(), _bunker.level());
         if (!Files.isRegularFile(file))
         {
             Path missing = file;
             file = fileOf(BunkerSkin.DEFAULT, _bunker.level());
-            m_logger.log(Level.WARNING, "The schematic {0} is missing, {1} replaces it", new Object[] {missing, file});
+            m_plugin.getLogger().log(Level.WARNING, "The schematic {0} is missing, {1} replaces it",
+                    new Object[] {missing, file});
         }
-        return paste(file, _bunker, SiteCleaner::removeDecoration).map(corner ->
-        {
-            Location entrance = corner.add(ENTRANCE_X, ENTRANCE_Y, ENTRANCE_Z);
-            entrance.setYaw(ENTRANCE_YAW);
-            return entrance;
-        });
+        paste(file, _bunker, SiteCleaner::removeDecoration, _onBuilt);
     }
 
     @Override
     public void erase(Bunker _bunker)
     {
-        paste(m_folder.resolve(EMPTY), _bunker, SiteCleaner::removeEverything);
+        paste(m_folder.resolve(EMPTY), _bunker, SiteCleaner::removeEverything, corner ->
+        {
+        });
     }
 
     private Path fileOf(String _skin, int _level)
@@ -88,54 +77,21 @@ public class SchematicBuilder implements BunkerBuilder
         return m_folder.resolve(_skin + _level + ".schem");
     }
 
-    private Optional<Location> paste(Path _file, Bunker _bunker, BiConsumer<World, BoundingBox> _cleaner)
+    private void paste(Path _file, Bunker _bunker, BiConsumer<World, BoundingBox> _cleaner,
+            Consumer<Optional<Location>> _onEnd)
     {
         World world = Bukkit.getWorld(m_world);
-        ClipboardFormat format = ClipboardFormats.findByFile(_file.toFile());
-        if (world == null || format == null)
+        if (world == null)
         {
-            m_logger.log(Level.SEVERE, "A bunker cannot be built, check the world {0} and the schematic {1}",
-                    new Object[] {m_world, _file});
-            return Optional.empty();
+            m_plugin.getLogger().log(Level.SEVERE, "A bunker cannot be built, the world {0} does not exist", m_world);
+            _onEnd.accept(Optional.empty());
+            return;
         }
         BunkerPlace place = BunkerPlace.of(_bunker.place());
         Location corner = new Location(world, place.x(), 0, place.z());
-        try
-        {
-            if (!SiteMark.isBuilt(corner, _file))
-            {
-                SiteMark.remove(corner);
-                paste(format, _file, corner, _cleaner);
-                SiteMark.write(corner, _file);
-            }
-            return Optional.of(corner);
-        }
-        catch (IOException | WorldEditException e)
-        {
-            m_logger.log(Level.SEVERE, "The schematic " + _file + " cannot be pasted", e);
-            return Optional.empty();
-        }
-    }
-
-    private static void paste(ClipboardFormat _format, Path _file, Location _corner,
-            BiConsumer<World, BoundingBox> _cleaner) throws IOException, WorldEditException
-    {
-        World world = _corner.getWorld();
-        try (ClipboardReader reader = _format.getReader(Files.newInputStream(_file));
-                EditSession session = WorldEdit.getInstance().newEditSession(BukkitAdapter.adapt(world)))
-        {
-            Clipboard clipboard = reader.read();
-            BlockVector3 corner = BukkitAdapter.asBlockVector(_corner);
-            _cleaner.accept(world, siteOf(world, clipboard, corner));
-            Operations.complete(new ClipboardHolder(clipboard).createPaste(session).to(corner)
-                    .ignoreAirBlocks(false).build());
-        }
-    }
-
-    private static BoundingBox siteOf(World _world, Clipboard _clipboard, BlockVector3 _corner)
-    {
-        BlockVector3 first = _clipboard.getMinimumPoint().subtract(_clipboard.getOrigin()).add(_corner);
-        return BoundingBox.of(BukkitAdapter.adapt(_world, first),
-                BukkitAdapter.adapt(_world, first.add(_clipboard.getDimensions())));
+        Location entrance = corner.clone().add(ENTRANCE_X, ENTRANCE_Y, ENTRANCE_Z);
+        entrance.setYaw(ENTRANCE_YAW);
+        m_queue.add(_bunker.place(), new SitePaste(m_plugin, _file, corner, _cleaner,
+                isBuilt -> _onEnd.accept(isBuilt ? Optional.of(entrance) : Optional.empty())));
     }
 }

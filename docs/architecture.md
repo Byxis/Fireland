@@ -28,6 +28,7 @@ flowchart TD
 ## Containers
 
 The plugin is one jar. It is built from modules, and the arrows are the only dependencies allowed between them.
+[server-tests](../server-tests/README.md) stays outside: it starts a real server with this jar, and bots play on it.
 
 ```mermaid
 flowchart TD
@@ -37,7 +38,7 @@ flowchart TD
         items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::inside
         economy["<b>economy</b><br/>[Container: Java]<br/>Money, tokens, bank and boosters"]:::inside
         progression["<b>progression</b><br/>[Container: Java]<br/>Levels, nations, quests and paid ranks"]:::inside
-        faction["<b>faction</b><br/>[Container: Java]<br/>Factions, then bunkers, zones and bounties"]:::inside
+        faction["<b>faction</b><br/>[Container: Java]<br/>Factions and bunkers, then zones and bounties"]:::inside
         hub["<b>hub</b><br/>[Container: Java]<br/>What touches every module: restart, chat, sidebar, menu"]:::inside
         survival["<b>survival</b><br/>[Container: Java]<br/>Thirst, then the rest of the body"]:::inside
         world["<b>world</b><br/>[Container: Java]<br/>Safe zones, respawn, pass doors, heliport, notes, ambience and protected blocks"]:::inside
@@ -81,6 +82,7 @@ flowchart TD
     faction -- Uses --> common
     faction -- Uses --> core
     faction -- Uses --> economy
+    faction -- Uses --> items
     faction -- Uses --> progression
     common -- Uses --> core
     core -- JDBC --> database

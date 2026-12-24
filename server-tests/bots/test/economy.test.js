@@ -82,7 +82,7 @@ async function giveTokens(player, amount) {
 }
 
 async function openBoosterShop(player) {
-  await server.runAndWait(`lp user ${player.name} permission set ${MENU_PERMISSION} true`, /Set fireland/)
-  const menu = await player.openMenu(() => player.bot.chat('/intendant'))
+  await server.runAndWait(`lp user ${player.name} permission set ${MENU_PERMISSION} true`, /Set fireland|already has/)
+  const menu = await player.openMenu(() => player.bot.chat('/hub'))
   await player.openMenu(() => player.click(menu.slots.findIndex(slot => slot?.name === BOOSTERS_ICON)))
 }

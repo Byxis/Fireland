@@ -74,7 +74,7 @@ chance is therefore 33 % × 20 %, about 7 %.
 ### Configuration files
 
 `infections.yml` (duration, damage, effects, sources, zombie at death), `thirst.yml`, `injuries.yml`, `stealth.yml`,
-`armor.yml` and `equipment.yml`.
+`combat.yml`, `armor.yml`, `equipment.yml` and `backpacks.yml`.
 
 ### Tables
 
@@ -83,10 +83,11 @@ chance is therefore 33 % × 20 %, about 7 %.
 | `survival_players` | Infection, its end, immunity, thirst, broken leg, next purification |
 | `survival_backpacks` | The content of each backpack, by its own number |
 
-### The level of a player
+### Can two players fight?
 
-The rule "no fight before level 10" needs the level, and this module does not know `progression`. It asks a small interface,
-`CombatPermission`, and the `plugin` module answers with the level.
+One rule, in `combat`, answers for the whole game: no fight with a protected player, between allies, or before level 10. It needs
+answers from modules that this one does not know. It asks a small interface, `CombatPermission`, and the `plugin` module answers
+with the levels (`progression`), the alliance (`faction`), and the protection (`world` and `nest`).
 
 ### Events
 
@@ -149,10 +150,20 @@ Choices that this document left open. Each one is easy to change.
 | A camouflage out of season | It hides nothing. The staff chooses the season, and the file holds the seasons of each suit |
 | A shot from far away | Both players are in combat, also with an explosion |
 | A hit from a zombie | No combat |
-| Kicked or restarted during a combat | The player does not die |
+| Kicked or restarted during a combat | Decided: the player does not die, whatever the reason of the kick |
+| Kicked during a combat, then back before its end | The combat goes on. A second connection with the same account is a kick, so it is not a way out |
+| An explosion that also hurts who caused it | They are hurt, and it does not count as a fight |
+| An administrator in creative mode hits a player | Only the player is in combat |
 | Connection lost during a combat | The player dies, as today |
+| They leave more than five seconds after the last hit | Decided: the last attacker is still their killer for the whole combat. If they are connected, they get the pocket money, the experience and the bounty |
 | A backpack changes hand while it is open | The content follows the number of the backpack |
 | Two backpacks with the same number, for example after a copy in creative mode | The second one gets a new number and is empty |
+| A player carries two backpacks | None opens, and a message says why |
+| A filled backpack goes in a chest | Refused, except in a chest of a bunker |
+| `backpacks.yml` gives fewer places than before | The items already inside keep their places |
+| A filled backpack is destroyed, for example in lava | Its content is lost with it |
+| The staff looks at a backpack that is in use | They see it live and cannot take anything |
+| The database does not answer | The backpack does not open, and nothing already in memory is lost before the server stops |
 | The lamp is not in the hand | It does not use its battery |
 | The parachute | One click opens it until the ground, and it breaks after 20 times, when it lands for the last time |
 | A parachute lost during its last fall | It breaks at the next click, without opening |

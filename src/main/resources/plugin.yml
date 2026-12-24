@@ -23,9 +23,6 @@ commands:
   workshop:
     description: commandes pour le workshop
     aliases: [ ws ]
-  backpack:
-    description: donne un sac a dos
-    permission: fireland.command.backpack
   essaim:
     description: commande pour l essaim
     permission: fireland.command.essaim

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
+import { openMainMenu } from '../src/main-menu.js'
 import { TestServer } from '../src/test-server.js'
 import { waitUntil } from '../src/wait.js'
 
@@ -84,6 +85,16 @@ test('the main menu asks for the nation first, and only the staff opens it with 
   player.clickDialog('the State')
   await player.waitForMessage(/State/)
   await player.openMenu(() => server.run('hub open Guest'))
+})
+
+test('the calendar of the nests goes back to the main menu', async () => {
+  const player = await server.join('Explorer')
+  await openMainMenu(server, player)
+
+  await player.follow('dead_fire_coral')
+  assert.equal(player.slotOf('dead_fire_coral'), -1)
+  await player.follow('arrow')
+  assert.notEqual(player.slotOf('dead_fire_coral'), -1)
 })
 
 test('the staff commands group and rename the items', async () => {

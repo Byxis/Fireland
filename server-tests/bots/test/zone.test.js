@@ -121,6 +121,7 @@ test('a member teleports to a zone of the faction once an hour, for a price', as
   await leader.type('/faction perk zone-capture', /The faction unlocked/)
   await fillTreasury(server, leader, TRAVEL_PRICE)
   await leader.type('/faction perk zone-teleport', /The faction unlocked/)
+  staff = await server.join('Staff')
   await server.runAndWait('zone delete tower', /Tower/i)
   await createZone('tower', TOWER)
   await capture(leader, TOWER, 'Tower', 'Cigognes')

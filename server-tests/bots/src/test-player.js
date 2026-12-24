@@ -36,6 +36,11 @@ export class TestPlayer {
     this.bot = bot
     this.name = name
     bot.on('messagestr', message => this.#messages.push(message))
+    bot._client.on('player_chat', ({ unsignedChatContent }) => {
+      if (unsignedChatContent) {
+        this.#messages.push(textOf(nbt.simplify(unsignedChatContent)))
+      }
+    })
     bot._client.on('action_bar', ({ text }) => this.#messages.push(textOf(nbt.simplify(text))))
     bot.on('error', error => { this.error = error })
     bot.on('end', reason => { this.error ??= new Error(`${this.name} is disconnected: ${reason}`) })
@@ -352,7 +357,8 @@ function textOf(component) {
   if (typeof component === 'string') {
     return component
   }
-  return (component.text ?? component[''] ?? '') + (component.extra ?? []).map(textOf).join('')
+  const values = (component.with ?? []).map(textOf).join(' ')
+  return (component.text ?? component[''] ?? '') + values + (component.extra ?? []).map(textOf).join('')
 }
 
 /**

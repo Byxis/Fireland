@@ -1,6 +1,5 @@
 package fr.byxis.faction.essaim.events;
 
-import fr.byxis.faction.FactionLink;
 import fr.byxis.faction.essaim.EssaimManager;
 import fr.byxis.faction.essaim.conditions.EssaimCondition;
 import fr.byxis.faction.essaim.essaimClass.EssaimClass;
@@ -453,7 +452,7 @@ public class EssaimEventHandler implements Listener
      */
     private boolean isPlayerInFaction(Player _player)
     {
-        return FactionLink.factionOf(_player).isPresent();
+        return Fireland.getFactions().factions().factionOf(_player.getUniqueId()).isPresent();
     }
 
     /**

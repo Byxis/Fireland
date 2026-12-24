@@ -1,6 +1,6 @@
 # ADR 0001: one file for each nest
 
-- Status: proposed, accepted with [RFC 0001](../rfc/0001-nest-module.md)
+- Status: accepted
 - Date: 2026-12-23
 
 ## Context

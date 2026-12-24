@@ -1,0 +1,320 @@
+name:
+  fr: Crypte
+  en: Crypt
+icon: SKELETON_SKULL
+rating: 6
+open: false
+key:
+  item: crypt_key
+  door: 152 171 -228
+rewards:
+  tokens: 18
+  experience: 0
+  pet: fireland.pet.martyr
+places:
+  hall: 64 171 -433
+  entrance:
+    world: world
+    at: 311 65 -207
+signals:
+  reset: 62 176 -419
+  start: 64 180 -413
+  solo: 67 180 -413
+  difficulty:
+  - 63 176 -387
+  - 65 176 -387
+  - 67 176 -387
+waves:
+  crypte1:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: 13 171 -403
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 24 179 -398 redstone_block
+  crypte1-1:
+    monster: Infecte
+    amount: 10
+    follows-group-size: true
+    at: 34 171 -398
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 24 179 -399 redstone_block
+  crypte1-2:
+    monster: Infecte
+    amount: 14
+    follows-group-size: true
+    at: 74 171 -357
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 80 179 -372 redstone_block
+  crypte1-3:
+    monster: Exploseur
+    amount: 2
+    follows-group-size: true
+    at: 74 171 -374
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 81 179 -372 redstone_block
+  crypte1-4:
+    monster: Putrifieur
+    amount: 10
+    follows-group-size: true
+    at: 114 171 -383
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 111 179 -390 redstone_block
+  crypte1-5:
+    monster: Blinde
+    amount: 3
+    follows-group-size: true
+    at: 113 171 -406
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 110 179 -390 redstone_block
+  crypte1-6:
+    monster: Putrifieur
+    amount: 10
+    follows-group-size: true
+    at: 114 171 -326
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 104 179 -326 redstone_block
+  crypte1-7:
+    monster: Blinde
+    amount: 3
+    follows-group-size: true
+    at: 105 171 -306
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 105 179 -326 redstone_block
+  crypte1-8:
+    monster: Infecte
+    amount: 14
+    follows-group-size: true
+    at: 114 171 -326
+    first-delay: 6
+    delay: 0.5
+    actions:
+    - essaim setblock 111 179 -326 redstone_block
+  crypte1-9:
+    monster: Exploseur
+    amount: 3
+    follows-group-size: true
+    at: 105 171 -306
+    first-delay: 6
+    delay: 0.5
+    actions:
+    - essaim setblock 112 179 -326 redstone_block
+  crypte1-10:
+    monster: Blinde
+    amount: 3
+    follows-group-size: true
+    at: 84 171 -336
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 71 179 -326 redstone_block
+  crypte1-11:
+    monster: Blinde
+    amount: 3
+    follows-group-size: true
+    at: 84 171 -315
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 71 179 -325 redstone_block
+  crypte1-12:
+    monster: Exploseur
+    amount: 3
+    follows-group-size: true
+    at: 84 171 -336
+    first-delay: 6
+    delay: 0.5
+    actions:
+    - essaim setblock 71 179 -321 redstone_block
+  crypte1-13:
+    monster: Blinde
+    amount: 3
+    follows-group-size: true
+    at: 84 171 -315
+    first-delay: 6
+    delay: 0.5
+    actions:
+    - essaim setblock 71 179 -320 redstone_block
+  crypte1-14:
+    monster: Blinde
+    amount: 3
+    follows-group-size: true
+    at: 84 171 -315
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 71 179 -317 redstone_block
+  crypte1-15:
+    monster: Putrifieur
+    amount: 10
+    follows-group-size: true
+    at: 84 171 -336
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 71 179 -316 redstone_block
+  crypte1-16:
+    monster: Putrifieur
+    amount: 5
+    follows-group-size: true
+    at: 85 171 -295
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 83 179 -307 redstone_block
+  crypte1-17:
+    monster: Putrifieur
+    amount: 5
+    follows-group-size: true
+    at: 63 171 -295
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 82 179 -307 redstone_block
+  crypte1-18:
+    monster: Putrifieur
+    amount: 5
+    follows-group-size: true
+    at: 85 171 -307
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 81 179 -307 redstone_block
+  crypte1-19:
+    monster: Blinde
+    amount: 3
+    follows-group-size: true
+    at: 85 171 -295
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 86 179 -307 redstone_block
+  crypte1-20:
+    monster: Blinde
+    amount: 3
+    follows-group-size: true
+    at: 63 171 -295
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 85 179 -307 redstone_block
+  crypte1-21:
+    monster: Infecte
+    amount: 4
+    follows-group-size: true
+    at: 85 171 -307
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock 87 179 -307 redstone_block
+  crypte2:
+    monster: Infecte
+    amount: 6
+    follows-group-size: true
+    at: 163 171 -262
+    first-delay: 3
+    delay: 4
+  crypte2-1:
+    monster: Infecte
+    amount: 6
+    follows-group-size: true
+    at: 164 171 -237
+    first-delay: 3
+    delay: 4
+  crypte3:
+    monster: Infecte
+    amount: 6
+    follows-group-size: false
+    at: -17 171 -310
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock -7 176 -308 redstone_block
+  crypte3-1:
+    monster: Blinde
+    amount: 4
+    follows-group-size: false
+    at: -24 171 -302
+    first-delay: 3
+    delay: 2
+    actions:
+    - essaim setblock -7 176 -306 redstone_block
+  crypte3-2:
+    monster: Putrifieur
+    amount: 6
+    follows-group-size: true
+    at: -17 171 -294
+    first-delay: 3
+    delay: 0.5
+    actions:
+    - essaim setblock -7 176 -307 redstone_block
+  crypte4:
+    monster: Hurleur
+    amount: 6
+    follows-group-size: false
+    at: -17 171 -310
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock -7 176 -303 redstone_block
+  crypte4-1:
+    monster: Putrifieur
+    amount: 6
+    follows-group-size: false
+    at: -24 171 -302
+    first-delay: 5
+    delay: 0.5
+    actions:
+    - essaim setblock -7 176 -302 redstone_block
+  crypte4-2:
+    monster: Blinde
+    amount: 4
+    follows-group-size: false
+    at: -17 171 -294
+    first-delay: 5
+    delay: 2
+    actions:
+    - essaim setblock -7 176 -301 redstone_block
+  crypte5:
+    monster: Infecte
+    amount: 6
+    follows-group-size: false
+    at: -17 171 -310
+    first-delay: 5
+    delay: 1
+    actions:
+    - essaim setblock -7 176 -298 redstone_block
+  crypte5-1:
+    monster: Vautour
+    amount: 3
+    follows-group-size: false
+    at: -24 171 -302
+    first-delay: 5
+    delay: 4
+    actions:
+    - essaim setblock -7 176 -297 redstone_block
+  crypte5-2:
+    monster: Blinde
+    amount: 4
+    follows-group-size: true
+    at: -17 171 -294
+    first-delay: 5
+    delay: 3
+    actions:
+    - essaim setblock -7 176 -296 redstone_block

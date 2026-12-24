@@ -661,3 +661,48 @@ heliport:
   in-combat: "You cannot leave, because you are in combat."
   infected: "You cannot leave, because you are infected."
   closed: "This destination is closed for the moment."
+
+zone:
+  enter:
+    free: "<gray>You enter the zone <white><zone></white>."
+    owned: "<gray>You enter the zone <white><zone></white>, controlled by <faction>."
+  leave: "<gray>You leave the zone <white><zone></white>."
+  level:
+    too-low: "You need level <level> to capture a zone."
+  bar:
+    available: "<zone>: zone to capture"
+    points: "<zone>: <faction> <points>%"
+  attacked: "The faction <faction> is capturing the zone <zone>! Hurry to stop them!"
+  losing: "The zone is slipping away!"
+  captured: "The faction <faction> captured the zone <zone>!"
+  gain:
+    received: "The zone <zone> brings <gold>$<money></gold> to your faction."
+    lost: "The treasury is full, <gold>$<money></gold> from the zone are lost."
+  released: "Your faction held the zone <zone> until the end. Each player who took part in the capture receives <light_purple><tokens> tokens</light_purple>. The zone is free again."
+  menu:
+    button: "<green>Zones"
+    about: "<gray>See the zones and teleport to them."
+    title: "Zones"
+    name: "<green><zone>"
+    free: "<gray>Free zone"
+    owner: "<gray>Controlled by <faction>"
+    contestable: "<gray>Can be attacked from <white><date>"
+    end: "<gray>Free again on <white><date>"
+    daily: "<gray>Brings <gold>$<money></gold> a day."
+    held: "<gray>Total time for your faction: <white><days> d <hours> h <minutes> min"
+    travel: "<gold>Click to teleport there ($<price>)."
+  travel:
+    not-owned: "Your faction does not control this zone."
+    no-arrival: "The arrival place of this zone is not chosen yet. Tell the staff."
+    busy: "You cannot leave while you are in combat or infected."
+    cooldown: "You can teleport to a zone in <minutes> min."
+  staff:
+    created: "The zone <zone> is created where you stand. Choose where its teleport arrives with /zone set <zone> teleport."
+    deleted: "The zone <zone> is deleted."
+    changed: "Zone <zone>: <value> is now <number>."
+    arrival: "The teleport to the zone <zone> now arrives here."
+    exists: "The zone <zone> already exists."
+    unknown: "The zone <zone> does not exist."
+    name-invalid: "The name of a zone only has small letters, digits and dashes, 32 at most."
+    unknown-value: "The value <value> does not exist."
+    too-small: "The value <value> is at least <minimum>."

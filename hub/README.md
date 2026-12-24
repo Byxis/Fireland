@@ -7,7 +7,7 @@ the others, and none of them uses it.
 The parts move here one pull request at a time. The last one is the facts sent to the statistics, still in
 `fireland.statistics` of `src`.
 
-- Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md)
+- Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md), [RFC 0002, the staff mode](docs/rfc/0002-staff-mode.md)
 - Diagrams: [architecture](docs/architecture.md)
 
 ## First connection

@@ -20,6 +20,9 @@ public final class FactionRules
     private static final String CREATION_PRICE = "creation-price";
     private static final String PLAYER_LEVEL = "player-level";
     private static final String INVITATION = "invitation-minutes";
+    private static final String BOUNTY = "bounty";
+    private static final String DAYS = "days";
+    private static final String FORMER_ALLY_DAYS = "former-ally-days";
     private static final String LEVELS = "levels";
     private static final String MEMBERS = "members";
     private static final String MONEY = "money";
@@ -30,15 +33,21 @@ public final class FactionRules
     private final int m_creationPrice;
     private final int m_playerLevel;
     private final Duration m_invitation;
+    private final Duration m_bounty;
+    private final Duration m_formerAlly;
     private final List<FactionLevel> m_levels;
     private final Map<Perk, PerkOffer> m_perks;
 
     private FactionRules(FileSection _file)
     {
-        _file.allowOnly(CREATION_PRICE, PLAYER_LEVEL, INVITATION, LEVELS, PERKS);
+        _file.allowOnly(CREATION_PRICE, PLAYER_LEVEL, INVITATION, BOUNTY, LEVELS, PERKS);
         this.m_creationPrice = _file.number(CREATION_PRICE, 1);
         this.m_playerLevel = _file.number(PLAYER_LEVEL, 0);
         this.m_invitation = Duration.ofMinutes(_file.number(INVITATION, 1));
+        FileSection bounty = _file.section(BOUNTY);
+        bounty.allowOnly(DAYS, FORMER_ALLY_DAYS);
+        this.m_bounty = Duration.ofDays(bounty.number(DAYS, 1));
+        this.m_formerAlly = Duration.ofDays(bounty.number(FORMER_ALLY_DAYS, 0));
         this.m_levels = readLevels(_file.section(LEVELS));
         this.m_perks = readPerks(_file.section(PERKS));
     }
@@ -84,6 +93,26 @@ public final class FactionRules
     public Duration invitation()
     {
         return m_invitation;
+    }
+
+    /**
+     * Get how long a bounty lasts after its last raise.
+     *
+     * @return the duration
+     */
+    public Duration bounty()
+    {
+        return m_bounty;
+    }
+
+    /**
+     * Get how long two players who left each other still count as allies, for the bounties.
+     *
+     * @return the duration
+     */
+    public Duration formerAlly()
+    {
+        return m_formerAlly;
     }
 
     /**

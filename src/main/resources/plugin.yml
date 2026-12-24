@@ -14,9 +14,6 @@ softdepend:
   - WeaponMechanics
   - WeaponMechanicsPlus
 commands:
-  fireland:
-    description: Permet de gerer le plugin
-    permission: fireland.admin
   speedfly:
     description: Permet de changer la vitesse de vol
     permission: fireland.command.flyspeed

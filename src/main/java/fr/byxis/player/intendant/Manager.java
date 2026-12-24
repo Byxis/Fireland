@@ -1,13 +1,10 @@
 package fr.byxis.player.intendant;
 
 import static fr.byxis.player.intendant.menu.MenuIntendant.openIntendant;
-import static fr.byxis.player.primes.PrimeEvent.addPrime;
 
 import fr.byxis.fireland.Fireland;
-import fr.byxis.fireland.economy.Reason;
 import fr.byxis.fireland.utilities.*;
 import fr.byxis.player.intendant.menu.*;
-import java.math.BigDecimal;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -75,169 +72,7 @@ public class Manager implements Listener
                         Fireland.getNests().calendar().open(p, click -> openIntendant(main, click.player()));
                     }
                     case PLAYER_HEAD -> {
-                        MenuPrime.openPrime(main, p);
-                    }
-                }
-            }
-            else if (inv.getTitle().equalsIgnoreCase("§4Primes"))
-            {
-                /** Click check **/
-
-                InventoryUtilities.clickManager(e);
-
-                ItemStack itemclicked = e.getCurrentItem();
-                if (itemclicked == null)
-                    return;
-
-                /** Click check **/
-
-                switch (itemclicked.getType())
-                {
-                    case RED_STAINED_GLASS_PANE -> {
-                        openIntendant(main, p);
-                    }
-                    case PLAYER_HEAD -> {
-                        MenuPrime.openPrimePlayer(main, p, 1);
-                    }
-                    case CHEST -> {
-                        MenuPrime.openPrimeList(main, p);
-                    }
-                }
-            }
-            else if (inv.getTitle().equalsIgnoreCase("§4Primes: Sélectionner un joueur"))
-            {
-                /** Click check **/
-
-                InventoryUtilities.clickManager(e);
-
-                ItemStack itemclicked = e.getCurrentItem();
-                if (itemclicked == null)
-                    return;
-
-                /** Click check **/
-
-                switch (itemclicked.getType())
-                {
-                    case RED_STAINED_GLASS_PANE -> {
-                        MenuPrime.openPrime(main, p);
-                    }
-                    case PLAYER_HEAD -> {
-                        MenuPrime.openPrimeMoney(main, p, ChatColor.stripColor(itemclicked.getItemMeta().getDisplayName()), 0);
-                    }
-                }
-            }
-            else if (inv.getTitle().equalsIgnoreCase("§4Primes: Ajouter un montant"))
-            {
-                /** Click check **/
-
-                InventoryUtilities.clickManager(e);
-
-                ItemStack itemclicked = e.getCurrentItem();
-                if (itemclicked == null)
-                    return;
-
-                /** Click check **/
-                String player = ChatColor.stripColor(e.getClickedInventory().getItem(13).getItemMeta().getDisplayName());
-                int money = Integer
-                        .parseInt(ChatColor.stripColor(e.getClickedInventory().getItem(13).getItemMeta().getLore().get(0).split(" ")[1]));
-
-                switch (itemclicked.getType())
-                {
-                    case RED_STAINED_GLASS_PANE -> {
-                        MenuPrime.openPrimePlayer(main, p, 1);
-                    }
-                    case RAW_GOLD -> {
-                        if (itemclicked.getItemMeta().hasCustomModelData() && itemclicked.getItemMeta().getCustomModelData() == 1)
-                        {
-                            if (money - 1000 > 0)
-                            {
-                                MenuPrime.openPrimeMoney(main, p, player, money - 1000);
-                            }
-                            else
-                            {
-
-                                MenuPrime.openPrimeMoney(main, p, player, 0);
-                            }
-                        }
-                        else
-                        {
-                            MenuPrime.openPrimeMoney(main, p, player, money + 1000);
-                        }
-                    }
-                    case GOLD_INGOT -> {
-                        if (itemclicked.getItemMeta().hasCustomModelData() && itemclicked.getItemMeta().getCustomModelData() == 1)
-                        {
-                            if (money - 100 > 0)
-                            {
-                                MenuPrime.openPrimeMoney(main, p, player, money - 100);
-                            }
-                            else
-                            {
-
-                                MenuPrime.openPrimeMoney(main, p, player, 0);
-                            }
-                        }
-                        else
-                        {
-                            MenuPrime.openPrimeMoney(main, p, player, money + 100);
-                        }
-                    }
-                    case GOLD_NUGGET -> {
-                        if (itemclicked.getItemMeta().hasCustomModelData() && itemclicked.getItemMeta().getCustomModelData() == 1)
-                        {
-                            if (money - 10 > 0)
-                            {
-                                MenuPrime.openPrimeMoney(main, p, player, money - 10);
-                            }
-                            else
-                            {
-
-                                MenuPrime.openPrimeMoney(main, p, player, 0);
-                            }
-                        }
-                        else
-                        {
-                            MenuPrime.openPrimeMoney(main, p, player, money + 10);
-                        }
-                    }
-                    case STRUCTURE_VOID, BARRIER -> {
-                        if (Fireland.getEconomy().wallet().balance(p).compareTo(BigDecimal.valueOf(money)) >= 0)
-                        {
-                            if (money > 0)
-                            {
-                                Fireland.getEconomy().wallet().pay(p, BigDecimal.valueOf(money), Reason.BOUNTY);
-                                addPrime(BasicUtilities.getUuid(player), money);
-                                if (Bukkit.getPlayer(player) != null && Bukkit.getPlayer(player).isOnline())
-                                {
-                                    InGameUtilities.sendPlayerError(Bukkit.getPlayer(player),
-                                            "Une prime de " + money + "$ vous a été attribuée.");
-                                }
-                                InGameUtilities.sendPlayerSucces(p, "Une prime de " + money + "$ a été attribuée à " + player + ".");
-                            }
-                            else
-                            {
-                                InGameUtilities.sendPlayerError(p, "Vous ne pouvez pas mettre une prime de 0$.");
-                            }
-                        }
-                    }
-                }
-            }
-            else if (inv.getTitle().equalsIgnoreCase("§4Primes disponibles"))
-            {
-                /** Click check **/
-
-                InventoryUtilities.clickManager(e);
-
-                ItemStack itemclicked = e.getCurrentItem();
-                if (itemclicked == null)
-                    return;
-
-                /** Click check **/
-
-                switch (itemclicked.getType())
-                {
-                    case RED_STAINED_GLASS_PANE -> {
-                        MenuPrime.openPrime(main, p);
+                        Fireland.getBounties().menu().open(p, click -> openIntendant(main, click.player()));
                     }
                 }
             }

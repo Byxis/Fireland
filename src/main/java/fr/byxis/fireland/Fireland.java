@@ -2,7 +2,6 @@ package fr.byxis.fireland;
 
 //import com.sk89q.worldguard.bukkit.WorldGuardPlugin;
 
-import static fr.byxis.fireland.Save.saveAll;
 import static fr.byxis.player.packet.PacketFunctions.sendWorldBorderWarningDistancePacket;
 
 import com.comphenix.protocol.ProtocolLibrary;
@@ -41,6 +40,7 @@ import fr.byxis.fireland.economy.wallet.VaultEconomy;
 import fr.byxis.fireland.faction.FactionModule;
 import fr.byxis.fireland.faction.FactionPermission;
 import fr.byxis.fireland.faction.FactionSchema;
+import fr.byxis.fireland.faction.bounty.BountyModule;
 import fr.byxis.fireland.faction.bunker.BunkerAccess;
 import fr.byxis.fireland.faction.bunker.BunkerChest;
 import fr.byxis.fireland.faction.bunker.BunkerModule;
@@ -76,11 +76,11 @@ import fr.byxis.fireland.utilities.WorldUtilities;
 import fr.byxis.fireland.world.WorldModule;
 import fr.byxis.fireland.world.WorldPermission;
 import fr.byxis.fireland.world.WorldSchema;
-import fr.byxis.player.PlayerAddonsEnabler;
 import fr.byxis.player.intendant.IntendantCommand;
 import fr.byxis.player.intendant.Manager;
 import fr.byxis.player.items.RepairKit;
 import fr.byxis.player.packet.PacketFunctions;
+import fr.byxis.player.scoreboard.PlayerScoreboardManager;
 import fr.byxis.player.shop.ShopCommandManager;
 import fr.byxis.player.shop.ShopEventManager;
 import fr.byxis.player.workshop.WorkshopManager;
@@ -109,6 +109,7 @@ public class Fireland extends JavaPlugin
     private static WorldModule world;
     private static FactionModule factions;
     private static NestModule nests;
+    private static BountyModule bounties;
     private ZoneModule zones;
     private static Messages messages;
     private final VaultEconomy vaultEconomy = new VaultEconomy();
@@ -124,7 +125,6 @@ public class Fireland extends JavaPlugin
     private HashMapManager hashMapManager;
     private BunkerModule bunkers;
     private PermissionUtilities permissionUtilities;
-    private PlayerAddonsEnabler playerAddonsEnabler;
 
     private AnalyticsModule analytics;
     private PermissionRegistrar permissions;
@@ -132,7 +132,6 @@ public class Fireland extends JavaPlugin
     @SuppressWarnings("ConstantConditions")
     public void enableCommand()
     {
-        getCommand("fireland").setExecutor(new FirelandCommand(this));
         getCommand("speedfly").setExecutor(new SpeedFly());
         getCommand("shop").setExecutor(new ShopCommandManager(this));
         getCommand("shop").setTabCompleter(new ShopCommandManager(this));
@@ -229,6 +228,8 @@ public class Fireland extends JavaPlugin
                 NestLinkFactory.create(protections, factions.factions(), progression.levels(), survival, world));
         nests.start();
         registerCoreListeners(new NestFactListener(analytics.facts()));
+        bounties = new BountyModule(this, database, factions, economy.wallet());
+        bounties.start();
 
         HubModule hub = new HubModule(this, messages);
         hub.start();
@@ -313,7 +314,7 @@ public class Fireland extends JavaPlugin
         protocolManager = ProtocolLibrary.getProtocolManager();
 
         permissionUtilities = new PermissionUtilities(this);
-        playerAddonsEnabler = new PlayerAddonsEnabler(this);
+        getServer().getPluginManager().registerEvents(new PlayerScoreboardManager(this), this);
 
         enableCommand();
         enableEvent();
@@ -413,6 +414,10 @@ public class Fireland extends JavaPlugin
         {
             zones.stop();
         }
+        if (bounties != null)
+        {
+            bounties.stop();
+        }
         if (factions != null)
         {
             factions.stop();
@@ -421,7 +426,6 @@ public class Fireland extends JavaPlugin
         {
             p.closeInventory();
         }
-        saveAll(this);
         getLogger().info(Ansi.ansi().fg(Ansi.Color.RED).toString() + "================================");
         getLogger().info(" ");
         getLogger().info(" ");
@@ -551,6 +555,16 @@ public class Fireland extends JavaPlugin
     }
 
     /**
+     * Get the bounties.
+     *
+     * @return the module
+     */
+    public static BountyModule getBounties()
+    {
+        return bounties;
+    }
+
+    /**
      * Get the places of the map.
      *
      * @return the module
@@ -569,11 +583,4 @@ public class Fireland extends JavaPlugin
     {
         return factions;
     }
-
-    public PlayerAddonsEnabler getPlayerAddonsEnabler()
-    {
-        return playerAddonsEnabler;
-    }
-
-
 }

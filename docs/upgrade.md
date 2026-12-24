@@ -210,6 +210,11 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
    `mycorisalpha`, `pondeuse`, `putrifieuralpha`, `sujetdelta`, `vautouralpha`, `vessel` and `vilerin`:
    `lp bulkupdate users delete "permission == fireland.pet.<name>"`, then the confirmation that LuckPerms asks for.
 
+## Bounties
+
+1. **Start:** the bounties start from nothing. Delete `plugins/Fireland/prime.yml`, which is not used any more.
+2. **Permission:** `fireland.bounty.self` lets a player put a bounty on themselves, for the tests. Nobody has it, not even the operators.
+
 ## Items
 
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the

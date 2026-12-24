@@ -33,6 +33,7 @@ faction:
   unknown-perk: "The perk <name> does not exist."
   staff:
     done: "Done for the faction <faction>."
+    deposited: "<amount> $ added to the faction <faction>."
   info:
     title: "<dark_gray>------------- <faction> <dark_gray>- <light_purple>Lvl. <level> <dark_gray>-------------"
     created: "<dark_gray>Created on: <gray><date>"
@@ -126,6 +127,7 @@ faction:
     pocket-full: "You cannot carry more money."
     treasury-empty: "The faction does not have enough money."
     treasury-full: "The faction cannot hold more money at its level."
+    level-unknown: "This level does not exist."
     last-level: "The faction already has the last level."
     perk-owned: "The faction already owns this perk."
     perk-missing: "The faction does not own this perk yet."
@@ -197,6 +199,10 @@ bunker:
     level: "<faction>: level <level>, look <skin>, at x=<x> z=<z>."
     players: "Players inside (<count>): <players>"
     none: "<faction> has no bunker yet."
+  staff:
+    level: "The bunker of <faction> reaches the level <level>."
+    invited: "<player> can enter the bunker of <faction> once."
+    invitation: "The staff invites you into the bunker of <faction>. <join><green>[Enter]</green></join>"
   refused:
     faction-level-too-low: "Your faction needs the level <level>."
     not-safe: "You must be in a safe zone."
@@ -732,3 +738,27 @@ zone:
     name-invalid: "The name of a zone only has small letters, digits and dashes, 32 at most."
     unknown-value: "The value <value> does not exist."
     too-small: "The value <value> is at least <minimum>."
+
+bounty:
+  offer:
+    done: "You offer <gold>$<money></gold> for the head of <player>."
+    received: "A bounty of <gold>$<money></gold> was put on your head."
+  paid:
+    killer: "You receive a bounty of <gold>$<money></gold> for killing <target>."
+    target: "<killer> receives a bounty of <gold>$<money></gold> for killing you."
+    everyone: "<killer> receives a bounty of <gold>$<money></gold> for killing <target>."
+  refused:
+    yourself: "You cannot put a bounty on yourself."
+    same-faction: "You cannot put a bounty on a member of your faction."
+    away: "This player is not connected any more."
+  menu:
+    title: "<dark_red>Bounties"
+    add: "<red>Add a bounty"
+    list: "<yellow>See the bounties"
+    player: "<yellow><player>"
+    amount: "<gray>Amount: <gold>$<money>"
+    end: "<gray>Until <white><date>"
+    empty: "<gray>There is nobody here"
+    more: "<yellow>Add $<money>"
+    less: "<red>Remove $<money>"
+    confirm: "<green>Offer $<money>"

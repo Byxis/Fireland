@@ -317,7 +317,12 @@ public class ShopFunction
         String name = _itemClicked.getItemMeta().getDisplayName();
         name = name.replaceAll("§7", "");
         ShopItemClass item = getAnItemOnShop(_shop.replaceAll(" ", "_"), name);
-        if (item != null)
+        if (item != null && !item.isShow())
+        {
+            Fireland.getMessages().error(_p, ShopMessage.NO_LONGER_SOLD);
+            openInv(_p, _shop, 1);
+        }
+        else if (item != null)
         {
             if (item.getCurrency().equals("J"))
             {

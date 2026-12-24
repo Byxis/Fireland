@@ -165,7 +165,13 @@ public class ZoneFiles
         delete(approved(_name));
     }
 
-    private static void replace(Path _file, FileWriter _writer)
+    /**
+     * Write a file under another name, then rename it.
+     *
+     * @param _file   the file, which can already exist
+     * @param _writer writes the content
+     */
+    static void replace(Path _file, FileWriter _writer)
     {
         Path draft = _file.resolveSibling(_file.getFileName() + ".tmp");
         try

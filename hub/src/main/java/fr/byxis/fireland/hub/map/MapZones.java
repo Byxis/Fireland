@@ -1,5 +1,6 @@
 package fr.byxis.fireland.hub.map;
 
+import java.nio.file.Files;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -92,5 +93,37 @@ public class MapZones
     {
         m_files.delete(_name);
         m_zones.remove(_name);
+    }
+
+    /**
+     * Get the zones of the next update. One that was submitted again after an approval is still there, with the approved version.
+     *
+     * @return the names, in order
+     */
+    public List<String> approved()
+    {
+        return m_zones.keySet().stream().filter(name -> Files.exists(m_files.approved(name))).toList();
+    }
+
+    /**
+     * Change the limits of a zone. Its approval was for the old ones, so it leaves the next update.
+     *
+     * @param _zone the zone with its new limits
+     */
+    public void resize(MapZone _zone)
+    {
+        m_files.removeApproved(_zone.name());
+        put(_zone);
+    }
+
+    /**
+     * Take a zone out of the next update because its approved version is on the real map. The builders can go on.
+     *
+     * @param _name its name
+     */
+    public void markPublished(String _name)
+    {
+        find(_name).filter(zone -> zone.state() == ZoneState.APPROVED).ifPresent(zone -> put(zone.resize(zone.area())));
+        m_files.removeApproved(_name);
     }
 }

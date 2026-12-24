@@ -33,6 +33,9 @@ flowchart TD
         mapLock["<b>MapLock and MapCommand</b><br/>[Component: Brigadier, Paper]<br/>/map, closes the real map"]:::inside
         zoneEditor["<b>ZoneEditor, ZoneCommand and ZoneBar</b><br/>[Component: Brigadier, Paper]<br/>/build zone, the limits of the zones"]:::inside
         zoneReview["<b>ZoneReview</b><br/>[Component: Java]<br/>Checks, submits, approves, refuses"]:::inside
+        updates["<b>MapUpdates and UpdateFiles</b><br/>[Component: Java]<br/>/map publish, what the next start does"]:::inside
+        updater["<b>MapUpdater, UpdateListener and WallListener</b><br/>[Component: Java, Paper]<br/>Changes the map at the start, keeps the players outside"]:::inside
+        realMap["<b>RealMap and WorldCopy</b><br/>[Component: Paper, WorldEdit]<br/>Reads and writes a world, only what is different"]:::inside
         zones["<b>MapZones and ZoneFiles</b><br/>[Component: Java]<br/>Every zone, in the folder map"]:::inside
         zoneWorker["<b>ZoneWorker</b><br/>[Component: Paper, WorldEdit]<br/>Compares and copies, chunk by chunk"]:::inside
         editLocks["<b>WorldEditLock, AxiomLock and MapLockListener</b><br/>[Components: WorldEdit, Axiom, Paper]<br/>Refuse the changes"]:::inside
@@ -82,6 +85,12 @@ flowchart TD
     zoneReview -- Changes the state --> zones
     zoneReview -- Asks to compare, to freeze --> zoneWorker
     zoneWorker -- Writes the approved zone --> zones
+    zoneWorker -- Reads, writes the zones --> realMap
+    mapLock -- Leads to --> updates
+    updates -- Takes the approved zones --> zones
+    updater -- Reads what to do --> updates
+    updater -- Saves, writes each zone --> realMap
+    updater -- Takes out the published zones --> zones
     editors -- Ask before each change --> editLocks
     editLocks -- Ask if the map is closed --> mapLock
     statistics -- Record --> analytics

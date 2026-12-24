@@ -33,7 +33,13 @@ import fr.byxis.fireland.hub.chat.MentionListener;
 import fr.byxis.fireland.hub.discord.DiscordCommand;
 import fr.byxis.fireland.hub.language.LanguageCommand;
 import fr.byxis.fireland.hub.map.MapCommand;
+import fr.byxis.fireland.hub.map.MapUpdater;
+import fr.byxis.fireland.hub.map.MapUpdates;
 import fr.byxis.fireland.hub.map.MapZones;
+import fr.byxis.fireland.hub.map.RealMap;
+import fr.byxis.fireland.hub.map.UpdateFiles;
+import fr.byxis.fireland.hub.map.UpdateListener;
+import fr.byxis.fireland.hub.map.WallListener;
 import fr.byxis.fireland.hub.map.ZoneBar;
 import fr.byxis.fireland.hub.map.ZoneCommand;
 import fr.byxis.fireland.hub.map.ZoneEditor;
@@ -91,6 +97,7 @@ import fr.byxis.fireland.nest.NestModule;
 import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.survival.SurvivalModule;
 import fr.byxis.fireland.world.WorldModule;
+import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.Optional;
@@ -133,6 +140,7 @@ public class HubModule
     private MapZones m_zones;
     private ZoneReview m_zoneReview;
     private ZoneEditor m_zoneEditor;
+    private MapUpdates m_updates;
     private MainMenu m_menu;
     private BiPredicate<Player, Runnable> m_nationChoice;
 
@@ -219,8 +227,8 @@ public class HubModule
                 new BuildRefusal(player -> _nests.isInNest(player) || _bunkers.exitOf(player).isPresent(),
                         HubMessage.BUILD_CLOSED_PLACE),
                 new BuildRefusal(_travels::isTraveling, HubMessage.BUILD_TRIP));
-        m_buildMode = new BuildMode(settings.world(), refusals,
-                new ReturnPlaces(new WorldTerrain(), _world::respawnPointOf), new ReturnPoints(m_plugin, "build-mode"),
+        ReturnPlaces places = new ReturnPlaces(new WorldTerrain(), _world::respawnPointOf);
+        m_buildMode = new BuildMode(settings.world(), refusals, places, new ReturnPoints(m_plugin, "build-mode"),
                 new ReturnPoints(m_plugin, "build-place"), new InventoryAside(m_plugin), m_support.messages(),
                 m_plugin.getLogger());
         m_mapLock = new MapLock(m_plugin, settings.closedWorlds(), m_support.messages());
@@ -236,19 +244,27 @@ public class HubModule
         WorldEdit.getInstance().getEventBus().register(new WorldEditLock(m_mapLock, settings.operationLimit(),
                 () -> server.getOnlinePlayers().stream().anyMatch(player -> !m_buildMode.isInside(player))));
         server.getScheduler().runTaskTimer(m_plugin, m_buildMode::run, BuildMode.PERIOD_TICKS, BuildMode.PERIOD_TICKS);
-        startZones(settings);
+        startZones(settings, places);
     }
 
-    private void startZones(BuildSettings _settings)
+    private void startZones(BuildSettings _settings, ReturnPlaces _places)
     {
-        ZoneFiles files = new ZoneFiles(m_plugin.getDataPath().resolve("map"));
+        Path folder = m_plugin.getDataPath().resolve("map");
+        ZoneFiles files = new ZoneFiles(folder);
         ZoneWorker worker = new ZoneWorker(m_plugin, _settings.world(), _settings.map(), files);
         m_zones = new MapZones(files);
-        m_zoneReview = new ZoneReview(m_buildMode, m_zones, files, worker::compare, worker::freeze, m_support.messages(),
-                m_plugin.getLogger());
+        m_zoneReview = new ZoneReview(m_buildMode, m_zones, files, worker::compare, worker::freeze, worker::refresh,
+                m_support.messages(), m_plugin.getLogger());
         m_zoneEditor = new ZoneEditor(m_buildMode, m_zones, m_zoneReview::isBusy, ZoneEditor::readSelection,
                 _settings.zoneLimit(), m_support.messages());
+        UpdateFiles updateFiles = new UpdateFiles(folder, files);
+        RealMap map = new RealMap(m_plugin, _settings.map());
+        m_updates = new MapUpdates(updateFiles, m_zones, m_zoneReview::isBusy, map, m_support.messages());
+        MapUpdater updater = new MapUpdater(updateFiles, m_zones, map, m_plugin.getLogger());
         Server server = m_plugin.getServer();
+        server.getPluginManager().registerEvents(new UpdateListener(updater, m_support.messages()), m_plugin);
+        server.getPluginManager().registerEvents(new WallListener(m_plugin, _settings.map(), map, _places), m_plugin);
+        server.getScheduler().runTask(m_plugin, updater::run);
         server.getPluginManager().registerEvents(new ZoneListener(m_zoneReview), m_plugin);
         server.getScheduler().runTaskTimer(m_plugin, new ZoneBar(m_buildMode, m_zones, m_support.messages())::run,
                 ZoneBar.PERIOD_TICKS, ZoneBar.PERIOD_TICKS);
@@ -356,6 +372,6 @@ public class HubModule
                 new HubCommand(m_support, m_menu, m_nationChoice), new ModCommand(m_support, m_staffMode),
                 new BuildCommand(m_support, m_buildMode, new BuildNotes(m_plugin, m_buildMode, m_support.messages()),
                         m_zoneEditor::list, new ZoneCommand(m_support, m_zones, m_zoneEditor, m_zoneReview).build()),
-                new MapCommand(m_support, m_mapLock, m_zones, m_zoneReview));
+                new MapCommand(m_support, m_mapLock, m_zones, m_zoneReview, m_updates));
     }
 }

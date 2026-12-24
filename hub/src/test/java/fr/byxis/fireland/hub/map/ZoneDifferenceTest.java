@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.hub.building.BuildServer;
+import java.time.Duration;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -64,7 +65,7 @@ class ZoneDifferenceTest
     @Test
     void onlyTheDecorIsCopied()
     {
-        ZoneWorker worker = new ZoneWorker(m_server.plugin(), "build", "world", null);
+        WorldCopy worker = new WorldCopy(m_server.plugin(), Duration.ZERO);
         Entity stand = m_server.buildWorld().spawn(m_server.buildWorld().getSpawnLocation(), ArmorStand.class);
         assertTrue(worker.isDecoration(stand));
         stand.getPersistentDataContainer().set(new NamespacedKey("other", "mark"), PersistentDataType.BOOLEAN, true);

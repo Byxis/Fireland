@@ -665,6 +665,9 @@ build:
     none: "There is no note within 10 blocks."
 
 map-zone:
+  refresh-ask: "The zone <gold><zone></gold> becomes the same as the real map again, and the work inside is lost. <gold>/build zone refresh <zone> confirm</gold>"
+  refreshing: "Copying the real map into <gold><zone></gold>..."
+  refreshed: "The zone <gold><zone></gold> is the same as the real map."
   state:
     building: "in progress"
     submitted: "to review"
@@ -699,9 +702,22 @@ map-zone:
   bar-outside: "<gray>Outside any zone: nothing here reaches the players</gray>"
 
 map:
+  update:
+    name: "A name has letters without accent, digits, - and _, 32 at most."
+    exists: "An update is already called <gold><update></gold>."
+    empty: "No zone is approved."
+    planned: "The update <gold><update></gold> comes at the next restart, with: <gold><zones></gold>. <gold>/frestart</gold> to plan it, <gold>/map cancel</gold> to give up."
+    already: "The next restart already changes the map: <gold><update></gold>. <gold>/map cancel</gold> to give up."
+    none: "The next restart changes nothing on the map."
+    canceled: "The next restart does not touch the map any more: <gold><update></gold> is canceled. The zones stay approved."
+    no-undo: "Only the last update can be undone, and only once."
+    undo-planned: "The next restart brings back the map from before <gold><update></gold>."
+    wait: "The map is being updated. Come back in a few minutes!"
+    done: "The map changed at the last restart."
+    failed: "The last restart could not change the map, which is as before. The cause is in the log."
   closed: "The real map is closed. Build with <gold>/build</gold>."
   opened: "Maintenance: the real map is open to the builders. <gold>/map close</gold> at the end."
-  closed-again: "The real map is closed. The copy of the builders does not have what changed there."
+  closed-again: "The real map is closed. The copy of the builders does not have what changed there: <gold>/build zone refresh</gold> for each zone concerned."
   already-open: "The real map is already open."
   already-closed: "The real map is already closed."
   players: "The map only opens without any player. Still connected: <gold><players></gold>."

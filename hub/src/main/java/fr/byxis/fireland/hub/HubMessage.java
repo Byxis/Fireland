@@ -232,7 +232,37 @@ public enum HubMessage implements MessageKey
     /** A note of a builder is removed. */
     NOTE_REMOVED("build.note.removed"),
     /** No note is near the builder. */
-    NOTE_NONE("build.note.none");
+    NOTE_NONE("build.note.none"),
+    /** The builder must confirm the loss of the work. */
+    ZONE_REFRESH_ASK("map-zone.refresh-ask"),
+    /** The copy of the real map starts. */
+    ZONE_REFRESHING("map-zone.refreshing"),
+    /** A zone is the same as the real map. */
+    ZONE_REFRESHED("map-zone.refreshed"),
+    /** The name of an update is wrong. */
+    UPDATE_NAME("map.update.name"),
+    /** An update already has this name. */
+    UPDATE_EXISTS("map.update.exists"),
+    /** No zone is approved. */
+    UPDATE_EMPTY("map.update.empty"),
+    /** An update waits for the next start. */
+    UPDATE_PLANNED("map.update.planned"),
+    /** Something already waits for the next start. */
+    UPDATE_ALREADY("map.update.already"),
+    /** Nothing waits for the next start. */
+    UPDATE_NONE("map.update.none"),
+    /** The next start does nothing. */
+    UPDATE_CANCELED("map.update.canceled"),
+    /** There is no update to undo. */
+    UPDATE_NO_UNDO("map.update.no-undo"),
+    /** The return waits for the next start. */
+    UPDATE_UNDO_PLANNED("map.update.undo-planned"),
+    /** A player connects while the map changes. */
+    UPDATE_WAIT("map.update.wait"),
+    /** A reviewer connects after an update. */
+    UPDATE_DONE("map.update.done"),
+    /** A reviewer connects after an update that failed. */
+    UPDATE_FAILED("map.update.failed");
 
     private final String m_path;
 

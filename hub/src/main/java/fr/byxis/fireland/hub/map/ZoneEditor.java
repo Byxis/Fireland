@@ -93,7 +93,11 @@ public class ZoneEditor
         }
         else
         {
-            findArea(_player, _name).ifPresent(area -> keep(_player, new MapZone(_name, area), HubMessage.ZONE_CREATED));
+            findArea(_player, _name).ifPresent(area ->
+            {
+                m_zones.put(new MapZone(_name, area));
+                tell(_player, new MapZone(_name, area), HubMessage.ZONE_CREATED);
+            });
         }
     }
 
@@ -110,7 +114,11 @@ public class ZoneEditor
             m_messages.error(_player, HubMessage.ZONE_BUSY, MapZone.placeholder(_zone.name()));
             return;
         }
-        findArea(_player, _zone.name()).ifPresent(area -> keep(_player, _zone.resize(area), HubMessage.ZONE_RESIZED));
+        findArea(_player, _zone.name()).ifPresent(area ->
+        {
+            m_zones.resize(_zone.resize(area));
+            tell(_player, _zone.resize(area), HubMessage.ZONE_RESIZED);
+        });
     }
 
     private Optional<Area> findArea(Player _player, String _name)
@@ -142,9 +150,8 @@ public class ZoneEditor
         return selection;
     }
 
-    private void keep(Player _player, MapZone _zone, HubMessage _message)
+    private void tell(Player _player, MapZone _zone, HubMessage _message)
     {
-        m_zones.put(_zone);
         m_messages.success(_player, _message, MapZone.placeholder(_zone.name()), Placeholders.number("width", _zone.area().width()),
                 Placeholders.number("length", _zone.area().length()));
     }

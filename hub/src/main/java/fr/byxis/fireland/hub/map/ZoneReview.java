@@ -33,6 +33,7 @@ public class ZoneReview
     private final ZoneFiles m_files;
     private final Function<Area, CompletableFuture<ZoneDifference>> m_comparison;
     private final Function<MapZone, CompletableFuture<Void>> m_freezer;
+    private final Function<MapZone, CompletableFuture<Void>> m_refresher;
     private final Messages m_messages;
     private final Logger m_logger;
     private final Set<String> m_busy = new HashSet<>();
@@ -45,18 +46,21 @@ public class ZoneReview
      * @param _files      where the approved zones are
      * @param _comparison compares a place with the real map, and answers on the main thread
      * @param _freezer    writes the file of a zone, and answers on the main thread
+     * @param _refresher  copies the real map into a zone, and answers on the main thread
      * @param _messages   the texts
      * @param _logger     where the failures are written
      */
     public ZoneReview(BuildMode _mode, MapZones _zones, ZoneFiles _files,
                       Function<Area, CompletableFuture<ZoneDifference>> _comparison,
-                      Function<MapZone, CompletableFuture<Void>> _freezer, Messages _messages, Logger _logger)
+                      Function<MapZone, CompletableFuture<Void>> _freezer,
+                      Function<MapZone, CompletableFuture<Void>> _refresher, Messages _messages, Logger _logger)
     {
         this.m_mode = _mode;
         this.m_zones = _zones;
         this.m_files = _files;
         this.m_comparison = _comparison;
         this.m_freezer = _freezer;
+        this.m_refresher = _refresher;
         this.m_messages = _messages;
         this.m_logger = _logger;
     }
@@ -182,6 +186,32 @@ public class ZoneReview
         {
             explain(author, refused);
         }
+    }
+
+    /**
+     * Ask a builder if they really want to lose the work of a zone.
+     *
+     * @param _player the builder
+     * @param _zone   the zone
+     */
+    public void askRefresh(Player _player, MapZone _zone)
+    {
+        m_messages.error(_player, HubMessage.ZONE_REFRESH_ASK, MapZone.placeholder(_zone.name()));
+    }
+
+    /**
+     * Copy the real map into a zone, for example after a maintenance. The approved version does not change.
+     *
+     * @param _player the builder
+     * @param _zone   the zone
+     */
+    public void refresh(Player _player, MapZone _zone)
+    {
+        work(_player, _zone, HubMessage.ZONE_REFRESHING, () -> m_refresher.apply(_zone), done ->
+        {
+            m_zones.put(_zone.resize(_zone.area()));
+            m_messages.success(_player, HubMessage.ZONE_REFRESHED, MapZone.placeholder(_zone.name()));
+        });
     }
 
     /**

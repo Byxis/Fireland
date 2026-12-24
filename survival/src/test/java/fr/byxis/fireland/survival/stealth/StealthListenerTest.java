@@ -139,13 +139,21 @@ class StealthListenerTest
     @Test
     void aLampThatIsOnCostsInBothHands()
     {
-        m_player.getInventory().setItemInMainHand(ItemStack.of(Material.END_ROD));
+        m_player.getInventory().setItemInMainHand(item("flashlight"));
         assertEquals(80, score());
         assertTrue(m_reader.read(m_player).hasLamp());
 
         m_player.getInventory().setItemInMainHand(ItemStack.of(Material.RABBIT_HIDE));
-        m_player.getInventory().setItemInOffHand(ItemStack.of(Material.END_ROD));
+        m_player.getInventory().setItemInOffHand(item("flashlight"));
         assertEquals(80, score());
+    }
+
+    @Test
+    void anOrdinaryEndRodIsNotALamp()
+    {
+        m_player.getInventory().setItemInMainHand(ItemStack.of(Material.END_ROD));
+
+        assertEquals(100, score());
     }
 
     @Test

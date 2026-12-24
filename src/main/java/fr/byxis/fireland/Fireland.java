@@ -60,6 +60,7 @@ import fr.byxis.fireland.progression.ProgressionSchema;
 import fr.byxis.fireland.survival.SurvivalModule;
 import fr.byxis.fireland.survival.SurvivalPermission;
 import fr.byxis.fireland.survival.SurvivalSchema;
+import fr.byxis.fireland.survival.SurvivalLinks;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.fireland.utilities.WorldUtilities;
@@ -79,6 +80,7 @@ import fr.byxis.player.workshop.WorkshopManager;
 import fr.byxis.player.workshop.WorkshopManagerEvent;
 import fr.byxis.player.workshop.WorkshopManagerTabCompleter;
 import java.time.InstantSource;
+import java.util.List;
 import java.util.stream.Stream;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.*;
@@ -192,9 +194,9 @@ public class Fireland extends JavaPlugin
                 PermissionUtilities::addPermission,
                 player -> survival.infections().isKilling(player));
         progression.start();
-        survival = new SurvivalModule(this, database, messages, players, sessions, items.catalog());
-        survival.start(PacketFunctions::sendWorldBorderWarningDistancePacket,
-                player -> "essaim".equals(player.getWorld().getName()));
+        survival = new SurvivalModule(this, database, messages, players, sessions, items.catalog(),
+                new SurvivalLinks(player -> "essaim".equals(player.getWorld().getName()), this::connectedTeammatesOf));
+        survival.start(PacketFunctions::sendWorldBorderWarningDistancePacket);
         Protections protections = new Protections(messages, InstantSource.system());
         registerCoreListeners(protections);
         getServer().getScheduler().runTaskTimer(this, () -> protections.run(getServer().getOnlinePlayers()),
@@ -232,6 +234,14 @@ public class Fireland extends JavaPlugin
         factions.commands().forEach(commands::register);
         bunkers.commands().forEach(commands::register);
         hub.commands().forEach(commands::register);
+    }
+
+    private List<Player> connectedTeammatesOf(Player _player)
+    {
+        return factions.factions().membersOf(_player.getUniqueId()).stream()
+                .map(getServer()::getPlayer)
+                .filter(member -> member != null && !member.equals(_player))
+                .toList();
     }
 
     private void registerCoreListeners(Listener... _listeners)
@@ -337,6 +347,7 @@ public class Fireland extends JavaPlugin
             hub.stop();
         }
         economy.stop();
+        survival.stop();
         if (bunkers != null)
         {
             bunkers.stop();

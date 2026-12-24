@@ -596,6 +596,13 @@ thirst:
   purification-ready: "You can purify a bottle of water again."
   changed: "The thirst of <player> is now <amount>."
 
+equipment:
+  lamp-empty: "The battery of your lamp is empty."
+  parachute-forbidden: "The parachute does not open in the nests!"
+  parachute-broken: "Your parachute was too worn, it tore apart."
+  compass-own-position: "X: <white><x></white>   Y: <white><y></white>   Z: <white><z>"
+  compass-position: "<player> is at X: <white><x></white>   Y: <white><y></white>   Z: <white><z>"
+
 infection:
   infected: "You caught the <kind> infection! Find a remedy quickly before it kills you."
   infected-title: "<dark_gray>You are infected!"

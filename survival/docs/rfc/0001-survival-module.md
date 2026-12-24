@@ -73,8 +73,8 @@ chance is therefore 33 % × 20 %, about 7 %.
 
 ### Configuration files
 
-`infections.yml` (duration, damage, effects, sources, zombie at death), `thirst.yml`, `injuries.yml`, `stealth.yml` and
-`armor.yml`.
+`infections.yml` (duration, damage, effects, sources, zombie at death), `thirst.yml`, `injuries.yml`, `stealth.yml`,
+`armor.yml` and `equipment.yml`.
 
 ### Tables
 
@@ -154,7 +154,9 @@ Choices that this document left open. Each one is easy to change.
 | A backpack changes hand while it is open | The content follows the number of the backpack |
 | Two backpacks with the same number, for example after a copy in creative mode | The second one gets a new number and is empty |
 | The lamp is not in the hand | It does not use its battery |
-| The parachute | One click opens it until the ground, and it breaks after 20 times |
+| The parachute | One click opens it until the ground, and it breaks after 20 times, when it lands for the last time |
+| A parachute lost during its last fall | It breaks at the next click, without opening |
+| A battery on a full lamp | The battery is kept |
 
 ## Tests
 

@@ -21,10 +21,6 @@ commands:
     description: Permet de changer la vitesse de vol
     permission: fireland.command.flyspeed
     aliases: [sf,fs,flyspeed]
-  heliport:
-    description: Permet de voir la map et se teleporter
-    permission: fireland.command.heliport
-    aliases: [menu]
   cure:
     description: Permet d'enlever l'infection
     permission: fireland.command.cure
@@ -58,8 +54,6 @@ commands:
   essaim:
     description: commande pour l essaim
     permission: fireland.command.essaim
-  bunker:
-    description: permet de rejoindre les bunkers
   frestart:
     description: commande pour redemarrer le serveur
     aliases: [restart, frs, rs]

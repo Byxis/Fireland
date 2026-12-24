@@ -179,7 +179,7 @@ it sees nothing, see [ADR 0003](docs/adr/0003-gas-mask-drawn-by-the-game.md).
 | Effect | When | What the player notices |
 |---|---|---|
 | Smoke | They breathe spores without a gas mask, even already infected | A green smoke that moves around the screen, until one second and a half after the last breath |
-| Blood | One hit takes 3 hearts, or 5 for a lot of blood | Blood on the edges, which fades in three seconds |
+| Blood | They lose 3 hearts within one second, or 5 for a lot of blood | Blood on the edges, which fades in three seconds |
 | Shock | An explosion hurts them, or takes 3 hearts for the strongest one | A white veil that breaks up in one second or one second and a half, and ears that ring for four seconds |
 
 - **Only real damage:** a hit refused by a safe zone, a faction or the level shows nothing.

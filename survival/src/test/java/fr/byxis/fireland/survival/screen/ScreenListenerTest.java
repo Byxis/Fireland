@@ -35,8 +35,9 @@ class ScreenListenerTest
         m_server = new SurvivalServer();
         m_anna = m_server.join("Anna");
         m_effects = new ScreenEffects((player, layer, image) ->
-                m_shown.add(image.map(key -> key.value().replace("misc/", "")).orElse("nothing")), player -> m_hasImages);
-        m_listener = new ScreenListener(m_effects, ScreenSettings.from(SurvivalServer.shippedFile("screen.yml")));
+                m_shown.add(image.map(key -> key.value().replace("misc/", "")).orElse("nothing")), player -> m_hasImages,
+                ScreenSettings.from(SurvivalServer.shippedFile("screen.yml")));
+        m_listener = new ScreenListener(m_effects);
     }
 
     @AfterEach
@@ -68,12 +69,36 @@ class ScreenListenerTest
     }
 
     @Test
+    void theHitsOfOneSecondCountTogether()
+    {
+        for (int bullet = 0; bullet < 5; bullet++)
+        {
+            hurt(DamageCause.PROJECTILE, 2);
+            waitTicks(4);
+        }
+
+        assertEquals(List.of("blood_light_0", "blood_heavy_0"), m_shown);
+    }
+
+    @Test
+    void slowHitsDoNotBleed()
+    {
+        for (int hit = 0; hit < 5; hit++)
+        {
+            hurt(DamageCause.PROJECTILE, 5);
+            waitTicks(20);
+        }
+
+        assertEquals(List.of(), m_shown);
+    }
+
+    @Test
     void aCloseExplosionBleedsAndRingsOnce()
     {
         hurt(DamageCause.ENTITY_EXPLOSION, 6);
         hurt(DamageCause.BLOCK_EXPLOSION, 6);
 
-        assertEquals(List.of("blood_light_0", "flash_0"), m_shown);
+        assertEquals(List.of("blood_light_0", "flash_0", "blood_heavy_0"), m_shown);
         assertEquals(List.of(RINGING), m_anna.getHeardSounds().stream().map(heard -> heard.getSound()).toList());
     }
 

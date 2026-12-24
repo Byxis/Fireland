@@ -25,6 +25,7 @@ public class ScreenEffects
 
     private final Screen m_screen;
     private final Predicate<Player> m_hasImages;
+    private final ScreenSettings m_settings;
     private final Map<UUID, ScreenView> m_views = new HashMap<>();
     private final Map<UUID, Map<ScreenLayer, Key>> m_shown = new HashMap<>();
     private long m_now;
@@ -34,24 +35,32 @@ public class ScreenEffects
      *
      * @param _screen    draws the images
      * @param _hasImages tells if a player loaded the resource pack, which holds the images
+     * @param _settings  the damage that starts the effects
      */
-    public ScreenEffects(Screen _screen, Predicate<Player> _hasImages)
+    public ScreenEffects(Screen _screen, Predicate<Player> _hasImages, ScreenSettings _settings)
     {
         this.m_screen = _screen;
         this.m_hasImages = _hasImages;
+        this.m_settings = _settings;
     }
 
     /**
-     * Put blood on the screen for three seconds.
+     * Put blood on the screen for three seconds, if the hits of the last second took enough together.
      *
-     * @param _player  who is wounded
-     * @param _isHeavy whether the wound is a heavy one
+     * @param _player who is wounded
+     * @param _damage what this hit took
      */
-    public void wound(Player _player, boolean _isHeavy)
+    public void wound(Player _player, double _damage)
     {
-        if (m_hasImages.test(_player))
+        if (!m_hasImages.test(_player))
         {
-            viewOf(_player).wound(_isHeavy, m_now);
+            return;
+        }
+        ScreenView view = viewOf(_player);
+        double lost = view.hit(_damage, m_now);
+        if (lost >= m_settings.lightWound())
+        {
+            view.wound(lost >= m_settings.heavyWound(), m_now);
             draw(_player);
         }
     }
@@ -60,12 +69,13 @@ public class ScreenEffects
      * Cover the screen with a white veil that breaks up, and make the ears ring. Nothing happens within four seconds of the last
      * one.
      *
-     * @param _player  who is next to the explosion
-     * @param _isHeavy whether it is very close
+     * @param _player who is next to the explosion
+     * @param _damage what the explosion took
      */
-    public void shock(Player _player, boolean _isHeavy)
+    public void shock(Player _player, double _damage)
     {
-        if (m_hasImages.test(_player) && viewOf(_player).shock(_isHeavy, m_now))
+        if (_damage >= m_settings.lightShock() && m_hasImages.test(_player)
+                && viewOf(_player).shock(_damage >= m_settings.heavyShock(), m_now))
         {
             draw(_player);
             _player.playSound(RINGING, Sound.Emitter.self());

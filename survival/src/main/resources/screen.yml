@@ -1,7 +1,7 @@
 # The blood and the white veil on the screen of a player. The values are the points of damage that the player really loses, after
 # the armor: 2 points are one heart. A very high value turns an effect off.
 
-# One hit that puts some blood on the screen, or a lot of it.
+# What puts some blood on the screen, or a lot of it. The hits of the same second count together.
 wound:
   light: 6
   heavy: 10

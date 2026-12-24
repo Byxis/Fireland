@@ -1,5 +1,7 @@
 package fr.byxis.fireland.survival.screen;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
 import net.kyori.adventure.key.Key;
@@ -13,6 +15,8 @@ final class ScreenView
     static final int BREATH_TICKS = 30;
     /** The shortest time between two veils, so that several explosions never make the screen blink. */
     static final int SHOCK_TICKS = 80;
+    /** The hits of this time count as one wound, so that a burst of small bullets bleeds. */
+    static final int WOUND_TICKS = 20;
 
     private static final int FAINT_TICKS = 10;
     private static final int SMOKE_TICKS = 8;
@@ -20,6 +24,7 @@ final class ScreenView
     private static final List<Key> SMOKE = List.of(ScreenAnimation.image("spores_1"), ScreenAnimation.image("spores_2"),
             ScreenAnimation.image("spores_3"), ScreenAnimation.image("spores_4"));
 
+    private final Deque<Hit> m_hits = new ArrayDeque<>();
     private Running m_wound;
     private Running m_shock;
     private long m_smokeStart;
@@ -33,6 +38,20 @@ final class ScreenView
     static List<Key> smokeImages()
     {
         return List.of(FAINT_SMOKE, SMOKE.get(0), SMOKE.get(1), SMOKE.get(2), SMOKE.get(3));
+    }
+
+    /**
+     * Remember a hit.
+     *
+     * @param _damage what it took
+     * @param _now    the time
+     * @return what the hits of the last second took together
+     */
+    double hit(double _damage, long _now)
+    {
+        m_hits.removeIf(hit -> !hit.isRecent(_now));
+        m_hits.add(new Hit(_damage, _now));
+        return m_hits.stream().mapToDouble(Hit::damage).sum();
     }
 
     /**
@@ -104,7 +123,8 @@ final class ScreenView
      */
     boolean isOver(long _now)
     {
-        return (m_shock == null || _now - m_shock.start() >= SHOCK_TICKS) && imageOf(ScreenLayer.BACK, _now).isEmpty();
+        return (m_shock == null || _now - m_shock.start() >= SHOCK_TICKS) && imageOf(ScreenLayer.BACK, _now).isEmpty()
+                && m_hits.stream().noneMatch(hit -> hit.isRecent(_now));
     }
 
     private static Optional<Key> imageOf(Running _effect, long _now)
@@ -121,6 +141,14 @@ final class ScreenView
         long age = _now - m_smokeStart;
         boolean isFaint = age < FAINT_TICKS || m_smokeEnd - _now <= FAINT_TICKS;
         return Optional.of(isFaint ? FAINT_SMOKE : SMOKE.get((int) (age / SMOKE_TICKS % SMOKE.size())));
+    }
+
+    private record Hit(double damage, long tick)
+    {
+        private boolean isRecent(long _now)
+        {
+            return _now - tick < WOUND_TICKS;
+        }
     }
 
     private record Running(ScreenAnimation animation, long start)

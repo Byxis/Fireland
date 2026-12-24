@@ -21,6 +21,16 @@ test('a big wound puts blood on the screen, which fades', async () => {
   await waitUntil(() => player.lastImage === 'nothing', 'a clear screen')
 })
 
+test('several small hits within a second bleed together', async () => {
+  const player = await joinWithImages('Riddled')
+
+  server.run(`damage ${player.name} 4 minecraft:generic`)
+  server.run(`damage ${player.name} 7 minecraft:generic`)
+
+  await player.waitForImage('blood_light_0')
+  assert.equal(player.lastImage, 'blood_light_0')
+})
+
 test('an explosion makes a white veil and a ringing for who is next to it', async () => {
   const player = await joinWithImages('Shaken')
   const friend = await joinWithImages('Quiet')

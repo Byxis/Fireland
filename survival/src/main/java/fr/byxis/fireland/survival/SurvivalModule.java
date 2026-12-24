@@ -239,8 +239,9 @@ public class SurvivalModule
 
     private void startMasksAndScreen()
     {
-        ScreenEffects screen = new ScreenEffects(new EquipmentScreen(), Player::hasResourcePack);
-        register(new ScreenListener(screen, ScreenSettings.from(load(SCREEN_FILE))));
+        ScreenEffects screen = new ScreenEffects(new EquipmentScreen(), Player::hasResourcePack,
+                ScreenSettings.from(load(SCREEN_FILE)));
+        register(new ScreenListener(screen));
         repeat(ScreenEffects.PERIOD_TICKS, screen::run);
         Masks masks = new Masks(m_items, m_infectionSettings.maskWear(), Player::hasResourcePack);
         register(new MaskListener(masks, m_infections));

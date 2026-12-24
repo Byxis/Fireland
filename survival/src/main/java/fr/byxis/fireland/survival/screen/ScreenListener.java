@@ -21,18 +21,15 @@ public class ScreenListener implements Listener
             EntityDamageEvent.DamageCause.ENTITY_EXPLOSION, EntityDamageEvent.DamageCause.BLOCK_EXPLOSION);
 
     private final ScreenEffects m_effects;
-    private final ScreenSettings m_settings;
 
     /**
      * Create the listener.
      *
-     * @param _effects  the effects
-     * @param _settings the damage that starts them
+     * @param _effects the effects
      */
-    public ScreenListener(ScreenEffects _effects, ScreenSettings _settings)
+    public ScreenListener(ScreenEffects _effects)
     {
         this.m_effects = _effects;
-        this.m_settings = _settings;
     }
 
     /**
@@ -47,14 +44,10 @@ public class ScreenListener implements Listener
         {
             return;
         }
-        double damage = _event.getFinalDamage();
-        if (damage >= m_settings.lightWound())
+        m_effects.wound(player, _event.getFinalDamage());
+        if (EXPLOSIONS.contains(_event.getCause()))
         {
-            m_effects.wound(player, damage >= m_settings.heavyWound());
-        }
-        if (EXPLOSIONS.contains(_event.getCause()) && damage >= m_settings.lightShock())
-        {
-            m_effects.shock(player, damage >= m_settings.heavyShock());
+            m_effects.shock(player, _event.getFinalDamage());
         }
     }
 

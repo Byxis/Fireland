@@ -5,10 +5,10 @@ import org.bukkit.configuration.ConfigurationSection;
 /**
  * The values of {@code screen.yml}, in points of damage that the player really loses.
  *
- * @param lightWound  the damage of a hit that puts some blood on the screen
- * @param heavyWound  the damage of a hit that puts a lot of blood
- * @param lightShock  the damage of an explosion that makes a short veil
- * @param heavyShock  the damage of an explosion that makes the whole screen white
+ * @param lightWound the damage of one second that puts some blood on the screen
+ * @param heavyWound the damage of one second that puts a lot of blood
+ * @param lightShock the damage of an explosion that makes a short veil
+ * @param heavyShock the damage of an explosion that makes the whole screen white
  */
 public record ScreenSettings(double lightWound, double heavyWound, double lightShock, double heavyShock)
 {

@@ -10,7 +10,7 @@ public final class WorldSchema
 {
     private static final String MODULE = "world";
     private static final List<String> SCRIPTS = List.of("001_create_players_and_notes.sql",
-            "002_add_the_last_safe_zone.sql");
+            "002_add_the_last_safe_zone.sql", "003_create_stashes.sql");
 
     private WorldSchema()
     {

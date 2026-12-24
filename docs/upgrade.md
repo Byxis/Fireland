@@ -167,6 +167,9 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
    longer opens anything. When the players try the readers, the log gives the position of those that have no iron door next to them.
 10. **Heliport:** set the place and the price of each destination in `heliport.yml`. The shipped places are those of the old map.
     `heliport`, `time.doorpass` and `time.handpass` of `config.yml` are no longer read.
+11. **Buried stashes:** in `stashes.yml`, write each world of the map in `worlds`, with the number of stashes and the size of the map. Add
+    the item `shovel` of `items.yml` to the loots or to a shop, otherwise nobody can dig. The first stashes take about two hours to
+    appear everywhere.
 
 ## Factions
 

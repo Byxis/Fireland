@@ -1,9 +1,10 @@
 # world
 
-The places of the map: safe zones, respawn, pass doors, heliport, notes, ambience and protected blocks. This module uses `core`,
-`common`, `items` for the passes and `economy` for the price of the heliport.
+The places of the map: safe zones, respawn, pass doors, heliport, notes, buried stashes, ambience and protected blocks. This
+module uses `core`, `common`, `items` for the passes and the finds, and `economy` for the price of the heliport.
 
 - Design: [RFC 0001, the world module](docs/rfc/0001-world-module.md)
+- Design: [RFC 0002, the buried stashes](docs/rfc/0002-buried-stashes.md)
 - Diagrams: [architecture](docs/architecture.md)
 
 ## Safe zones
@@ -47,6 +48,16 @@ deletes them, and nobody can break it in another mode.
 
 The notes are in `world_notes`. They are read once at the start, and written at once.
 
+## Buried stashes
+
+Mounds of loose earth appear in nature, at places drawn at random, and the players dig them with the item `shovel`. `stashes.yml` gives
+their number in each world, the ground where they appear, and the chances of each find.
+
+- A right click with the shovel starts 6 seconds of digging without moving. The find drops on the ground, and the shovel wears out.
+- A find with an item that cannot be created is ignored, for example when WeaponMechanics is missing.
+- A place is tried every 10 seconds until the number of the file is reached. The mounds are displays, so the map does not change.
+- The places are in `world_stashes`, saved with the world. `StashDugEvent` tells the other modules what was found.
+
 ## Ambience
 
 | What | Rule |
@@ -70,8 +81,8 @@ They exist in the worlds listed in `world.yml`, except for the staff in creative
 
 ## Settings
 
-The safe zones are in `safe-zones.yml`, the readers in `doors.yml`, the destinations in `heliport.yml`, and every other value in
-`world.yml`. A mistake stops the start, with the name of the wrong value. A world that is not
+The safe zones are in `safe-zones.yml`, the readers in `doors.yml`, the destinations in `heliport.yml`, the stashes in
+`stashes.yml`, and every other value in `world.yml`. A mistake stops the start, with the name of the wrong value. A world that is not
 loaded, or an arrival outside its region, only writes a warning.
 
 ## Commands
@@ -79,6 +90,8 @@ loaded, or an arrival outside its region, only writes a warning.
 | Command | Permission | What it does |
 |---|---|---|
 | `/fnote` | `fireland.note.edit` | Writes the note in front of the player |
+| `/stash create` | `fireland.stash.manage` | Buries a stash under the block that the staff looks at |
+| `/stash near` | `fireland.stash.manage` | Gives the place of the nearest stash |
 | `/ambientsound` | `fireland.ambience.sound`, given to everybody | Turns the ambient sounds on or off |
 | `/safezone send <player>` | `fireland.safezone.send` | Sends a player to a safe zone drawn at random |
 | `/heliport`, `/menu` | `fireland.heliport.open` | Opens the heliport anywhere |

@@ -13,7 +13,9 @@ public enum WorldPermission implements PermissionNode
     /** Turn the ambient sounds on or off. */
     AMBIENT_SOUNDS("fireland.ambience.sound", PermissionDefault.TRUE, "Turn the ambient sounds on or off with /ambientsound"),
     /** Send a player to a safe zone. */
-    SAFE_ZONE_SEND("fireland.safezone.send", PermissionDefault.OP, "Send a player to a safe zone with /safezone send");
+    SAFE_ZONE_SEND("fireland.safezone.send", PermissionDefault.OP, "Send a player to a safe zone with /safezone send"),
+    /** Open the heliport without going there. */
+    HELIPORT_OPEN("fireland.heliport.open", PermissionDefault.OP, "Open the heliport anywhere, or for a player, with /heliport");
 
     private final String m_path;
     private final PermissionDefault m_default;

@@ -23,11 +23,15 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.admin`, for `/rank` | `fireland.rank.manage` |
 | `fireland.command.thirst`, `fireland.thirst.admin` | `fireland.thirst.set` |
 | `fireland.command.backpack` | `fireland.backpack.see` |
+
+| `fireland.command.infect` | `fireland.infection.give` |
+| `fireland.command.cure` | `fireland.infection.cure` |
 | `fireland.command.notes` | `fireland.note.edit` |
+| `fireland.command.heliport` | `fireland.heliport.open` |
 | `fireland.command.faction.color` | `fireland.faction.color`, for the ranks Strategist and Veteran |
 | `fireland.admin.faction` | `fireland.faction.manage` |
 | `fireland.command.faction.create`, `.join`, `.invite`... | Remove them: everyone has `fireland.faction.use` |
-| `fireland.command.facture`, `fireland.command.booster`, `fireland.command.ambientsound` | Remove them |
+| `fireland.command.facture`, `fireland.command.booster`, `fireland.command.ambientsound`, `fireland.command.rally.admin`, `fireland.admin.rally` | Remove them |
 
 `fireland.bank.bonus.1`, `.2` and `.3` keep their names, and so do `fireland.thirst.1`, `.2` and `.3`. The moderators also have `fireland.command.jeton.admin`.
 
@@ -41,6 +45,13 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `CrazyEnvoys/tiers/Normal.yml` | `level add xp 300 %Player%` becomes `level add %Player% 300` |
 | `EliteLootbox/lootbox/test1.yml` | The same change, if this test box is kept |
 | `CommandNPC/commands.yml` | For the sixteen bankers, `bank` typed by the player as an operator becomes `bank open %name` typed by the console |
+| `CommandNPC/commands.yml` | For the nine heliports, `heliport` typed by the player as an operator becomes `heliport open %name` typed by the console |
+
+## Noise of the shots
+
+`/rally` does not exist any more: the plugin listens to the shots itself. In the files of `plugins/WeaponMechanics/weapons`, remove
+every line that runs `rally`, otherwise each shot sends an unknown command. In `plugins/Fireland/config.yml`, the section
+`discretion` is not read any more: the values are in `stealth.yml`.
 
 ## Shop of the website
 
@@ -104,6 +115,24 @@ The content of the backpacks made before version 6 is not copied: they are empty
 backpack, it shows the ones of a player. Use the command of WeaponMechanics to give one. The places are in `backpacks.yml`,
 created at the first start.
 
+## Equipment
+
+The values of the lamp, the parachute and the compass are in `equipment.yml`, created at the first start. Only the objects of
+WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does nothing special any more.
+
+## Infection
+
+1. **Commands:** `/infect <player> <kind>` becomes `/infection give <player> <kind>`, and `/cure <player>` becomes
+   `/infection cure <player>`. Change them in the command blocks and in the files of the other plugins that use them.
+2. **Infected players:** they start healthy. The part `infected` of `config.yml` is no longer read and can be removed.
+3. **Values:** they are in `infections.yml` and `armor.yml`, created at the first start.
+4. **Repair kit:** only the kit of WeaponMechanics repairs the weapons. An ordinary iron ingot no longer does.
+
+## Broken legs
+
+1. **Injured players:** they start with healthy legs. The part `legs` of `playerdb.yml` is no longer read and can be removed.
+2. **Values:** they are in `injuries.yml`, created at the first start.
+
 ## World
 
 1. **Protected worlds:** write the name of each world of the map in `protection.worlds` of `world.yml`, and in `night.worlds` if the
@@ -122,6 +151,10 @@ created at the first start.
 7. **Respawn:** if EssentialsSpawn is installed, set `respawn-listener-priority` to `none` in `plugins/Essentials/config.yml`. Otherwise
    it can replace the respawn point of Fireland.
 8. **First join:** every player goes to the tutorial once, because `playerdb.yml` is not copied.
+9. **Pass doors:** in `doors.yml`, write each world of the map in `worlds`. A pass made before version 6 is an ordinary music disc: it no
+   longer opens anything. When the players try the readers, the log gives the position of those that have no iron door next to them.
+10. **Heliport:** set the place and the price of each destination in `heliport.yml`. The shipped places are those of the old map.
+    `heliport`, `time.doorpass` and `time.handpass` of `config.yml` are no longer read.
 
 ## Factions
 
@@ -131,10 +164,21 @@ created at the first start.
 3. **Prices and limits:** they are in `factions.yml`, created at the first start.
 4. **File:** delete `plugins/Fireland/factiondb.yml`, which is not used any more.
 
+## Bunkers
+
+1. **World:** the bunkers use the world `bunker`, as before. Its name is in `bunkers.yml`. Start from an empty world, because the places
+   are given again from the first one. Building there must stay forbidden by WorldGuard.
+2. **Schematics:** keep them in `plugins/Fireland/bunker`, with the same names: `<skin><level>.schem` such as `tropical3.schem`, and
+   `emptyspace.schem`. When the one of a skin is missing, `default<level>.schem` is used and the log names the file.
+3. **Permissions:** replace `fireland.bunker.mod` with `fireland.bunker.manage`. The permissions of the skins do not change.
+4. **Prices and production:** they are in `bunkers.yml`, created at the first start.
+5. **Items:** the steaks and the medicine of the machines are now items of `items.yml`. If this file already exists on the server, add
+   `steak` and `medicine` there, otherwise the server does not start.
+
 ## Items
 
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the
-   "Thirst" effect: without it, a thirsty player sees the vanilla "Unluck" effect.
+   "Thirst", "Infection" and "Broken leg" effects: without it, the players see the vanilla "Unluck", "Infested" and "Oozing" effects.
 2. **PhatLoots:** convert the items made before version 6, such as the plans. The game does not recognize them otherwise.
    1. Copy the folder `plugins/PhatLoots/LootTables`, because the command writes the files.
    2. Wait one minute after the start, then run `/items convert-loots` with the permission `fireland.item.convert`.

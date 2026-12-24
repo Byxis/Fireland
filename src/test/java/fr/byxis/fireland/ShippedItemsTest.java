@@ -7,15 +7,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import fr.byxis.fireland.core.config.ConfigurationFile;
+import fr.byxis.fireland.faction.FactionRules;
+import fr.byxis.fireland.faction.bunker.BunkerRules;
+import fr.byxis.fireland.faction.bunker.Product;
 import fr.byxis.fireland.items.CustomItem;
 import fr.byxis.fireland.items.ItemCategory;
 import fr.byxis.fireland.items.ItemFile;
+import fr.byxis.fireland.items.MechanicsItem;
+import fr.byxis.fireland.items.MechanicsKind;
 import fr.byxis.fireland.survival.backpack.BackpackSettings;
+import fr.byxis.fireland.survival.stealth.StealthSettings;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import net.kyori.adventure.text.TranslatableComponent;
 import org.junit.jupiter.api.AfterEach;
@@ -82,6 +89,34 @@ class ShippedItemsTest
 
         assertEquals(backpacks.places().keySet(), m_items.categories().entrySet().stream()
                 .filter(item -> item.getValue() == ItemCategory.BACKPACK).map(Map.Entry::getKey).collect(Collectors.toSet()));
+    }
+
+    @Test
+    void theStealthOnlyNamesItemsThatExist()
+    {
+        StealthSettings stealth = StealthSettings.from(
+                ConfigurationFile.load(m_folder, "stealth.yml", getClass().getClassLoader()));
+        Set<String> titles = m_items.mechanicsItems().values().stream()
+                .filter(item -> item.kind() == MechanicsKind.WEAPON || item.kind() == MechanicsKind.ATTACHMENT)
+                .map(MechanicsItem::title)
+                .collect(Collectors.toSet());
+
+        stealth.camouflage().items().values()
+                .forEach(items -> assertTrue(m_items.categories().keySet().containsAll(items)));
+        assertTrue(titles.containsAll(stealth.shot().silencers()));
+    }
+
+    @Test
+    void theMachinesOfTheBunkersMakeItemsThatExist()
+    {
+        ClassLoader resources = getClass().getClassLoader();
+        Map<String, ItemCategory> categories = m_items.categories();
+
+        BunkerRules rules = BunkerRules.load(m_folder, resources, FactionRules.load(m_folder, resources),
+                categories::containsKey);
+
+        assertEquals(List.of(), rules.products().stream().map(Product::item)
+                .filter(item -> !categories.containsKey(item)).toList());
     }
 
     @Test

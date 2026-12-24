@@ -16,7 +16,7 @@ This module needs the [item catalog](../../../items/README.md) to recognize a re
 
 ### Parts
 
-Each part is a package with its own rules and its own listener. They do not call each other, except through the two lines below.
+Each part is a package with its own rules and its own listener. They do not call each other, except through the line below.
 
 | Part | Content |
 |---|---|
@@ -28,7 +28,8 @@ Each part is a package with its own rules and its own listener. They do not call
 | `equipment` | Backpacks, lamp, parachute, compass |
 
 - `thirst` asks `infection` to infect the player, when the water is dirty.
-- `stealth` is told by `combat` that a player fired.
+
+`stealth` listens to the shots of WeaponMechanics itself, because `combat` only needs the hits.
 
 ### A part, from the rule to the game
 
@@ -72,8 +73,8 @@ chance is therefore 33 % × 20 %, about 7 %.
 
 ### Configuration files
 
-`infections.yml` (duration, damage, effects, sources, zombie at death), `thirst.yml`, `stealth.yml`, `armor.yml` and
-`backpacks.yml`.
+`infections.yml` (duration, damage, effects, sources, zombie at death), `thirst.yml`, `injuries.yml`, `stealth.yml`,
+`armor.yml`, `equipment.yml` and `backpacks.yml`.
 
 ### Tables
 
@@ -98,9 +99,32 @@ The rule "no fight before level 10" needs the level, and this module does not kn
 | `/infection give <player> <kind>` | Administrators | Infects |
 | `/infection cure <player>` | Administrators | Heals |
 | `/thirst <player> <amount>` | Administrators | Changes the gauge |
+| `/season <season>` | Administrators | Changes the season, which tells what camouflage hides |
 | `/backpack <player>` | Staff | Shows the backpacks of a player |
 
 The secret code sent by the weapons disappears: the module listens to the shots of WeaponMechanics.
+
+### Decided with the code of the infection
+
+Choices that this document left open. Each one is easy to change.
+
+- **Order of the infections:** a vaccine goes from the mildest to the worst: primary, bubonic, keratinic, necrophagic, mycelial, brutal. It
+  does nothing to the brutal one, and is kept.
+- **Dirty water:** the armor does not protect from a drink.
+- **Gas mask:** the spores wear it out as the poison does, 0.5 % every second. It does not stop the effects of an infection.
+- **Withering:** a death by Wither counts as a death by infection for an infected player.
+- **Useless remedy:** it is kept, and a message says why.
+
+### Decided with the code of the broken legs
+
+Choices that this document left open. Each one is easy to change.
+
+- **Pain:** the screen shakes every second instead of every two seconds, without the tiny damage of the old code. The hits received
+  just after that damage did not push the player back. The slowness no longer stops between two shakes.
+- **Deadly fall:** it does not break the leg, so the player does not read about a leg before they die.
+- **Injured healer:** the same rule as for the infection. They come first, unless they sneak.
+- **Useless morphine:** it is kept, and a message says why.
+- **Statistics:** each broken leg is recorded with its place.
 
 ## Edge cases
 
@@ -114,11 +138,15 @@ The secret code sent by the weapons disappears: the module listens to the shots 
 | The normal syringe on a friend with the Mycélienne | Refused, the same rule as on oneself |
 | An infected healer | Allowed to heal a friend, see the open questions |
 | An infected player dies from a fall | The message says the fall |
+| A fall on wheat | Half of the damage, where the farmland is protected. Elsewhere, the fall destroys the wheat first |
+| A fall in a nest | The vanilla damage, and no broken leg |
+| A player leaves with a broken leg | It is still broken when they come back |
 | A click with an item in each hand | Counts once, for the main hand |
 | A mask put on with a full inventory, or from the left hand | The two items are exchanged |
 | An empty bottle with a full inventory | It falls on the ground |
 | The server restarts | The purification delay, the infection and the thirst are kept |
 | A partial camouflage | Each piece gives half of its value. The full set gives everything |
+| A camouflage out of season | It hides nothing. The staff chooses the season, and the file holds the seasons of each suit |
 | A shot from far away | Both players are in combat, also with an explosion |
 | A hit from a zombie | No combat |
 | Kicked or restarted during a combat | The player does not die |
@@ -132,7 +160,9 @@ The secret code sent by the weapons disappears: the module listens to the shots 
 | The staff looks at a backpack that is in use | They see it live and cannot take anything |
 | The database does not answer | The backpack does not open, and nothing already in memory is lost before the server stops |
 | The lamp is not in the hand | It does not use its battery |
-| The parachute | One click opens it until the ground, and it breaks after 20 times |
+| The parachute | One click opens it until the ground, and it breaks after 20 times, when it lands for the last time |
+| A parachute lost during its last fall | It breaks at the next click, without opening |
+| A battery on a full lamp | The battery is kept |
 
 ## Tests
 
@@ -140,6 +170,7 @@ Written before the code:
 
 - **Infection:** each chance at its exact limit with chosen dice, each remedy on each infection, and the minute of the return.
 - **Thirst:** each way of moving, and the limits at 30 and at 0.
+- **Injuries:** the chance at its exact limit, the soft landings, the nest, and who the morphine heals.
 - **Stealth:** each line of the score, alone and together, and the partial camouflage.
 - **Combat:** each reason for leaving, each kind of damage, and two members of the same faction.
 - **Backpacks:** on a real MariaDB, with an open bag that changes hand.

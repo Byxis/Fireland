@@ -217,7 +217,7 @@ test('the staff changes the level and the money of a faction, and nobody pays', 
   await createFaction(server, leader, 'Ecureuils')
 
   await server.runAndWait('faction admin level set 1 Ecureuils', /C'est fait pour la faction Ecureuils/)
-  await server.runAndWait('faction admin deposit 5000 Ecureuils', /3000 \$ ajoutés à la faction Ecureuils/)
+  await server.runAndWait('faction admin deposit 5000 Ecureuils', /3000\$ ajoutés à la faction Ecureuils/)
   await leader.type('/faction info Ecureuils', /Money: 3000\/3000/)
   await server.runAndWait('faction admin withdraw 1000 Ecureuils', /C'est fait pour la faction Ecureuils/)
   await server.runAndWait('faction admin level add 99 Ecureuils', /Ce niveau n'existe pas/)

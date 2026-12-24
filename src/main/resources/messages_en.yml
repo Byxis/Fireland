@@ -967,12 +967,12 @@ zone:
 
 bounty:
   offer:
-    done: "You offer <gold>$<money></gold> for the head of <player>."
-    received: "A bounty of <gold>$<money></gold> was put on your head."
+    done: "You offer <gold><money>$</gold> for the head of <player>."
+    received: "A bounty of <gold><money>$</gold> was put on your head."
   paid:
-    killer: "You receive a bounty of <gold>$<money></gold> for killing <target>."
-    target: "<killer> receives a bounty of <gold>$<money></gold> for killing you."
-    everyone: "<killer> receives a bounty of <gold>$<money></gold> for killing <target>."
+    killer: "You receive a bounty of <gold><money>$</gold> for killing <target>."
+    target: "<killer> receives a bounty of <gold><money>$</gold> for killing you."
+    everyone: "<killer> receives a bounty of <gold><money>$</gold> for killing <target>."
   refused:
     yourself: "You cannot put a bounty on yourself."
     same-faction: "You cannot put a bounty on a member of your faction."
@@ -982,9 +982,9 @@ bounty:
     add: "<red>Add a bounty"
     list: "<yellow>See the bounties"
     player: "<yellow><player>"
-    amount: "<gray>Amount: <gold>$<money>"
+    amount: "<gray>Amount: <gold><money>$"
     end: "<gray>Until <white><date>"
     empty: "<gray>There is nobody here"
-    more: "<yellow>Add $<money>"
-    less: "<red>Remove $<money>"
-    confirm: "<green>Offer $<money>"
+    more: "<yellow>Add <money>$"
+    less: "<red>Remove <money>$"
+    confirm: "<green>Offer <money>$"

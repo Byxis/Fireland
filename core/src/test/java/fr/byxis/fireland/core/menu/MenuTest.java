@@ -18,6 +18,7 @@ import java.util.Queue;
 import java.util.stream.Collectors;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
@@ -27,6 +28,7 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
@@ -350,9 +352,23 @@ class MenuTest
         assertEquals(List.of(), m_clicks);
     }
 
-    private Component titleShownFor(Menu _menu)
+    /**
+     * A chest that holds items.
+     */
+    private static final class Storage implements MenuStorage
     {
-        _menu.open(m_player);
+        private final Inventory m_inventory = Bukkit.createInventory(this, 18, Component.text("Bag"));
+
+        @Override
+        public Inventory getInventory()
+        {
+            return m_inventory;
+        }
+    }
+
+    private Component titleShownFor(InventoryHolder _holder)
+    {
+        m_player.openInventory(_holder.getInventory());
         InventoryOpenEvent event = new InventoryOpenEvent(m_player.getOpenInventory());
         m_listener.onOpen(event);
         return event.titleOverride();
@@ -366,6 +382,17 @@ class MenuTest
         m_hasPack = true;
 
         assertEquals(new MenuPanel(3, List.of()).behind(Component.text("Shop")), titleShownFor(m_menu));
+    }
+
+    @Test
+    void drawsACaseBehindTheItemsOfAStorage()
+    {
+        Storage storage = new Storage();
+        assertNull(titleShownFor(storage));
+
+        m_hasPack = true;
+
+        assertEquals(new StoragePanel(2).behind(Component.text("Bag")), titleShownFor(storage));
     }
 
     @Test

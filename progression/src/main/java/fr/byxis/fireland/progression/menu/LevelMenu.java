@@ -11,6 +11,7 @@ import fr.byxis.fireland.core.menu.MenuLayout;
 import fr.byxis.fireland.core.menu.MenuModel;
 import fr.byxis.fireland.core.menu.MenuPanel;
 import fr.byxis.fireland.core.menu.MenuText;
+import fr.byxis.fireland.core.menu.MenuTile;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.progression.ProgressionMessage;
@@ -29,7 +30,6 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -51,11 +51,7 @@ public class LevelMenu
     private static final int STEP = 25;
     private static final int FIRST_NUMBER_X = 15;
     private static final int FIRST_NUMBER_Y = 28;
-    private static final int FIRST_TILE_X = 8;
-    private static final int FIRST_TILE_Y = 18;
     private static final int SLOT_WIDTH = 18;
-    private static final String READY_TILE = "\uE000";
-    private static final String TAKEN_TILE = "\uE001";
     private static final TextColor LOCKED_COLOR = TextColor.color(0x7A6A5A);
     private static final TextColor READY_COLOR = TextColor.color(0xFFD84A);
     private static final TextColor TAKEN_COLOR = TextColor.color(0x7ED957);
@@ -169,10 +165,8 @@ public class LevelMenu
     {
         return IntStream.rangeClosed(_first, Math.min(_last, m_levels.levelOf(_player))).mapToObj(level ->
         {
-            int slot = level - _first;
-            return new MenuText(MenuFont.TILES, FIRST_TILE_X + slot % Menu.ROW_SIZE * SLOT_WIDTH,
-                    FIRST_TILE_Y + slot / Menu.ROW_SIZE * SLOT_WIDTH,
-                    m_rewards.isTaken(_player, level) ? TAKEN_TILE : READY_TILE, NamedTextColor.WHITE);
+            MenuTile tile = m_rewards.isTaken(_player, level) ? MenuTile.ACTIVE : MenuTile.READY;
+            return tile.at(level - _first);
         }).toList();
     }
 

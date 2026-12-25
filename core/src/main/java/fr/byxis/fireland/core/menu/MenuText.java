@@ -47,7 +47,7 @@ public record MenuText(MenuFont font, int x, int y, String text, TextColor color
      *
      * @return the horizontal position
      */
-    int end()
+    public int end()
     {
         return x + font.widthOf(text);
     }

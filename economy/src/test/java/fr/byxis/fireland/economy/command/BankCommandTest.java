@@ -99,6 +99,9 @@ class BankCommandTest
         m_server.run(m_admin, "bank set upgrade Anna 6");
         m_server.run(m_console, "bank open Anna");
         assertEquals(Set.of(), ResourcePack.missingFor(m_player));
+
+        m_server.run(m_admin, "bank see Anna");
+        assertEquals(Set.of(), ResourcePack.missingFor(m_admin));
     }
 
     @Test

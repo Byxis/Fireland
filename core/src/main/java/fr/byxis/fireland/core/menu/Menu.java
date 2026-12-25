@@ -64,7 +64,8 @@ public class Menu implements InventoryHolder
     }
 
     /**
-     * Place a button that has a card in the drawn menu. The whole card is the button, and shows only the model of the button.
+     * Place a button that has a card in the drawn menu. The whole card is the button, and shows only its model, or its
+     * icon if the card asks for it.
      *
      * @param _slot   the place in the plain chest, from 0
      * @param _card   the place in the drawn menu
@@ -76,8 +77,8 @@ public class Menu implements InventoryHolder
         put(m_plain, _slot, _button);
         for (int slot : _card.slots())
         {
-            boolean hasModel = slot == _card.modelSlot() && _button.model() != null;
-            put(m_drawn, slot, hasModel ? _button : new MenuButton(_button.icon(), _button.action(), MenuModel.EMPTY));
+            boolean isShown = slot == _card.modelSlot() && (_card.hasItem() || _button.model() != null);
+            put(m_drawn, slot, isShown ? _button : new MenuButton(_button.icon(), _button.action(), MenuModel.EMPTY));
         }
     }
 

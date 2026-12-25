@@ -24,6 +24,8 @@ public record MenuModel(String name)
     public static final MenuModel LOCK = new MenuModel("lock");
     /** A check mark, for what the player already has. */
     public static final MenuModel DONE = new MenuModel("done");
+    /** An empty box, for what the player can choose. */
+    public static final MenuModel UNCHOSEN = new MenuModel("unchosen");
 
     /**
      * Give this look to an item.

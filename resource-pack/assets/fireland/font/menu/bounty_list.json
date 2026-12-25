@@ -1,0 +1,22 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "fireland:font/menu/bounty_list_fr.png",
+      "height": 252,
+      "ascent": 35,
+      "chars": [
+        "\ue000"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "fireland:font/menu/bounty_list_en.png",
+      "height": 252,
+      "ascent": 35,
+      "chars": [
+        "\ue001"
+      ]
+    }
+  ]
+}

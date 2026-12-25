@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.byxis.fireland.core.menu.Menu;
+import fr.byxis.fireland.core.menu.ResourcePack;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.trade.TradePermission;
 import java.sql.SQLException;
@@ -14,6 +15,7 @@ import java.time.Instant;
 import java.time.InstantSource;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
@@ -87,6 +89,7 @@ class SkinMenuTest
                 EconomyServer.icon(m_anna, WINTER));
         assertEquals(List.of("SCAR Été", "skins.price", "skins.sale.left-out", "skins.next.left-out", "skins.sale.add"),
                 EconomyServer.icon(m_anna, 2));
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
         assertEquals(12, item(WINTER).getItemMeta().getCustomModelData());
         assertEquals(Material.LIME_STAINED_GLASS_PANE, item(WINTER + Menu.ROW_SIZE).getType());
         assertEquals(Material.GRAY_STAINED_GLASS_PANE, item(2 + Menu.ROW_SIZE).getType());
@@ -124,6 +127,7 @@ class SkinMenuTest
         assertEquals(2, rotation.countOnSale());
         assertTrue(rotation.skins().get(DESERT).isNext());
         assertEquals(TOMORROW, rotation.startsAt());
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
         assertEquals("skins.date.value", EconomyServer.icon(m_anna, DATE).getFirst());
     }
 

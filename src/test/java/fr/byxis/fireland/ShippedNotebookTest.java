@@ -6,9 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import fr.byxis.fireland.core.message.Languages;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.message.Translations;
+import fr.byxis.fireland.nest.NestStatus;
 import fr.byxis.fireland.notebook.book.NotebookBook;
 import fr.byxis.fireland.notebook.page.CreaturePage;
 import fr.byxis.fireland.notebook.page.GuidePage;
+import fr.byxis.fireland.notebook.page.NestPage;
 import fr.byxis.fireland.notebook.page.NotebookFile;
 import fr.byxis.fireland.notebook.page.PageTexts;
 import fr.byxis.fireland.notebook.page.Pages;
@@ -18,11 +20,13 @@ import fr.byxis.fireland.world.note.Notes;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.IntUnaryOperator;
 import java.util.stream.Collectors;
@@ -46,6 +50,11 @@ class ShippedNotebookTest
     private static final int PAGE_WIDTH = 114;
     private static final int PAGE_LINES = 14;
     private static final int WIDEST_LETTER = 6;
+    private static final int WIDEST_SYMBOL = 10;
+    private static final char TOKEN = '\u26c1';
+    private static final int MOST_TOKENS = 31;
+    private static final Duration LONGEST_ENTRY_WAIT = Duration.ofHours(1);
+    private static final Duration LONGEST_TOKEN_WAIT = Duration.ofHours(48);
     private static final Map<Integer, String> NARROW_LETTERS = Map.of(2, "!',.:;i|", 3, "`l", 4, " It[]\"", 5, "()fk{}<>");
 
     @TempDir
@@ -92,10 +101,19 @@ class ShippedNotebookTest
 
     private void assertFits(String _language, boolean _hasDrawings, IntUnaryOperator _widths)
     {
+        for (NestStatus.Access access : NestStatus.Access.values())
+        {
+            assertFits(_language, _hasDrawings, _widths, new NestStatus(access, LONGEST_ENTRY_WAIT, MOST_TOKENS, LONGEST_TOKEN_WAIT));
+        }
+    }
+
+    private void assertFits(String _language, boolean _hasDrawings, IntUnaryOperator _widths, NestStatus _nest)
+    {
         ClassLoader resources = getClass().getClassLoader();
         Pages pages = NotebookFile.load(m_folder, resources);
         NotebookBook book = new NotebookBook(new Messages(Translations.load(m_folder, resources), new Languages()), pages,
-                PageTexts.load(m_folder, resources, pages), new Notes(null, null), player -> _hasDrawings);
+                PageTexts.load(m_folder, resources, pages), new Notes(null, null),
+                (player, nest) -> Optional.of(_nest), player -> _hasDrawings);
 
         List<String> written = book.write(new Reader(m_server, Locale.of(_language)), complete(pages)).stream()
                 .map(PlainTextComponentSerializer.plainText()::serialize).toList();
@@ -112,6 +130,7 @@ class ShippedNotebookTest
         _pages.of(CreaturePage.class).forEach(page -> kills.put(page.creature(), page.thresholds().getLast()));
         Set<Fact> facts = _pages.of(GuidePage.class).stream().flatMap(page -> page.triggers().stream())
                 .collect(Collectors.toSet());
+        _pages.of(NestPage.class).forEach(page -> facts.add(new Fact(Fact.Kind.NEST, page.nest())));
         return new Progress(kills, facts);
     }
 
@@ -143,6 +162,10 @@ class ShippedNotebookTest
 
     private static int plainWidthOf(int _letter)
     {
+        if (_letter == TOKEN)
+        {
+            return WIDEST_SYMBOL;
+        }
         return NARROW_LETTERS.entrySet().stream().filter(entry -> entry.getValue().indexOf(_letter) >= 0)
                 .map(Map.Entry::getKey).findFirst().orElse(WIDEST_LETTER);
     }

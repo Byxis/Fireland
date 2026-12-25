@@ -1,10 +1,13 @@
 package fr.byxis.fireland.notebook.listener;
 
+import fr.byxis.fireland.nest.expedition.ExpeditionStartedEvent;
 import fr.byxis.fireland.nest.expedition.ExpeditionWonEvent;
 import fr.byxis.fireland.notebook.Notebooks;
 import fr.byxis.fireland.notebook.player.Fact;
 import fr.byxis.fireland.world.note.NoteReadEvent;
 import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -46,6 +49,17 @@ public class FactListener implements Listener
     }
 
     /**
+     * Keep a nest for each member of the group that starts an expedition.
+     *
+     * @param _event the start
+     */
+    @EventHandler
+    public void onNestStart(ExpeditionStartedEvent _event)
+    {
+        record(_event.getPlayers(), new Fact(Fact.Kind.NEST_STARTED, _event.getNest().id()));
+    }
+
+    /**
      * Keep a nest for each member who was still inside at the victory.
      *
      * @param _event the victory
@@ -53,8 +67,13 @@ public class FactListener implements Listener
     @EventHandler
     public void onNest(ExpeditionWonEvent _event)
     {
-        _event.getRewards().keySet().stream().map(Bukkit::getPlayer).filter(Objects::nonNull)
-                .forEach(player -> m_notebooks.record(player, new Fact(Fact.Kind.NEST, _event.getNest().id())));
+        record(_event.getRewards().keySet(), new Fact(Fact.Kind.NEST, _event.getNest().id()));
+    }
+
+    private void record(Set<UUID> _players, Fact _fact)
+    {
+        _players.stream().map(Bukkit::getPlayer).filter(Objects::nonNull)
+                .forEach(player -> m_notebooks.record(player, _fact));
     }
 
     /**

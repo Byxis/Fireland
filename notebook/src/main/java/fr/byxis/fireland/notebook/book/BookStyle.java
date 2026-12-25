@@ -9,6 +9,9 @@ import net.kyori.adventure.text.Component;
  */
 interface BookStyle
 {
+    /** The symbol of the tokens in the whole game. */
+    String TOKEN = "\u26c1";
+
     /**
      * Write the title of a page.
      *
@@ -21,9 +24,10 @@ interface BookStyle
      * Show the drawing of a page.
      *
      * @param _sketch the name of the drawing, if the page has one
+     * @param _isDone whether to tick the drawing in red
      * @return the lines between the title and the text, at least one
      */
-    List<Component> sketch(Optional<String> _sketch);
+    List<Component> sketch(Optional<String> _sketch, boolean _isDone);
 
     /**
      * Show a sentence that the player still has to discover.
@@ -33,6 +37,13 @@ interface BookStyle
      * @return one line
      */
     Component missing(Component _unknown, int _line);
+
+    /**
+     * Get the symbol of the tokens, which must stay readable on the paper.
+     *
+     * @return one letter
+     */
+    Component token();
 
     /**
      * Give its handwriting to a whole page.

@@ -19,9 +19,10 @@ The texts and the icons that the resource pack of the server needs. Copy the `as
   - `assets/minecraft/textures/gui/book.png` and `textures/gui/sprites/widget/page_*.png`: the paper and the arrows of every book of the
     game, so the notes of the map are old papers too.
   - `assets/minecraft/textures/gui/sprites/recipe_book/button*.png`: the button of the inventory that opens it.
-  - `assets/fireland/font/notebook.json`: the handwriting, the strokes and the scribbles. A letter that it does not have comes from the
-    game.
-  - `assets/fireland/font/notebook/`: the sketches, one file each, of 114 by 66 pixels. `sketch` in `notebook.yml` names the file.
+  - `assets/fireland/font/notebook.json`: the handwriting, the strokes, the scribbles and the tick on a photo. A letter that it does not
+    have comes from the game.
+  - `assets/fireland/font/notebook/`: the sketches, one file each, of 114 by 66 pixels, and the photos of the nests, held by tape, of 113
+    by 68 pixels. `sketch` in `notebook.yml` names the file.
 
 - The menus drawn over the chest, see [ADR 0012](../core/docs/adr/0012-menus-drawn-by-the-resource-pack.md) and
   [ADR 0013](../core/docs/adr/0013-cards-drawn-over-several-slots.md) of core. In `assets/fireland/`:

@@ -106,4 +106,17 @@ class PagesTest
         assertFalse(PAGES.isUseful(new Fact(Fact.Kind.EFFECT, "speed")));
         assertFalse(PAGES.isUseful(new Fact(Fact.Kind.NEST, "other")));
     }
+
+    @Test
+    void aNestIsDiscoveredAtTheStartAndCompleteWithAVictory()
+    {
+        NestPage page = new NestPage("crypt", "crypte", Optional.empty());
+        Progress started = Progress.START.with(new Fact(Fact.Kind.NEST_STARTED, "crypte"));
+
+        assertFalse(page.isKnown(Progress.START));
+        assertTrue(page.isKnown(started));
+        assertFalse(page.isComplete(started));
+        assertTrue(page.isComplete(Progress.START.with(new Fact(Fact.Kind.NEST, "crypte"))));
+        assertFalse(page.uses(new Fact(Fact.Kind.NEST_STARTED, "abysses")));
+    }
 }

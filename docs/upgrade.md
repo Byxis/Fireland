@@ -109,7 +109,7 @@ Create the world of the builders when the map is ready:
    load it, and the folders `playerdata`, `stats` and `advancements`.
 2. **Load:** make the plugin that manages the worlds load `build` at each start.
 3. **Quiet:** in `build`, set the gamerules `doMobSpawning`, `doFireTick`, `doDaylightCycle` and `doWeatherCycle` to `false`, and
-   `randomTickSpeed` to `0`.
+   `randomTickSpeed` to `0`. Then type `/time set noon` and `/weather clear` there, because the copy keeps the hour of the real map.
 4. **Permissions:** give `fireland.build.use` to the builders, and `fireland.map.publish` to Byxis and Fyrelix. Give the permissions of
    WorldEdit and Axiom to the builders with the LuckPerms context `world=build`: `axiom.default`, `axiom.entity.*` and
    `axiom.blueprint.*` for Axiom.

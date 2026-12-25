@@ -1245,3 +1245,6 @@ bounty:
     more: "<yellow>Ajouter <money>$"
     less: "<red>Enlever <money>$"
     confirm: "<green>Offrir <money>$"
+
+vitals:
+  health: "<green><player>: <red><health>❤"

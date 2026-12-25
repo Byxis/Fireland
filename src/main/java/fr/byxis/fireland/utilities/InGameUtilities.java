@@ -1,337 +1,76 @@
 package fr.byxis.fireland.utilities;
 
 import fr.byxis.fireland.Fireland;
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Supplier;
-import net.md_5.bungee.api.chat.ClickEvent;
-import net.md_5.bungee.api.chat.ComponentBuilder;
-import net.md_5.bungee.api.chat.HoverEvent;
-import net.md_5.bungee.api.chat.TextComponent;
-import org.bukkit.*;
-import org.bukkit.command.CommandSender;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.fusesource.jansi.Ansi;
+import org.bukkit.plugin.java.JavaPlugin;
 
-public class InGameUtilities implements Listener
+/**
+ * What the shops and the workshop still need until they move to the trade module.
+ */
+public final class InGameUtilities
 {
-
-    private static Fireland main;
-
-    private static final Map<UUID, Boolean> PLAYER_MOVING = new ConcurrentHashMap<>();
-
-    public InGameUtilities(Fireland fireland)
+    private InGameUtilities()
     {
-        if (InGameUtilities.main == null)
-            InGameUtilities.main = fireland;
     }
 
-    public static void setPlayerMoving(UUID playerId, boolean isMoving)
+    /**
+     * Play a sound of the resource pack to one player.
+     *
+     * @param _player   the player, or null to do nothing
+     * @param _sound    the name of the sound
+     * @param _category the volume setting that applies
+     * @param _volume   the volume
+     * @param _pitch    the pitch
+     */
+    public static void playPlayerSound(Player _player, String _sound, SoundCategory _category, float _volume, float _pitch)
     {
-        PLAYER_MOVING.put(playerId, isMoving);
-    }
-
-    public static boolean isPlayerMoving(UUID playerId)
-    {
-        return PLAYER_MOVING.getOrDefault(playerId, false);
-    }
-
-    public static void teleportPlayer(Player player, Location loc, int duration, String sound)
-    {
-        teleportPlayer(player, loc, duration, sound, null);
-    }
-
-    public static void teleportPlayer(Player player, Location loc, int baseDuration, String sound, Supplier<Boolean> onComplete)
-    {
-        int duration = player.getGameMode() == GameMode.CREATIVE ? 0 : baseDuration;
-
-        if (duration == 0)
+        if (_player != null)
         {
-            boolean success = true;
-            if (onComplete != null)
-            {
-                success = onComplete.get();
-            }
-
-            if (success)
-            {
-                player.teleport(loc);
-            }
-            return;
-        }
-
-        main.getHashMapManager().addTeleporting(player.getUniqueId());
-        InGameUtilities.setPlayerMoving(player.getUniqueId(), false);
-        player.playSound(player.getLocation(), "minecraft:" + sound, (float) 0.1, (float) 1);
-
-        new BukkitRunnable()
-        {
-            private int i = -1;
-
-            @Override
-            public void run()
-            {
-                i++;
-                if (isPlayerMoving(player.getUniqueId()))
-                {
-                    sendPlayerError(player, "Téléportation annulée !");
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "stopsound " + player.getName() + " * minecraft:" + sound);
-                    main.getHashMapManager().removeTeleporting(player.getUniqueId());
-                    cancel();
-                }
-                else
-                {
-                    if ((i % 5 == 0 && i != duration) || i == duration - 3 || i == duration - 2 || i == duration - 1)
-                    {
-                        sendPlayerInformation(player, "Téléportation dans " + (duration - i) + " secondes");
-                    }
-                    if (i == duration)
-                    {
-                        boolean success = true;
-                        if (onComplete != null)
-                        {
-                            success = onComplete.get();
-                        }
-
-                        if (success)
-                        {
-                            sendPlayerInformation(player, "Téléportation...");
-                            player.teleport(loc);
-                            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "title @a times 20 100 20");
-                        }
-                        else
-                        {
-                            sendPlayerError(player, "Téléportation échouée !");
-                        }
-
-                        main.getHashMapManager().removeTeleporting(player.getUniqueId());
-                        cancel();
-                    }
-                }
-            }
-        }.runTaskTimer(main, 0L, 20L);
-    }
-
-    public static void playWorldSound(Location loc, String sound, SoundCategory category, float vol, float pitch)
-    {
-        World world = Bukkit.getWorld(loc.getWorld().getName());
-        world.playSound(loc, "minecraft:" + sound, category, vol, pitch);
-    }
-
-    public static void playWorldSound(Location loc, Sound sound, SoundCategory category, float vol, float pitch)
-    {
-        World world = Bukkit.getWorld(loc.getWorld().getName());
-        world.playSound(loc, sound, category, vol, pitch);
-    }
-
-    public static void playPlayerSound(Player p, String sound, SoundCategory category, float vol, float pitch)
-    {
-        if (p != null)
-        {
-            p.playSound(p.getLocation(), "minecraft:" + sound, category, vol, pitch);
-        }
-    }
-    public static void playPlayerSound(Player p, Sound sound, SoundCategory category, float vol, float pitch)
-    {
-        if (p != null)
-        {
-            p.playSound(p.getLocation(), sound, category, vol, pitch);
+            _player.playSound(_player.getLocation(), "minecraft:" + _sound, _category, _volume, _pitch);
         }
     }
 
-    public static void playPlayersSound(List<Player> players, String sound, SoundCategory category, float vol, float pitch)
+    /**
+     * Play a sound of the game to one player.
+     *
+     * @param _player   the player, or null to do nothing
+     * @param _sound    the sound
+     * @param _category the volume setting that applies
+     * @param _volume   the volume
+     * @param _pitch    the pitch
+     */
+    public static void playPlayerSound(Player _player, Sound _sound, SoundCategory _category, float _volume, float _pitch)
     {
-        if (players == null)
+        if (_player != null)
         {
-            return;
-        }
-        for (Player p : players)
-        {
-            playPlayerSound(p, sound, category, vol, pitch);
-        }
-    }
-    public static void playPlayersSound(List<Player> players, Sound sound, SoundCategory category, float vol, float pitch)
-    {
-        if (players == null)
-        {
-            return;
-        }
-        for (Player p : players)
-        {
-            playPlayerSound(p, sound, category, vol, pitch);
+            _player.playSound(_player.getLocation(), _sound, _category, _volume, _pitch);
         }
     }
 
-    public static void playEveryoneSound(Sound sound, SoundCategory category, float vol, float pitch)
+    /**
+     * Send an error to a player.
+     *
+     * @param _player the player, or null to do nothing
+     * @param _text   the text
+     */
+    public static void sendPlayerError(Player _player, String _text)
     {
-        for (Player p : Bukkit.getOnlinePlayers())
+        if (_player != null)
         {
-            playPlayerSound(p, sound, category, vol, pitch);
+            _player.sendMessage("§6§lFireland§8§l >> §c" + _text);
         }
     }
 
-    public static void playEveryoneSound(String sound, SoundCategory category, float vol, float pitch)
+    /**
+     * Write a line in the log.
+     *
+     * @param _code a number that helps to find where it comes from
+     * @param _text the text
+     */
+    public static void debug(int _code, String _text)
     {
-        for (Player p : Bukkit.getOnlinePlayers())
-        {
-            playPlayerSound(p, sound, category, vol, pitch);
-        }
-    }
-
-    public static void playEveryoneTitle(String title, String subtitle, int i1, int i2, int i3)
-    {
-        for (Player p : Bukkit.getOnlinePlayers())
-        {
-            p.sendTitle(title, subtitle, i1, i2, i3);
-        }
-    }
-
-    public static void sendMessageToAdmin(String msg)
-    {
-        for (Player p : Bukkit.getOnlinePlayers())
-        {
-            if (p.hasPermission("group.admin"))
-            {
-                p.sendMessage(msg);
-            }
-        }
-    }
-
-    public static void sendPlayerInformation(Player p, String msg)
-    {
-        if (p == null)
-        {
-            return;
-        }
-        p.sendMessage("§6§lFireland§8§l >> §7" + msg);
-    }
-
-    public static void sendPlayerSucces(Player p, String msg)
-    {
-        if (p == null)
-        {
-            return;
-        }
-        p.sendMessage("§6§lFireland§8§l >> §a" + msg);
-    }
-
-    public static void sendPlayerBonus(Player p, String msg)
-    {
-        if (p == null)
-        {
-            return;
-        }
-        p.sendMessage("§6§lFireland§8§l >> §d" + msg);
-    }
-
-    public static void sendPlayerError(Player p, String msg)
-    {
-        if (p == null)
-        {
-            return;
-        }
-        p.sendMessage("§6§lFireland§8§l >> §c" + msg);
-    }
-
-    public static void sendInformation(CommandSender _sender, String _msg)
-    {
-        if (_sender instanceof Player p)
-        {
-            sendPlayerInformation(p, _msg);
-        }
-        else
-        {
-            _sender.sendMessage(
-                    Ansi.ansi().fg(Ansi.Color.YELLOW).toString() + "[Fireland] " + Ansi.ansi().fg(Ansi.Color.WHITE).toString() + _msg);
-        }
-    }
-
-    public static void sendSucces(CommandSender _sender, String _msg)
-    {
-        if (_sender instanceof Player p)
-        {
-            sendPlayerSucces(p, _msg);
-        }
-        else
-        {
-            _sender.sendMessage(
-                    Ansi.ansi().fg(Ansi.Color.GREEN).toString() + "[Fireland] " + Ansi.ansi().fg(Ansi.Color.WHITE).toString() + _msg);
-        }
-    }
-
-    public static void debugp(Object txt)
-    {
-        Player p = Bukkit.getPlayer("Byxis_");
-        if (p != null && p.isOnline())
-        {
-            p.sendMessage("§c§lFireland§8§l >> §a" + txt);
-        }
-    }
-
-    public static void debugp(int code, Object txt)
-    {
-        Player p = Bukkit.getPlayer("Byxis_");
-        if (p != null && p.isOnline())
-        {
-            p.sendMessage("§c[FBUG-§l " + code + "§r§c] >> §a" + txt);
-        }
-    }
-
-    public static void debug(int _code, String _txt)
-    {
-        main.getLogger().info(Ansi.ansi().fg(Ansi.Color.GREEN).toString() + "Debug " + _code + " "
-                + Ansi.ansi().fg(Ansi.Color.WHITE).toString() + ">> " + _txt);
-    }
-
-    public static void debug(String txt)
-    {
-        main.getLogger()
-                .info(Ansi.ansi().fg(Ansi.Color.GREEN).toString() + "Debug " + Ansi.ansi().fg(Ansi.Color.WHITE).toString() + ">> " + txt);
-    }
-
-    public static void sendInteractivePlayerMessage(Player p, String msg, String cmd, String hover, ClickEvent.Action action)
-    {
-        TextComponent message = new TextComponent("§6§lFireland§8§l >> §7" + msg);
-        message.setClickEvent(new ClickEvent(action, cmd));
-        message.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder(hover).create()));
-        p.spigot().sendMessage(message);
-    }
-
-    public static void sendEveryoneCustomText(String text)
-    {
-        for (Player p : Bukkit.getOnlinePlayers())
-        {
-            p.sendMessage(text);
-        }
-    }
-
-    public static void sendEveryoneCustomText(String text, Player n)
-    {
-        for (Player p : Bukkit.getOnlinePlayers())
-        {
-            if (!n.getName().equalsIgnoreCase(p.getName()))
-            {
-                p.sendMessage(text);
-            }
-        }
-    }
-
-    @EventHandler
-    public void playerMove(PlayerMoveEvent e)
-    {
-        setPlayerMoving(e.getPlayer().getUniqueId(), e.hasChangedPosition());
-
-        new BukkitRunnable()
-        {
-            @Override
-            public void run()
-            {
-                setPlayerMoving(e.getPlayer().getUniqueId(), false);
-            }
-        }.runTaskLater(main, 20L);
+        JavaPlugin.getPlugin(Fireland.class).getLogger().info("Debug " + _code + " >> " + _text);
     }
 }

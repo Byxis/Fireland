@@ -68,6 +68,16 @@ which version: with the old one, the titles of the menus show squares. A player 
 every line that runs `rally`, otherwise each shot sends an unknown command. In `plugins/Fireland/config.yml`, the section
 `discretion` is not read any more: the values are in `stealth.yml`.
 
+## End of the old code
+
+1. **Command:** `/fireland reload` does not exist any more. A file is read when the server starts, except those that a command reads again.
+2. **Villagers:** clicking on a villager named "Banquier", "Héliport", "Utilitaire" and so on does nothing any more. The NPCs of
+   CommandNPC do the same. Remove the villagers that are left.
+3. **Files:** `plugins/Fireland/playerdb.yml` and `playerEnderchest.yml` are not read any more. Keep `jetonsdb.yml` as long as version 5
+   may come back.
+4. **Repair kit:** check on the test server that `wm repair <player> INVENTORY` works when the console types it. The free
+   WeaponMechanics 4.2.3 does not have this command.
+
 ## Shop of the website
 
 The commands that give tokens are set on the site of the shop. `jeton add <amount> <player>` becomes

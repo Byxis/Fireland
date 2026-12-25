@@ -83,6 +83,7 @@ Every piece counts alone. The values are in `combat.yml` and `armor.yml`. Nothin
 | Lamp | Turns it on or off | Lasts 1000 seconds with a full battery, used only in one of the two hands |
 | Parachute | Opens it until the ground, the water or a ladder. It needs two empty blocks under the player | Breaks when it lands for the 20th time. Does not open in a nest |
 | Compass | Shows the position to the player and to the connected members of their faction | Once every 10 seconds |
+| Repair kit | Repairs every weapon of the inventory, with the command `wm repair` of WeaponMechanics typed by the console | One kit each time |
 
 A lamp that is on lights where its holder looks, up to 20 blocks, and stops at the first wall. Every player within 64 blocks sees this
 light, except the light of a hidden player. In a crowd, each player only sees the 8 closest lamps. It only exists in their games: it never changes the map, the monsters or the
@@ -193,6 +194,15 @@ it sees nothing, see [ADR 0003](docs/adr/0003-gas-mask-drawn-by-the-game.md).
 
 The damage of each effect is in `screen.yml`. The images and the sound are in the [resource pack](../resource-pack/README.md): a player
 who did not load it sees and hears nothing. See [ADR 0005](docs/adr/0005-screen-effects-in-unused-slots.md).
+
+## Vitals
+
+- **Low health:** under 7 points of health, a player hears their heart every second, louder with less health, and the edge of their
+  screen reddens. During an infection, the edge is the one of the infection: half red at first, completely at the end.
+- **Health of the others:** a right click on a player shows their health above the hotbar.
+
+The red edge is the one that the game shows near the border of the world. `RedScreen` tells the game of the player that the border is
+near, with ProtocolLib. The real border never moves.
 
 ## Broken legs
 

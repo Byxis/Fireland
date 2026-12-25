@@ -140,11 +140,26 @@ test('a save with an item on the cursor keeps it in one place after a crash', as
   await spectator.enter()
   await hold(player, spectator)
   await server.save()
+  assert.equal(spectator.player.bot.currentWindow.selectedItem?.name, 'diamond')
 
   await server.crashAndRestart()
 
   await assertDiamonds('HeldClerk', 1)
   await assertDiamonds('HeldOwner', 0)
+})
+
+test('a save with an item of an absent player on the cursor keeps it in one place after a crash', async () => {
+  const { player, spectator } = await joinBoth(server, 'FarClerk', 'FarOwner')
+  await giveDiamond(server, player)
+  await leaveAndSee(player, spectator)
+  await spectator.player.click(FIRST_HOTBAR_SLOT)
+  await server.settle()
+  await server.save()
+
+  await server.crashAndRestart()
+
+  await assertDiamonds('FarClerk', 1)
+  await assertDiamonds('FarOwner', 0)
 })
 
 test('a moderator who disconnects with an item on the cursor keeps it', async () => {

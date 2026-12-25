@@ -96,7 +96,7 @@ public class Menu implements InventoryHolder
     }
 
     /**
-     * Put away the real item that a player has on the cursor, if this menu moves some. Call it before a save.
+     * Put away the real item that a player has on the cursor, if this menu moves some.
      */
     public void clearCursor()
     {

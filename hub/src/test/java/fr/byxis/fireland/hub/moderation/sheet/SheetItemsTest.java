@@ -252,15 +252,23 @@ class SheetItemsTest
     }
 
     @Test
-    void aSavePutsAwayTheCursorAndKeepsTheSheet()
+    void aSaveLeavesTheItemOnTheCursor()
     {
         click(ClickType.LEFT, THEIR_HOTBAR);
 
         new WorldSaveEvent(m_anna.getWorld()).callEvent();
 
+        assertEquals(List.of(5, 0), List.of(held(), mine(0)));
+    }
+
+    @Test
+    void theCursorGoesInTheBagWhenThePluginStops()
+    {
+        click(ClickType.LEFT, THEIR_HOTBAR);
+
+        m_server.sheets().clearCursors();
+
         assertEquals(List.of(0, 5), List.of(held(), mine(0)));
-        click(ClickType.SHIFT_LEFT, MY_HOTBAR);
-        assertEquals(5, theirs(0));
     }
 
     @Test

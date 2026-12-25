@@ -7,6 +7,7 @@ import { FAR_PLACE, FIRST_HOTBAR_SLOT, joinBoth, PLACE, textOf } from '../src/sp
 import { TestServer } from '../src/test-server.js'
 import { waitUntil } from '../src/wait.js'
 
+const STATE_SLOT = 46
 const HELMET_SLOT = 36
 const COMBAT_SLOT = 47
 const MONEY_SLOT = 48
@@ -113,4 +114,20 @@ test('the sheet closes when the player leaves, then shows what they had', async 
   assert.equal(back.count('diamond'), 1)
   assert.equal(spectator.player.count('diamond'), 0)
   await spectator.player.waitForMessage(/This player has just connected/)
+})
+
+test('the sheet of a player who is away tells what they held', async () => {
+  const { player, spectator } = await joinBoth(server, 'Checker', 'Hider')
+  await giveDiamond(server, player)
+  await player.bot.clickWindow(player.bot.inventory.items().find(item => item.name === 'diamond').slot, 0, 0)
+  await server.settle()
+  await player.leave()
+  await server.settle()
+
+  await spectator.enter()
+  await spectator.see('Hider')
+
+  assert.equal(spectator.shown(FIRST_HOTBAR_SLOT), null)
+  assert.match(textOf(spectator.shown(STATE_SLOT)), /Held when they left/)
+  assert.match(textOf(spectator.shown(STATE_SLOT)), /minecraft\.diamond/)
 })

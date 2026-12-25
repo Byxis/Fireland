@@ -1,5 +1,6 @@
 package fr.byxis.fireland.hub.moderation.sheet;
 
+import fr.byxis.fireland.core.session.HeldItems;
 import fr.byxis.fireland.world.Place;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -8,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -19,6 +21,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.nbt.BinaryTagIO;
+import net.kyori.adventure.nbt.ByteArrayBinaryTag;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.nbt.ListBinaryTag;
 import org.bukkit.inventory.ItemStack;
@@ -32,6 +35,7 @@ public class AwayInventory
     private static final Map<String, Integer> EQUIPMENT = Map.of("feet", 36, "legs", 37, "chest", 38, "head", 39,
             "offhand", 40);
     private static final String SLOT = "Slot";
+    private static final String PLUGIN_DATA = "BukkitValues";
     private static final String VERSION = "DataVersion";
 
     private final Path m_folder;
@@ -104,13 +108,30 @@ public class AwayInventory
                     put(items, unreadable, slot, equipment.getCompound(part), version);
                 }
             });
-            return Optional.of(new AwayPlayer(Arrays.asList(items), Set.copyOf(unreadable), player.getFloat("Health"),
-                    placeOf(player), Files.getLastModifiedTime(_file).toInstant()));
+            return Optional.of(new AwayPlayer(Arrays.asList(items), Set.copyOf(unreadable), readHeld(player),
+                    player.getFloat("Health"), placeOf(player), Files.getLastModifiedTime(_file).toInstant()));
         }
         catch (IOException | RuntimeException e)
         {
             m_logger.log(Level.WARNING, e, () -> "The file " + _file + " cannot be read");
             return Optional.empty();
+        }
+    }
+
+    private List<ItemStack> readHeld(CompoundBinaryTag _player)
+    {
+        if (!(_player.getCompound(PLUGIN_DATA).get(HeldItems.KEY.asString()) instanceof ByteArrayBinaryTag held))
+        {
+            return List.of();
+        }
+        try
+        {
+            return List.of(HeldItems.decode(held.value()));
+        }
+        catch (RuntimeException e)
+        {
+            m_logger.log(Level.WARNING, e, () -> "The items held by a player who left cannot be read: " + held);
+            return List.of();
         }
     }
 

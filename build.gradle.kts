@@ -23,6 +23,7 @@ dependencies {
     implementation(project(":survival"))
     implementation(project(":items"))
     implementation(project(":nest"))
+    implementation(project(":notebook"))
     implementation(project(":progression"))
     implementation(project(":trade"))
     implementation(project(":world"))

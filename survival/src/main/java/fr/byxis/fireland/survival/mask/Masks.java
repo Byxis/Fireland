@@ -71,6 +71,17 @@ public class Masks
     }
 
     /**
+     * Tell if a player looks through the glass of a gas mask.
+     *
+     * @param _player the player
+     * @return true even with a mask that is worn out
+     */
+    public boolean isWearingGasMask(Player _player)
+    {
+        return isGasMask(_player.getInventory().getHelmet());
+    }
+
+    /**
      * Wear the gas mask of a player out, after it stopped a damage. A netherite helmet does not change.
      *
      * @param _player the player

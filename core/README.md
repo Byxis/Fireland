@@ -19,6 +19,7 @@ know any other module.
   - [ADR 0008, save the players with the world](docs/adr/0008-save-the-players-with-the-world.md)
   - [ADR 0010, one save for everyone](docs/adr/0010-one-save-for-everyone.md)
   - [ADR 0009, announce the save with an event](docs/adr/0009-announce-the-save-with-an-event.md)
+  - [ADR 0011, save what the players hold](docs/adr/0011-save-what-the-players-hold.md)
 
 ## How to
 

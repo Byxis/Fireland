@@ -17,6 +17,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The windows where a player chooses a nation, and pays for it if the first choice is already made.
@@ -56,28 +57,46 @@ public class NationDialog
         }
         else
         {
-            openChoice(_player);
+            openChoice(_player, exit(_player, ProgressionMessage.NATION_CANCEL, null));
         }
+    }
+
+    /**
+     * Show the choice to a player who has the right to choose, with a button to answer later.
+     *
+     * @param _player the player
+     * @param _later  what the button does
+     * @return false if the player has nothing to choose, so nothing was shown
+     */
+    public boolean openPending(Player _player, Runnable _later)
+    {
+        boolean canChoose = m_nations.allegianceOf(_player).right() != ChoiceRight.NONE;
+        if (canChoose)
+        {
+            openChoice(_player, exit(_player, ProgressionMessage.NATION_LATER, click(_later)));
+        }
+        return canChoose;
     }
 
     private void openPayment(Player _player)
     {
         ChangePrice price = m_nations.changePrice(_player);
+        ActionButton cancel = exit(_player, ProgressionMessage.NATION_CANCEL, null);
         show(_player, ProgressionMessage.NATION_BUY_TITLE,
                 List.of(text(_player, ProgressionMessage.NATION_PRICE, number("tokens", price.tokens()),
                         number("money", price.money())), text(_player, ProgressionMessage.NATION_WARNING)),
                 List.of(button(text(_player, ProgressionMessage.NATION_BUY), Component.empty(),
-                        () -> m_shop.buyChoice(_player, () -> openChoice(_player)))));
+                        () -> m_shop.buyChoice(_player, () -> openChoice(_player, cancel)))), cancel);
     }
 
-    private void openChoice(Player _player)
+    private void openChoice(Player _player, ActionButton _exit)
     {
         show(_player, ProgressionMessage.NATION_TITLE, List.of(text(_player, ProgressionMessage.NATION_WARNING)),
                 Stream.of(Nation.values())
                         .filter(m_nations.allegianceOf(_player)::canChoose)
                         .map(nation -> button(text(_player, NationTexts.nameOf(nation)),
                                 text(_player, NationTexts.descriptionOf(nation)), () -> choose(_player, nation)))
-                        .toList());
+                        .toList(), _exit);
     }
 
     private void choose(Player _player, Nation _nation)
@@ -88,20 +107,30 @@ public class NationDialog
         }
     }
 
-    private void show(Player _player, MessageKey _title, List<Component> _lines, List<ActionButton> _buttons)
+    private void show(Player _player, MessageKey _title, List<Component> _lines, List<ActionButton> _buttons,
+                      ActionButton _exit)
     {
-        ActionButton cancel = ActionButton.create(text(_player, ProgressionMessage.NATION_CANCEL), null, WIDTH, null);
         _player.showDialog(Dialog.create(factory -> factory.empty()
                 .base(DialogBase.builder(text(_player, _title))
                         .body(_lines.stream().map(DialogBody::plainMessage).toList())
                         .build())
-                .type(DialogType.multiAction(_buttons, cancel, 1))));
+                .type(DialogType.multiAction(_buttons, _exit, 1))));
     }
 
     private static ActionButton button(Component _name, Component _description, Runnable _action)
     {
-        return ActionButton.create(_name, _description, WIDTH, DialogAction.customClick(
-                (response, player) -> _action.run(), ClickCallback.Options.builder().uses(1).build()));
+        return ActionButton.create(_name, _description, WIDTH, click(_action));
+    }
+
+    private ActionButton exit(Player _player, MessageKey _name, @Nullable DialogAction _action)
+    {
+        return ActionButton.create(text(_player, _name), null, WIDTH, _action);
+    }
+
+    private static DialogAction click(Runnable _action)
+    {
+        return DialogAction.customClick((response, player) -> _action.run(),
+                ClickCallback.Options.builder().uses(1).build());
     }
 
     private Component text(Player _player, MessageKey _key, TagResolver... _values)

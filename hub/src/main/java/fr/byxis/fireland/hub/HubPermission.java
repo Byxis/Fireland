@@ -18,6 +18,8 @@ public enum HubPermission implements PermissionNode
     RESTART_MANAGE("fireland.restart.manage", PermissionDefault.OP, "Plan or cancel a restart with /frestart"),
     /** Read the rules. */
     RULES_READ("fireland.rules.read", PermissionDefault.TRUE, "Read the rules again with /rules"),
+    /** Open the main menu. */
+    HUB_OPEN("fireland.hub.open", PermissionDefault.OP, "Open the main menu with /hub, for oneself or for a player"),
     /** Hide or show the sidebar. */
     SIDEBAR_TOGGLE("fireland.sidebar.toggle", PermissionDefault.TRUE, "Hide or show the sidebar with /sidebar"),
     /** Speed up while gliding. */

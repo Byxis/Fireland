@@ -1,4 +1,4 @@
-const PERMISSIONS = ['fireland.admin.intendant', 'fireland.command.intendant']
+const PERMISSION = 'fireland.hub.open'
 
 /**
  * Opens the main menu of the game, with the permission that its command needs.
@@ -7,8 +7,6 @@ const PERMISSIONS = ['fireland.admin.intendant', 'fireland.command.intendant']
  * @param {import('./test-player.js').TestPlayer} player the player
  */
 export async function openMainMenu(server, player) {
-  for (const permission of PERMISSIONS) {
-    await server.runAndWait(`lp user ${player.name} permission set ${permission} true`, /Set fireland|already has/)
-  }
-  await player.openMenu(() => player.bot.chat('/intendant'))
+  await server.runAndWait(`lp user ${player.name} permission set ${PERMISSION} true`, /Set fireland|already has/)
+  await player.openMenu(() => player.bot.chat('/hub'))
 }

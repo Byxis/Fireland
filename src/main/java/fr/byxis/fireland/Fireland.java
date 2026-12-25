@@ -30,6 +30,8 @@ import fr.byxis.fireland.core.persistence.MigrationRunner;
 import fr.byxis.fireland.core.player.PlayerDirectory;
 import fr.byxis.fireland.core.player.PlayerDirectoryListener;
 import fr.byxis.fireland.core.player.PlayerRepository;
+import fr.byxis.fireland.core.session.HeldItems;
+import fr.byxis.fireland.core.session.HeldItemsListener;
 import fr.byxis.fireland.core.session.SessionListener;
 import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.core.session.WorldSaveListener;
@@ -84,8 +86,6 @@ import fr.byxis.fireland.trade.TradeSchema;
 import fr.byxis.fireland.world.WorldModule;
 import fr.byxis.fireland.world.WorldPermission;
 import fr.byxis.fireland.world.WorldSchema;
-import fr.byxis.player.intendant.IntendantCommand;
-import fr.byxis.player.intendant.Manager;
 import fr.byxis.player.items.RepairKit;
 import fr.byxis.player.packet.PacketFunctions;
 import fr.byxis.player.shop.ShopCommandManager;
@@ -126,6 +126,7 @@ public class Fireland extends JavaPlugin
 
     private Database database;
     private Sessions sessions;
+    private final HeldItems heldItems = new HeldItems();
     private DatabaseManager databaseManager;
 
     private ProtocolManager protocolManager;
@@ -144,7 +145,6 @@ public class Fireland extends JavaPlugin
         getCommand("shop").setTabCompleter(new ShopCommandManager(this));
         getCommand("workshop").setExecutor(new WorkshopManager(this));
         getCommand("workshop").setTabCompleter(new WorkshopManagerTabCompleter(this));
-        getCommand("intendant").setExecutor(new IntendantCommand(this));
     }
 
     private void enableEvent()
@@ -155,14 +155,13 @@ public class Fireland extends JavaPlugin
         getServer().getPluginManager().registerEvents(new PlayerManager(this), this);
         getServer().getPluginManager().registerEvents(new WorkshopManagerEvent(this), this);
         getServer().getPluginManager().registerEvents(new ShopEventManager(this), this);
-        getServer().getPluginManager().registerEvents(new Manager(this), this);
         getServer().getPluginManager().registerEvents(new InGameUtilities(this), this);
     }
 
     private void saveServer()
     {
         getServer().getWorlds().forEach(World::save);
-        getServer().savePlayers();
+        heldItems.saveWith(getServer()::savePlayers);
     }
 
     private void enableCore()
@@ -191,6 +190,7 @@ public class Fireland extends JavaPlugin
                 new PlayerDirectoryListener(players, getLogger()),
                 new SessionListener(sessions, messages, getLogger()),
                 new WorldSaveListener(sessions, this::saveServer),
+                new HeldItemsListener(heldItems),
                 new MenuListener(task -> getServer().getScheduler().runTask(this, task)));
         ItemsModule items = new ItemsModule(this, messages);
         items.start();
@@ -246,7 +246,7 @@ public class Fireland extends JavaPlugin
         notebook.start();
 
         hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
-        hub.start(economy, progression, survival, bounties);
+        hub.start(economy, progression, survival, factions, bounties, nests);
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         Stream<PermissionNode> nodes = Stream.<PermissionNode[]>of(AnalyticsPermission.values(),
@@ -514,26 +514,6 @@ public class Fireland extends JavaPlugin
     }
 
     /**
-     * Get the nests.
-     *
-     * @return the nests
-     */
-    public static NestModule getNests()
-    {
-        return nests;
-    }
-
-    /**
-     * Get the bounties.
-     *
-     * @return the module
-     */
-    public static BountyModule getBounties()
-    {
-        return bounties;
-    }
-
-    /**
      * Get the places of the map.
      *
      * @return the module
@@ -541,15 +521,5 @@ public class Fireland extends JavaPlugin
     public static WorldModule getWorld()
     {
         return world;
-    }
-
-    /**
-     * Get the factions.
-     *
-     * @return the module
-     */
-    public static FactionModule getFactions()
-    {
-        return factions;
     }
 }

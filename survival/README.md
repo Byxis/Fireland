@@ -137,7 +137,7 @@ other. The values are in `infections.yml` and `armor.yml`. The infection is save
 | Antifungal syringe | Heals only the mycelial infection |
 | Vaccine | Ten minutes of immunity. An infected player gets the next infection of the table instead, and the brutal one does not change |
 | Berserker serum | One chance in four of a great strength, otherwise the brutal infection. Kills an infected player |
-| Combat stimulant | Speed for twelve seconds and a short regeneration |
+| Combat stimulant | Speed for two minutes and regeneration II for ten seconds. Another one starts both again |
 
 A right click uses a remedy on oneself, or on the friend that is aimed at. A healer whom the syringe would heal comes first, unless
 they sneak. A remedy that would do nothing is kept.

@@ -15,6 +15,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -129,6 +130,21 @@ class RemedyListenerTest
         assertEquals(1, used());
         assertTrue(m_boris.hasPotionEffect(PotionEffectType.SPEED));
         assertFalse(m_anna.hasPotionEffect(PotionEffectType.SPEED));
+    }
+
+    @Test
+    void theStimulantLastsTwoMinutesAndHealsForTenSeconds()
+    {
+        hold("combat_stimulant");
+
+        click(EquipmentSlot.HAND);
+
+        PotionEffect speed = m_anna.getPotionEffect(PotionEffectType.SPEED);
+        PotionEffect regeneration = m_anna.getPotionEffect(PotionEffectType.REGENERATION);
+        assertEquals(2 * 60 * 20, speed.getDuration());
+        assertEquals(0, speed.getAmplifier());
+        assertEquals(10 * 20, regeneration.getDuration());
+        assertEquals(1, regeneration.getAmplifier());
     }
 
     @Test

@@ -6,6 +6,8 @@ import fr.byxis.fireland.core.menu.MenuClick;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
 import fr.byxis.fireland.core.player.KnownPlayer;
+import fr.byxis.fireland.hub.moderation.StaffFactType;
+import fr.byxis.fireland.hub.moderation.StaffTrace;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +45,7 @@ public class PlayerSheets
     private final SheetText m_text;
     private final BiConsumer<Player, Player> m_watch;
     private final BackpackDesk m_backpacks;
+    private final StaffTrace m_trace;
     private final MenuLayout m_layout;
     private final Map<UUID, Sheet> m_open = new HashMap<>();
     private int m_arrivals;
@@ -56,9 +59,10 @@ public class PlayerSheets
      * @param _text      writes the icons
      * @param _watch     brings a moderator to a player
      * @param _backpacks shows and closes the backpacks
+     * @param _trace     records what the staff reads and moves
      */
     public PlayerSheets(Function<Player, PlayerState> _reader, AwayInventory _away, AwayChanges _changes, SheetText _text,
-                        BiConsumer<Player, Player> _watch, BackpackDesk _backpacks)
+                        BiConsumer<Player, Player> _watch, BackpackDesk _backpacks, StaffTrace _trace)
     {
         this.m_reader = _reader;
         this.m_away = _away;
@@ -66,6 +70,7 @@ public class PlayerSheets
         this.m_text = _text;
         this.m_watch = _watch;
         this.m_backpacks = _backpacks;
+        this.m_trace = _trace;
         this.m_layout = new MenuLayout(_text.messages());
     }
 
@@ -111,6 +116,7 @@ public class PlayerSheets
 
     private void openAway(Player _moderator, KnownPlayer _target, Optional<AwayPlayer> _content, Consumer<MenuClick> _back)
     {
+        m_trace.read(_moderator, _target.name());
         Menu menu = create(_moderator, _target, SheetMessage.TITLE_AWAY, _back);
         menu.set(BANK_SLOT, bankButton(_moderator, _target));
         menu.set(MONEY_SLOT, new MenuButton(m_text.icon(Material.GOLD_INGOT, _moderator, SheetMessage.MONEY,
@@ -123,6 +129,7 @@ public class PlayerSheets
 
     private void openConnected(Player _moderator, KnownPlayer _target, Player _player, Consumer<MenuClick> _back)
     {
+        m_trace.read(_moderator, _target.name());
         Menu menu = create(_moderator, _target, SheetMessage.TITLE, _back);
         Belongings items = new CarriedItems(_player);
         menu.set(BANK_SLOT, bankButton(_moderator, _target));
@@ -189,6 +196,13 @@ public class PlayerSheets
             public void refuse(SheetMessage _reason)
             {
                 m_text.messages().error(_moderator, _reason);
+            }
+
+            @Override
+            public void record(ItemStack _item, int _amount)
+            {
+                m_trace.move(_amount > 0 ? StaffFactType.STAFF_GAVE : StaffFactType.STAFF_TOOK, _moderator,
+                        _sheet.target().name(), _item, Math.abs(_amount));
             }
 
             @Override

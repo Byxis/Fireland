@@ -28,6 +28,7 @@ class SheetItems implements MenuItems
     private final Belongings m_theirs;
     private final Belongings m_mine;
     private final ItemDesk m_desk;
+    private final MoveLedger m_ledger;
 
     /**
      * Create the clicks of a sheet.
@@ -42,6 +43,7 @@ class SheetItems implements MenuItems
         this.m_theirs = _theirs;
         this.m_mine = new CarriedItems(_moderator);
         this.m_desk = _desk;
+        this.m_ledger = new MoveLedger(_theirs);
     }
 
     @Override
@@ -68,10 +70,19 @@ class SheetItems implements MenuItems
             {
                 m_desk.release(place.item());
             }
-            run(place, _event);
+            move(() -> run(place, _event));
         }
         m_desk.refresh();
         return true;
+    }
+
+    private void move(Runnable _move)
+    {
+        m_ledger.measure(_move);
+        if (cursor().isEmpty())
+        {
+            m_ledger.settle(m_desk::record);
+        }
     }
 
     private void run(Place _place, InventoryClickEvent _event)
@@ -208,8 +219,8 @@ class SheetItems implements MenuItems
         if (m_desk.refusal().isEmpty() && !cursor.isEmpty())
         {
             int amount = _event.getType() == DragType.SINGLE ? 1 : cursor.getAmount() / _event.getRawSlots().size();
-            _event.getRawSlots().stream().sorted().flatMap(slot -> placeAt(_event.getView(), slot).stream())
-                    .filter(Place::isReadable).forEach(place -> put(place, amount));
+            move(() -> _event.getRawSlots().stream().sorted().flatMap(slot -> placeAt(_event.getView(), slot).stream())
+                    .filter(Place::isReadable).forEach(place -> put(place, amount)));
         }
         m_desk.refresh();
     }
@@ -220,11 +231,15 @@ class SheetItems implements MenuItems
     @Override
     public void close()
     {
-        ItemStack cursor = cursor();
-        if (cursor.isEmpty())
+        if (!cursor().isEmpty())
         {
-            return;
+            move(this::putAway);
         }
+    }
+
+    private void putAway()
+    {
+        ItemStack cursor = cursor();
         m_moderator.setItemOnCursor(ItemStack.empty());
         int left = ItemTransfer.add(cursor, cursor.getAmount(), m_mine);
         if (left > 0 && m_desk.refusal().isEmpty())

@@ -309,4 +309,46 @@ class SheetItemsTest
         assertTrue(CommandRunner.messages(m_anna).contains("staff.sheet.player-left"));
         assertFalse(new CarriedItems(m_ben).at(0).isSimilar(diamonds(1)));
     }
+
+    @Test
+    void theTraceKeepsWhatWasTakenAndGivenOnceTheCursorIsEmpty()
+    {
+        click(ClickType.RIGHT, THEIR_HOTBAR);
+        assertEquals(List.of("STAFF_READ Ben"), m_server.trace().read());
+
+        click(ClickType.LEFT, MY_HOTBAR);
+        click(ClickType.SHIFT_LEFT, MY_HOTBAR);
+
+        assertEquals(List.of("STAFF_READ Ben", "STAFF_TOOK Ben: GEM 3", "STAFF_GAVE Ben: GEM 3"), m_server.trace().read());
+    }
+
+    @Test
+    void theTraceIgnoresAnItemThatOnlyChangesItsSlot()
+    {
+        click(ClickType.LEFT, THEIR_HOTBAR);
+        click(ClickType.LEFT, THEIR_BAG);
+
+        assertEquals(5, theirs(9));
+        assertEquals(List.of("STAFF_READ Ben"), m_server.trace().read());
+    }
+
+    @Test
+    void theTraceKeepsBothSidesOfAnExchange()
+    {
+        m_anna.getInventory().setItem(0, ItemStack.of(Material.EMERALD, 2));
+        click(ClickType.NUMBER_KEY, THEIR_HOTBAR, 0);
+
+        assertEquals(List.of("STAFF_READ Ben", "STAFF_GAVE Ben: emerald 2", "STAFF_TOOK Ben: GEM 5"), m_server.trace().read());
+    }
+
+    @Test
+    void theTraceKeepsWhatIsOnTheCursorAtTheEndOfTheSheet()
+    {
+        click(ClickType.LEFT, THEIR_HOTBAR);
+        m_ben.getInventory().setItem(5, ItemStack.of(Material.EMERALD));
+
+        m_anna.closeInventory();
+
+        assertEquals(List.of("STAFF_READ Ben", "STAFF_TOOK Ben: GEM 5"), m_server.trace().read());
+    }
 }

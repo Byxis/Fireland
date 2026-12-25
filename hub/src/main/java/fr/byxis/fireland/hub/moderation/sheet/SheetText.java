@@ -200,7 +200,7 @@ public class SheetText
         }
         List<Component> lines = new ArrayList<>();
         lines.add(text(_reader, SheetMessage.COMBAT_TIME,
-                number("seconds", _fight.remaining().plusSeconds(1).minusNanos(1).toSeconds())));
+                number("seconds", _fight.secondsLeft())));
         _fight.attacker().ifPresent(attacker -> lines.add(text(_reader, SheetMessage.COMBAT_ATTACKER,
                 Placeholder.unparsed(PLAYER, attacker))));
         return lines;

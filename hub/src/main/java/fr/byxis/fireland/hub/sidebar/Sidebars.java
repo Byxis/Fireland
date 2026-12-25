@@ -16,6 +16,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.ScoreboardManager;
 
 /**
@@ -27,6 +28,7 @@ public class Sidebars implements Listener
     public static final long PERIOD_TICKS = 10;
 
     private final ScoreboardManager m_scoreboards;
+    private final Function<Player, Scoreboard> m_teams;
     private final Function<Player, SidebarContent> m_reader;
     private final SidebarText m_text;
     private final Messages m_messages;
@@ -36,15 +38,17 @@ public class Sidebars implements Listener
     /**
      * Create the sidebars.
      *
-     * @param _scoreboards creates the boards, and holds the teams that everyone sees
+     * @param _scoreboards creates the boards
+     * @param _teams       gives the board whose teams a player sees, for the names above the heads
      * @param _reader      reads the values of a player
      * @param _messages    the texts
      * @param _players     the choices of the connected players
      */
-    public Sidebars(ScoreboardManager _scoreboards, Function<Player, SidebarContent> _reader, Messages _messages,
-                    SessionStore<HubPlayer> _players)
+    public Sidebars(ScoreboardManager _scoreboards, Function<Player, Scoreboard> _teams,
+                    Function<Player, SidebarContent> _reader, Messages _messages, SessionStore<HubPlayer> _players)
     {
         this.m_scoreboards = _scoreboards;
+        this.m_teams = _teams;
         this.m_reader = _reader;
         this.m_text = new SidebarText(_messages);
         this.m_messages = _messages;
@@ -86,7 +90,7 @@ public class Sidebars implements Listener
     private void update(Player _player)
     {
         Board board = m_boards.computeIfAbsent(_player.getUniqueId(), player -> create(_player));
-        TeamMirror.copy(m_scoreboards.getMainScoreboard(), board.scoreboard());
+        TeamMirror.copy(m_teams.apply(_player), board.scoreboard());
         if (m_players.find(_player.getUniqueId()).filter(HubPlayer::isSidebarHidden).isPresent())
         {
             board.hide();

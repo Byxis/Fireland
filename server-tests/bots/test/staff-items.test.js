@@ -17,7 +17,7 @@ let server
 before(async () => { server = await TestServer.start() })
 after(async () => { await server.close() })
 
-test('a moderator moves the items of a player with the clicks of a chest', async () => {
+test('a moderator moves the items of a player with the clicks of a chest, without a word in the chat', async () => {
   const { player, spectator } = await joinBoth(server, 'Taker', 'Owner')
   await server.runAndWait('give Owner diamond 5', /Gave 5/)
   await spectator.enter()
@@ -31,6 +31,7 @@ test('a moderator moves the items of a player with the clicks of a chest', async
   await spectator.send(FIRST_HOTBAR_SLOT)
   await waitUntil(() => player.count('diamond') === 0, 'every diamond taken')
   await waitUntil(() => diamondsOf(spectator.player) === 5, 'the diamonds of the moderator')
+  await assert.rejects(player.waitForMessage(/Taker/, 1000))
   assert.equal(spectator.shown(CHOSEN_SLOT).count, 5)
 
   await spectator.give('diamond')

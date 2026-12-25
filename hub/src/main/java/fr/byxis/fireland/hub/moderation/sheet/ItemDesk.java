@@ -30,6 +30,14 @@ interface ItemDesk
     void refuse(SheetMessage _reason);
 
     /**
+     * Keep a trace of what a moderator took from the player or gave them.
+     *
+     * @param _item   the item
+     * @param _amount the amount added to the player, or a negative amount if they lost it
+     */
+    void record(ItemStack _item, int _amount);
+
+    /**
      * Show the items of the player again.
      */
     void refresh();

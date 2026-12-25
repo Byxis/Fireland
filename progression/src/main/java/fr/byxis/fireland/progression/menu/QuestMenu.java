@@ -177,6 +177,10 @@ public class QuestMenu
 
     private Component reward(Player _player, int _money, int _tokens)
     {
+        if (_tokens == 0)
+        {
+            return text(_player, ProgressionMessage.QUEST_REWARD_MONEY, number("money", _money));
+        }
         return text(_player, ProgressionMessage.QUEST_REWARD, number("money", _money), number("tokens", _tokens));
     }
 

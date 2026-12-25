@@ -89,6 +89,8 @@ public enum ProgressionMessage implements MessageKey
     QUEST_FINISHED("quest.finished"),
     /** The reward of a quest. */
     QUEST_REWARD("quest.reward"),
+    /** The reward of a quest that gives no token. */
+    QUEST_REWARD_MONEY("quest.reward-money"),
     /** The bonus of the day. */
     QUEST_BONUS("quest.bonus"),
     /** The bonus can be taken. */

@@ -67,7 +67,8 @@ menu.open(player);
 ```
 
 `MenuLayout` fills the last row. A player with the resource pack sees the menu drawn on a panel, see
-[ADR 0012](docs/adr/0012-menus-drawn-by-the-resource-pack.md). `MenuModel` has the looks of the common buttons. The service checks the price and the rights again, because a menu protects nothing.
+[ADR 0012](docs/adr/0012-menus-drawn-by-the-resource-pack.md). `MenuModel` has the looks of the common buttons. A menu with its own
+drawing has cards over several slots, see [ADR 0013](docs/adr/0013-cards-drawn-over-several-slots.md). The service checks the price and the rights again, because a menu protects nothing.
 
 The player can sort their inventory while the menu is open, see [ADR 0014](docs/adr/0014-sort-the-inventory-under-a-menu.md). So never
 remember the slot of an item of the player when the menu opens: look for the item again at the click.

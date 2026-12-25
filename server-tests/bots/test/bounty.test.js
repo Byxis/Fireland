@@ -30,8 +30,8 @@ test('an offer takes the money, stays within the pocket, and tells the target', 
   assert.match(loreOf(payer, AMOUNT_SLOT), /1100/)
   await payer.click(CONFIRM_SLOT)
 
-  await payer.waitForMessage(/You offer \$1100 for the head of Target/)
-  await target.waitForMessage(/A bounty of \$1100 was put on your head/)
+  await payer.waitForMessage(/You offer 1100\$ for the head of Target/)
+  await target.waitForMessage(/A bounty of 1100\$ was put on your head/)
   assert.equal(await payer.money(), '0')
 })
 
@@ -74,8 +74,8 @@ test('a fall keeps the bounty, and a killer earns it once', async () => {
   await respawn(target)
   await kill(killer, target)
 
-  await killer.waitForMessage(/You receive a bounty of \$100 for killing Wanted/)
-  await target.waitForMessage(/Hunter receives a bounty of \$100 for killing you/)
+  await killer.waitForMessage(/You receive a bounty of 100\$ for killing Wanted/)
+  await target.waitForMessage(/Hunter receives a bounty of 100\$ for killing you/)
   assert.equal(await killer.money(), '100')
   await respawn(target)
   await kill(killer, target)
@@ -124,7 +124,7 @@ test('a crash gives back a bounty whose payment was not saved', async () => {
   await offer(payer, 'Twice')
   await server.save()
   await kill(killer, target)
-  await killer.waitForMessage(/You receive a bounty of \$100/)
+  await killer.waitForMessage(/You receive a bounty of 100\$/)
 
   await server.crashAndRestart()
 
@@ -158,7 +158,7 @@ async function offer(player, target) {
   await chooseTarget(player, target)
   await player.openMenu(() => player.click(HUNDRED_MORE))
   await player.click(CONFIRM_SLOT)
-  await player.waitForMessage(/You offer \$100/)
+  await player.waitForMessage(/You offer 100\$/)
 }
 
 function slotOfPlayer(player, name) {

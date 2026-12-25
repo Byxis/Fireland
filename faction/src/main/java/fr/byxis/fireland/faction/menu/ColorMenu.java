@@ -5,6 +5,7 @@ import fr.byxis.fireland.core.menu.MenuButton;
 import fr.byxis.fireland.core.menu.MenuClick;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
+import fr.byxis.fireland.core.menu.MenuModel;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.faction.DyedMaterial;
 import fr.byxis.fireland.faction.FactionActions;
@@ -12,6 +13,7 @@ import fr.byxis.fireland.faction.FactionColor;
 import fr.byxis.fireland.faction.FactionMessage;
 import fr.byxis.fireland.faction.FactionTexts;
 import fr.byxis.fireland.faction.Factions;
+import java.util.Locale;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -67,7 +69,7 @@ class ColorMenu
                 {
                     m_actions.recolor(click.player(), color);
                     _back.accept(click);
-                }));
+                }, new MenuModel("spray_" + color.name().toLowerCase(Locale.ROOT))));
             }
             menu.open(_player);
         });

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import fr.byxis.fireland.core.menu.ResourcePack;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.economy.token.TokenCashier;
 import fr.byxis.fireland.progression.ProgressionPermission;
@@ -39,6 +40,7 @@ class MenusTest
     private static final int PREVIOUS = 51;
     private static final int NEXT = 52;
     private static final int BONUS = 31;
+    private static final int FIRST_QUEST = 10;
 
     @TempDir
     private Path m_folder;
@@ -129,6 +131,22 @@ class MenusTest
     }
 
     @Test
+    void theResourcePackHasTheDrawings() throws CommandSyntaxException
+    {
+        for (int level : new int[]{1, 60, 100})
+        {
+            m_server.levels().set(m_player, level);
+            m_server.economy().run(m_player, "level");
+            assertEquals(Set.of(), ResourcePack.missingFor(m_player));
+        }
+        m_server.economy().run(m_player, "quests");
+        assertEquals(Set.of(), ResourcePack.missingFor(m_player));
+        giveFinishedQuests();
+        m_server.economy().run(m_player, "quests");
+        assertEquals(Set.of(), ResourcePack.missingFor(m_player));
+    }
+
+    @Test
     void theBonusIsTakenWithAClick() throws CommandSyntaxException
     {
         m_server.economy().run(m_player, "quests");
@@ -140,6 +158,17 @@ class MenusTest
 
         assertEquals(List.of("progression.quest.bonus-given"), EconomyServer.read(m_player));
         assertEquals("progression.quest.bonus-taken", EconomyServer.icon(m_player, BONUS).getLast());
+    }
+
+    @Test
+    void theRewardNamesTheTokensOnlyWhenThereAreSome() throws CommandSyntaxException
+    {
+        giveFinishedQuests();
+
+        m_server.economy().run(m_player, "quests");
+
+        assertTrue(EconomyServer.icon(m_player, FIRST_QUEST).contains("progression.quest.reward-money"));
+        assertTrue(EconomyServer.icon(m_player, BONUS).contains("progression.quest.reward"));
     }
 
     @Test

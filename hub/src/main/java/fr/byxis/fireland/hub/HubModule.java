@@ -212,7 +212,6 @@ public class HubModule
         m_menu = new MainMenu(m_support.messages(),
                 new MainMenuEntries(_economy, _progression, _factions, _bounties, _nests, auctions)
                         .list(this::openMenu),
-                Player::hasResourcePack,
                 player -> new MenuFigures(_economy.wallet().balance(player),
                         _economy.tokens().balance(player.getUniqueId()), _progression.levels().levelOf(player)));
         m_nationChoice = _progression.nationDialog()::openPending;

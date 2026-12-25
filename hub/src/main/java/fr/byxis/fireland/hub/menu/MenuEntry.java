@@ -1,5 +1,6 @@
 package fr.byxis.fireland.hub.menu;
 
+import fr.byxis.fireland.core.menu.MenuCard;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.message.MessageKey;
 import java.util.function.BiFunction;

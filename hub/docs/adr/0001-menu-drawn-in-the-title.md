@@ -9,8 +9,8 @@ The main menu should have its own look instead of a grey chest. The players have
 
 ## Decision
 
-The title of the chest holds one character of the font `fireland:menu`. Its image is the whole menu, with one image for each language.
-The items in the slots are invisible, with the model `fireland:empty`, and every slot under a card opens it. The money, the tokens and
+The title of the chest holds one character of the font `fireland:menu/main`. Its image is the whole menu, with one image for each language.
+The items in the slots are invisible, with the model `fireland:menu/empty`, and every slot under a card opens it. The money, the tokens and
 the level are written after the image, with fonts that place them lower. A player who did not load the pack keeps the plain chest.
 
 ## Other options
@@ -25,4 +25,4 @@ the level are written after the image, with fonts that place them lower. A playe
 - The game writes "Inventory" over the image, in `#404040`. The image has a band of this exact color there, which hides it.
 - The game lights one slot under the mouse, not the whole card. This light is shared by every menu.
 - The name of a card is in the image: a new name needs a new image. The name shown under the mouse comes from the messages.
-- The width of the image is also in `DrawnTitle`. A test compares it with the resource pack.
+- The drawing uses the shared classes of the core, see [ADR 0013 of core](../../../core/docs/adr/0013-cards-drawn-over-several-slots.md).

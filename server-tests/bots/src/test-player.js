@@ -106,7 +106,7 @@ export class TestPlayer {
    * @returns {Promise<string>} the amount as it is written
    */
   async money() {
-    return (await this.type('/balance', /Your money:/)).match(/money: (.+) \$/)[1]
+    return (await this.type('/balance', /Your money:/)).match(/money: (.+)\$/)[1]
   }
 
   /**

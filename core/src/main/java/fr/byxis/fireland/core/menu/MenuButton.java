@@ -32,9 +32,21 @@ public record MenuButton(ItemStack icon, Consumer<MenuClick> action, @Nullable M
      */
     public static MenuButton decoration(ItemStack _icon)
     {
+        return decoration(_icon, null);
+    }
+
+    /**
+     * Create an icon that does nothing, with its look in a drawn menu.
+     *
+     * @param _icon  what the player sees
+     * @param _model its look in a drawn menu, or null to keep the icon
+     * @return the button
+     */
+    public static MenuButton decoration(ItemStack _icon, @Nullable MenuModel _model)
+    {
         return new MenuButton(_icon, click ->
         {
-        });
+        }, _model);
     }
 
     /**

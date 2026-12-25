@@ -3,10 +3,17 @@ package fr.byxis.fireland.economy.booster;
 import static fr.byxis.fireland.common.message.Placeholders.number;
 
 import fr.byxis.fireland.core.menu.Menu;
+import fr.byxis.fireland.core.menu.MenuBackground;
 import fr.byxis.fireland.core.menu.MenuButton;
+import fr.byxis.fireland.core.menu.MenuCard;
 import fr.byxis.fireland.core.menu.MenuClick;
+import fr.byxis.fireland.core.menu.MenuDrawing;
+import fr.byxis.fireland.core.menu.MenuFont;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
+import fr.byxis.fireland.core.menu.MenuModel;
+import fr.byxis.fireland.core.menu.MenuPanel;
+import fr.byxis.fireland.core.menu.MenuText;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.player.KnownPlayer;
@@ -18,9 +25,11 @@ import fr.byxis.fireland.economy.token.TokenCashier;
 import fr.byxis.fireland.economy.token.Tokens;
 import java.time.Duration;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Material;
@@ -39,6 +48,12 @@ public class BoosterMenu
     private static final int SHOWN_IN_LINE = TOKENS_SLOT - ACTIVE_SLOT - 1;
     private static final int FIRST_LEVEL_SLOT = 11;
     private static final List<Integer> HOURS = List.of(1, 3, 5);
+    private static final int CARD_COLUMNS = 3;
+    private static final int FIRST_PRICE_X = 37;
+    private static final int FIRST_PRICE_Y = 58;
+    private static final int SLOT_WIDTH = 18;
+    private static final TextColor PRICE_COLOR = TextColor.color(0x1F6A78);
+    private static final MenuModel WAITING = new MenuModel("booster_waiting");
 
     private final Boosters m_boosters;
     private final TokenCashier m_cashier;
@@ -77,7 +92,8 @@ public class BoosterMenu
      */
     public void open(Player _player)
     {
-        Menu menu = new TokenMenu(text(_player, EconomyMessage.BOOSTER_TITLE), LINE_ROWS);
+        Menu menu = new TokenMenu(text(_player, EconomyMessage.BOOSTER_TITLE), LINE_ROWS,
+                new MenuPanel(LINE_ROWS, List.of()));
         m_layout.apply(menu, _player);
         fillLine(menu, _player, () -> open(_player));
         menu.open(_player);
@@ -91,13 +107,15 @@ public class BoosterMenu
      */
     public void openShop(Player _player, Consumer<MenuClick> _back)
     {
-        Menu menu = new TokenMenu(text(_player, EconomyMessage.BOOSTER_TITLE), SHOP_ROWS);
+        Menu menu = new TokenMenu(text(_player, EconomyMessage.BOOSTER_TITLE), SHOP_ROWS,
+                new MenuDrawing("boosters", m_messages.languageOf(_player), prices()));
         m_layout.apply(menu, _player, _back);
         fillLine(menu, _player, () -> openShop(_player, _back));
         for (BoosterLevel level : BoosterLevel.ALL)
         {
             int slot = FIRST_LEVEL_SLOT + 2 * (level.number() - 1);
-            menu.set(slot, MenuButton.decoration(MenuIcon.of(Material.PAPER,
+            int row = 1;
+            menu.set(slot, card(level, row), MenuButton.decoration(MenuIcon.of(Material.PAPER,
                     text(_player, EconomyMessage.BOOSTER_LEVEL, number("level", level.number())),
                     text(_player, EconomyMessage.BOOSTER_EXPERIENCE, number("value", level.experiencePercent())),
                     text(_player, EconomyMessage.BOOSTER_MONEY, number("value", level.maximumCreatureMoney())),
@@ -106,7 +124,8 @@ public class BoosterMenu
             for (int hours : HOURS)
             {
                 slot += Menu.ROW_SIZE;
-                menu.set(slot, new MenuButton(MenuIcon.of(Material.FIREWORK_ROCKET,
+                row++;
+                menu.set(slot, card(level, row), new MenuButton(MenuIcon.of(Material.FIREWORK_ROCKET,
                         text(_player, EconomyMessage.BOOSTER_OFFER, number("level", level.number()),
                                 number("hours", hours)),
                         text(_player, EconomyMessage.BOOSTER_PRICE, number("price", level.price(hours)))),
@@ -114,6 +133,26 @@ public class BoosterMenu
             }
         }
         menu.open(_player);
+    }
+
+    private static MenuCard card(BoosterLevel _level, int _row)
+    {
+        return new MenuCard(_row * Menu.ROW_SIZE + (_level.number() - 1) * CARD_COLUMNS, CARD_COLUMNS, 1);
+    }
+
+    private static List<MenuText> prices()
+    {
+        List<MenuText> texts = new ArrayList<>();
+        for (BoosterLevel level : BoosterLevel.ALL)
+        {
+            for (int row = 0; row < HOURS.size(); row++)
+            {
+                texts.addAll(MenuText.centered(MenuFont.TEXT,
+                        FIRST_PRICE_X + (level.number() - 1) * CARD_COLUMNS * SLOT_WIDTH, FIRST_PRICE_Y + row * SLOT_WIDTH,
+                        String.valueOf(level.price(HOURS.get(row))), PRICE_COLOR).withToken());
+            }
+        }
+        return texts;
     }
 
     /**
@@ -131,12 +170,13 @@ public class BoosterMenu
 
     private void fillLine(Menu _menu, Player _player, Runnable _refresh)
     {
-        _menu.set(ACTIVE_SLOT, MenuButton.decoration(m_boosters.active()
-                .map(booster -> MenuIcon.of(Material.LIME_WOOL,
+        _menu.set(ACTIVE_SLOT, m_boosters.active()
+                .map(booster -> MenuButton.decoration(MenuIcon.of(Material.LIME_WOOL,
                         text(_player, EconomyMessage.BOOSTER_ACTIVE, number("level", booster.level().number())),
                         text(_player, EconomyMessage.BOOSTER_BUYER, name(booster)),
-                        text(_player, EconomyMessage.BOOSTER_REMAINING, remaining(booster))))
-                .orElseGet(() -> MenuIcon.of(Material.RED_WOOL, text(_player, EconomyMessage.BOOSTER_NONE)))));
+                        text(_player, EconomyMessage.BOOSTER_REMAINING, remaining(booster))), new MenuModel("booster_on")))
+                .orElseGet(() -> MenuButton.decoration(MenuIcon.of(Material.RED_WOOL,
+                        text(_player, EconomyMessage.BOOSTER_NONE)), new MenuModel("booster_off"))));
         List<Booster> waiting = m_boosters.waiting();
         for (int i = 0; i < Math.min(SHOWN_IN_LINE, waiting.size()); i++)
         {
@@ -150,7 +190,7 @@ public class BoosterMenu
         _menu.set(TOKENS_SLOT, MenuButton.decoration(MenuIcon.of(Material.SUNFLOWER,
                 m_tokens.balance(_player.getUniqueId())
                         .map(balance -> text(_player, EconomyMessage.TOKENS_BALANCE, number("amount", balance)))
-                        .orElseGet(() -> text(_player, EconomyMessage.TOKENS_UNAVAILABLE)))));
+                        .orElseGet(() -> text(_player, EconomyMessage.TOKENS_UNAVAILABLE))), new MenuModel("tokens")));
     }
 
     private MenuButton waitingButton(Player _player, Booster _booster, Runnable _refresh)
@@ -160,7 +200,7 @@ public class BoosterMenu
         Component buyer = text(_player, EconomyMessage.BOOSTER_BUYER, name(_booster));
         if (!_booster.buyer().equals(_player.getUniqueId()))
         {
-            return MenuButton.decoration(MenuIcon.of(Material.CLOCK, name, buyer));
+            return MenuButton.decoration(MenuIcon.of(Material.CLOCK, name, buyer), WAITING);
         }
         Component cancel = text(_player, EconomyMessage.BOOSTER_CANCEL, number("price", _booster.price()));
         return new MenuButton(MenuIcon.of(Material.CLOCK, name, buyer, cancel), click ->
@@ -170,7 +210,7 @@ public class BoosterMenu
                 cancel(click.player(), _booster);
                 _refresh.run();
             }
-        });
+        }, WAITING);
     }
 
     private void cancel(Player _player, Booster _booster)
@@ -229,9 +269,9 @@ public class BoosterMenu
      */
     private static final class TokenMenu extends Menu
     {
-        private TokenMenu(Component _title, int _rows)
+        private TokenMenu(Component _title, int _rows, MenuBackground _background)
         {
-            super(_title, _rows);
+            super(_title, _rows, _background);
         }
     }
 }

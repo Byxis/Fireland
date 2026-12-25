@@ -23,12 +23,15 @@ The texts and the icons that the resource pack of the server needs. Copy the `as
     game.
   - `assets/fireland/font/notebook/`: the sketches, one file each, of 114 by 66 pixels. `sketch` in `notebook.yml` names the file.
 
-- `assets/fireland/font/`, `assets/fireland/textures/font/` and `assets/fireland/items/empty.json`: the main menu drawn over the chest,
-  see [ADR 0001 of hub](../hub/docs/adr/0001-menu-drawn-in-the-title.md). The panel and the buttons of every other menu are there too, see
-  [ADR 0012 of core](../core/docs/adr/0012-menus-drawn-by-the-resource-pack.md). `menu_fr.png` and `menu_en.png` hold the names of the cards.
-  `token.png` is the symbol `⛁` of the tokens, to replace by the one of the pack of the server.
+- The menus drawn over the chest, see [ADR 0012](../core/docs/adr/0012-menus-drawn-by-the-resource-pack.md) and
+  [ADR 0013](../core/docs/adr/0013-cards-drawn-over-several-slots.md) of core. In `assets/fireland/`:
+  - `font/menu_panel.json`: the panel that the menus share, for each number of rows.
+  - `font/menu/`: the menus with their own drawing. The images are in `textures/font/menu/`, one for each language.
+  - `font/menu_text/`, `font/menu_digits/`, `font/menu_tiles/` and `font/space.json`: write a number or a colored square at a place of the menu. The name of a file is its height.
+  - `items/menu/`, `models/item/menu/` and `textures/item/menu/`: the buttons and the states.
+  - `textures/font/token.png`: the symbol `⛁` of the tokens, to replace by the one of the pack of the server.
 
 A player without the resource pack sees the French names of the items, the vanilla names and icons of the effects, nothing around the
 screen, and a flat patch of rooted dirt on each buried stash.
 Their notebook has the letters of the game and no sketch.
-They also see the main menu as a plain chest.
+They also see the menus as plain chests.

@@ -1,5 +1,6 @@
 package fr.byxis.fireland.hub.menu;
 
+import fr.byxis.fireland.core.menu.MenuCard;
 import fr.byxis.fireland.economy.EconomyModule;
 import fr.byxis.fireland.faction.FactionModule;
 import fr.byxis.fireland.faction.bounty.BountyModule;

@@ -83,8 +83,10 @@ public enum SurvivalMessage implements MessageKey
     SEASON_CURRENT("season.current"),
     /** The staff changed the season. */
     SEASON_CHANGED("season.changed"),
-    /** The player carries more than one backpack. */
+    /** The player carries more than one backpack, without their belt. */
     BACKPACK_TOO_MANY("backpack.too-many"),
+    /** The player carries more than one belt. */
+    BACKPACK_TOO_MANY_BELTS("backpack.too-many-belts"),
     /** A backpack cannot go in another one. */
     BACKPACK_INSIDE_ANOTHER("backpack.inside-another"),
     /** A belt only accepts ammunition. */

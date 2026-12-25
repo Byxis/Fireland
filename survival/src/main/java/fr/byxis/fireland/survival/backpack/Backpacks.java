@@ -56,6 +56,11 @@ class Backpacks
         return m_items.identify(_item).filter(m_settings.places()::containsKey).isPresent();
     }
 
+    private boolean isBelt(ItemStack _item)
+    {
+        return m_items.identify(_item).filter(m_settings.belts()::contains).isPresent();
+    }
+
     /**
      * Tell if an item can go in a backpack.
      *
@@ -101,7 +106,7 @@ class Backpacks
     }
 
     /**
-     * Open the backpack in the main hand of a player, who can only carry one.
+     * Open the backpack in the main hand of a player, who can only carry one belt and one other backpack.
      *
      * @param _player the player
      */
@@ -112,9 +117,10 @@ class Backpacks
         ItemStack item = inventory.getItemInMainHand();
         UUID number = BackpackItem.number(item).orElseGet(UUID::randomUUID);
         forgetCopies(inventory, hand, number);
-        if (findCarried(_player).size() > 1)
+        boolean isBelt = isBelt(item);
+        if (findCarried(_player).stream().filter(slot -> isBelt(inventory.getItem(slot)) == isBelt).count() > 1)
         {
-            m_messages.error(_player, SurvivalMessage.BACKPACK_TOO_MANY);
+            m_messages.error(_player, isBelt ? SurvivalMessage.BACKPACK_TOO_MANY_BELTS : SurvivalMessage.BACKPACK_TOO_MANY);
             return;
         }
         BackpackItem.open(item, number);
@@ -196,8 +202,8 @@ class Backpacks
     private Backpack create(UUID _number, UUID _holder, ItemStack _item, ItemStack[] _content)
     {
         String id = m_items.identify(_item).orElseThrow();
-        Backpack backpack = new Backpack(_number, _holder, m_settings.places().get(id), m_settings.belts().contains(id),
-                _content, nameOf(_item));
+        Backpack backpack = new Backpack(_number, _holder, m_settings.places().get(id), isBelt(_item), _content,
+                nameOf(_item));
         m_loaded.put(_number, backpack);
         return backpack;
     }

@@ -29,11 +29,36 @@ test('a backpack keeps its content after a reconnection', async () => {
 
 test('a second backpack prevents both from being opened', async () => {
   const player = await equip('Greedy')
-  await giveItem(server, player, BACKPACK, 'pochette')
+  await giveItem(server, player, BACKPACK, 'sacados')
 
   await player.use(BACKPACK)
 
   await player.waitForMessage(/You can only carry one backpack at a time/)
+})
+
+test('a pouch opens next to a backpack, and neither enters the other', async () => {
+  const player = await server.join('Prepared')
+  await giveItem(server, player, BACKPACK, 'pochette')
+  await waitUntil(() => player.count(BACKPACK) === 1, 'the pouch')
+  await giveItem(server, player, BACKPACK, 'sacados')
+  await waitUntil(() => player.count(BACKPACK) === 2, 'the backpack')
+  await server.runAndWait(`give Prepared ${CONTENT} 5`, /Gave 5/)
+  await waitUntil(() => player.count(CONTENT) === 5, 'the diamonds')
+
+  const [pouch, backpack] = player.bot.inventory.items().filter(item => item.name === BACKPACK)
+    .map(item => item.slot - player.bot.inventory.hotbarStart)
+  await openSlot(player, pouch)
+  await player.store(CONTENT)
+  await player.waitForMessage(/This bag only accepts ammunition/)
+  player.closeMenu()
+  await openSlot(player, backpack)
+  await player.store(CONTENT)
+  await waitUntil(() => player.slotOf(CONTENT) >= 0, 'the diamonds inside')
+  await player.store(BACKPACK)
+  await player.waitForMessage(/A backpack does not fit in another one/)
+  player.closeMenu()
+
+  assert.equal(player.count(BACKPACK), 2)
 })
 
 test('a filled backpack does not enter a chest', async () => {
@@ -138,6 +163,11 @@ async function equip(name) {
 
 async function open(player) {
   await player.hold(BACKPACK)
+  await player.openMenu(() => player.bot.activateItem())
+}
+
+async function openSlot(player, slot) {
+  player.bot.setQuickBarSlot(slot)
   await player.openMenu(() => player.bot.activateItem())
 }
 

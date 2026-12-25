@@ -159,7 +159,8 @@ Choices that this document left open. Each one is easy to change.
 | They leave more than five seconds after the last hit | Decided: the last attacker is still their killer for the whole combat. If they are connected, they get the pocket money, the experience and the bounty |
 | A backpack changes hand while it is open | The content follows the number of the backpack |
 | Two backpacks with the same number, for example after a copy in creative mode | The second one gets a new number and is empty |
-| A player carries two backpacks | None opens, and a message says why |
+| A player carries two backpacks, or two belts | None of the two opens, and a message says why |
+| A player carries a belt and a backpack | Both open |
 | A filled backpack goes in a chest | Refused, except in a chest of a bunker |
 | `backpacks.yml` gives fewer places than before | The items already inside keep their places |
 | A belt that already holds something else than ammunition | It can be taken out, but not put back |

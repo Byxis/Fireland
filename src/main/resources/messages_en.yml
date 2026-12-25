@@ -840,6 +840,7 @@ combat:
 
 backpack:
   too-many: "You can only carry one backpack at a time!"
+  too-many-belts: "You can only carry one ammunition bag at a time!"
   inside-another: "A backpack does not fit in another one."
   ammunition-only: "This bag only accepts ammunition."
   filled: "Empty this backpack before storing it here."

@@ -840,6 +840,7 @@ combat:
 
 backpack:
   too-many: "Vous ne pouvez porter qu'un seul sac à dos à la fois !"
+  too-many-belts: "Vous ne pouvez porter qu'un seul sac à munitions à la fois !"
   inside-another: "Un sac à dos n'entre pas dans un autre."
   ammunition-only: "Ce sac n'accepte que des munitions."
   filled: "Videz ce sac à dos avant de le ranger ici."

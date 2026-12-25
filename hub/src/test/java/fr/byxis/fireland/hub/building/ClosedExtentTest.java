@@ -24,4 +24,16 @@ class ClosedExtentTest
 
         assertEquals(1, told.get());
     }
+
+    @Test
+    void anEntityIsReadButNeverRemoved()
+    {
+        AtomicInteger told = new AtomicInteger();
+        ClosedEntity entity = new ClosedEntity(null, () -> told.incrementAndGet() == 0);
+
+        assertFalse(entity.remove());
+        assertFalse(entity.setLocation(null));
+
+        assertEquals(2, told.get());
+    }
 }

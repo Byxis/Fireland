@@ -9,6 +9,6 @@ public enum Trace
     MOVE,
     /** The player ate or drank. */
     MEAL,
-    /** The player fired. */
+    /** The player fired, or made another loud noise. */
     SHOT
 }

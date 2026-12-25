@@ -9,6 +9,7 @@ import fr.byxis.fireland.core.message.TestMessages;
 import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.items.ItemCategory;
 import fr.byxis.fireland.items.ItemProvider;
+import fr.byxis.fireland.world.ClickPause;
 import fr.byxis.fireland.world.DoorSettings;
 import fr.byxis.fireland.world.TestLinks;
 import java.util.ArrayList;
@@ -180,7 +181,7 @@ class ReaderListenerTest
         click(GREEN_READER, Material.AIR);
         assertEquals(List.of("door.pass-needed"), messages());
 
-        m_server.getScheduler().performTicks(ReaderListener.PAUSE_TICKS);
+        m_server.getScheduler().performTicks(ClickPause.TICKS);
         click(GREEN_READER, Material.AIR);
         assertEquals(List.of("door.pass-needed"), messages());
     }
@@ -210,7 +211,7 @@ class ReaderListenerTest
         m_door.setType(Material.AIR);
 
         click(HAND_READER, Material.AIR);
-        m_server.getScheduler().performTicks(ReaderListener.PAUSE_TICKS);
+        m_server.getScheduler().performTicks(ClickPause.TICKS);
         click(HAND_READER, Material.AIR);
 
         assertEquals(1, m_log.size());

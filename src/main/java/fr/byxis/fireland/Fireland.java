@@ -55,6 +55,8 @@ import fr.byxis.fireland.link.WorldLinkFactory;
 import fr.byxis.fireland.nest.NestModule;
 import fr.byxis.fireland.nest.NestPermission;
 import fr.byxis.fireland.nest.NestSchema;
+import fr.byxis.fireland.notebook.NotebookModule;
+import fr.byxis.fireland.notebook.NotebookSchema;
 import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.progression.ProgressionPermission;
 import fr.byxis.fireland.progression.ProgressionSchema;
@@ -162,6 +164,7 @@ public class Fireland extends JavaPlugin
         NestSchema.migrate(migrations);
         HubSchema.migrate(migrations);
         TradeSchema.migrate(migrations);
+        NotebookSchema.migrate(migrations);
         databaseManager = new DatabaseManager(database);
 
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
@@ -220,6 +223,9 @@ public class Fireland extends JavaPlugin
         trade = new TradeModule(this, database, messages, players);
         trade.start();
 
+        NotebookModule notebook = new NotebookModule(this, database, messages, players, sessions, world.notes());
+        notebook.start();
+
         hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
         hub.start(analytics.facts(), economy, progression, survival, factions, bounties, nests);
 
@@ -245,6 +251,7 @@ public class Fireland extends JavaPlugin
         zones.commands().forEach(commands::register);
         nests.commands().forEach(commands::register);
         trade.commands().forEach(commands::register);
+        notebook.commands().forEach(commands::register);
     }
 
     private boolean isInCombat(Player _player)

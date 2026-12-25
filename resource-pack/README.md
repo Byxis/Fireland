@@ -13,6 +13,8 @@ The texts and the icons that the resource pack of the server needs. Copy the `as
 - `assets/fireland/textures/misc/spores_*.png`, `blood_*.png` and `flash_*.png`: the smoke, the blood and the white veil on the screen,
   see [ADR 0005](../survival/docs/adr/0005-screen-effects-in-unused-slots.md).
 - `assets/fireland/sounds.json` and `assets/fireland/sounds/ear_ringing.ogg`: the ears that ring after an explosion.
+- `assets/minecraft/items/rooted_dirt.json`: a rooted dirt with the custom model data 1 is the cross of a buried stash. Its model and its
+  texture are `stash_cross` in `assets/fireland`.
 
-A player without the resource pack sees the French names of the items, the vanilla names and icons of the effects, and nothing around
-the screen.
+A player without the resource pack sees the French names of the items, the vanilla names and icons of the effects, nothing around the
+screen, and a flat patch of rooted dirt on each buried stash.

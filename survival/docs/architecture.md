@@ -31,7 +31,7 @@ flowchart TD
         command["<b>ThirstCommand and InfectionCommand</b><br/>[Component: Brigadier]<br/>/thirst and /infection"]:::inside
         repository["<b>ThirstRepository, InfectionRepository and BrokenLegRepository</b><br/>[Component: JDBC, sessions]<br/>Saved with the world"]:::inside
         stealthListener["<b>StealthListener</b><br/>[Component: Paper]<br/>Movements, meals, targets"]:::inside
-        shots["<b>ShotListener and ShotNoise</b><br/>[Component: Paper, WeaponMechanics]<br/>Shots that bring the monsters"]:::inside
+        shots["<b>ShotListener and Noise</b><br/>[Component: Paper, WeaponMechanics]<br/>Shots and other noises that bring the monsters"]:::inside
         traces["<b>Traces</b><br/>[Component: Java]<br/>The last actions, in memory"]:::inside
         reader["<b>StealthReader</b><br/>[Component: Paper]<br/>The stealth of a player now"]:::inside
         seasons["<b>SeasonCommand and SeasonCalendar</b><br/>[Component: Brigadier, Paper]<br/>/season, saved in the main world"]:::inside

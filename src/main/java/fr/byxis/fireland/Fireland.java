@@ -71,6 +71,8 @@ import fr.byxis.fireland.statistics.InjuryFactListener;
 import fr.byxis.fireland.statistics.InjuryFactType;
 import fr.byxis.fireland.statistics.NestFactListener;
 import fr.byxis.fireland.statistics.NestFactType;
+import fr.byxis.fireland.statistics.StashFactListener;
+import fr.byxis.fireland.statistics.StashFactType;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.fireland.utilities.WorldUtilities;
@@ -192,6 +194,7 @@ public class Fireland extends JavaPlugin
         economy.start(getDataPath().resolve("jetonsdb.yml"), getDataPath().resolveSibling(ESSENTIALS_PLAYERS));
         registerCoreListeners(new EconomyFactListener(analytics.facts()),
                 new InfectionFactListener(analytics.facts()), new InjuryFactListener(analytics.facts()),
+                new StashFactListener(analytics.facts()),
                 new RepairKit(items.catalog()));
         progression = new ProgressionModule(this, database, messages, players, sessions, economy, items.catalog(),
                 PermissionUtilities::addPermission,
@@ -211,7 +214,7 @@ public class Fireland extends JavaPlugin
         Travels travels = new Travels(this, messages);
         world = new WorldModule(this, database, messages, players, sessions, economy.wallet(), items.catalog(),
                 WorldLinkFactory.create(protections, travels, progression, items.catalog(), this::isInCombat,
-                        this::isInfected));
+                        this::isInfected, survival::makeNoise));
         world.start();
 
         factions = new FactionModule(this, database, messages, players, economy.wallet(), progression.levels());
@@ -246,7 +249,7 @@ public class Fireland extends JavaPlugin
         registerCoreListeners(new CommandCaseListener(commandCase));
         CommandRegistrar commands = new CommandRegistrar(this, commandCase);
         commands.register(analytics.command(Stream.<FactType[]>of(EconomyFactType.values(), InfectionFactType.values(),
-                        InjuryFactType.values(), NestFactType.values())
+                        InjuryFactType.values(), NestFactType.values(), StashFactType.values())
                 .flatMap(Stream::of).toArray(FactType[]::new)));
         economy.commands().forEach(commands::register);
         survival.commands().forEach(commands::register);

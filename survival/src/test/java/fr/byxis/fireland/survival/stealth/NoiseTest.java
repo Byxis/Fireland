@@ -15,7 +15,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-class ShotNoiseTest
+class NoiseTest
 {
     private static final double NEVER = 0.1;
     private static final double ALWAYS = 0.09;
@@ -45,7 +45,7 @@ class ShotNoiseTest
 
     private void fire(double _dice)
     {
-        new ShotNoise(m_traces, new Monsters(StealthFixture.SETTINGS.otherMonsters()), () -> _dice).spread(m_shooter, 100);
+        new Noise(m_traces, new Monsters(StealthFixture.SETTINGS.otherMonsters()), () -> _dice).spread(m_shooter, 100);
     }
 
     private LivingEntity targetAfterShot(Mob _monster, LivingEntity _target)
@@ -102,7 +102,7 @@ class ShotNoiseTest
 
         fire(ALWAYS);
 
-        assertEquals(ShotNoise.CRY, m_shooter.getHeardSounds().getFirst().getSound());
+        assertEquals(Noise.CRY, m_shooter.getHeardSounds().getFirst().getSound());
     }
 
     @Test

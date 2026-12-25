@@ -1,4 +1,4 @@
-package fr.byxis.fireland.statistics;
+package fr.byxis.fireland.hub.statistics;
 
 import fr.byxis.fireland.analytics.fact.PlayerFacts;
 import fr.byxis.fireland.world.stash.StashDugEvent;

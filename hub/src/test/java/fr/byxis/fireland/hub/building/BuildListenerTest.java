@@ -13,6 +13,7 @@ import org.bukkit.Material;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Zombie;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -139,5 +140,29 @@ class BuildListenerTest
     {
         return new EntityDamageEvent(m_builder, EntityDamageEvent.DamageCause.KILL,
                 DamageSource.builder(DamageType.GENERIC_KILL).build(), 1);
+    }
+
+    @Test
+    void aCreatureHitByABuilderDisappearsWithoutAnyReward()
+    {
+        enter();
+        Zombie zombie = m_server.buildWorld().spawn(m_inBuild, Zombie.class);
+        EntityDamageEvent arrow = new EntityDamageEvent(zombie, EntityDamageEvent.DamageCause.PROJECTILE,
+                DamageSource.builder(DamageType.ARROW).withCausingEntity(m_builder).withDirectEntity(m_builder).build(), 1);
+
+        assertTrue(isRefused(arrow));
+
+        assertFalse(zombie.isValid());
+    }
+
+    @Test
+    void aCreatureHitInTheGameLives()
+    {
+        Zombie zombie = m_server.map().spawn(m_onMap, Zombie.class);
+
+        assertFalse(isRefused(new EntityDamageEvent(zombie, EntityDamageEvent.DamageCause.ENTITY_ATTACK,
+                DamageSource.builder(DamageType.PLAYER_ATTACK).withCausingEntity(m_builder).withDirectEntity(m_builder).build(), 1)));
+
+        assertTrue(zombie.isValid());
     }
 }

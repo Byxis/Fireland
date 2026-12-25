@@ -5,6 +5,7 @@ import fr.byxis.fireland.hub.HubMessage;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
@@ -167,6 +168,22 @@ public class BuildListener implements Listener
     public void onDamage(EntityDamageEvent _event)
     {
         refuseDeath(_event.getEntity(), _event);
+    }
+
+    /**
+     * Remove a creature that a builder hits. It does not die, so it gives neither money, nor experience, nor loot.
+     *
+     * @param _event the damage, also from an arrow or an explosion of the builder
+     */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onHitCreature(EntityDamageEvent _event)
+    {
+        if (_event.getEntity() instanceof Mob creature && _event.getDamageSource().getCausingEntity() instanceof Player player
+                && m_mode.isInside(player))
+        {
+            _event.setCancelled(true);
+            creature.remove();
+        }
     }
 
     /**

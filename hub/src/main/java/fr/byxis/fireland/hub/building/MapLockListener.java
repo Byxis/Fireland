@@ -1,15 +1,22 @@
 package fr.byxis.fireland.hub.building;
 
+import io.papermc.paper.event.player.PlayerItemFrameChangeEvent;
 import org.bukkit.GameMode;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityPlaceEvent;
 import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 import org.bukkit.event.hanging.HangingPlaceEvent;
+import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -107,7 +114,60 @@ public class MapLockListener implements Listener
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onUnhang(HangingBreakByEntityEvent _event)
     {
-        refuse(_event.getRemover() instanceof Player player ? player : null, _event);
+        refuse(playerBehind(_event.getRemover()), _event);
+    }
+
+    /**
+     * Refuse an armor stand, a boat or a cart.
+     *
+     * @param _event the entity
+     */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onPlaceEntity(EntityPlaceEvent _event)
+    {
+        refuse(_event.getPlayer(), _event);
+    }
+
+    /**
+     * Keep an armor stand. A creature can be killed, because it is not a part of the map.
+     *
+     * @param _event the hit
+     */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onHit(EntityDamageByEntityEvent _event)
+    {
+        if (_event.getEntity() instanceof ArmorStand)
+        {
+            refuse(playerBehind(_event.getDamager()), _event);
+        }
+    }
+
+    /**
+     * Keep what an armor stand wears.
+     *
+     * @param _event the change
+     */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onDress(PlayerArmorStandManipulateEvent _event)
+    {
+        refuse(_event.getPlayer(), _event);
+    }
+
+    /**
+     * Keep the item of a frame, and the way it is turned.
+     *
+     * @param _event the change
+     */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onFrame(PlayerItemFrameChangeEvent _event)
+    {
+        refuse(_event.getPlayer(), _event);
+    }
+
+    private static @Nullable Player playerBehind(@Nullable Entity _entity)
+    {
+        Object source = _entity instanceof Projectile projectile ? projectile.getShooter() : _entity;
+        return source instanceof Player player ? player : null;
     }
 
     private void refuse(@Nullable Player _player, Cancellable _event)

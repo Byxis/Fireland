@@ -28,7 +28,7 @@ Left out, for a later version:
 | Is the blood moon up? | `world`. `nest` receives the answer as a function |
 | Countdown of ten seconds without moving | `common`, class `Travel`, written by the first module that needs it |
 | No broken leg and no parachute in a nest | `survival`, which receives "is this player in a nest?" as a function |
-| The menu of the steward | `plugin`. Its button opens the calendar of this module |
+| The menu of the steward | `plugin`. Its button opens the list of the nests of this module |
 
 The functions are linked by the `plugin` module, like the infection given to `progression`.
 
@@ -112,11 +112,9 @@ A nest can be played again after one hour without limit. Only the chests then gi
 
 ### Opening
 
-A nest is always open by default. Its file can list days, such as only Sunday, in Paris time. It can also change the hour of
-waiting, for example to 180 days. Together, these two settings replace the "event" nests of version 5, which no nest of the
-repository uses.
+A nest that the staff opened is open every hour of every day. The staff closes and opens it with a command. Its file can change
+the wait after a success, for example to 180 days.
 
-A group that is already inside when the day ends can finish.
 
 ## Design
 
@@ -126,7 +124,7 @@ A group that is already inside when the day ends can finish.
 |---|---|
 | `NestFiles`, `NestReader` | Read and check `nests/<name>.yml` |
 | `NestEditor` | Changes a file for a command, and reads it again at once |
-| `Nest` | What the file says: places, conditions, waves, rewards, opening. An immutable record |
+| `Nest` | What the file says: places, conditions, waves, rewards, cooldown. An immutable record |
 | `Nests` | Every nest whose file is right, and the mistakes of the others |
 | `EntryRules` | Who may enter, and the reason of a refusal. Knows nothing of Paper |
 | `Doorway` | The ways in: the frame for the leader and the invited players, and the staff |
@@ -184,7 +182,7 @@ name: { fr: "Bunker de Latus", en: "Latus Bunker" }
 icon: DEEPSLATE_BRICKS
 rating: 9
 open: true
-opening: { days: [SUNDAY], wait: 1h }
+cooldown: 1h
 conditions:
   - { type: level, minimum: 10, who: leader }
   - { type: item, item: some_item_id, who: all }
@@ -212,7 +210,7 @@ waves:
 
 A position is written on one line, as in a command, so the file keeps this shape when the plugin writes it.
 
-`rating` is the difficulty from 1 to 12, shown as skulls. It also gives the order of the calendar, so the carrier hold comes
+`rating` is the difficulty from 1 to 12, shown as skulls. It also gives the order of the list of the nests, so the carrier hold comes
 just before the Latus bunker. `config.yml` holds the values common to all nests: the 15 and 8
 minutes, the two hours, the size factors, the bonus of each difficulty, and the world.
 
@@ -390,7 +388,6 @@ Written before the code:
   that cannot appear.
 - **Rewards:** the sixth and the seventh day, `finish` twice, a side mission, a pet already owned, with a fake clock.
 - **Lune de Sang:** just before and after the moon rises and sets, and an expedition that goes on after sunrise.
-- **Opening:** the minute before and after midnight, and the change of hour in March and October.
 - **Files:** each kind of mistake closes only its nest, the converted files are valid, and every item exists in the catalog.
 - **Table:** on a real MariaDB, what is read is what was written.
 

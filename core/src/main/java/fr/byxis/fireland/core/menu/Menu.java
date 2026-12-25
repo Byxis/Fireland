@@ -3,6 +3,7 @@ package fr.byxis.fireland.core.menu;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -23,6 +24,7 @@ public class Menu implements InventoryHolder
     private final Map<Integer, MenuButton> m_plain = new HashMap<>();
     private final Map<Integer, MenuButton> m_drawn = new HashMap<>();
     private boolean m_isDrawn;
+    private MenuItems m_items;
 
     /**
      * Create an empty menu with the common panel.
@@ -98,6 +100,16 @@ public class Menu implements InventoryHolder
     }
 
     /**
+     * Let the player move real items in this menu.
+     *
+     * @param _items moves them
+     */
+    public void setItems(MenuItems _items)
+    {
+        this.m_items = _items;
+    }
+
+    /**
      * Show the menu.
      *
      * @param _player who sees it
@@ -161,5 +173,18 @@ public class Menu implements InventoryHolder
         {
             button.action().accept(_click);
         }
+    }
+
+    /**
+     * Put away the real item that a player has on the cursor, if this menu moves some.
+     */
+    public void clearCursor()
+    {
+        items().ifPresent(MenuItems::close);
+    }
+
+    Optional<MenuItems> items()
+    {
+        return Optional.ofNullable(m_items);
     }
 }

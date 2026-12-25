@@ -31,6 +31,9 @@ flowchart TD
         sheets["<b>PlayerListMenu and PlayerSheets</b><br/>[Component: Paper]<br/>List and sheets of the players"]:::inside
         playerReader["<b>PlayerReader</b><br/>[Component: Java]<br/>Reads the state of a player from each module"]:::inside
         awayInventory["<b>AwayInventory</b><br/>[Component: adventure-nbt]<br/>Reads the file of a player who is not connected"]:::inside
+        awayChanges["<b>AwayChanges</b><br/>[Component: Java]<br/>What waits for a player who is not connected"]:::inside
+        staffNames["<b>StaffNames and WatchBar</b><br/>[Component: Paper]<br/>Names above the heads, line above the hotbar"]:::inside
+        staffTrace["<b>StaffTrace</b><br/>[Component: Java]<br/>What each moderator did"]:::inside
         hiddenStaff["<b>HiddenStaff</b><br/>[Component: Paper]<br/>Who sees whom"]:::inside
         statistics["<b>The fact listeners</b><br/>[Components: Paper]<br/>Turn events into facts"]:::inside
     end
@@ -38,7 +41,7 @@ flowchart TD
     modules["<b>economy, faction, nest, progression, survival, world</b><br/>[Containers: Java]<br/>Money, bounties, rank and level, thirst, infection, stealth, stashes, menus"]:::outside
     auctions["<b>CrazyAuctions</b><br/>[External system]<br/>The auctions"]:::outside
     languages["<b>Languages</b> in core<br/>[Component: Java]<br/>The language of each reader"]:::outside
-    database[("<b>MariaDB</b><br/>[External system]<br/>hub_players")]:::outside
+    database[("<b>MariaDB</b><br/>[External system]<br/>hub_players, hub_away_items")]:::outside
     items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::outside
 
     player -- Connects, answers --> welcomeListener
@@ -70,6 +73,13 @@ flowchart TD
     sheets -- Goes to a player --> watches
     sheets -- Connected player --> playerReader
     sheets -- Player who left --> awayInventory
+    sheets -- Item taken or given --> awayChanges
+    sheets -- Records --> staffTrace
+    staffMode -- Records --> staffTrace
+    watches -- Records --> staffTrace
+    staffTrace -- Record --> analytics
+    staffNames -- Reads the players --> playerReader
+    awayChanges -- Reads, saves with the world --> database
     statistics -- Record --> analytics
     sidebars -- Shows the lines that changed --> player
     sidebars -- Asks if it is hidden --> players

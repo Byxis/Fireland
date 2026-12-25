@@ -103,6 +103,21 @@ public class BackpackPart
     }
 
     /**
+     * Close a backpack that a player looks at.
+     *
+     * @param _player   the player
+     * @param _backpack any item. Nothing happens if it is not the open backpack
+     */
+    public void close(Player _player, ItemStack _backpack)
+    {
+        if (_player.getOpenInventory().getTopInventory().getHolder(false) instanceof Backpack open
+                && BackpackItem.number(_backpack).filter(open.number()::equals).isPresent())
+        {
+            _player.closeInventory();
+        }
+    }
+
+    /**
      * Get the command that looks into the backpacks.
      *
      * @return the command, to register

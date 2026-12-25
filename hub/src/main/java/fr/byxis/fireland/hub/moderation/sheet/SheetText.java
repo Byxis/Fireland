@@ -11,6 +11,7 @@ import fr.byxis.fireland.faction.FactionTexts;
 import fr.byxis.fireland.faction.menu.PlayerHead;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -168,7 +169,7 @@ public class SheetText
     }
 
     /**
-     * Draw a button without any line, or with one.
+     * Draw a button.
      *
      * @param _material the item
      * @param _reader   the moderator
@@ -176,7 +177,12 @@ public class SheetText
      * @param _lines    the lines
      * @return the icon
      */
-    ItemStack icon(Material _material, Player _reader, SheetMessage _name, List<Component> _lines)
+    ItemStack icon(Material _material, Player _reader, SheetMessage _name, SheetMessage... _lines)
+    {
+        return icon(_material, _reader, _name, Stream.of(_lines).map(line -> text(_reader, line)).toList());
+    }
+
+    private ItemStack icon(Material _material, Player _reader, SheetMessage _name, List<Component> _lines)
     {
         return MenuIcon.of(_material, text(_reader, _name), _lines.toArray(Component[]::new));
     }
@@ -194,7 +200,7 @@ public class SheetText
         }
         List<Component> lines = new ArrayList<>();
         lines.add(text(_reader, SheetMessage.COMBAT_TIME,
-                number("seconds", _fight.remaining().plusSeconds(1).minusNanos(1).toSeconds())));
+                number("seconds", _fight.secondsLeft())));
         _fight.attacker().ifPresent(attacker -> lines.add(text(_reader, SheetMessage.COMBAT_ATTACKER,
                 Placeholder.unparsed(PLAYER, attacker))));
         return lines;

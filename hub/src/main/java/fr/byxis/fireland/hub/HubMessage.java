@@ -105,6 +105,14 @@ public enum HubMessage implements MessageKey
     STAFF_MODE_ENTERED("staff.mode.entered"),
     /** The moderator is back in the game. */
     STAFF_MODE_LEFT("staff.mode.left"),
+    /** The line above the hotbar of a moderator who watches nobody. */
+    STAFF_BAR_MODE("staff.bar.mode"),
+    /** The line above the hotbar of a moderator who watches a player. */
+    STAFF_BAR_WATCHING("staff.bar.watching"),
+    /** The part of the line about the combat. */
+    STAFF_BAR_COMBAT("staff.bar.combat"),
+    /** The watched player holds nothing. */
+    STAFF_BAR_EMPTY_HAND("staff.bar.empty-hand"),
     /** The moderator watches a player. */
     STAFF_MODE_WATCHING("staff.mode.watching"),
     /** The watched player disconnected. */

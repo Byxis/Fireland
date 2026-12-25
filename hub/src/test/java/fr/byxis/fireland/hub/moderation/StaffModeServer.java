@@ -29,6 +29,7 @@ class StaffModeServer implements AutoCloseable
     private final Plugin m_plugin = MockBukkit.createMockPlugin();
     private final FlatTerrain m_terrain = new FlatTerrain();
     private final List<Player> m_interrupted = new ArrayList<>();
+    private final TestTrace m_trace = new TestTrace();
     private final StaffMode m_mode;
     private Optional<Location> m_exit = Optional.empty();
 
@@ -40,7 +41,7 @@ class StaffModeServer implements AutoCloseable
         m_terrain.setGround(GROUND);
         Interruption interruption = new Interruption(List.of(m_interrupted::add), List.of(player -> m_exit));
         m_mode = new StaffMode(interruption, new ReturnPlaces(m_terrain, player -> respawn()), new ReturnPoints(m_plugin),
-                new HiddenStaff(m_plugin), TestMessages.create(), m_plugin.getLogger());
+                new HiddenStaff(m_plugin), m_trace.get(), TestMessages.create(), m_plugin.getLogger());
         m_server.getPluginManager().registerEvents(new StaffModeListener(m_mode, TestMessages.create()), m_plugin);
     }
 
@@ -102,6 +103,22 @@ class StaffModeServer implements AutoCloseable
     static void assertReads(PlayerMock _player, String... _messages)
     {
         assertEquals(List.of(_messages), CommandRunner.messages(_player));
+    }
+
+    /**
+     * Create the list of the watched players.
+     *
+     * @param _isShown whether the game of a moderator knows the players at once
+     * @return the list
+     */
+    Watches watches(boolean _isShown)
+    {
+        return new Watches(m_mode, (viewer, target) -> _isShown, m_trace.get(), TestMessages.create());
+    }
+
+    TestTrace trace()
+    {
+        return m_trace;
     }
 
     Location respawn()

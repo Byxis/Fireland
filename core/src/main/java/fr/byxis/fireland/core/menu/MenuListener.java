@@ -10,12 +10,14 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 
 /**
  * Draw every menu and every {@link MenuStorage} for the players with the resource pack, and run the buttons. While a menu is
- * open, the player can sort their own inventory, but no item goes into the menu nor out of it.
+ * open, the player can sort their own inventory, but no item goes into the menu nor out of it, unless the menu has
+ * {@link MenuItems}, which then answer every click.
  */
 public class MenuListener implements Listener
 {
@@ -64,8 +66,8 @@ public class MenuListener implements Listener
     }
 
     /**
-     * Block a click on the menu, then run the button under it at the next tick, if the menu is still open. Any other click sorts the
-     * inventory of the player.
+     * Block the click. Then let the items of the menu answer it, or run the button under it at the next tick, if the menu is still
+     * open. Without such items, a click outside the menu sorts the inventory of the player.
      *
      * @param _event the click
      */
@@ -76,13 +78,18 @@ public class MenuListener implements Listener
         {
             return;
         }
-        if (!menu.getInventory().equals(_event.getClickedInventory()))
+        boolean isInMenu = menu.getInventory().equals(_event.getClickedInventory());
+        if (!isInMenu && menu.items().isEmpty())
         {
             OwnInventory.click(_event);
             return;
         }
         _event.setCancelled(true);
-        if (BUTTON_CLICKS.contains(_event.getClick()) && _event.getWhoClicked() instanceof Player player)
+        if (menu.items().filter(items -> items.click(_event)).isPresent())
+        {
+            return;
+        }
+        if (isInMenu && BUTTON_CLICKS.contains(_event.getClick()) && _event.getWhoClicked() instanceof Player player)
         {
             int slot = _event.getSlot();
             MenuClick click = new MenuClick(player, _event.getClick());
@@ -91,16 +98,39 @@ public class MenuListener implements Listener
     }
 
     /**
-     * Block an item spread over several slots, unless they are all in the inventory of the player.
+     * Block an item spread over several slots, and let the items of the menu do it at the next tick, if the menu is still open.
+     * Without such items, the player can spread one over their own inventory.
      *
      * @param _event the drag
      */
     @EventHandler
     public void onDrag(InventoryDragEvent _event)
     {
-        if (_event.getView().getTopInventory().getHolder() instanceof Menu && !OwnInventory.contains(_event))
+        if (_event.getView().getTopInventory().getHolder() instanceof Menu menu
+                && (menu.items().isPresent() || !OwnInventory.contains(_event)))
         {
             _event.setCancelled(true);
+            menu.items().ifPresent(items -> m_nextTick.execute(() ->
+            {
+                if (menu.getInventory().getViewers().contains(_event.getWhoClicked()))
+                {
+                    items.drag(_event);
+                }
+            }));
+        }
+    }
+
+    /**
+     * Let the items of the menu put away the cursor, before the game drops it.
+     *
+     * @param _event the menu that closes, for any reason
+     */
+    @EventHandler
+    public void onClose(InventoryCloseEvent _event)
+    {
+        if (_event.getInventory().getHolder() instanceof Menu menu)
+        {
+            menu.clearCursor();
         }
     }
 
@@ -108,7 +138,10 @@ public class MenuListener implements Listener
     {
         if (_menu.getInventory().getViewers().contains(_click.player()))
         {
-            OwnInventory.putBackCursor(_click.player());
+            if (_menu.items().isEmpty())
+            {
+                OwnInventory.putBackCursor(_click.player());
+            }
             _menu.click(_slot, _click);
         }
     }

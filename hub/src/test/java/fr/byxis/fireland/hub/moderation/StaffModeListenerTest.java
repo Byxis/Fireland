@@ -2,6 +2,8 @@ package fr.byxis.fireland.hub.moderation;
 
 import static fr.byxis.fireland.hub.moderation.StaffModeServer.assertReads;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import fr.byxis.fireland.hub.CommandRunner;
 import java.util.List;
@@ -19,6 +21,7 @@ import org.bukkit.event.Event;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerAdvancementDoneEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -82,6 +85,23 @@ class StaffModeListenerTest
         assertEquals(true, isRefused(_action));
         m_server.mode().leave(m_moderator);
         assertEquals(false, isRefused(_action));
+    }
+
+    @Test
+    void anAdvancementIsOnlyAnnouncedOutsideTheMode()
+    {
+        assertNotNull(finishAdvancement().message());
+
+        m_server.mode().enter(m_moderator);
+
+        assertNull(finishAdvancement().message());
+    }
+
+    private PlayerAdvancementDoneEvent finishAdvancement()
+    {
+        PlayerAdvancementDoneEvent event = new PlayerAdvancementDoneEvent(m_moderator, null, Component.text("Diamonds!"));
+        m_server.get().getPluginManager().callEvent(event);
+        return event;
     }
 
     @Test

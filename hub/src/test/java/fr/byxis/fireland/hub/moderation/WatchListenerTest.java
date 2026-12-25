@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.destroystokyo.paper.event.player.PlayerStartSpectatingEntityEvent;
 import com.destroystokyo.paper.event.player.PlayerStopSpectatingEntityEvent;
-import fr.byxis.fireland.core.message.TestMessages;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.entity.Entity;
@@ -31,7 +30,7 @@ class WatchListenerTest
     void setUp()
     {
         m_server = new StaffModeServer();
-        m_watches = new Watches(m_server.mode(), (viewer, target) -> true, TestMessages.create());
+        m_watches = m_server.watches(true);
         m_listener = new WatchListener(m_server.mode(), m_watches, (viewer, target) -> m_sheets.add(target));
         m_anna = m_server.joinStaff("Anna");
         m_ben = m_server.join("Ben");

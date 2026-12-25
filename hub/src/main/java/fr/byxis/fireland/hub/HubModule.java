@@ -25,6 +25,7 @@ import fr.byxis.fireland.hub.menu.MainMenuEntries;
 import fr.byxis.fireland.hub.menu.MenuFigures;
 import fr.byxis.fireland.hub.moderation.GameModules;
 import fr.byxis.fireland.hub.moderation.ModerationPart;
+import fr.byxis.fireland.hub.moderation.StaffFactType;
 import fr.byxis.fireland.hub.player.HubPlayer;
 import fr.byxis.fireland.hub.player.HubPlayerRepository;
 import fr.byxis.fireland.hub.player.HubPlayers;
@@ -86,6 +87,7 @@ public class HubModule
     private static final long TICKS_PER_SECOND = 20;
 
     private final Plugin m_plugin;
+    private final Database m_database;
     private final CommandSupport m_support;
     private final ItemCatalog m_items;
     private final SessionStore<HubPlayer> m_choices;
@@ -115,6 +117,7 @@ public class HubModule
                      PlayerDirectory _players, Sessions _sessions, ItemCatalog _items)
     {
         this.m_plugin = _plugin;
+        this.m_database = _database;
         this.m_support = new CommandSupport(_messages, _players);
         this.m_items = _items;
         HubPlayerRepository repository = new HubPlayerRepository(_database);
@@ -171,7 +174,7 @@ public class HubModule
      */
     public void startStaffMode(Travels _travels, GameModules _modules)
     {
-        m_moderation = new ModerationPart(m_plugin, m_support, _travels, _modules);
+        m_moderation = new ModerationPart(m_plugin, m_database, m_support, _travels, _modules);
         m_moderation.start();
     }
 
@@ -200,18 +203,25 @@ public class HubModule
     private void startSidebars(SidebarReader _reader)
     {
         Server server = m_plugin.getServer();
-        Sidebars sidebars = new Sidebars(server.getScoreboardManager(), _reader::read, m_support.messages(), m_choices);
+        Sidebars sidebars = new Sidebars(server.getScoreboardManager(),
+                player -> m_moderation.namesFor(player).orElseGet(server.getScoreboardManager()::getMainScoreboard),
+                _reader::read, m_support.messages(), m_choices);
         server.getPluginManager().registerEvents(sidebars, m_plugin);
         server.getScheduler().runTaskTimer(m_plugin, () -> sidebars.run(server.getOnlinePlayers()),
                 Sidebars.PERIOD_TICKS, Sidebars.PERIOD_TICKS);
     }
 
     /**
-     * Stop waiting for the players who did not answer the first questions. Call it when the plugin stops.
+     * Stop waiting for the players who did not answer the first questions, and save what waits for the others. Call it when the
+     * plugin stops.
      */
     public void stop()
     {
         m_answers.cancelAll();
+        if (m_moderation != null)
+        {
+            m_moderation.stop();
+        }
     }
 
     /**
@@ -222,7 +232,8 @@ public class HubModule
     public static FactType[] factTypes()
     {
         return Stream.<FactType[]>of(EconomyFactType.values(), ProgressionFactType.values(), InfectionFactType.values(),
-                        InjuryFactType.values(), NestFactType.values(), StashFactType.values()).flatMap(Stream::of).toArray(FactType[]::new);
+                        InjuryFactType.values(), NestFactType.values(), StashFactType.values(), StaffFactType.values())
+                .flatMap(Stream::of).toArray(FactType[]::new);
     }
 
     /**

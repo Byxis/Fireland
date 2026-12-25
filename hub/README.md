@@ -104,7 +104,7 @@ The server needs a `restart-script` to start again, see [Upgrade to version 6](.
 ## Staff mode
 
 `/mod` lets a moderator watch the game without playing. They become a spectator, hidden from the players, and their inventory stays in
-place. Taking and giving items, the names and the trace follow, see [RFC 0002](docs/rfc/0002-staff-mode.md).
+place. See [RFC 0002](docs/rfc/0002-staff-mode.md).
 
 | Command | Permission | What it does |
 |---|---|---|
@@ -122,10 +122,17 @@ place. Taking and giving items, the names and the trace follow, see [RFC 0002](d
   sheet.
 - The sheet shows the inventory and the state, read again twice a second. The buttons of the bank and of the backpack need
   `fireland.bank.see` and `fireland.backpack.see`. The money of a player who is not connected needs `fireland.money.others`.
+- The items move between the sheet and the inventory of the moderator, under it, like in a chest: cursor, right click, Shift, double
+  click, drag and keys of the hotbar. The player is not told. The end of the sheet puts the item of the cursor in the
+  inventory of the moderator. A save leaves it there, and `HeldItems` of core saves it.
+- Inside the mode, every name is visible, with the faction, and a player in combat is red with a `⚔`. Nothing changes for the others.
+- The line above the hotbar reminds of the mode, or gives the health, the item in the hand and the combat of the watched player.
 - During the mode, the damage, the clicks, the shots and the changes of game mode are refused.
 
 The sheet of a player who is not connected comes from `playerdata/<uuid>.dat`, the file that the server writes when they leave. It is
-read off the main thread and never written. An item that cannot be read shows a barrier, and the log of the server has the details.
+read off the main thread and never written. What the staff changes there waits in `hub_away_items`, saved with the world like the
+inventory of the moderator, and is applied at the next connection of the player, before any other listener. If a slot does not have the
+expected item any more, its change is not applied and the log gives the two items. An item that cannot be read shows a barrier, and the log of the server has the details.
 What the player held on the cursor or in a workstation when they left is written under their state.
 
 The return point is in the persistent data of the player, so the server saves it in the same file as the inventory and the position.
@@ -148,3 +155,10 @@ The return point is in the persistent data of the player, so the server saves it
 | `NEST_STARTED` | The nest and its difficulty | |
 | `NEST_WON`, `NEST_LOST` | The nest and its difficulty | The duration, in seconds |
 | `STASH_DUG` | What the stash hid | |
+| `STAFF_ENTERED` | `IN_COMBAT` if the mode ended a combat | |
+| `STAFF_LEFT` | | The time in the mode, in seconds |
+| `STAFF_WATCHED`, `STAFF_READ` | The player who was watched, or whose sheet was opened | |
+| `STAFF_TOOK`, `STAFF_GAVE` | The player and the item, such as `Name: M4A4` | The quantity |
+
+The player of the `STAFF_` facts is the moderator. An item counts once the cursor is empty: one that only changes its slot is not
+kept.

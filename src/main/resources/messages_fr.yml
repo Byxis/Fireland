@@ -650,6 +650,11 @@ staff:
     place-lost: "Votre place de départ n'existe plus, vous revenez à votre point de réapparition."
     stuck: "Impossible de vous ramener en jeu pour le moment. Réessayez avec <gold>/mod off</gold>."
     game-mode: "Le mode de jeu ne change pas en mode staff. <gold>/mod off</gold> d'abord."
+  bar:
+    mode: "<gold>Mode staff"
+    watching: "<gold><player></gold> <dark_gray>|</dark_gray> <red><health>/20 ❤</red> <dark_gray>|</dark_gray> <white><item></white><combat>"
+    combat: " <dark_gray>|</dark_gray> <red>⚔ <seconds> s"
+    empty-hand: "main vide"
   area:
     safe-zone: "zone sûre"
     nest: "essaim"
@@ -686,6 +691,9 @@ staff:
     money-away: "<yellow>Cliquez pour lire sa monnaie dans le chat"
     bank: "<gold>Voir la banque"
     backpack: "<gold>Voir le sac à dos"
+    full-moderator: "Votre inventaire est plein."
+    full-player: "L'inventaire de ce joueur est plein."
+    player-dead: "Ce joueur est mort. Attendez sa réapparition."
     go: "<gold>Suivre ce joueur"
     away-date: "<gray>Parti le <white><date>"
     away-place: "<gray>Lieu : <white><x> <y> <z></white> (<world>)"

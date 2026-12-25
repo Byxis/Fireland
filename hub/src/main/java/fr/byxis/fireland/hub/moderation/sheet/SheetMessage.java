@@ -65,6 +65,12 @@ public enum SheetMessage implements MessageKey
     BANK("staff.sheet.bank"),
     /** The button of the backpack. */
     BACKPACK("staff.sheet.backpack"),
+    /** The inventory of the moderator is full. */
+    FULL_MODERATOR("staff.sheet.full-moderator"),
+    /** The inventory of the player is full. */
+    FULL_PLAYER("staff.sheet.full-player"),
+    /** The player is dead. */
+    PLAYER_DEAD("staff.sheet.player-dead"),
     /** The button that goes to the player. */
     GO("staff.sheet.go"),
     /** When the player left. */

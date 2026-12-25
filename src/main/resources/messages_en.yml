@@ -596,7 +596,7 @@ sidebar:
   money: "<dark_gray>Money: <gold><money>$</gold>  | <aqua><tokens></aqua><white>⛁"
   bank: "<dark_gray>Bank: <gold><money>$"
   state: "<dark_gray>State: <state>"
-  infected: "<dark_green>Infection <infection>"
+  infected: "<dark_green><infection> infection"
   thirsty: "<dark_aqua>thirsty"
   hungry: "<red>hungry"
   healthy: "<gray>healthy"
@@ -942,11 +942,31 @@ note:
   edit-title: "Write a note"
   french: "French text"
   english: "English text (optional)"
+  name: "Name for the notebook (optional), such as plant-1"
   save: "<green>Save"
   cancel: "<gray>Cancel"
   saved: "The note is saved."
   not-saved: "The note could not be saved. Try again in a moment."
   not-found: "Look at a note less than 10 blocks away."
+
+notebook:
+  title: "My notebook"
+  guide: "<#a32d24>Survival"
+  creatures: "<#a32d24>Infected"
+  places: "<#a32d24>Places"
+  papers: "<#a32d24>Papers found"
+  unknown: "<#988a71>? ? ?"
+  killed: "Killed: <number>"
+  papers-found: "Papers: <found> / <total>"
+  nest-won: "Nest cleared"
+  nest-not-won: "Nest active"
+  read-letter: "<#a32d24>Letter →"
+  back: "<#988a71>← Back"
+  new-page: "<gray>New page in the notebook: <white><page>"
+  page-filled: "<gray>Something new in the notebook: <white><page>"
+  paper-kept: "<gray>Paper kept in the notebook"
+  page-complete: "<gray>Page complete"
+  paper-unknown: "You have not found this paper yet."
 
 travel:
   countdown: "Leaving in <seconds> s, do not move."
@@ -962,6 +982,16 @@ door:
   hand-needed: "Place your hand, without holding anything."
   in-combat: "Access denied, because you are in combat."
   infected: "Access denied, because you are infected."
+
+stash:
+  shovel-needed: "You need a shovel to dig here."
+  busy: "Somebody is already digging here."
+  progress: "<gray>Digging... <white><percent> %"
+  interrupted: "You stopped digging."
+  created: "The stash is buried here."
+  no-block: "Look at the block where the stash must be buried."
+  nearest: "The nearest stash is at <x> <y> <z>. This world has <count>."
+  none: "This world has no stash."
 
 heliport:
   title: "<white>🎠"

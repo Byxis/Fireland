@@ -24,7 +24,7 @@ jobs:
       - name: Set up JDK 25 for the server and JDK 22 for the build
         uses: actions/setup-java@v6
         with:
-          distribution: temurin
+          distribution: zulu
           java-version: |
             25
             22
@@ -38,6 +38,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/v6' }}
 
       - name: Prepare the server
         run: ./gradlew :server-tests:prepareServer

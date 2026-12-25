@@ -60,7 +60,7 @@ public class EntryMessages
     void invite(Player _leader, Player _guest, Nest _nest)
     {
         m_messages.info(_guest, NestMessage.INVITATION_RECEIVED, Placeholder.unparsed(PLAYER, _leader.getName()),
-                NestTexts.name(_guest, _nest));
+                m_texts.name(_guest, _nest));
         m_messages.success(_leader, NestMessage.INVITATION_SENT, Placeholder.unparsed(PLAYER, _guest.getName()));
     }
 

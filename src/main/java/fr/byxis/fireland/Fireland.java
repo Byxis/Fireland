@@ -232,6 +232,7 @@ public class Fireland extends JavaPlugin
 
         hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
         hub.start(analytics.facts(), economy, progression, survival, factions, bounties, nests);
+        hub.startStaffMode(survival, travels, nests, bunkers, world);
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         Stream<PermissionNode> nodes = Stream.<PermissionNode[]>of(AnalyticsPermission.values(),
@@ -371,13 +372,13 @@ public class Fireland extends JavaPlugin
         {
             return;
         }
-        if (nests != null)
-        {
-            nests.stop();
-        }
         if (hub != null)
         {
             hub.stop();
+        }
+        if (nests != null)
+        {
+            nests.stop();
         }
         economy.stop();
         survival.stop();

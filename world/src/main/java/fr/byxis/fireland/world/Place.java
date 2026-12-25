@@ -22,6 +22,18 @@ public record Place(String world, double x, double y, double z, float yaw, float
     private static final double STRAIGHT_DOWN = 90;
 
     /**
+     * Remember a place of the game.
+     *
+     * @param _location the location, in a loaded world
+     * @return the place
+     */
+    public static Place of(Location _location)
+    {
+        return new Place(_location.getWorld().getName(), _location.getX(), _location.getY(), _location.getZ(),
+                _location.getYaw(), _location.getPitch());
+    }
+
+    /**
      * Read a place.
      *
      * @param _section its values

@@ -13,6 +13,8 @@ dependencies {
     implementation(project(":progression"))
     implementation(project(":survival"))
     implementation(project(":world"))
+    compileOnly(libs.mechanicscore)
+    compileOnly(libs.weaponmechanics)
 
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.mockbukkit)

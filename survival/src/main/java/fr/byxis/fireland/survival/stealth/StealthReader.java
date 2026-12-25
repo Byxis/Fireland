@@ -51,7 +51,7 @@ public class StealthReader
         UUID id = _player.getUniqueId();
         Posture posture = new Posture(m_traces.isFresh(id, Trace.MOVE), _player.isSneaking(),
                 _player.isSprinting() || _player.isSwimming() || _player.isClimbing(), isInAir(_player),
-                m_traces.isFresh(id, Trace.MEAL), hasLamp(_player.getInventory()), camouflageOf(_player.getInventory()));
+                m_traces.isFresh(id, Trace.MEAL), Lamp.isHeld(_player.getInventory(), m_items), camouflageOf(_player.getInventory()));
         return new Stealth(m_rules.score(posture), m_traces.isFresh(id, Trace.SHOT), !posture.camouflage().isEmpty(),
                 posture.hasLamp());
     }
@@ -59,11 +59,6 @@ public class StealthReader
     private static boolean isInAir(Player _player)
     {
         return !_player.isOnGround() && !_player.isFlying() && !_player.isClimbing();
-    }
-
-    private boolean hasLamp(PlayerInventory _inventory)
-    {
-        return Lamp.isOn(_inventory.getItemInMainHand(), m_items) || Lamp.isOn(_inventory.getItemInOffHand(), m_items);
     }
 
     private Set<EquipmentSlot> camouflageOf(PlayerInventory _inventory)

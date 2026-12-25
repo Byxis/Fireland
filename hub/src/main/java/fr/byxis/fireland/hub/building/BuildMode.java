@@ -30,6 +30,8 @@ import org.bukkit.util.Vector;
  */
 public class BuildMode
 {
+    /** The name of the data that is on a player during the mode. */
+    public static final String DATA = "build-mode";
     /** How often {@link #run} is called. */
     public static final long PERIOD_TICKS = 20;
 

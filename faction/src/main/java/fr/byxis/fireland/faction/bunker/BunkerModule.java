@@ -5,7 +5,9 @@ import static fr.byxis.fireland.common.message.Placeholders.number;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.event.EventPublisher;
 import fr.byxis.fireland.core.menu.MenuButton;
+import fr.byxis.fireland.core.menu.MenuCard;
 import fr.byxis.fireland.core.menu.MenuIcon;
+import fr.byxis.fireland.core.menu.MenuModel;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.permission.PermissionNode;
 import fr.byxis.fireland.core.persistence.Database;
@@ -40,6 +42,7 @@ import org.bukkit.plugin.Plugin;
 public class BunkerModule
 {
     private static final int MENU_SLOT = 22;
+    private static final MenuCard MENU_CARD = new MenuCard(18, 3, 2);
     private static final int TICKS = 20;
     /** A tick lasts 50 ms, so most of it stays for the game. */
     private static final Duration BUILD_TIME = Duration.ofMillis(10);
@@ -98,7 +101,7 @@ public class BunkerModule
                         new MachineMenu(m_rules, machines, m_visits, m_actions, _items, m_messages),
                         new ChestMenu(m_rules, m_visits, m_actions, m_messages)));
         this.m_command = new BunkerCommand(_module.support(), factions, bunkers, m_visits, m_actions);
-        _module.menu().addButton(MENU_SLOT, this::button);
+        _module.menu().addButton(MENU_SLOT, MENU_CARD, this::button);
     }
 
     /**
@@ -158,7 +161,8 @@ public class BunkerModule
         if (_faction.level() < m_rules.factionLevel())
         {
             return MenuButton.decoration(MenuIcon.of(Material.STONE, m_messages.text(_player, BunkerMessage.BUTTON),
-                    m_messages.text(_player, BunkerMessage.BUTTON_LOCKED, number("level", m_rules.factionLevel()))));
+                    m_messages.text(_player, BunkerMessage.BUTTON_LOCKED, number("level", m_rules.factionLevel()))),
+                    MenuModel.LOCK);
         }
         return new MenuButton(MenuIcon.of(Material.STONE, m_messages.text(_player, BunkerMessage.BUTTON)), click ->
         {

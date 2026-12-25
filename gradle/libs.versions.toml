@@ -1,4 +1,5 @@
 [versions]
+adventure-nbt = "4.25.0"
 axiom = "b7keQrSs"
 checkstyle = "10.20.0"
 commons-io = "2.22.0"
@@ -37,6 +38,7 @@ wgregionevents = "v1.7.3"
 worldguard = "7.0.7"
 
 [libraries]
+adventure-nbt = { module = "net.kyori:adventure-nbt", version.ref = "adventure-nbt" }
 axiom = { module = "maven.modrinth:axiom-paper-plugin", version.ref = "axiom" }
 commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
 hikari = { module = "com.zaxxer:HikariCP", version.ref = "hikari" }

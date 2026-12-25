@@ -10,6 +10,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerAdvancementDoneEvent;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
@@ -71,6 +72,21 @@ public class StaffModeListener implements Listener
         {
             _event.setCancelled(true);
             m_messages.error(_event.getPlayer(), HubMessage.STAFF_MODE_GAME_MODE);
+        }
+    }
+
+    /**
+     * Keep an advancement silent, because its message would tell everyone that a moderator is there. An item taken from a player
+     * can finish one.
+     *
+     * @param _event the advancement
+     */
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onAdvancement(PlayerAdvancementDoneEvent _event)
+    {
+        if (m_mode.isInside(_event.getPlayer().getUniqueId()))
+        {
+            _event.message(null);
         }
     }
 

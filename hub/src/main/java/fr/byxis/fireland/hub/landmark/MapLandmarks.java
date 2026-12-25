@@ -86,7 +86,7 @@ public class MapLandmarks
 
     private Stream<Landmark> notes()
     {
-        return m_world.notes().stream().filter(note -> note.world().equals(m_map)).map(note ->
+        return m_world.notes().places().stream().filter(note -> note.world().equals(m_map)).map(note ->
                 new Landmark(LandmarkKind.NOTE, "", note.x(), note.y(), note.z(),
                         ChunkLandmarks.sameBlock(note.x(), note.y(), note.z(), Material.SMALL_AMETHYST_BUD)));
     }

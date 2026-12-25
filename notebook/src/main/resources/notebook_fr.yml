@@ -1,0 +1,105 @@
+# The texts of the notebook in French. A creature has one sentence for each threshold of notebook.yml.
+# A page has 14 lines of about 19 letters, with its title. The optional value "letter" is the piece of the story of a complete page.
+
+thirst:
+  title: "La soif"
+  text:
+    - "À 30, je ne cours plus et mes blessures ne guérissent plus."
+    - "À 0, elle me ronge."
+    - "Eau claire : +35. Eau sale : +10, et je peux tomber malade."
+infection:
+  title: "L'infection"
+  text:
+    - "Un coup sur trois infecte. Une armure protège."
+    - "Elle tue en 2 à 5 minutes, même si je pars me cacher."
+    - "L'antidote la soigne. Contre le mycélium, l'antifongique."
+broken-leg:
+  title: "Jambe cassée"
+  text:
+    - "Une chute de trop. L'armure n'y change rien."
+    - "Je boite jusqu'à une seringue de morphine."
+    - "Les feuilles et le blé amortissent."
+stealth:
+  title: "Rester discret"
+  text:
+    - "Courir : ils me voient à 51 blocs. Marcher : à 7. Accroupi : à 1."
+    - "Un tir les attire à 100 blocs. Avec un silencieux, à 20."
+passes:
+  title: "Les badges"
+  text:
+    - "Chaque lecteur veut un badge de sa couleur, en main."
+    - "Certains demandent aussi un niveau."
+    - "Le badge ne s'use pas."
+bunker:
+  title: "Le bunker"
+  text:
+    - "Celui de la faction. Ses coffres sont à tous les membres."
+    - "Amélioré, il produit de la nourriture, de la poudre et des soins."
+nests:
+  title: "Les essaims"
+  text:
+    - "On y entre à quatre au plus."
+    - "Les infectés viennent par vagues. La suite s'ouvre quand il n'en reste aucun."
+
+infected:
+  title: "L'infecté"
+  text:
+    - "Un coup sur trois infecte."
+    - "On en meurt en 5 minutes."
+    - "L'antidote suffit."
+screamer:
+  title: "Le hurleur"
+  text:
+    - "Il donne la bubonique."
+    - "Faiblesse, puis poison."
+    - "5 minutes. Antidote."
+infected-dog:
+  title: "Le chien infecté"
+  text:
+    - "Il n'infecte pas."
+    - "Mais il mord."
+exploder:
+  title: "L'exploseur"
+  text:
+    - "Il donne la bubonique."
+    - "Faiblesse, puis poison."
+    - "Le tuer de loin."
+armored:
+  title: "Le blindé"
+  text:
+    - "Il donne la kératinique."
+    - "Je ralentis, puis je meurs en 4 minutes."
+    - "Antidote, vite."
+vulture:
+  title: "Le vautour"
+  text:
+    - "Il donne la nécrophage."
+    - "On faiblit, on a faim."
+    - "3 minutes. À la fin, on ne voit plus."
+malabar:
+  title: "Le Malabar"
+  text:
+    - "Il donne la kératinique."
+    - "4 minutes. Antidote."
+    - "Ne jamais y aller seul."
+chimera:
+  title: "La Chimère"
+  text:
+    - "Elle n'infecte pas."
+    - "Rien n'apprend autant que la tuer."
+
+# The nests have only a title, and the optional letter.
+abyss: { title: "Les abysses" }
+broodmother: { title: "La pondeuse" }
+latus-bunker: { title: "Bunker de Latus" }
+power-plant: { title: "La centrale" }
+crypt: { title: "La crypte" }
+warehouse: { title: "L'entrepôt" }
+hangar: { title: "Le hangar" }
+building: { title: "L'immeuble" }
+laboratory: { title: "Le laboratoire" }
+carrier: { title: "Le porte-avion" }
+water-plant: { title: "Les eaux usées" }
+oil-station: { title: "Station pétrole" }
+yokai: { title: "Le yokai" }
+harbor-factory: { title: "L'usine" }

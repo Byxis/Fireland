@@ -8,7 +8,6 @@ import fr.byxis.fireland.nest.definition.Entrance;
 import fr.byxis.fireland.nest.definition.Nest;
 import fr.byxis.fireland.nest.definition.NestName;
 import fr.byxis.fireland.nest.definition.NestReward;
-import fr.byxis.fireland.nest.definition.Opening;
 import fr.byxis.fireland.nest.definition.Signals;
 import fr.byxis.fireland.nest.file.NestSettings;
 import fr.byxis.fireland.nest.wave.WaveSizes;
@@ -16,7 +15,6 @@ import io.papermc.paper.math.Position;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import org.bukkit.Material;
 
 /**
@@ -32,7 +30,6 @@ public final class TestNests
     /** The rewards of {@link #nest(String)}. */
     public static final NestReward REWARD = new NestReward(12, 500, "toxic_secretion", "fireland.pet.aberration");
 
-    private static final Opening ALWAYS = new Opening(Set.of(), null);
     private static final Signals SIGNALS = new Signals(Position.block(0, 10, 0), Position.block(1, 10, 0),
             Position.block(2, 10, 0), List.of(Position.block(3, 10, 0), Position.block(4, 10, 0),
             Position.block(5, 10, 0)));
@@ -49,7 +46,7 @@ public final class TestNests
      */
     public static Nest nest(String _id)
     {
-        return nest(_id, true, ALWAYS, REWARD);
+        return nest(_id, true, null, REWARD);
     }
 
     /**
@@ -57,16 +54,16 @@ public final class TestNests
      *
      * @param _id         its identifier
      * @param _isOpen     whether the staff opened it
-     * @param _opening    when it is open
+     * @param _cooldown   how long a player waits after a success, or null
      * @param _reward     what it gives
      * @param _conditions what the players need
      * @return the nest
      */
-    public static Nest nest(String _id, boolean _isOpen, Opening _opening, NestReward _reward,
+    public static Nest nest(String _id, boolean _isOpen, Duration _cooldown, NestReward _reward,
             EntryCondition... _conditions)
     {
         return new Nest(_id, new NestName(_id + " " + Language.FRENCH, _id + " " + Language.ENGLISH), Material.STONE, 5,
-                _isOpen, _opening, List.of(_conditions), _reward, null, Position.fine(0.5, 20, 0.5),
+                _isOpen, _cooldown, List.of(_conditions), _reward, null, Position.fine(0.5, 20, 0.5),
                 new Entrance("world", Position.fine(100, 64, 100)), SIGNALS, Map.of());
     }
 }

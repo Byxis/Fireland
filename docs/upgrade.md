@@ -57,6 +57,11 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `CommandNPC/commands.yml` | For the steward, `intendant %name` becomes `hub open %name`, typed by the console |
 | `CommandNPC/commands.yml` | For the nine heliports, `heliport` typed by the player as an operator becomes `heliport open %name` typed by the console |
 
+## Resource pack
+
+Upload the resource pack with the new `assets` folder before the new jar starts. The plugin knows that a player loaded the pack, not
+which version: with the old one, the titles of the menus show squares. A player who refuses the pack sees plain menus.
+
 ## Noise of the shots
 
 `/rally` does not exist any more: the plugin listens to the shots itself. In the files of `plugins/WeaponMechanics/weapons`, remove
@@ -94,6 +99,7 @@ the rules and the age at their next connection, the old ones too. To change a ru
 ## Staff mode
 
 - Give `fireland.staff.mod` to the staff. It allows `/mod`, and shows who is in the mode.
+- For the buttons of the sheet of a player, give also `fireland.bank.see`, `fireland.backpack.see` and `fireland.money.others`.
 - Turn off the locator bar in every world with `/gamerule locatorBar false`. It would show where the players are.
 - `/mod` replaces `/vanish` and `/invsee` of EssentialsX. Decide if the staff keeps `essentials.vanish` and `essentials.invsee`: the
   second one can change an inventory without a trace.
@@ -213,6 +219,24 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
    longer opens anything. When the players try the readers, the log gives the position of those that have no iron door next to them.
 10. **Heliport:** set the place and the price of each destination in `heliport.yml`. The shipped places are those of the old map.
     `heliport`, `time.doorpass` and `time.handpass` of `config.yml` are no longer read.
+11. **Buried stashes:** in `stashes.yml`, write each world of the map in `worlds`, with the number of stashes and the size of the map. Add
+    the item `shovel` of `items.yml` to the loots or to a shop, otherwise nobody can dig. The first stashes take about two hours to
+    appear everywhere. Upload the resource pack, which draws the red cross on the ground.
+
+## Notebook
+
+1. **Pages:** they are in `notebook.yml`, and their texts in `notebook_fr.yml` and `notebook_en.yml`, created at the first start. The
+   names of the creatures must be the ones of MythicMobs.
+2. **Places:** there is none until the regions of the new map exist. Write each one in `places`, with its texts in both files.
+3. **Notes:** with `/fnote`, give a name to each note that a place waits for. The log lists the names that no note has.
+4. **Resource pack:** merge the notebook of `resource-pack/assets`. If the pack of the server already changes `gui/book.png` or the button of
+   the recipes, choose which one stays.
+5. **Story:** the letter of a complete page is the value `letter` of its texts. Without it, the page has no letter.
+6. **Nests:** each shipped nest has its page in `nests` of `notebook.yml`. Add a line there, and a title in both files, for a new nest.
+7. **Old files:** a test server that already has the three files of the notebook does not start without the part `nests`. Delete them, so
+   that they are created again.
+8. **Symbol of the tokens:** the notebook shows the character `⛁` of the game font, like the sidebar, so it has the drawing of the
+   pack of the server.
 
 ## Factions
 
@@ -276,7 +300,8 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the
    "Thirst", "Infection" and "Broken leg" effects: without it, the players see the vanilla "Unluck", "Infested" and "Oozing" effects.
    Upload it **before** the plugin starts: with an older pack, purple and black squares hide the whole screen of a player who wears
-   a gas mask.
+   a gas mask, is wounded, or breathes spores. If the pack already has an `assets/fireland/sounds.json`, add `ear_ringing` to it
+   instead of replacing the file.
 2. **PhatLoots:** convert the items made before version 6, such as the plans. The game does not recognize them otherwise.
    1. Copy the folder `plugins/PhatLoots/LootTables`, because the command writes the files.
    2. Wait one minute after the start, then run `/items convert-loots` with the permission `fireland.item.convert`.

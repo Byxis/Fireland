@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.core.session.HeldItems;
 import fr.byxis.fireland.hub.CommandRunner;
 import java.util.List;
 import org.bukkit.GameMode;
@@ -114,6 +115,19 @@ class BuildModeTest
         assertEquals(3, m_builder.getAbsorptionAmount());
         assertTrue(m_builder.getPersistentDataContainer().getKeys().stream()
                 .noneMatch(key -> key.getKey().startsWith("build-effects")));
+    }
+
+    @Test
+    void whatABuilderHeldAtADisconnectionNeverComesIntoTheGame()
+    {
+        enter();
+        m_builder.getPersistentDataContainer().set(HeldItems.KEY, PersistentDataType.BYTE_ARRAY, new byte[] {1});
+
+        m_builder.setLocation(m_start);
+        m_mode.join(m_builder);
+
+        assertFalse(m_builder.getPersistentDataContainer().has(HeldItems.KEY));
+        assertHasOwnInventory();
     }
 
     @Test

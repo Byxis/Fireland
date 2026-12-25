@@ -1,7 +1,9 @@
 package fr.byxis.fireland.core.menu;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -18,16 +20,33 @@ public class Menu implements InventoryHolder
     public static final int ROW_SIZE = 9;
 
     private final Inventory m_inventory;
-    private final Map<Integer, MenuButton> m_buttons = new HashMap<>();
+    private final MenuBackground m_background;
+    private final Map<Integer, MenuButton> m_plain = new HashMap<>();
+    private final Map<Integer, MenuButton> m_drawn = new HashMap<>();
+    private boolean m_isDrawn;
+    private MenuItems m_items;
 
     /**
-     * Create an empty menu.
+     * Create an empty menu with the common panel.
      *
      * @param _title the title, in the language of the player
      * @param _rows  the number of rows, from 1 to 6
      */
     public Menu(Component _title, int _rows)
     {
+        this(_title, _rows, new MenuPanel(_rows, List.of()));
+    }
+
+    /**
+     * Create an empty menu with its own background.
+     *
+     * @param _title      the title, in the language of the player
+     * @param _rows       the number of rows, from 1 to 6
+     * @param _background what a player with the resource pack sees behind the buttons
+     */
+    public Menu(Component _title, int _rows, MenuBackground _background)
+    {
+        this.m_background = _background;
         this.m_inventory = Bukkit.createInventory(this, _rows * ROW_SIZE, _title);
     }
 
@@ -40,12 +59,53 @@ public class Menu implements InventoryHolder
      */
     public void set(int _slot, MenuButton _button)
     {
+        put(m_plain, _slot, _button);
+        put(m_drawn, _slot, _button);
+    }
+
+    /**
+     * Place a button that has a card in the drawn menu. The whole card is the button, and shows only the model of the button.
+     *
+     * @param _slot   the place in the plain chest, from 0
+     * @param _card   the place in the drawn menu
+     * @param _button the button
+     * @throws IndexOutOfBoundsException if a place is outside the menu
+     */
+    public void set(int _slot, MenuCard _card, MenuButton _button)
+    {
+        put(m_plain, _slot, _button);
+        for (int slot : _card.slots())
+        {
+            boolean hasModel = slot == _card.modelSlot() && _button.model() != null;
+            put(m_drawn, slot, hasModel ? _button : new MenuButton(_button.icon(), _button.action(), MenuModel.EMPTY));
+        }
+    }
+
+    private void put(Map<Integer, MenuButton> _buttons, int _slot, MenuButton _button)
+    {
         if (_slot < 0 || _slot >= size())
         {
             throw new IndexOutOfBoundsException("The menu has no slot " + _slot);
         }
-        m_inventory.setItem(_slot, _button.icon());
-        m_buttons.put(_slot, _button);
+        _buttons.put(_slot, _button);
+        if (m_isDrawn && _buttons == m_drawn)
+        {
+            m_inventory.setItem(_slot, _button.drawnIcon());
+        }
+        else if (!m_isDrawn && _buttons == m_plain)
+        {
+            m_inventory.setItem(_slot, _button.icon());
+        }
+    }
+
+    /**
+     * Let the player move real items in this menu.
+     *
+     * @param _items moves them
+     */
+    public void setItems(MenuItems _items)
+    {
+        this.m_items = _items;
     }
 
     /**
@@ -74,12 +134,56 @@ public class Menu implements InventoryHolder
         return m_inventory;
     }
 
+    /**
+     * Change the plain chest to the drawn menu, for the buttons placed later too.
+     */
+    void draw()
+    {
+        m_isDrawn = true;
+        m_inventory.clear();
+        m_drawn.forEach((slot, button) -> m_inventory.setItem(slot, button.drawnIcon()));
+    }
+
+    /**
+     * Get the title for a player with the resource pack.
+     *
+     * @param _title the plain title
+     * @return the title that draws the menu
+     */
+    Component drawnTitle(Component _title)
+    {
+        return m_background.behind(_title);
+    }
+
+    /**
+     * Get the buttons of the drawn menu.
+     *
+     * @return each button with its slot
+     */
+    Map<Integer, MenuButton> drawnButtons()
+    {
+        return Map.copyOf(m_drawn);
+    }
+
     void click(int _slot, MenuClick _click)
     {
-        MenuButton button = m_buttons.get(_slot);
+        MenuButton button = (m_isDrawn ? m_drawn : m_plain).get(_slot);
         if (button != null)
         {
             button.action().accept(_click);
         }
+    }
+
+    /**
+     * Put away the real item that a player has on the cursor, if this menu moves some.
+     */
+    public void clearCursor()
+    {
+        items().ifPresent(MenuItems::close);
+    }
+
+    Optional<MenuItems> items()
+    {
+        return Optional.ofNullable(m_items);
     }
 }

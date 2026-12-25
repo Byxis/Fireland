@@ -3,8 +3,8 @@ massacre-1: { title: "Massacre (1/2)", description: "Kill <amount> infected." }
 massacre-2: { title: "Massacre (2/2)", description: "Kill <amount> exploder." }
 chests: { title: "Out to loot", description: "Open <amount> different chests." }
 crafting: { title: "Craftwork", description: "Make <amount> items in the workshop." }
-buying: { title: "Trade: buying", description: "Buy for a total of $<amount>." }
-selling: { title: "Trade: selling", description: "Sell for a total of $<amount>." }
+buying: { title: "Trade: buying", description: "Buy for a total of <amount>$." }
+selling: { title: "Trade: selling", description: "Sell for a total of <amount>$." }
 radio-1: { title: "Radio tower (1/3)", description: "Turn the radio of the hill back on at <x>, <y>, <z>." }
 radio-2: { title: "Radio tower (2/3)", description: "Turn the radio of the military station back on at <x>, <y>, <z>." }
 radio-3: { title: "Radio tower (3/3)", description: "Turn the radio of the city back on at <x>, <y>, <z>." }

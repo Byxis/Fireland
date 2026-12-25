@@ -4,9 +4,12 @@ import static fr.byxis.fireland.common.message.Placeholders.number;
 
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
+import fr.byxis.fireland.core.menu.MenuCard;
 import fr.byxis.fireland.core.menu.MenuClick;
+import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
+import fr.byxis.fireland.core.menu.MenuModel;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.faction.Faction;
 import fr.byxis.fireland.faction.FactionTexts;
@@ -42,6 +45,10 @@ public class BunkerMenu
     private static final int UPGRADE_SLOT = 12;
     private static final int SKINS_SLOT = 14;
     private static final int INVITE_SLOT = 16;
+    private static final MenuCard UPGRADE_CARD = new MenuCard(0, 3, 3);
+    private static final MenuCard SKINS_CARD = new MenuCard(3, 3, 3);
+    private static final MenuCard INVITE_CARD = new MenuCard(6, 3, 2);
+    private static final MenuCard LEAVE_CARD = new MenuCard(24, 3, 1);
 
     private final Factions m_factions;
     private final Bunkers m_bunkers;
@@ -93,19 +100,20 @@ public class BunkerMenu
             Faction faction = m_factions.find(visit.faction()).orElseThrow();
             Bunker bunker = m_bunkers.find(visit.faction()).orElseThrow();
             Menu menu = new Menu(m_messages.text(_player, BunkerMessage.MENU_TITLE, FactionTexts.faction(faction),
-                    number("level", bunker.level())), ROWS);
+                    number("level", bunker.level())), ROWS,
+                    new MenuDrawing("bunker", m_messages.languageOf(_player), List.of()));
             m_layout.apply(menu, _player);
             Consumer<MenuClick> reopen = click -> open(click.player());
-            menu.set(LEAVE_SLOT, new MenuButton(MenuIcon.of(Material.BARRIER,
+            menu.set(LEAVE_SLOT, LEAVE_CARD, new MenuButton(MenuIcon.of(Material.BARRIER,
                     m_messages.text(_player, BunkerMessage.MENU_LEAVE)), click ->
             {
                 click.player().closeInventory();
                 m_actions.leave(click.player());
             }));
-            menu.set(UPGRADE_SLOT, upgradeButton(_player, faction, bunker));
-            menu.set(SKINS_SLOT, forRole(_player, faction, Role.LEADER, Material.RABBIT_HIDE, BunkerMessage.MENU_SKINS,
+            menu.set(UPGRADE_SLOT, UPGRADE_CARD, upgradeButton(_player, faction, bunker));
+            menu.set(SKINS_SLOT, SKINS_CARD, forRole(_player, faction, Role.LEADER, Material.RABBIT_HIDE, BunkerMessage.MENU_SKINS,
                     BunkerMessage.MENU_LEADER, player -> m_skins.open(player, reopen)));
-            menu.set(INVITE_SLOT, forRole(_player, faction, Role.MODERATOR, Material.MAP, BunkerMessage.MENU_INVITE,
+            menu.set(INVITE_SLOT, INVITE_CARD, forRole(_player, faction, Role.MODERATOR, Material.MAP, BunkerMessage.MENU_INVITE,
                     BunkerMessage.MENU_MODERATOR, player -> m_invite.open(player, 0, reopen)));
             menu.open(_player);
         });
@@ -117,7 +125,7 @@ public class BunkerMenu
         Component name = m_messages.text(_player, _name);
         return hasRole(_faction, _player.getUniqueId(), _role)
                 ? new MenuButton(MenuIcon.of(_icon, name), click -> _action.accept(click.player()))
-                : MenuButton.decoration(MenuIcon.of(_icon, name, m_messages.text(_player, _condition)));
+                : MenuButton.decoration(MenuIcon.of(_icon, name, m_messages.text(_player, _condition)), MenuModel.LOCK);
     }
 
     private MenuButton upgradeButton(Player _player, Faction _faction, Bunker _bunker)
@@ -126,7 +134,7 @@ public class BunkerMenu
         if (next.isEmpty())
         {
             return MenuButton.decoration(MenuIcon.of(Material.ANVIL,
-                    m_messages.text(_player, BunkerMessage.UPGRADE_LAST)));
+                    m_messages.text(_player, BunkerMessage.UPGRADE_LAST)), MenuModel.DONE);
         }
         List<Component> lines = describe(_player, _faction, _bunker, next.get());
         boolean isLeader = hasRole(_faction, _player.getUniqueId(), Role.LEADER);
@@ -143,7 +151,7 @@ public class BunkerMenu
                     click.player().closeInventory();
                     m_actions.upgrade(click.player());
                 })
-                : MenuButton.decoration(icon);
+                : MenuButton.decoration(icon, MenuModel.LOCK);
     }
 
     private List<Component> describe(Player _player, Faction _faction, Bunker _bunker, BunkerLevel _next)

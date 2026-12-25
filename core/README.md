@@ -68,6 +68,9 @@ menu.open(player);
 
 `MenuLayout` fills the last row. The service checks the price and the rights again, because a menu protects nothing.
 
+The player can sort their inventory while the menu is open, see [ADR 0014](docs/adr/0014-sort-the-inventory-under-a-menu.md). So never
+remember the slot of an item of the player when the menu opens: look for the item again at the click.
+
 ### Add a permission
 
 List it in the enum of the module that implements `PermissionNode`. `PermissionRegistrar.register` declares the permissions of

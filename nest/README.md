@@ -17,7 +17,7 @@ name: { fr: Bunker de Latus, en: Latus Bunker }
 icon: DEEPSLATE_BRICKS
 rating: 9
 open: true
-opening: { days: [SUNDAY], wait: 180d }
+cooldown: 180d
 conditions:
   - { type: level, minimum: 10, who: leader }
   - { type: item, item: latus_bunker_key, who: all }
@@ -45,8 +45,8 @@ waves:
 
 | Value | Meaning |
 |---|---|
-| `rating` | From 1 to 12, the skulls of the calendar |
-| `opening` | Optional. The days, in Paris time, and the wait after a success, such as `30m`, `12h` or `180d` |
+| `rating` | From 1 to 12, the skulls of the menu of the nests |
+| `cooldown` | Optional. The wait after a success, instead of the one of `config.yml`, such as `30m`, `12h` or `180d` |
 | `conditions` | Optional. An item is an identifier of the catalog or a material. `who` is `leader` or `all` |
 | `rewards` | Each value is optional |
 | `key` | Optional, for a nest with a side room. `door` is one of the two blocks of the iron door |
@@ -82,6 +82,7 @@ each difficulty adds.
 | `EntryRules` | Who may enter, from what is known about the player. No rule depends on the server |
 | `Expedition` | The state of one group and its invited players. It keeps the nest as it was on arrival, so a file can change while a group is inside |
 | `ExpeditionService` | The only class that starts, finishes and stops an expedition. Every way out cleans the nest in one method |
+| `NestStatuses` | Where a player stands with a nest: the two waits, the tokens, a group inside. The notebook shows it |
 | `Exits` | The way back to the entrance, with five seconds of protection |
 | `Rewards` | The tokens, the experience and the trophy once a week, the pet once |
 
@@ -100,7 +101,7 @@ left the hall publishes nothing.
 - `PresenceListener` follows the members who die, disconnect or leave the world. Only a disconnection in the middle of an
   expedition kills.
 - `KeyListener` opens the side room, and `ChestListener` adds the points of the difficulty to the chests of PhatLoots.
-- The menus are `NestMenu` for the group, `InviteMenu`, `DifficultyMenu`, and `CalendarMenu` for the intendant.
+- The menus are `NestMenu` for the group, `InviteMenu`, `DifficultyMenu`, and `CalendarMenu` for the list of the nests, opened by the intendant.
 
 ## The command
 

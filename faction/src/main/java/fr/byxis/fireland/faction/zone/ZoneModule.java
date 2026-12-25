@@ -3,6 +3,7 @@ package fr.byxis.fireland.faction.zone;
 import fr.byxis.fireland.common.travel.Travels;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.event.EventPublisher;
+import fr.byxis.fireland.core.menu.MenuCard;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.economy.token.Tokens;
@@ -22,6 +23,7 @@ import org.bukkit.plugin.Plugin;
 public class ZoneModule
 {
     private static final int BUTTON_SLOT = 32;
+    private static final MenuCard BUTTON_CARD = new MenuCard(21, 3, 2);
     private static final long TICKS_PER_SECOND = 20;
 
     private final Plugin m_plugin;
@@ -73,7 +75,7 @@ public class ZoneModule
     public void start()
     {
         m_zones.load(m_file);
-        m_module.menu().addButton(BUTTON_SLOT,
+        m_module.menu().addButton(BUTTON_SLOT, BUTTON_CARD,
                 (player, faction) -> m_menu.button(player, click -> m_module.menu().open(click.player())));
         m_plugin.getServer().getPluginManager().registerEvents(new ZoneListener(m_file, m_zones, m_module.factions(),
                 m_module.menu(), m_module.texts().messages()), m_plugin);

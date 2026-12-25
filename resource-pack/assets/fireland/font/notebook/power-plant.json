@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "fireland:font/notebook/photo_power_plant.png",
+      "height": 68,
+      "ascent": 3,
+      "chars": [
+        "\ue000"
+      ]
+    }
+  ]
+}

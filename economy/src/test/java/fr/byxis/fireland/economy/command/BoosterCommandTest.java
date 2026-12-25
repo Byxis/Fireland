@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import fr.byxis.fireland.core.menu.ResourcePack;
 import fr.byxis.fireland.economy.EconomyPermission;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.economy.Reason;
@@ -22,6 +23,7 @@ import java.sql.SQLException;
 import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.bukkit.event.inventory.ClickType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -91,6 +93,18 @@ class BoosterCommandTest
         assertEquals(List.of("booster.active", "booster.buyer", "booster.remaining"),
                 EconomyServer.icon(m_player, ACTIVE));
         assertEquals(List.of("booster.waiting", "booster.buyer"), EconomyServer.icon(m_player, FIRST_WAITING));
+    }
+
+    @Test
+    void theResourcePackHasTheDrawings() throws CommandSyntaxException
+    {
+        openShop();
+        assertEquals(Set.of(), ResourcePack.missingFor(m_player));
+
+        m_server.run(m_admin, "booster create 2 1");
+        m_server.run(m_admin, "booster create 1 1");
+        m_server.run(m_player, "booster");
+        assertEquals(Set.of(), ResourcePack.missingFor(m_player));
     }
 
     @Test

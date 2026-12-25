@@ -1,12 +1,17 @@
 package fr.byxis.fireland.hub.moderation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.byxis.fireland.common.command.CommandSupport;
+import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.message.TestMessages;
 import fr.byxis.fireland.hub.CommandRunner;
+import fr.byxis.fireland.hub.moderation.sheet.PlayerListMenu;
+import fr.byxis.fireland.hub.moderation.sheet.PlayerSheets;
+import fr.byxis.fireland.hub.moderation.sheet.SheetText;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,7 +29,13 @@ class ModCommandTest
     void setUp()
     {
         m_server = new StaffModeServer();
-        m_commands = new CommandRunner(new ModCommand(new CommandSupport(TestMessages.create(), null), m_server.mode()));
+        SheetText text = new SheetText(TestMessages.create());
+        Watches watches = m_server.watches(true);
+        PlayerSheets sheets = new PlayerSheets(player -> null, player -> false, null, null, text, watches::start, null,
+                m_server.trace().get());
+        m_commands = new CommandRunner(new ModCommand(new CommandSupport(TestMessages.create(), null), m_server.mode(),
+                watches, new PlayerListMenu(player -> null, player -> false, sheets, text, watches::start,
+                m_server.mode()::leave)));
     }
 
     @AfterEach
@@ -40,6 +51,35 @@ class ModCommandTest
 
         assertEquals(List.of("staff.mode.entered"), m_commands.run(moderator, "mod"));
         assertEquals(List.of("staff.mode.left"), m_commands.run(moderator, "mod off"));
+    }
+
+    @Test
+    void theCommandOpensTheListInsideTheMode() throws CommandSyntaxException
+    {
+        PlayerMock moderator = m_server.joinStaff("Anna");
+        m_commands.run(moderator, "mod");
+
+        assertEquals(List.of(), m_commands.run(moderator, "mod"));
+        assertInstanceOf(Menu.class, moderator.getOpenInventory().getTopInventory().getHolder());
+    }
+
+    @Test
+    void theSheetsAreOnlyInsideTheMode() throws CommandSyntaxException
+    {
+        PlayerMock moderator = m_server.joinStaff("Anna");
+        m_server.join("Ben");
+
+        assertEquals(List.of("staff.mode.outside"), m_commands.run(moderator, "mod see Ben"));
+    }
+
+    @Test
+    void aNameEntersAndWatchesThePlayer() throws CommandSyntaxException
+    {
+        PlayerMock moderator = m_server.joinStaff("Anna");
+        PlayerMock player = m_server.join("Ben");
+
+        assertEquals(List.of("staff.mode.entered", "staff.mode.watching"), m_commands.run(moderator, "mod Ben"));
+        assertEquals(player, moderator.getSpectatorTarget());
     }
 
     @ParameterizedTest

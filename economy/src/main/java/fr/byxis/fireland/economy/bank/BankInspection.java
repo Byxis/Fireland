@@ -7,6 +7,7 @@ import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
+import fr.byxis.fireland.core.menu.MenuModel;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.player.KnownPlayer;
@@ -107,19 +108,21 @@ public class BankInspection
                         number("level", _content.account().level())))));
         if (_page > 0)
         {
-            menu.set(PREVIOUS_SLOT, pageButton(_viewer, EconomyMessage.PREVIOUS_PAGE, _content, _page - 1));
+            menu.set(PREVIOUS_SLOT, pageButton(_viewer, EconomyMessage.PREVIOUS_PAGE, MenuModel.PREVIOUS_PAGE,
+                    _content, _page - 1));
         }
         if (_content.items().keySet().stream().anyMatch(slot -> slot >= first + PAGE_SIZE))
         {
-            menu.set(NEXT_SLOT, pageButton(_viewer, EconomyMessage.NEXT_PAGE, _content, _page + 1));
+            menu.set(NEXT_SLOT, pageButton(_viewer, EconomyMessage.NEXT_PAGE, MenuModel.NEXT_PAGE,
+                    _content, _page + 1));
         }
         menu.open(_viewer);
     }
 
-    private MenuButton pageButton(Player _viewer, MessageKey _name, Content _content, int _page)
+    private MenuButton pageButton(Player _viewer, MessageKey _name, MenuModel _model, Content _content, int _page)
     {
         return new MenuButton(MenuIcon.of(Material.ARROW, m_messages.text(_viewer, _name)),
-                click -> show(click.player(), _content, _page));
+                click -> show(click.player(), _content, _page), _model);
     }
 
     /**

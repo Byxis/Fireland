@@ -72,7 +72,7 @@ class HeliportTest
         Messages messages = TestMessages.create(m_languages);
         m_heliport = new Heliport(SECONDS, m_wallet, m_links.create(m_plugin, messages), messages, m_plugin.getLogger());
         m_menu = new HeliportMenu(List.of(SOUTH), m_heliport, messages);
-        m_server.getPluginManager().registerEvents(new MenuListener(Runnable::run), m_plugin);
+        m_server.getPluginManager().registerEvents(new MenuListener(Runnable::run, player -> false), m_plugin);
         messages();
     }
 

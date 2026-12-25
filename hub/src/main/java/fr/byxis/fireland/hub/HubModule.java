@@ -51,14 +51,12 @@ import fr.byxis.fireland.hub.menu.Auctions;
 import fr.byxis.fireland.hub.menu.HubCommand;
 import fr.byxis.fireland.hub.menu.MainMenu;
 import fr.byxis.fireland.hub.menu.MainMenuEntries;
-import fr.byxis.fireland.hub.moderation.HiddenStaff;
-import fr.byxis.fireland.hub.moderation.Interruption;
-import fr.byxis.fireland.hub.moderation.ModCommand;
+import fr.byxis.fireland.hub.menu.MenuFigures;
+import fr.byxis.fireland.hub.moderation.GameModules;
+import fr.byxis.fireland.hub.moderation.ModerationPart;
 import fr.byxis.fireland.hub.moderation.ReturnPlaces;
 import fr.byxis.fireland.hub.moderation.ReturnPoints;
-import fr.byxis.fireland.hub.moderation.StaffMode;
-import fr.byxis.fireland.hub.moderation.StaffModeListener;
-import fr.byxis.fireland.hub.moderation.StaffWeaponListener;
+import fr.byxis.fireland.hub.moderation.StaffFactType;
 import fr.byxis.fireland.hub.moderation.WorldTerrain;
 import fr.byxis.fireland.hub.player.HubPlayer;
 import fr.byxis.fireland.hub.player.HubPlayerRepository;
@@ -84,6 +82,8 @@ import fr.byxis.fireland.hub.statistics.NestFactListener;
 import fr.byxis.fireland.hub.statistics.NestFactType;
 import fr.byxis.fireland.hub.statistics.ProgressionFactListener;
 import fr.byxis.fireland.hub.statistics.ProgressionFactType;
+import fr.byxis.fireland.hub.statistics.StashFactListener;
+import fr.byxis.fireland.hub.statistics.StashFactType;
 import fr.byxis.fireland.hub.welcome.AgeCommand;
 import fr.byxis.fireland.hub.welcome.PendingAnswers;
 import fr.byxis.fireland.hub.welcome.Rules;
@@ -120,11 +120,11 @@ import org.bukkit.plugin.PluginManager;
 public class HubModule
 {
     private static final String FILE = "hub.yml";
-    private static final String WEAPONMECHANICS = "WeaponMechanics";
     private static final String AXIOM = "AxiomPaper";
     private static final long TICKS_PER_SECOND = 20;
 
     private final Plugin m_plugin;
+    private final Database m_database;
     private final CommandSupport m_support;
     private final ItemCatalog m_items;
     private final SessionStore<HubPlayer> m_choices;
@@ -134,7 +134,7 @@ public class HubModule
     private final PendingAnswers m_answers = new PendingAnswers();
     private final PlannedRestart m_restart;
     private final InstantSource m_clock = InstantSource.system();
-    private StaffMode m_staffMode;
+    private ModerationPart m_moderation;
     private BuildMode m_buildMode;
     private MapLock m_mapLock;
     private MapZones m_zones;
@@ -160,6 +160,7 @@ public class HubModule
                      PlayerDirectory _players, Sessions _sessions, ItemCatalog _items)
     {
         this.m_plugin = _plugin;
+        this.m_database = _database;
         this.m_support = new CommandSupport(_messages, _players);
         this.m_items = _items;
         HubPlayerRepository repository = new HubPlayerRepository(_database);
@@ -194,6 +195,7 @@ public class HubModule
         m_plugin.getServer().getPluginManager().registerEvents(new InfectionFactListener(_facts), m_plugin);
         m_plugin.getServer().getPluginManager().registerEvents(new InjuryFactListener(_facts), m_plugin);
         m_plugin.getServer().getPluginManager().registerEvents(new NestFactListener(_facts), m_plugin);
+        m_plugin.getServer().getPluginManager().registerEvents(new StashFactListener(_facts), m_plugin);
         createMenu(_economy, _progression, _factions, _bounties, _nests);
         startSidebars(new SidebarReader(_economy, _progression, _survival, _bounties.bounties()));
         Server server = m_plugin.getServer();
@@ -222,13 +224,13 @@ public class HubModule
     {
         BuildSettings settings = BuildSettings.load(m_plugin.getDataPath(), HubModule.class.getClassLoader());
         List<BuildRefusal> refusals = List.of(
-                new BuildRefusal(player -> m_staffMode.isInside(player.getUniqueId()), HubMessage.BUILD_STAFF_MODE),
+                new BuildRefusal(player -> m_moderation.isInside(player), HubMessage.BUILD_STAFF_MODE),
                 new BuildRefusal(player -> _survival.isInCombat(player.getUniqueId()), HubMessage.BUILD_COMBAT),
                 new BuildRefusal(player -> _nests.isInNest(player) || _bunkers.exitOf(player).isPresent(),
                         HubMessage.BUILD_CLOSED_PLACE),
                 new BuildRefusal(_travels::isTraveling, HubMessage.BUILD_TRIP));
         ReturnPlaces places = new ReturnPlaces(new WorldTerrain(), _world::respawnPointOf);
-        m_buildMode = new BuildMode(settings.world(), refusals, places, new ReturnPoints(m_plugin, "build-mode"),
+        m_buildMode = new BuildMode(settings.world(), refusals, places, new ReturnPoints(m_plugin, BuildMode.DATA),
                 new ReturnPoints(m_plugin, "build-place"), new InventoryAside(m_plugin), m_support.messages(),
                 m_plugin.getLogger());
         m_mapLock = new MapLock(m_plugin, settings.closedWorlds(), m_support.messages());
@@ -277,30 +279,16 @@ public class HubModule
     }
 
     /**
-     * Start the staff mode. Call it before the first player joins, because the mode of a moderator who left ends at their next
+     * Start the staff mode, after the build mode. Call it before the first player joins, because the mode of a moderator who left ends at their next
      * connection.
      *
-     * @param _survival ends a combat
-     * @param _travels  cancels a trip
-     * @param _nests    ends a visit in a nest
-     * @param _bunkers  gives where the exit of a bunker leads
-     * @param _world    gives the respawn points
+     * @param _travels cancels a trip
+     * @param _modules what the game knows about the players
      */
-    public void startStaffMode(SurvivalModule _survival, Travels _travels, NestModule _nests, BunkerModule _bunkers,
-                               WorldModule _world)
+    public void startStaffMode(Travels _travels, GameModules _modules)
     {
-        Interruption interruption = new Interruption(List.of(m_buildMode::interrupt, _survival::interrupt, _travels::cancel),
-                List.of(_nests::leaveGroup, _bunkers::exitOf));
-        m_staffMode = new StaffMode(interruption, new ReturnPlaces(new WorldTerrain(), _world::respawnPointOf),
-                new ReturnPoints(m_plugin, "staff-mode"), new HiddenStaff(m_plugin), m_support.messages(), m_plugin.getLogger());
-        PluginManager plugins = m_plugin.getServer().getPluginManager();
-        plugins.registerEvents(new StaffModeListener(m_staffMode, m_support.messages()), m_plugin);
-        if (plugins.isPluginEnabled(WEAPONMECHANICS))
-        {
-            plugins.registerEvents(new StaffWeaponListener(m_staffMode), m_plugin);
-        }
-        m_plugin.getServer().getScheduler().runTaskTimer(m_plugin, m_staffMode::run, StaffMode.PERIOD_TICKS,
-                StaffMode.PERIOD_TICKS);
+        m_moderation = new ModerationPart(m_plugin, m_database, m_support, _travels, _modules, m_buildMode);
+        m_moderation.start();
     }
 
     private void createMenu(EconomyModule _economy, ProgressionModule _progression, FactionModule _factions,
@@ -314,16 +302,13 @@ public class HubModule
         }
         m_menu = new MainMenu(m_support.messages(),
                 new MainMenuEntries(_economy, _progression, _factions, _bounties, _nests, auctions)
-                        .list(this::openMenu));
+                        .list(this::openMenu),
+                player -> new MenuFigures(_economy.wallet().balance(player),
+                        _economy.tokens().balance(player.getUniqueId()), _progression.levels().levelOf(player)));
         m_nationChoice = _progression.nationDialog()::openPending;
     }
 
-    /**
-     * Open the main menu, for the button that goes back to it.
-     *
-     * @param _player who reads it
-     */
-    public void openMenu(Player _player)
+    private void openMenu(Player _player)
     {
         m_menu.open(_player);
     }
@@ -331,18 +316,25 @@ public class HubModule
     private void startSidebars(SidebarReader _reader)
     {
         Server server = m_plugin.getServer();
-        Sidebars sidebars = new Sidebars(server.getScoreboardManager(), _reader::read, m_support.messages(), m_choices);
+        Sidebars sidebars = new Sidebars(server.getScoreboardManager(),
+                player -> m_moderation.namesFor(player).orElseGet(server.getScoreboardManager()::getMainScoreboard),
+                _reader::read, m_support.messages(), m_choices);
         server.getPluginManager().registerEvents(sidebars, m_plugin);
         server.getScheduler().runTaskTimer(m_plugin, () -> sidebars.run(server.getOnlinePlayers()),
                 Sidebars.PERIOD_TICKS, Sidebars.PERIOD_TICKS);
     }
 
     /**
-     * Stop waiting for the players who did not answer the first questions. Call it when the plugin stops.
+     * Stop waiting for the players who did not answer the first questions, and save what waits for the others. Call it when the
+     * plugin stops.
      */
     public void stop()
     {
         m_answers.cancelAll();
+        if (m_moderation != null)
+        {
+            m_moderation.stop();
+        }
     }
 
     /**
@@ -353,7 +345,8 @@ public class HubModule
     public static FactType[] factTypes()
     {
         return Stream.<FactType[]>of(EconomyFactType.values(), ProgressionFactType.values(), InfectionFactType.values(),
-                        InjuryFactType.values(), NestFactType.values()).flatMap(Stream::of).toArray(FactType[]::new);
+                        InjuryFactType.values(), NestFactType.values(), StashFactType.values(), StaffFactType.values())
+                .flatMap(Stream::of).toArray(FactType[]::new);
     }
 
     /**
@@ -369,7 +362,7 @@ public class HubModule
                 new LanguageCommand(m_support, m_choices), new RulesCommand(m_support, m_dialogs),
                 new AgeCommand(m_support, m_players, background, m_plugin.getLogger()),
                 new DiscordCommand(m_support.messages()), new SidebarCommand(m_support, m_choices),
-                new HubCommand(m_support, m_menu, m_nationChoice), new ModCommand(m_support, m_staffMode),
+                new HubCommand(m_support, m_menu, m_nationChoice), m_moderation.command(),
                 new BuildCommand(m_support, m_buildMode, new BuildNotes(m_plugin, m_buildMode, m_support.messages()),
                         m_zoneEditor::list, new ZoneCommand(m_support, m_zones, m_zoneEditor, m_zoneReview).build()),
                 new MapCommand(m_support, m_mapLock, m_zones, m_zoneReview, m_updates));

@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+import { setTimeout as sleep } from 'node:timers/promises'
 import mineflayer from 'mineflayer'
 import nbt from 'prismarine-nbt'
 import { waitUntil } from './wait.js'
@@ -5,6 +7,10 @@ import { waitUntil } from './wait.js'
 const PROTOCOL_VERSION = '1.21.9'
 const PORT = 25599
 const TICKS_TO_RESPAWN = 10
+/** The server only knows the buttons of a dialog one tick after it shows it, and loses a click that comes before. */
+const MILLISECONDS_TO_READ = 250
+/** The slots of the body and of the saddle, which carry the images of the screen. */
+const SCREEN_SLOTS = [6, 7]
 const WELCOME_ANSWERS = ['fireland:welcome/english', 'fireland:welcome/accept', 'fireland:welcome/old-enough']
 
 /**
@@ -13,7 +19,9 @@ const WELCOME_ANSWERS = ['fireland:welcome/english', 'fireland:welcome/accept', 
 export class TestPlayer {
   #messages = []
   #sounds = new Set()
+  #images = []
   #dialog
+  #menu
 
   /**
    * Connects a bot, which may first have to answer the questions of the first connection.
@@ -42,8 +50,12 @@ export class TestPlayer {
       }
     })
     bot._client.on('action_bar', ({ text }) => this.#messages.push(textOf(nbt.simplify(text))))
-    bot._client.on('sound_effect', ({ sound }) => this.#sounds.add(nameOf(sound, bot.registry)))
-    bot.on('error', error => { this.error = error })
+    for (const packet of ['sound_effect', 'entity_sound_effect']) {
+      bot._client.on(packet, ({ sound }) => this.#sounds.add(nameOf(sound, bot.registry)))
+    }
+    bot._client.on('entity_equipment', packet => this.#rememberImages(packet))
+    bot.on('windowOpen', window => { this.#menu = window })
+    bot.on('error', error => { this.error ??= error })
     bot.on('end', reason => { this.error ??= new Error(`${this.name} is disconnected: ${reason}`) })
     bot.on('kicked', reason => { this.error = new Error(`${this.name} was kicked: ${JSON.stringify(reason)}`) })
     bot._client.on('show_dialog', packet => {
@@ -98,7 +110,7 @@ export class TestPlayer {
    * @returns {Promise<string>} the amount as it is written
    */
   async money() {
-    return (await this.type('/balance', /Your money:/)).match(/money: (.+) \$/)[1]
+    return (await this.type('/balance', /Your money:/)).match(/money: (.+)\$/)[1]
   }
 
   /**
@@ -111,15 +123,22 @@ export class TestPlayer {
   }
 
   /**
-   * Runs what opens a menu, and waits for the menu.
+   * Tells the server that the player loaded its resource pack, as the game does. The bot does not need the files.
+   */
+  loadResourcePack() {
+    this.bot._client.write('resource_pack_receive', { uuid: randomUUID(), result: 0 })
+  }
+
+  /**
+   * Runs what opens a menu, and waits for the menu and its items.
    *
    * @param {() => void} action opens the menu
    * @returns {Promise<import('prismarine-windows').Window>} the menu
    */
   async openMenu(action) {
-    const previous = this.bot.currentWindow
+    this.#menu = undefined
     action()
-    return waitUntil(() => this.bot.currentWindow !== previous && this.bot.currentWindow, `a menu for ${this.name}`)
+    return waitUntil(() => this.#menu, `a menu for ${this.name}`)
   }
 
   /**
@@ -206,11 +225,18 @@ export class TestPlayer {
   /**
    * Waits for a dialog and gives the names of its buttons.
    *
-   * @returns {Promise<{title: string, buttons: string[]}>} what the player reads
+   * @returns {Promise<{title: string, buttons: string[], blocksAfterClick: boolean}>} what the player reads, and whether
+   *   the game waits for another dialog after a click, which hides the reason of a disconnection
    */
   async readDialog() {
-    const dialog = nbt.simplify(await waitUntil(() => this.#dialog, `a dialog for ${this.name}`))
-    return { title: textOf(dialog.title), buttons: buttonsOf(dialog).map(button => textOf(button.label)) }
+    await waitUntil(() => this.#dialog, `a dialog for ${this.name}`)
+    await sleep(MILLISECONDS_TO_READ)
+    const dialog = nbt.simplify(this.#dialog)
+    return {
+      title: textOf(dialog.title),
+      buttons: buttonsOf(dialog).map(button => textOf(button.label)),
+      blocksAfterClick: dialog.after_action === 'wait_for_response'
+    }
   }
 
   /**
@@ -220,8 +246,9 @@ export class TestPlayer {
    */
   clickDialog(label) {
     const index = buttonsOf(nbt.simplify(this.#dialog)).findIndex(button => textOf(button.label) === label)
-    const { actions, yes, no } = this.#dialog.value
-    const action = (actions?.value.value ?? [yes.value, no.value])[index].action.value
+    const { actions, yes, no, exit_action: exit } = this.#dialog.value
+    const buttons = [...(actions?.value.value ?? [yes.value, no.value]), exit?.value]
+    const action = buttons[index].action.value
     this.#dialog = undefined
     this.#messages = []
     this.bot._client.writeRaw(customClickPacket(this.bot._client, action.id.value, action.additions))
@@ -260,6 +287,31 @@ export class TestPlayer {
    */
   hasHeard(name) {
     return this.#sounds.has(name)
+  }
+
+  /**
+   * Waits until an image was drawn over the view of the player.
+   *
+   * @param {string} name the name of the file, without its extension
+   * @returns {Promise<boolean>} true once it was drawn
+   */
+  waitForImage(name) {
+    return waitUntil(() => this.#images.includes(name), `${name} for ${this.name}, who saw: ${this.#images.join(', ')}`)
+  }
+
+  /**
+   * Tells which image was drawn last over the view, or that it was removed.
+   *
+   * @returns {string | undefined} the name of the file, `nothing`, or undefined when no image was ever drawn
+   */
+  get lastImage() {
+    return this.#images.at(-1)
+  }
+
+  #rememberImages({ entityId, equipments }) {
+    if (entityId === this.bot.entity?.id) {
+      this.#images.push(...equipments.filter(({ slot }) => SCREEN_SLOTS.includes(slot)).map(({ item }) => imageOf(item)))
+    }
   }
 
   /**
@@ -313,6 +365,16 @@ export class TestPlayer {
   }
 
   /**
+   * Clicks the nearest item frame.
+   */
+  async clickFrame() {
+    const frame = await waitUntil(() => this.bot.nearestEntity(entity => entity.name === 'item_frame'), 'an item frame')
+    await this.bot.lookAt(frame.position, true)
+    this.#messages = []
+    this.bot.useOn(frame)
+  }
+
+  /**
    * Uses an item on another player in reach.
    *
    * @param {TestPlayer} target the other player
@@ -350,8 +412,14 @@ function nameOf(sound, registry) {
   return sound.data?.soundName.replace('minecraft:', '') ?? registry.sounds[sound.soundId + 1]?.name
 }
 
+function imageOf(item) {
+  const overlay = item.components?.find(({ type }) => type === 'equippable')?.data.cameraOverlay
+  return overlay?.replace('fireland:misc/', '') ?? 'nothing'
+}
+
 function buttonsOf(dialog) {
-  return dialog.actions ?? [dialog.yes, dialog.no]
+  const buttons = dialog.actions ?? [dialog.yes, dialog.no]
+  return dialog.exit_action ? [...buttons, dialog.exit_action] : buttons
 }
 
 function textOf(component) {

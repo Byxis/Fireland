@@ -6,6 +6,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Who may enter a nest. The state of the group is not checked here.
@@ -38,10 +39,6 @@ public class EntryRules
         {
             return Optional.of(Refusal.Reason.CLOSED);
         }
-        if (!_nest.opening().isOpenAt(_now))
-        {
-            return Optional.of(Refusal.Reason.NOT_TODAY);
-        }
         if (_visitor.faction().isEmpty())
         {
             return Optional.of(Refusal.Reason.NO_FACTION);
@@ -50,7 +47,7 @@ public class EntryRules
     }
 
     /**
-     * Check a player who wants to join a group. The day does not matter, because the group is already inside.
+     * Check a player who wants to join a group. A nest closed meanwhile does not matter, because the group is already inside.
      *
      * @param _nest    the nest
      * @param _visitor the player
@@ -81,7 +78,7 @@ public class EntryRules
         {
             return Optional.of(Refusal.Reason.FIGHTING);
         }
-        Duration left = timeLeft(_nest, _visitor, _now);
+        Duration left = timeLeft(_nest, _visitor.lastSuccess(), _now);
         if (left.isPositive())
         {
             return Optional.of(new Refusal.Waiting(left));
@@ -92,14 +89,22 @@ public class EntryRules
                 .findFirst().map(Refusal.Condition::new);
     }
 
-    private Duration timeLeft(Nest _nest, Visitor _visitor, Instant _now)
+    /**
+     * Calculate how long a player still waits after a success.
+     *
+     * @param _nest        the nest
+     * @param _lastSuccess when the player last succeeded there, or null
+     * @param _now         the current date
+     * @return the time left, zero or less if the player does not wait
+     */
+    public Duration timeLeft(Nest _nest, @Nullable Instant _lastSuccess, Instant _now)
     {
-        if (_visitor.lastSuccess() == null)
+        if (_lastSuccess == null)
         {
             return Duration.ZERO;
         }
-        Duration cooldown = _nest.opening().cooldown() == null ? m_cooldown : _nest.opening().cooldown();
-        return Duration.between(_now, _visitor.lastSuccess().plus(cooldown));
+        Duration cooldown = _nest.cooldown() == null ? m_cooldown : _nest.cooldown();
+        return Duration.between(_now, _lastSuccess.plus(cooldown));
     }
 
     private static boolean isFulfilled(EntryCondition _condition, Visitor _visitor)

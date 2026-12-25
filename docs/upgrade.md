@@ -178,6 +178,15 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
     the item `shovel` of `items.yml` to the loots or to a shop, otherwise nobody can dig. The first stashes take about two hours to
     appear everywhere. Upload the resource pack, which draws the red cross on the ground.
 
+## Notebook
+
+1. **Pages:** they are in `notebook.yml`, and their texts in `notebook_fr.yml` and `notebook_en.yml`, created at the first start. The
+   names of the creatures must be the ones of MythicMobs.
+2. **Places:** there is none until the regions of the new map exist. Write each one in `places`, with its texts in both files.
+3. **Notes:** with `/fnote`, give a name to each note that a place waits for. The log lists the names that no note has.
+4. **Story:** the letter of a complete page is the value `letter` of its texts. Without it, the page has no letter.
+5. **Bosses of the nests:** none has a page yet. Write each one in `creatures`, like the others, with its texts in both files.
+
 ## Factions
 
 1. **Start:** the factions, their bunkers and their zones start from nothing. The old tables stay in the database, but nothing reads them.

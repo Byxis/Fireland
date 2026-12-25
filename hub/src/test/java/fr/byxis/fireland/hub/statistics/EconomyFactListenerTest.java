@@ -1,4 +1,4 @@
-package fr.byxis.fireland.statistics;
+package fr.byxis.fireland.hub.statistics;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

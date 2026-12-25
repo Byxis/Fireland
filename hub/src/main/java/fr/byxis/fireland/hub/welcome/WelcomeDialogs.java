@@ -46,7 +46,8 @@ public class WelcomeDialogs
     }
 
     /**
-     * Draw a window that only its buttons can close.
+     * Draw a window that only its buttons can close. It closes at the click instead of waiting for the next window, because
+     * the game shows the reason of a disconnection only when no window is open.
      *
      * @param _window   the window
      * @param _language the language of the reader
@@ -113,7 +114,6 @@ public class WelcomeDialogs
     {
         return DialogBase.builder(_title)
                 .canCloseWithEscape(false)
-                .afterAction(DialogBase.DialogAfterAction.WAIT_FOR_RESPONSE)
                 .body(List.of(DialogBody.plainMessage(_text, TEXT_WIDTH)))
                 .build();
     }

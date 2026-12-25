@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":analytics"))
     implementation(project(":common"))
     implementation(project(":core"))
     implementation(project(":economy"))
@@ -11,6 +12,7 @@ dependencies {
     implementation(project(":nest"))
     implementation(project(":progression"))
     implementation(project(":survival"))
+    implementation(project(":world"))
 
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.mockbukkit)

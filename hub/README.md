@@ -4,8 +4,7 @@ What a player meets everywhere: the windows of the first connection, the main me
 mentions of the chat. It also holds the planned restart and the commands of the staff. This module may use all
 the others, and none of them uses it.
 
-The parts move here one pull request at a time. The last one is the facts sent to the statistics, still in
-`fireland.statistics` of `src`.
+Two parts wait for their modules: the bounties of the sidebar and of the menu, and the menu of the nests, still in `src`.
 
 - Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md), [RFC 0002, the staff mode](docs/rfc/0002-staff-mode.md),
   [RFC 0003, the build mode and the map updates](docs/rfc/0003-build-mode-and-map-updates.md)
@@ -103,3 +102,22 @@ The server needs a `restart-script` to start again, see [Upgrade to version 6](.
 | `/rename <name>` | `fireland.staff.rename` | Renames the item in the hand, with the colors `&`. Without a name, gives back the original one |
 | `/stack` | `fireland.staff.stack` | Groups the same items of the inventory, up to the size of their stack |
 | Elytra | `fireland.staff.boost` | Gliding with an empty hand accelerates, and more when sneaking |
+
+## Statistics
+
+`hub` turns the events of the modules into facts for `analytics`, so these modules do not know each other. `/stats top` and
+`/stats heatmap` accept these types:
+
+| Type | Subject | Amount |
+|---|---|---|
+| `MONEY_EARNED`, `MONEY_SPENT` | The reason, such as `SHOP` | Money, always positive |
+| `TOKENS_EARNED`, `TOKENS_SPENT` | The reason | Tokens, always positive |
+| `LEVEL_REACHED` | | The level |
+| `NATION_CHOSEN` | The nation, such as `STATE` | |
+| `RANK_REACHED` | The nation | The rank |
+| `QUEST_COMPLETED` | The quest, by its identifier | |
+| `INFECTION_CAUGHT`, `INFECTION_CURED` | The infection, such as `MYCELIAL` | |
+| `LEG_BROKEN` | | |
+| `NEST_STARTED` | The nest and its difficulty | |
+| `NEST_WON`, `NEST_LOST` | The nest and its difficulty | The duration, in seconds |
+| `STASH_DUG` | What the stash hid | |

@@ -45,15 +45,14 @@ test('a zone goes from the builder to its file', async () => {
   await reviewer.type('/map approve harbor', /is not submitted/)
   const inside = SIDE * SIDE * LAYERS + 5
   const around = ((SIDE + 2 * MARGIN) ** 2 - SIDE ** 2) * LAYERS
-  await builder.type('/build zone submit harbor', /is submitted/)
+  await builder.type('/build zone submit harbor', /is sent to the reviewers/)
   await builder.waitForMessage(new RegExp(`changes ${inside} blocks`))
   await builder.waitForMessage(new RegExp(`${around} blocks also changed`))
-  await reviewer.waitForMessage(/Architect submitted the zone harbor/)
+  await reviewer.waitForMessage(/Architect sent the zone harbor/)
 
   await reviewer.type('/map refuse harbor the roof is too high', /goes back to the builders/)
   await builder.waitForMessage(/must change: the roof is too high/)
-  await builder.type('/build', /harbor, to change the roof is too high/)
-  await builder.type('/build zone submit harbor', /is submitted/)
+  await builder.type('/build zone submit harbor', /is sent to the reviewers/)
   await reviewer.type('/map approve harbor', /is approved as it is now/)
 
   const zone = await readApproved('harbor')
@@ -82,7 +81,7 @@ test('a build made outside the game becomes a zone at its own place', async () =
   assert.ok(await isBlock(server, BUILD, '400 80 400', 'stone'))
   assert.ok(await server.ask(
     `execute in ${BUILD} positioned 402.5 71 402.5 if entity @e[type=armor_stand,distance=..1]`, /Test passed/))
-  await reviewer.type('/build zone submit kiosk', /is submitted/)
+  await reviewer.type('/build zone submit kiosk', /is sent to the reviewers/)
   await reviewer.type('/map approve kiosk', /is approved as it is now/)
 })
 
@@ -99,18 +98,17 @@ test('a zone and its approval stay after a crash', async () => {
   const builder = await joinBuilder(server, 'Unlucky')
   await enterBuildMode(builder)
   await createZone(builder, 'tower', 224)
-  await builder.type('/build zone submit tower', /is submitted/)
+  await builder.type('/build zone submit tower', /is sent to the reviewers/)
   await builder.type('/map approve tower', /is approved as it is now/)
   await createZone(builder, 'bridge', 288)
-  await builder.type('/build zone submit bridge', /is submitted/)
+  await builder.type('/build zone submit bridge', /is sent to the reviewers/)
 
   await server.crashAndRestart()
 
   assert.ok(existsSync(join(APPROVED, 'tower.schem')))
   const back = await server.join('Unlucky')
-  await back.waitForMessage(/Unlucky submitted the zone bridge/)
-  await back.type('/build', /Build mode on|tower, approved/)
-  await back.type('/build', /tower, approved/)
+  await back.waitForMessage(/Unlucky sent the zone bridge/)
+  await back.type('/build zone go tower', /tower, approved/)
 })
 
 async function createZone(builder, name, start) {

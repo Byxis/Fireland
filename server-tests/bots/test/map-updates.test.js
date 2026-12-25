@@ -135,7 +135,7 @@ async function restartWithUpdate(mark) {
 }
 
 async function approve(builder, zone) {
-  await builder.type(`/build zone submit ${zone}`, /is submitted/, UPDATE_LIMIT_MS)
+  await builder.type(`/build zone submit ${zone}`, /is sent to the reviewers/, UPDATE_LIMIT_MS)
   await builder.type(`/map approve ${zone}`, /is approved as it is now/, UPDATE_LIMIT_MS)
 }
 

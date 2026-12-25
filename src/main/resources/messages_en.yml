@@ -604,6 +604,7 @@ sidebar:
   bank: "<dark_gray>Bank: <gold><money>$"
   state: "<dark_gray>State: <state>"
   infected: "<dark_green><infection> infection"
+  vaccinated: "<aqua>vaccinated <gray>(<time>)"
   thirsty: "<dark_aqua>thirsty"
   hungry: "<red>hungry"
   healthy: "<gray>healthy"

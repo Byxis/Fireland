@@ -6,6 +6,7 @@ import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.survival.SurvivalMessage;
 import fr.byxis.fireland.survival.effect.BodyEffect;
 import fr.byxis.fireland.survival.effect.Mortals;
+import java.time.Duration;
 import java.time.InstantSource;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -227,7 +228,32 @@ public class Infections
         {
             m_messages.error(_player, SurvivalMessage.INFECTION_WORSE);
             announce(_player, infection.kind());
-        }, () -> m_messages.success(_player, SurvivalMessage.IMMUNE));
+        }, () ->
+        {
+            showImmunity(_player);
+            m_messages.success(_player, SurvivalMessage.IMMUNE);
+        });
+    }
+
+    /**
+     * Show how long a vaccine still protects a player. The immunity goes on while they are away, and after a death.
+     *
+     * @param _player the player
+     */
+    void showImmunity(Player _player)
+    {
+        BodyEffect.VACCINATED.display(_player, immunityLeft(_player.getUniqueId()));
+    }
+
+    /**
+     * Get how long a vaccine still protects a connected player.
+     *
+     * @param _player the player
+     * @return the time left, or zero for a player who is not protected or not connected
+     */
+    public Duration immunityLeft(UUID _player)
+    {
+        return m_store.find(_player).map(status -> status.immunityLeft(m_clock.instant())).orElse(Duration.ZERO);
     }
 
     /**

@@ -13,6 +13,7 @@ import fr.byxis.fireland.hub.HubPermission;
 import fr.byxis.fireland.hub.player.MemoryHubPlayers;
 import fr.byxis.fireland.survival.stealth.Stealth;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -69,7 +70,7 @@ class SidebarsTest
     private static SidebarContent content()
     {
         return new SidebarContent(new SidebarContent.Money(BigDecimal.ONE, Optional.of(1), 1),
-                new SidebarContent.Body(Optional.empty(), false, 20),
+                new SidebarContent.Body(Optional.empty(), Duration.ZERO, false, 20),
                 new Stealth(100, false, false, false), false, () -> "rank", 1);
     }
 

@@ -279,6 +279,17 @@ export class TestPlayer {
   }
 
   /**
+   * Tells how long an effect still lasts, when the server showed it for the last time.
+   *
+   * @param {string} name the name of the effect in minecraft-data
+   * @returns {number} the time in seconds, or 0 without this effect
+   */
+  effectSeconds(name) {
+    const { id } = this.bot.registry.effectsByName[name]
+    return (this.bot.entity.effects[id]?.duration ?? 0) / 20
+  }
+
+  /**
    * Tells whether the player has heard a sound since they joined.
    *
    * @param {string} name the name of the sound, without its namespace

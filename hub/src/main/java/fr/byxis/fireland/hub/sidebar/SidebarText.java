@@ -6,6 +6,7 @@ import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.hub.HubMessage;
 import fr.byxis.fireland.survival.stealth.Stealth;
 import java.math.RoundingMode;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.text.Component;
@@ -79,10 +80,20 @@ public class SidebarText
         List<Component> states = new ArrayList<>();
         _body.infection().ifPresent(name -> states.add(m_messages.text(_language, HubMessage.SIDEBAR_INFECTED,
                 Placeholder.component("infection", m_messages.text(_language, name)))));
+        if (_body.immunity().isPositive())
+        {
+            states.add(m_messages.text(_language, HubMessage.SIDEBAR_VACCINATED,
+                    Placeholder.unparsed("time", clock(_body.immunity()))));
+        }
         addIf(_body.isThirsty(), states, HubMessage.SIDEBAR_THIRSTY, _language);
         addIf(_body.isHungry(), states, HubMessage.SIDEBAR_HUNGRY, _language);
         addIf(states.isEmpty(), states, HubMessage.SIDEBAR_HEALTHY, _language);
         return Component.join(JoinConfiguration.separator(COMMA), states);
+    }
+
+    private static String clock(Duration _time)
+    {
+        return "%d:%02d".formatted(_time.toMinutes(), _time.toSecondsPart());
     }
 
     private void addIf(boolean _isShown, List<Component> _states, MessageKey _state, Language _language)

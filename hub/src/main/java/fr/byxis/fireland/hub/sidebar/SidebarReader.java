@@ -46,7 +46,8 @@ public class SidebarReader
                 m_economy.tokens().balance(_player.getUniqueId()), m_economy.bank().account(_player).money());
         SidebarContent.Body body = new SidebarContent.Body(
                 m_survival.infections().find(_player.getUniqueId()).map(Infection::kind),
-                m_survival.isThirsty(_player.getUniqueId()), _player.getFoodLevel());
+                m_survival.infections().immunityLeft(_player.getUniqueId()), m_survival.isThirsty(_player.getUniqueId()),
+                _player.getFoodLevel());
         return new SidebarContent(money, body, m_survival.stealthOf(_player),
                 m_bounties.amountOn(_player.getUniqueId()) > 0,
                 m_progression.nations().rankNameOf(_player), m_progression.levels().levelOf(_player));

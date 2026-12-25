@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { giveItem } from '../src/items.js'
 import { TestServer } from '../src/test-server.js'
 import { waitUntil } from '../src/wait.js'
 
 const INFECTION_EFFECT = 'Infested'
+const VACCINATED_EFFECT = 'Luck'
+const IMMUNITY_SECONDS = 600
+const AWAY_MS = 10_000
 const SYRINGE = 'sugar'
 const STEP_SOUND = 'block.grass.step'
 const GROWL_SOUND = 'entity.zombie.ambient'
@@ -89,6 +93,21 @@ test('a vaccine protects a healthy player, and makes an infection worse', async 
   await use(infected)
   await infected.waitForMessage(/The vaccine made your infection worse/)
   await infected.waitForMessage(/You caught the Bubonic infection/)
+})
+
+test('the vaccinated state shows the time left, which goes on while the player is away', async () => {
+  const player = await server.join('Vaccinated')
+  await giveItem(server, player, SYRINGE, 'Vaccinprototype')
+
+  await use(player)
+  await waitUntil(() => player.effectSeconds(VACCINATED_EFFECT) === IMMUNITY_SECONDS, 'the ten minutes of immunity')
+  await player.leave()
+  await server.settle()
+  await sleep(AWAY_MS)
+
+  const back = await server.join('Vaccinated')
+  await waitUntil(() => back.hasEffect(VACCINATED_EFFECT), 'the state after the return')
+  await waitUntil(() => back.effectSeconds(VACCINATED_EFFECT) <= IMMUNITY_SECONDS - AWAY_MS / 1000, 'the corrected time')
 })
 
 test('the berserker serum kills an infected player and is not dropped', async () => {

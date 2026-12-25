@@ -35,6 +35,8 @@ public enum HubMessage implements MessageKey
     SIDEBAR_STATE("sidebar.state"),
     /** The player is infected. */
     SIDEBAR_INFECTED("sidebar.infected"),
+    /** A vaccine protects the player, with the time left. */
+    SIDEBAR_VACCINATED("sidebar.vaccinated"),
     /** The player is thirsty. */
     SIDEBAR_THIRSTY("sidebar.thirsty"),
     /** The player is hungry. */

@@ -43,7 +43,7 @@ test('an update changes the real map at the restart, and an undo takes it back',
   server.run(`execute in ${BUILD} run setblock 99 -60 98 stone`)
   server.run(`execute in ${BUILD} run setblock 102 -60 98 barrel{CustomName:"Port",Items:[{Slot:0b,id:"minecraft:diamond",count:64}]}`)
   server.run(`execute in ${BUILD} run setblock 103 -60 98 decorated_pot{item:{id:"minecraft:diamond",count:64}}`)
-  server.run(`execute in ${BUILD} run fillbiome 104 -64 104 107 -57 107 minecraft:desert`)
+  server.run(`execute in ${BUILD} run fillbiome 100 -64 100 111 -53 111 minecraft:desert`)
   server.run(`execute in ${BUILD} positioned 105.5 -60 105.5 run kill @e[tag=old,distance=..2]`)
   await server.runAndWait(`execute in ${BUILD} run summon armor_stand 106.5 -60 106.5 {Tags:["new"]}`, /Summoned/)
   await approve(builder, 'harbor')

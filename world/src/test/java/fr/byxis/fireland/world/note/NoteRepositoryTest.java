@@ -16,7 +16,8 @@ import org.junit.jupiter.api.Test;
 class NoteRepositoryTest
 {
     private static final NotePlace PLACE = new NotePlace("world", -120, 64, 35);
-    private static final Note NOTE = new Note("Ne buvez pas l'eau du puits.\nElle est noire. ☣", "Do not drink from the well.");
+    private static final Note NOTE = new Note("Ne buvez pas l'eau du puits.\nElle est noire. ☣", "Do not drink from the well.",
+            "well-1");
 
     private Database m_database;
     private NoteRepository m_repository;
@@ -41,15 +42,15 @@ class NoteRepositoryTest
         NotePlace sameBlockElsewhere = new NotePlace("tutorial", PLACE.x(), PLACE.y(), PLACE.z());
 
         m_repository.save(PLACE, NOTE);
-        m_repository.save(sameBlockElsewhere, new Note("Bienvenue", ""));
+        m_repository.save(sameBlockElsewhere, new Note("Bienvenue", "", ""));
 
-        assertEquals(Map.of(PLACE, NOTE, sameBlockElsewhere, new Note("Bienvenue", "")), m_repository.findAll());
+        assertEquals(Map.of(PLACE, NOTE, sameBlockElsewhere, new Note("Bienvenue", "", "")), m_repository.findAll());
     }
 
     @Test
     void aNewTextReplacesTheOldOne()
     {
-        m_repository.save(PLACE, new Note("Brouillon", ""));
+        m_repository.save(PLACE, new Note("Brouillon", "", "draft"));
         m_repository.save(PLACE, NOTE);
 
         assertEquals(Map.of(PLACE, NOTE), m_repository.findAll());

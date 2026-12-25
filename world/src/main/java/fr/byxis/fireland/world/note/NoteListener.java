@@ -47,7 +47,7 @@ public class NoteListener implements Listener
     }
 
     /**
-     * Open the clicked note as a book.
+     * Open the clicked note as a book, and announce it if it has a name.
      *
      * @param _event the click
      */
@@ -66,6 +66,10 @@ public class NoteListener implements Listener
         _player.openBook(Book.book(m_messages.text(_player, WorldMessage.NOTE_TITLE), Component.text(AUTHOR),
                 pagesFor(_player, _note)));
         _player.getWorld().playSound(_player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, VOLUME, 1);
+        if (!_note.name().isEmpty() && !_note.french().isEmpty())
+        {
+            new NoteReadEvent(_player, _note.name()).callEvent();
+        }
     }
 
     /**

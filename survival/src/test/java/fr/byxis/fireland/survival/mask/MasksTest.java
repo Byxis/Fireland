@@ -11,6 +11,7 @@ import fr.byxis.fireland.survival.infection.InfectionSettings;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.kyori.adventure.key.Key;
@@ -20,6 +21,7 @@ import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
+import org.bukkit.entity.Player;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -38,6 +40,7 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class MasksTest
 {
+    private final List<Player> m_smoke = new ArrayList<>();
     private SurvivalServer m_server;
     private PlayerMock m_anna;
     private PlayerInventory m_inventory;
@@ -55,7 +58,7 @@ class MasksTest
                 InfectionSettings.from(SurvivalServer.shippedFile("infections.yml")).maskWear(), player -> false);
         m_listener = new MaskListener(masks, m_server.infections());
         m_task = new MaskTask(masks, m_server.infections());
-        m_spores = new SporeTask(new SporeCloud(), masks, m_server.infections(), 1);
+        m_spores = new SporeTask(new SporeCloud(), masks, m_server.infections(), m_smoke::add, 1);
     }
 
     @AfterEach
@@ -171,6 +174,35 @@ class MasksTest
 
         assertEquals(19, m_anna.getHealth());
         assertEquals(Optional.of(InfectionKind.MYCELIAL), m_server.infectionOf(m_anna));
+    }
+
+    @Test
+    void theSmokeIsShownInTheSporesEvenToAnInfectedPlayer()
+    {
+        m_spores.run(List.of(m_anna));
+        assertEquals(List.of(), m_smoke);
+        placeBlossom();
+        m_server.infections().infect(m_anna, InfectionKind.PRIMARY);
+
+        m_spores.run(List.of(m_anna));
+
+        assertEquals(List.of(m_anna), m_smoke);
+        assertEquals(20, m_anna.getHealth());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"100, 20", "0, 19"})
+    void aGasMaskHidesTheSmokeEvenWornOut(double _durability, double _health)
+    {
+        placeBlossom();
+        ItemStack mask = SurvivalServer.item("gas_mask", 1);
+        Durability.set(mask, _durability);
+        m_inventory.setHelmet(mask);
+
+        m_spores.run(List.of(m_anna));
+
+        assertEquals(List.of(), m_smoke);
+        assertEquals(_health, m_anna.getHealth());
     }
 
     @Test

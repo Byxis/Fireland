@@ -16,6 +16,7 @@ public class Equipment
 {
     private final Plugin m_plugin;
     private final LampTask m_lamps;
+    private final LampLights m_lights;
     private final Parachutes m_parachutes;
     private final List<Listener> m_listeners;
 
@@ -32,6 +33,7 @@ public class Equipment
     {
         this.m_plugin = _plugin;
         this.m_lamps = new LampTask(_items, _settings.lampDuration());
+        this.m_lights = new LampLights(_items, _settings.lampBeam());
         this.m_parachutes = new Parachutes(_items, _settings, _links.isInNest(), _messages);
         this.m_listeners = List.of(m_parachutes,
                 new LampListener(_items, _settings.rechargeable(), _messages),
@@ -47,6 +49,8 @@ public class Equipment
         m_listeners.forEach(listener -> server.getPluginManager().registerEvents(listener, m_plugin));
         server.getScheduler().runTaskTimer(m_plugin, () -> m_lamps.run(server.getOnlinePlayers()),
                 LampTask.PERIOD_TICKS, LampTask.PERIOD_TICKS);
+        server.getScheduler().runTaskTimer(m_plugin, () -> m_lights.run(server.getOnlinePlayers()),
+                LampLights.PERIOD_TICKS, LampLights.PERIOD_TICKS);
         server.getScheduler().runTaskTimer(m_plugin, () -> m_parachutes.run(server.getOnlinePlayers()),
                 Parachutes.PERIOD_TICKS, Parachutes.PERIOD_TICKS);
     }

@@ -893,11 +893,31 @@ note:
   edit-title: "Écrire une note"
   french: "Texte en français"
   english: "Texte en anglais (facultatif)"
+  name: "Nom pour le carnet (facultatif), comme centrale-1"
   save: "<green>Enregistrer"
   cancel: "<gray>Annuler"
   saved: "La note est enregistrée."
   not-saved: "La note n'a pas pu être enregistrée. Réessayez dans un instant."
   not-found: "Regardez une note à moins de 10 blocs."
+
+notebook:
+  title: "Mon carnet"
+  guide: "<#a32d24>Survivre"
+  creatures: "<#a32d24>Infectés"
+  places: "<#a32d24>Lieux"
+  papers: "<#a32d24>Papiers trouvés"
+  unknown: "<#988a71>? ? ?"
+  killed: "Tués : <number>"
+  papers-found: "Papiers : <found> / <total>"
+  nest-won: "Essaim nettoyé"
+  nest-not-won: "Essaim actif"
+  read-letter: "<#a32d24>Lettre →"
+  back: "<#988a71>← Retour"
+  new-page: "<gray>Nouvelle page dans le carnet : <white><page>"
+  page-filled: "<gray>Du nouveau dans le carnet : <white><page>"
+  paper-kept: "<gray>Papier gardé dans le carnet"
+  page-complete: "<gray>Page complète"
+  paper-unknown: "Vous n'avez pas encore trouvé ce papier."
 
 travel:
   countdown: "Départ dans <seconds> s, ne bougez pas."
@@ -913,6 +933,16 @@ door:
   hand-needed: "Veuillez placer votre main, sans rien tenir."
   in-combat: "L'accès vous a été refusé, car vous êtes en combat."
   infected: "L'accès vous a été refusé, car vous êtes infecté."
+
+stash:
+  shovel-needed: "Il faut une pelle pour creuser ici."
+  busy: "Quelqu'un creuse déjà ici."
+  progress: "<gray>Vous creusez... <white><percent> %"
+  interrupted: "Vous avez arrêté de creuser."
+  created: "La planque est enterrée ici."
+  no-block: "Regardez le bloc où enterrer la planque."
+  nearest: "La planque la plus proche est en <x> <y> <z>. Ce monde en a <count>."
+  none: "Ce monde n'a aucune planque."
 
 heliport:
   title: "<white>🎠"

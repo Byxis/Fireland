@@ -108,7 +108,7 @@ it a list, then checks what was published.
 | A player comes back before the end of their save | They get the data still in memory, which is the newest |
 | The server stops | Every session is saved before the database closes |
 | The server crashes | Everything goes back to the last save of the world, at most five minutes before. The tokens written at once are kept |
-| A player moves an item into a menu, with a click, a drag, a number key or a double click | Nothing moves |
+| A player moves an item into a menu, with a click, a drag, a number key or a double click | Nothing moves. They can still sort their own inventory, see [ADR 0014](../adr/0014-sort-the-inventory-under-a-menu.md) |
 | A player connects twice | The new connection keeps the session when the old one closes |
 | A player clicks very fast | The service checks again before it pays. The menu is never the protection |
 | The plugin stops with menus open | They are closed |
@@ -121,7 +121,7 @@ Written before the code:
 - **Sessions:** every edge case above, with a repository in memory that can be slowed down or broken.
 - **Permissions:** names follow the format, no duplicate, and `admin` contains its domain.
 - **Events:** the publisher receives one event after a change, and none after a refusal.
-- **Menus:** a click runs the right button, and every way of moving an item is refused.
+- **Menus:** a click runs the right button, and every way of moving an item into the menu or out of it is refused.
 
 Menus, permissions and the session listener need a server, so their tests use MockBukkit. It skips a test that needs something
 it does not have, so the build fails when a test is skipped. Opening a menu with a real player stays a manual check.

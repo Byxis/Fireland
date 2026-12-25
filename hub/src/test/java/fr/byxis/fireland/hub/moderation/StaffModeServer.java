@@ -40,7 +40,7 @@ class StaffModeServer implements AutoCloseable
     {
         m_terrain.setGround(GROUND);
         Interruption interruption = new Interruption(List.of(m_interrupted::add), List.of(player -> m_exit));
-        m_mode = new StaffMode(interruption, new ReturnPlaces(m_terrain, player -> respawn()), new ReturnPoints(m_plugin),
+        m_mode = new StaffMode(interruption, new ReturnPlaces(m_terrain, player -> respawn()), new ReturnPoints(m_plugin, "staff-mode"),
                 new HiddenStaff(m_plugin), m_trace.get(), TestMessages.create(), m_plugin.getLogger());
         m_server.getPluginManager().registerEvents(new StaffModeListener(m_mode, TestMessages.create()), m_plugin);
     }

@@ -163,7 +163,8 @@ public class SheetText
                         number("x", Math.round(_player.place().x())), number("y", Math.round(_player.place().y())),
                         number("z", Math.round(_player.place().z()))),
                 health(_reader, _player.health())));
-        _player.held().forEach(item -> lines.add(text(_reader, SheetMessage.AWAY_HELD, number("amount", item.getAmount()),
+        List<ItemStack> held = _player.isBuilding() ? List.of() : _player.held();
+        held.forEach(item -> lines.add(text(_reader, SheetMessage.AWAY_HELD, number("amount", item.getAmount()),
                 Placeholder.component("item", item.effectiveName()))));
         return icon(Material.CLOCK, _reader, SheetMessage.STATE, lines);
     }

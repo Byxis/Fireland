@@ -26,6 +26,7 @@ class PlayerSheetsTest
 {
     private static final int FIRST_HOTBAR_SLOT = 27;
     private static final int SECOND_HOTBAR_SLOT = 28;
+    private static final int BUILDING_SLOT = 13;
     private static final int STATE_SLOT = 46;
     private static final int COMBAT_SLOT = 47;
     private static final int BACKPACK_SLOT = 50;
@@ -241,6 +242,46 @@ class PlayerSheetsTest
 
         assertFalse(isSheetOpen());
         assertTrue(CommandRunner.messages(m_anna).contains("staff.sheet.player-back"));
+    }
+
+    @Test
+    void theItemsOfABuilderAreNotShown()
+    {
+        m_server.builders().add(m_ben);
+
+        open(m_ben);
+        m_server.sheets().run();
+
+        assertEquals(Material.AIR, SheetServer.shown(m_anna, FIRST_HOTBAR_SLOT));
+        assertEquals(Material.BRICKS, SheetServer.shown(m_anna, BUILDING_SLOT));
+        assertEquals(Material.GOLDEN_APPLE, SheetServer.shown(m_anna, STATE_SLOT));
+    }
+
+    @Test
+    void aPlayerWhoStartsToBuildKeepsTheirItems()
+    {
+        open(m_ben);
+        m_server.builders().add(m_ben);
+
+        click(ClickType.SHIFT_LEFT, FIRST_HOTBAR_SLOT);
+
+        assertFalse(m_anna.getInventory().contains(Material.DIAMOND));
+        m_server.sheets().run();
+        assertFalse(isSheetOpen());
+        assertTrue(CommandRunner.messages(m_anna).contains("staff.sheet.building-changed"));
+    }
+
+    @Test
+    void theItemsOfABuilderWhoIsAwayAreNotShown()
+    {
+        PlayerFile.writeBuilder(m_files, m_ben.getUniqueId());
+        m_ben.disconnect();
+
+        open(m_ben);
+
+        assertEquals(Material.AIR, SheetServer.shown(m_anna, FIRST_HOTBAR_SLOT));
+        assertEquals(Material.BRICKS, SheetServer.shown(m_anna, BUILDING_SLOT));
+        assertEquals(Material.CLOCK, SheetServer.shown(m_anna, STATE_SLOT));
     }
 
     @Test

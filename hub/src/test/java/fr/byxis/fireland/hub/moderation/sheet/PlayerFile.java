@@ -47,6 +47,17 @@ final class PlayerFile
                 ByteArrayBinaryTag.byteArrayBinaryTag(ItemStack.serializeItemsAsBytes(List.of(_held)))).build());
     }
 
+    /**
+     * Write the same player, who left in the build mode.
+     *
+     * @param _folder the files of the players
+     * @param _player the player
+     */
+    static void writeBuilder(Path _folder, UUID _player)
+    {
+        write(_folder, _player, CompoundBinaryTag.builder().put("fireland:build-mode", CompoundBinaryTag.empty()).build());
+    }
+
     private static void write(Path _folder, UUID _player, CompoundBinaryTag _data)
     {
         CompoundBinaryTag player = CompoundBinaryTag.builder()

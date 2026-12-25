@@ -15,8 +15,9 @@ import org.bukkit.inventory.ItemStack;
  * @param health     the health, from 0 to 20
  * @param place      where the player left
  * @param departure  when the file was written
+ * @param isBuilding whether they were in the build mode. The items are then the ones of the creative mode
  */
 public record AwayPlayer(List<ItemStack> items, Set<Integer> unreadable, List<ItemStack> held, double health, Place place,
-                         Instant departure)
+                         Instant departure, boolean isBuilding)
 {
 }

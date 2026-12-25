@@ -685,7 +685,7 @@ staff:
     combat-none: "<gray>Not in combat"
     money: "<gold>Money"
     money-pocket: "<gray>Money: <gold><money>$"
-    money-tokens: "<gray>Tokens: <aqua><tokens>"
+    money-tokens: "<gray>Tokens: <aqua><tokens></aqua><white>⛁"
     money-level: "<gray>Level: <white><level>"
     money-bounty: "<gray>Bounty: <gold><money>$"
     money-away: "<yellow>Click to read their money in the chat"

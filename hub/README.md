@@ -120,6 +120,8 @@ place. See [RFC 0002](docs/rfc/0002-staff-mode.md).
 - All the staff with the permission sees the moderators in the mode. Without the permission, the mode ends within a second.
 - A left click on a player sees through their eyes, and follows them into the other worlds. Sneaking stops it. A right click opens their
   sheet.
+- A player who loaded the resource pack sees these menus drawn, see
+  [ADR 0013](../core/docs/adr/0013-cards-drawn-over-several-slots.md) of core. In the list, a player in combat has a red screen.
 - The sheet shows the inventory and the state, read again twice a second. The buttons of the bank and of the backpack need
   `fireland.bank.see` and `fireland.backpack.see`. The money of a player who is not connected needs `fireland.money.others`.
 - The items move between the sheet and the inventory of the moderator, under it, like in a chest: cursor, right click, Shift, double

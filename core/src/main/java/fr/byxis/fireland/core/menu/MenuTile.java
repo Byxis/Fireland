@@ -10,7 +10,9 @@ public enum MenuTile
     /** Orange, for what the player can take now. */
     READY('\uE000'),
     /** Green, for what is taken or active. */
-    ACTIVE('\uE001');
+    ACTIVE('\uE001'),
+    /** Red, for what needs attention. */
+    ALERT('\uE002');
 
     private static final int FIRST_X = 8;
     private static final int FIRST_Y = 18;

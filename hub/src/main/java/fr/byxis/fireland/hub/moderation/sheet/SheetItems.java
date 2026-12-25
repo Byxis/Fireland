@@ -17,7 +17,7 @@ import org.bukkit.inventory.ItemStack;
 /**
  * Moves the items between a sheet and the inventory of its moderator, with the clicks of a chest. The sheet only shows copies: each
  * click changes the real inventories at once, so an item is never in two places. The item of the cursor is nowhere else, and
- * {@link #close()} gives it to the moderator before each save, because the server does not save a cursor.
+ * {@link #close()} gives it to the moderator at the end of the sheet. During a save, {@code HeldItems} saves it with the moderator.
  */
 class SheetItems implements MenuItems
 {

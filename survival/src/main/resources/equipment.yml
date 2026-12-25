@@ -3,6 +3,10 @@
 lamp:
   # How long a lamp stays on with a full battery. It only uses it in one of the two hands.
   seconds: 1000
+  # How far it lights, in blocks.
+  range: 20
+  # The light level where the beam stops, from 7 to 15. A torch gives 14.
+  brightness: 13
 
 # The items of items.yml that a battery refills.
 rechargeable:

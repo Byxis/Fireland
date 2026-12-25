@@ -15,6 +15,7 @@ import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -63,8 +64,20 @@ class AwayInventoryTest
         assertEquals(Material.DIAMOND, player.items().getFirst().getType());
         assertEquals(Material.IRON_HELMET, player.items().get(39).getType());
         assertTrue(player.items().get(2).isEmpty());
+        assertEquals(List.of(), player.held());
         assertEquals(12.5, player.health());
         assertEquals(new Place("minecraft:overworld", 1, 64, -3, 90, 45), player.place());
+    }
+
+    @Test
+    void readsWhatThePlayerHeldWhenTheyLeft()
+    {
+        ItemStack emeralds = ItemStack.of(Material.EMERALD, 2);
+        PlayerFile.writeHolding(m_folder, PLAYER, emeralds);
+
+        read();
+
+        assertEquals(List.of(emeralds), m_answers.getFirst().held());
     }
 
     @Test

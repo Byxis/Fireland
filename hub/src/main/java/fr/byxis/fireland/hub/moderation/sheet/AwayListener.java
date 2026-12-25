@@ -5,7 +5,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.world.WorldSaveEvent;
 
 /**
  * Gives the changes that waited for a player, and saves the others with the world.
@@ -37,17 +36,6 @@ public class AwayListener implements Listener
     {
         m_changes.apply(_event.getPlayer());
         m_sheets.arrive(_event.getPlayer().getUniqueId());
-    }
-
-    /**
-     * Put away what the moderators hold on their cursor, before the server writes the first world and the inventories.
-     *
-     * @param _event the save of one world
-     */
-    @EventHandler(priority = EventPriority.LOWEST)
-    public void onWorldSave(WorldSaveEvent _event)
-    {
-        m_sheets.clearCursors();
     }
 
     /**

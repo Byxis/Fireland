@@ -99,8 +99,8 @@ right click takes a half or puts one, Shift and a click sends the stack to the o
 drag spreads them, and the keys of the hotbar swap.
 
 - The armor only accepts a piece made for the slot.
-- An item on the cursor belongs to nobody yet, and a save does not keep a cursor. So each save, and the end of the sheet, put it in the
-  inventory of the moderator first. A crash undoes the two sides together.
+- An item on the cursor belongs to the moderator: a save keeps it with their inventory, and the end of the sheet puts it there. A crash
+  undoes the two sides together.
 - To remove an item from the game, the moderator takes it, and throws it away after the mode.
 - The player is not told.
 - Each move is in the [trace](#trace), with the item and the quantity.

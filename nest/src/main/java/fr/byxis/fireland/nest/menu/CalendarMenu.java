@@ -15,11 +15,9 @@ import fr.byxis.fireland.nest.file.NestSettings;
 import fr.byxis.fireland.nest.file.Nests;
 import fr.byxis.fireland.nest.reward.Completions;
 import fr.byxis.fireland.nest.reward.Rewards;
-import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
-import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -84,7 +82,7 @@ public class CalendarMenu
         {
             Nest nest = nests.get(slot);
             menu.set(slot, MenuButton.decoration(MenuIcon.of(nest.icon(),
-                    m_texts.of(_player, NestMessage.CALENDAR_NEST, NestTexts.name(_player, nest)), lines(_player, nest))));
+                    m_texts.of(_player, NestMessage.CALENDAR_NEST, m_texts.name(_player, nest)), lines(_player, nest))));
         }
         menu.open(_player);
     }
@@ -134,10 +132,10 @@ public class CalendarMenu
                 m_texts.time(_player, Duration.between(_now, next)));
     }
 
-    private static String days(Player _player, Nest _nest)
+    private String days(Player _player, Nest _nest)
     {
         return _nest.opening().days().stream().sorted()
-                .map((DayOfWeek day) -> day.getDisplayName(TextStyle.FULL, _player.locale()))
+                .map(day -> m_texts.day(_player, day))
                 .collect(Collectors.joining(", "));
     }
 

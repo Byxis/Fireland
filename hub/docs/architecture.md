@@ -36,7 +36,7 @@ flowchart TD
         statistics["<b>The fact listeners</b><br/>[Components: Paper]<br/>Turn events into facts"]:::inside
     end
     analytics["<b>analytics</b><br/>[Container: Java]<br/>Keeps the facts"]:::outside
-    modules["<b>economy, faction, nest, progression, survival, world</b><br/>[Containers: Java]<br/>Money, bounties, rank and level, thirst, infection, stealth, menus"]:::outside
+    modules["<b>economy, faction, nest, progression, survival, world</b><br/>[Containers: Java]<br/>Money, bounties, rank and level, thirst, infection, stealth, stashes, menus"]:::outside
     auctions["<b>CrazyAuctions</b><br/>[External system]<br/>The auctions"]:::outside
     languages["<b>Languages</b> in core<br/>[Component: Java]<br/>The language of each reader"]:::outside
     database[("<b>MariaDB</b><br/>[External system]<br/>hub_players, hub_away_items")]:::outside

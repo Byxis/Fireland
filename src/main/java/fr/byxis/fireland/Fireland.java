@@ -242,7 +242,8 @@ public class Fireland extends JavaPlugin
         trade = new TradeModule(this, database, messages, players);
         trade.start();
 
-        NotebookModule notebook = new NotebookModule(this, database, messages, players, sessions, world.notes());
+        NotebookModule notebook = new NotebookModule(this, database, messages, players, sessions, world.notes(),
+                nests.statuses());
         notebook.start();
 
         hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());

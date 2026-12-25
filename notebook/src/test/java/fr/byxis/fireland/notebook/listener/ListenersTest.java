@@ -1,6 +1,7 @@
 package fr.byxis.fireland.notebook.listener;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.nest.definition.Difficulty;
@@ -10,6 +11,7 @@ import fr.byxis.fireland.nest.definition.NestName;
 import fr.byxis.fireland.nest.definition.NestReward;
 import fr.byxis.fireland.nest.definition.Opening;
 import fr.byxis.fireland.nest.definition.Signals;
+import fr.byxis.fireland.nest.expedition.ExpeditionStartedEvent;
 import fr.byxis.fireland.nest.expedition.ExpeditionWonEvent;
 import fr.byxis.fireland.nest.reward.GivenReward;
 import fr.byxis.fireland.notebook.NotebookServer;
@@ -92,15 +94,20 @@ class ListenersTest
     @Test
     void keepsAWonNestByItsIdentifier()
     {
-        Nest nest = new Nest("centrale", new NestName("Centrale", "Power plant"), Material.STONE, 6, true,
-                new Opening(Set.of(), null), List.of(), new NestReward(18, 500, null, null), null,
-                Position.fine(0, 0, 0), new Entrance("world", Position.fine(0, 0, 0)),
-                new Signals(Position.block(0, 0, 0), Position.block(0, 0, 0), null, List.of()), Map.of());
-
-        new ExpeditionWonEvent(nest, Difficulty.ESCAPE, Set.of(m_player.getUniqueId()), Duration.ofMinutes(20),
+        new ExpeditionWonEvent(nest(), Difficulty.ESCAPE, Set.of(m_player.getUniqueId()), Duration.ofMinutes(20),
                 Map.of(m_player.getUniqueId(), new GivenReward(18, 500, null, null))).callEvent();
 
         assertTrue(knows(Fact.Kind.NEST, "centrale"));
+        assertFalse(knows(Fact.Kind.NEST_STARTED, "centrale"));
+    }
+
+    @Test
+    void keepsANestAtTheStartOfTheExpedition()
+    {
+        new ExpeditionStartedEvent(nest(), Difficulty.ESCAPE, Set.of(m_player.getUniqueId())).callEvent();
+
+        assertTrue(knows(Fact.Kind.NEST_STARTED, "centrale"));
+        assertFalse(knows(Fact.Kind.NEST, "centrale"));
     }
 
     @Test
@@ -135,5 +142,13 @@ class ListenersTest
         m_server.get().getPluginManager().callEvent(new PlayerJoinEvent(m_player, Component.empty()));
 
         assertEquals(List.of("Anna"), m_closed);
+    }
+
+    private static Nest nest()
+    {
+        return new Nest("centrale", new NestName("Centrale", "Power plant"), Material.STONE, 6, true,
+                new Opening(Set.of(), null), List.of(), new NestReward(18, 500, null, null), null,
+                Position.fine(0, 0, 0), new Entrance("world", Position.fine(0, 0, 0)),
+                new Signals(Position.block(0, 0, 0), Position.block(0, 0, 0), null, List.of()), Map.of());
     }
 }

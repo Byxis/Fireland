@@ -71,6 +71,7 @@ public class NestModule
     private final WaveSpawner m_waves;
     private final ExpeditionService m_expeditions;
     private final CalendarMenu m_calendar;
+    private final NestStatuses m_statuses;
     private final CommandProvider m_command;
     private final List<Listener> m_listeners;
 
@@ -115,11 +116,13 @@ public class NestModule
                 server.getPluginManager()::callEvent, _links.isBloodMoon(), m_clock);
 
         EntryMessages refusals = new EntryMessages(_messages, _items);
-        Doorway doorway = new Doorway(m_expeditions, new EntryRules(m_settings.cooldown()), m_world, _travels, rewards,
+        EntryRules rules = new EntryRules(m_settings.cooldown());
+        Doorway doorway = new Doorway(m_expeditions, rules, m_world, _travels, rewards,
                 _items, _links, refusals, m_clock);
         NestMenu menu = new NestMenu(m_expeditions, new InviteMenu(doorway, _links, _players, _messages),
                 new DifficultyMenu(m_expeditions, m_settings, _links, refusals, _messages), refusals, _messages);
         this.m_calendar = new CalendarMenu(nests, m_expeditions, rewards, m_settings, _messages, m_clock);
+        this.m_statuses = new NestStatuses(nests, m_expeditions, rewards, rules, m_settings.rewardDelay(), m_clock);
 
         NestFrames frames = new NestFrames(_plugin);
         this.m_command = new NestCommand(new CommandSupport(_messages, _players), nests, new NestEditor(files, nests),
@@ -189,6 +192,16 @@ public class NestModule
     public CalendarMenu calendar()
     {
         return m_calendar;
+    }
+
+    /**
+     * Get what tells the other modules where a player stands with each nest.
+     *
+     * @return the service
+     */
+    public NestStatuses statuses()
+    {
+        return m_statuses;
     }
 
     /**

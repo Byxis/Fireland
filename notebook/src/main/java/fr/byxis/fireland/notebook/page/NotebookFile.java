@@ -23,6 +23,7 @@ public final class NotebookFile
     private static final String FILE = "notebook.yml";
     private static final String GUIDE = "guide";
     private static final String CREATURES = "creatures";
+    private static final String NESTS = "nests";
     private static final String PLACES = "places";
     private static final String CREATURE = "creature";
     private static final String THRESHOLDS = "thresholds";
@@ -49,11 +50,12 @@ public final class NotebookFile
     public static Pages load(Path _folder, ClassLoader _resources)
     {
         FileSection file = FileSection.loadAsWritten(_folder, FILE, _resources);
-        file.allowOnly(GUIDE, CREATURES, PLACES);
+        file.allowOnly(GUIDE, CREATURES, NESTS, PLACES);
         List<Page> pages = new ArrayList<>();
         Set<String> names = new HashSet<>();
         addAll(pages, names, file.section(GUIDE), NotebookFile::readGuide);
         addAll(pages, names, file.section(CREATURES), NotebookFile::readCreature);
+        addAll(pages, names, file.section(NESTS), NotebookFile::readNest);
         addAll(pages, names, file.section(PLACES), NotebookFile::readPlace);
         return new Pages(pages);
     }
@@ -104,6 +106,13 @@ public final class NotebookFile
         values.check(thresholds.getFirst() >= 1 && thresholds.stream().sorted().distinct().toList().equals(thresholds),
                 THRESHOLDS, "must go up, from 1 at least");
         return new CreaturePage(_page.name(), values.requiredText(CREATURE), thresholds, readSketch(values));
+    }
+
+    private static NestPage readNest(Named _page)
+    {
+        FileSection values = _page.values();
+        values.allowOnly(NEST, SKETCH);
+        return new NestPage(_page.name(), values.requiredText(NEST), readSketch(values));
     }
 
     private static PlacePage readPlace(Named _page)

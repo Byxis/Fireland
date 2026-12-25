@@ -42,6 +42,7 @@ The notebook is not an item. It takes no slot, and it cannot be lost, sold, stol
 | Summary | Always | One line for each page, with a tick when it is complete. A click goes to the page | Never |
 | Guide | The first time that the player meets it | A rule of the game in a few lines: thirst, infection, broken legs, stealth, passes, bunkers, nests | At once |
 | Creature | At the first kill | A sketch, the number of kills, then a remark at each threshold | The last threshold is reached |
+| Nest | At the start of the first expedition | A photo, the boss, the tokens and the entrance, as they are now | The nest is won |
 | Place | When the player enters its region | A sketch, a remark, the papers found there, the nest if there is one | Every paper is read, and the nest is won |
 | Letter | When its page is complete | The text of Fyrelix | Never |
 | Papers found | At the first named note | Every named note already read, to read it again | Never |
@@ -96,7 +97,7 @@ A new module `notebook`. It listens to facts and never asks the other modules fo
 | A creature is killed | `MythicMobDeathEvent`, as in `analytics` and `progression` |
 | A player enters a region | `RegionEnteredEvent` of WGRegionEvents, as in `progression` |
 | A note is read | `NoteReadEvent`, new, published by `world` |
-| A nest is won | `ExpeditionWonEvent` of `nest` |
+| An expedition starts, or is won | `ExpeditionStartedEvent` and `ExpeditionWonEvent` of `nest` |
 | A state of the body, a click on a block, a new world | The events of Paper |
 
 So `notebook` uses `core`, `common`, `world` and `nest`, and only the class that starts the modules uses `notebook`.
@@ -233,6 +234,7 @@ The places wait for the regions of the new map: the file has none until then.
 - The notebook opens with the button of the recipes, and a complete page has no reward (Alexis, 2026-12-24).
 - The guide is discovered like the rest, instead of being visible from the start (Alexis, 2026-12-24). A new player learns a rule when they
   meet it.
+- Each nest has its page, see [ADR 0001](../adr/0001-nest-pages-tell-what-is-true-now.md) (Alexis, 2026-12-25).
 
 ## Open questions
 

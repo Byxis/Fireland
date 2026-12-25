@@ -8,9 +8,9 @@ import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 
 /**
- * The noise of a shot: it brings the monsters to the player who fired.
+ * A loud noise, such as a shot: it brings the monsters to the player who made it.
  */
-public class ShotNoise
+public class Noise
 {
     /** The far cry of a monster, from the resource pack. */
     static final String CRY = "minecraft:entity.infected.scream_far";
@@ -30,7 +30,7 @@ public class ShotNoise
      * @param _monsters tells which creatures are monsters
      * @param _dice     gives a number from 0 included to 1 excluded
      */
-    public ShotNoise(Traces _traces, Monsters _monsters, DoubleSupplier _dice)
+    public Noise(Traces _traces, Monsters _monsters, DoubleSupplier _dice)
     {
         this.m_traces = _traces;
         this.m_monsters = _monsters;
@@ -38,23 +38,23 @@ public class ShotNoise
     }
 
     /**
-     * Make every monster notice the shooter, and bring the ones that hear the shot. A monster that already hunts a closer
+     * Make every monster notice the player, and bring the ones that hear the noise. A monster that already hunts a closer
      * player keeps its prey.
      *
-     * @param _shooter  the player who fired
-     * @param _distance how far the shot is heard, in blocks
+     * @param _player  the player who made the noise
+     * @param _distance how far it is heard, in blocks
      */
-    public void spread(Player _shooter, double _distance)
+    public void spread(Player _player, double _distance)
     {
-        m_traces.leave(_shooter.getUniqueId(), Trace.SHOT);
-        Location source = _shooter.getLocation();
+        m_traces.leave(_player.getUniqueId(), Trace.SHOT);
+        Location source = _player.getLocation();
         for (Mob monster : source.getNearbyEntitiesByType(Mob.class, _distance, m_monsters::contains))
         {
             double distance = source.distance(monster.getLocation());
             if (distance <= _distance && !hasCloserPrey(monster, distance))
             {
-                monster.setTarget(_shooter);
-                cryFromFar(_shooter, monster, distance);
+                monster.setTarget(_player);
+                cryFromFar(_player, monster, distance);
             }
         }
     }
@@ -66,11 +66,11 @@ public class ShotNoise
                 && target.getLocation().distance(_monster.getLocation()) <= _distance;
     }
 
-    private void cryFromFar(Player _shooter, Mob _monster, double _distance)
+    private void cryFromFar(Player _player, Mob _monster, double _distance)
     {
         if (_distance > CRY_DISTANCE && m_dice.getAsDouble() < CRY_CHANCE)
         {
-            _shooter.playSound(_shooter.getLocation(), CRY, SoundCategory.HOSTILE, CRY_VOLUME, 1);
+            _player.playSound(_player.getLocation(), CRY, SoundCategory.HOSTILE, CRY_VOLUME, 1);
             _monster.getWorld().playSound(_monster.getLocation(), CRY, SoundCategory.HOSTILE, CRY_VOLUME, 1);
         }
     }

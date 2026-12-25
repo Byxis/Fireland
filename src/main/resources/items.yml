@@ -160,6 +160,13 @@ fireland:
   snow_ghillie_boots: { category: armor, material: GOLDEN_BOOTS, model: 1, name: "<gray>Bottes Gillie Neige" }
   steak: { category: food, material: COOKED_BEEF, name: "<white>Steak" }
   medicine: { category: medicine, material: HONEYCOMB, name: "<white>Médicaments" }
+  shovel: { category: equipment, material: IRON_SHOVEL, name: "<white>Pelle" }
+  old_bone: { category: junk, material: BONE, name: "<gray>Vieil os" }
+  broken_watch: { category: junk, material: CLOCK, name: "<gray>Montre cassée" }
+  marble: { category: junk, material: HEART_OF_THE_SEA, name: "<gray>Bille" }
+  gold_tooth: { category: junk, material: GOLD_NUGGET, name: "<gray>Dent en or" }
+  lost_button: { category: junk, material: DISC_FRAGMENT_5, name: "<gray>Bouton perdu" }
+  pebble: { category: junk, material: FLINT, name: "<gray>Caillou", lore: ["<dark_gray><lang_or:item.fireland.pebble.use:'Un caillou. Juste un caillou.'>"] }
 
 # The items of WeaponMechanics. The title is their name in its files.
 weapons:

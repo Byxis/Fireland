@@ -1,0 +1,89 @@
+# The texts of the notebook in English. A creature has one sentence for each threshold of notebook.yml.
+# A page has 14 lines of about 19 letters, with its title. The optional value "letter" is the piece of the story of a complete page.
+
+thirst:
+  title: "Thirst"
+  text:
+    - "At 30, I cannot run and my wounds stop healing."
+    - "At 0, it eats me away."
+    - "Clean water: +35. Dirty water: +10, and it can make me sick."
+infection:
+  title: "Infection"
+  text:
+    - "One hit in three infects. Armor helps."
+    - "It kills in 2 to 5 minutes, even if I leave and hide."
+    - "The antidote heals it. Against the mycelium, the antifungal."
+broken-leg:
+  title: "Broken leg"
+  text:
+    - "One fall too many. Armor changes nothing."
+    - "I limp until a morphine syringe."
+    - "Leaves and wheat soften a fall."
+stealth:
+  title: "Staying quiet"
+  text:
+    - "Running: they see me from 51 blocks. Walking: 7. Sneaking: 1."
+    - "A shot calls them from 100 blocks. With a silencer, 20."
+passes:
+  title: "The passes"
+  text:
+    - "Each reader wants the pass of its color, in my hand."
+    - "Some also need a level."
+    - "A pass never wears out."
+bunker:
+  title: "The bunker"
+  text:
+    - "The one of the faction. Its chests belong to every member."
+    - "Upgraded, it makes food, gunpowder and medicine."
+nests:
+  title: "The nests"
+  text:
+    - "Four people at most."
+    - "The infected come in waves. The way opens when none is left."
+
+infected:
+  title: "The infected"
+  text:
+    - "One hit in three infects."
+    - "It kills in 5 minutes."
+    - "The antidote is enough."
+screamer:
+  title: "The screamer"
+  text:
+    - "It gives the bubonic."
+    - "Weakness, then poison."
+    - "5 minutes. Antidote."
+infected-dog:
+  title: "The infected dog"
+  text:
+    - "It does not infect."
+    - "But it bites."
+exploder:
+  title: "The exploder"
+  text:
+    - "It gives the bubonic."
+    - "Weakness, then poison."
+    - "Kill it from afar."
+armored:
+  title: "The armored"
+  text:
+    - "It gives the keratinic."
+    - "I slow down, then die in 4 minutes."
+    - "Antidote, quickly."
+vulture:
+  title: "The vulture"
+  text:
+    - "It gives the necrophagic."
+    - "I grow weak and hungry."
+    - "3 minutes. Near the end, I cannot see."
+malabar:
+  title: "The Malabar"
+  text:
+    - "It gives the keratinic."
+    - "4 minutes. Antidote."
+    - "Never go alone."
+chimera:
+  title: "The Chimera"
+  text:
+    - "It does not infect."
+    - "Nothing teaches more than killing it."

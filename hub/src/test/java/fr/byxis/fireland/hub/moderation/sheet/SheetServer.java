@@ -43,7 +43,7 @@ class SheetServer implements AutoCloseable
     SheetServer(Path _files)
     {
         Plugin plugin = MockBukkit.createMockPlugin();
-        m_server.getPluginManager().registerEvents(new MenuListener(Runnable::run), plugin);
+        m_server.getPluginManager().registerEvents(new MenuListener(Runnable::run, player -> false), plugin);
         SheetText text = new SheetText(TestMessages.create());
         Logger logger = Logger.getAnonymousLogger();
         logger.setUseParentHandlers(false);

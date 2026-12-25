@@ -15,8 +15,6 @@ public sealed interface Refusal
     {
         /** The staff closed the nest. */
         CLOSED,
-        /** The nest is not open on this day. */
-        NOT_TODAY,
         /** Another group is inside. */
         OCCUPIED,
         /** The player has no faction. */

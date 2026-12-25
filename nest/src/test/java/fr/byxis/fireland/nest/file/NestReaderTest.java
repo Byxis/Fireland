@@ -11,12 +11,10 @@ import fr.byxis.fireland.nest.definition.Nest;
 import fr.byxis.fireland.nest.definition.NestKey;
 import fr.byxis.fireland.nest.definition.NestName;
 import fr.byxis.fireland.nest.definition.NestReward;
-import fr.byxis.fireland.nest.definition.Opening;
 import fr.byxis.fireland.nest.definition.Signals;
 import fr.byxis.fireland.nest.definition.Wave;
 import fr.byxis.fireland.nest.definition.WaveAction;
 import io.papermc.paper.math.Position;
-import java.time.DayOfWeek;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -38,7 +36,7 @@ class NestReaderTest
             icon: SKELETON_SKULL
             rating: 6
             open: true
-            opening: { days: [SUNDAY], wait: 180d }
+            cooldown: 180d
             conditions:
               - { type: level, minimum: 10, who: leader }
               - { type: item, item: COMPASS, who: all }
@@ -92,7 +90,7 @@ class NestReaderTest
                 List.of(new WaveAction.Command("essaim setblock 1 2 3 redstone_block"),
                         new WaveAction.Pause(Duration.ofSeconds(2)), new WaveAction.Command("say Next room")));
         Nest expected = new Nest("crypte", new NestName("Crypte", "Crypt"), Material.SKELETON_SKULL, 6, true,
-                new Opening(Set.of(DayOfWeek.SUNDAY), Duration.ofDays(180)),
+                Duration.ofDays(180),
                 List.of(new EntryCondition.Level(10, Audience.LEADER), new EntryCondition.Item("COMPASS", Audience.ALL)),
                 new NestReward(18, 500, "trophy", "fireland.pet.martyr"),
                 new NestKey("crypt_key", Position.block(152, 171, -228)), Position.fine(64.5, 171, -433),
@@ -123,7 +121,7 @@ class NestReaderTest
                 """);
 
         Nest nest = reading.nest().orElseThrow();
-        assertEquals(new Opening(Set.of(), null), nest.opening());
+        assertNull(nest.cooldown());
         assertEquals(new NestReward(4, 0, null, null), nest.reward());
         assertEquals(1, nest.waves().get("crypt1").delayFactor());
         assertNull(nest.key());
@@ -139,8 +137,8 @@ class NestReaderTest
             rating: 6                  | rating: 13            | rating must be a whole number between 1 and 12
             open: true                 | open: maybe           | open must be true or false
             open: true                 | opened: true          | opened is unknown
-            days: [SUNDAY]             | days: [HOLIDAY]       | opening.days has an unknown day, HOLIDAY
-            wait: 180d                 | wait: long            | opening.wait must be a duration such as 30s, 15m, 1h or 7d
+            cooldown: 180d             | opening: 180d         | opening is unknown
+            cooldown: 180d             | cooldown: long        | cooldown must be a duration such as 30s, 15m, 1h or 7d
             minimum: 10                | minimum: 0            | conditions[1].minimum must be a whole number of 1 or more
             who: leader                | who: friend           | conditions[1].who must be leader or all
             type: level, minimum: 10   | type: age             | conditions[1].type must be level or item

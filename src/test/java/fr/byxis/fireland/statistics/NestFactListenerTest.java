@@ -11,7 +11,6 @@ import fr.byxis.fireland.nest.definition.Entrance;
 import fr.byxis.fireland.nest.definition.Nest;
 import fr.byxis.fireland.nest.definition.NestName;
 import fr.byxis.fireland.nest.definition.NestReward;
-import fr.byxis.fireland.nest.definition.Opening;
 import fr.byxis.fireland.nest.definition.Signals;
 import fr.byxis.fireland.nest.expedition.ExpeditionLostEvent;
 import fr.byxis.fireland.nest.expedition.ExpeditionStartedEvent;
@@ -33,7 +32,7 @@ class NestFactListenerTest
 {
     private static final BlockPosition BLOCK = Position.block(0, 0, 0);
     private static final Nest CRYPT = new Nest("crypte", new NestName("Crypte", "Crypt"), Material.STONE, 6, true,
-            new Opening(Set.of(), null), List.of(), new NestReward(18, 500, null, null), null, Position.fine(0, 0, 0),
+            null, List.of(), new NestReward(18, 500, null, null), null, Position.fine(0, 0, 0),
             new Entrance("world", Position.fine(311.5, 65, -207.5)), new Signals(BLOCK, BLOCK, null, List.of()), Map.of());
 
     private final List<Fact> m_facts = new ArrayList<>();

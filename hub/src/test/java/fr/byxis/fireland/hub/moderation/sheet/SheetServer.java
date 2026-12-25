@@ -32,6 +32,7 @@ class SheetServer implements AutoCloseable
     private final List<Player> m_watched = new ArrayList<>();
     private final List<Player> m_left = new ArrayList<>();
     private final List<Material> m_searched = new ArrayList<>();
+    private final List<Material> m_closed = new ArrayList<>();
     private final PlayerSheets m_sheets;
     private final PlayerListMenu m_list;
 
@@ -47,9 +48,11 @@ class SheetServer implements AutoCloseable
         SheetText text = new SheetText(TestMessages.create());
         Logger logger = Logger.getAnonymousLogger();
         logger.setUseParentHandlers(false);
+        AwayChanges changes = new AwayChanges(null, null, logger);
         m_sheets = new PlayerSheets(this::state,
-                new AwayInventory(_files, ItemDecoder::decode, Runnable::run, Runnable::run, logger), text,
-                (moderator, target) -> m_watched.add(target), (moderator, items) -> search(items));
+                new AwayInventory(_files, ItemDecoder::decode, Runnable::run, Runnable::run, logger), changes, text,
+                (moderator, target) -> m_watched.add(target), new Desk());
+        m_server.getPluginManager().registerEvents(new AwayListener(changes, m_sheets), plugin);
         m_list = new PlayerListMenu(this::state, m_fighters::contains, m_sheets, text,
                 (moderator, target) -> m_watched.add(target), m_left::add);
     }
@@ -60,11 +63,6 @@ class SheetServer implements AutoCloseable
         return new PlayerState(new PlayerState.Body(_player.getHealth(), 20, 80, Optional.empty(), true, 50),
                 new PlayerState.Fight(remaining, Optional.of("Carl")),
                 new PlayerState.Fortune(BigDecimal.TEN, Optional.empty(), 3, 0), Optional.empty(), Area.OUTSIDE);
-    }
-
-    private void search(Collection<ItemStack> _items)
-    {
-        _items.stream().filter(item -> !item.isEmpty()).map(ItemStack::getType).forEach(m_searched::add);
     }
 
     /**
@@ -124,6 +122,11 @@ class SheetServer implements AutoCloseable
         return m_searched;
     }
 
+    List<Material> closed()
+    {
+        return m_closed;
+    }
+
     PlayerSheets sheets()
     {
         return m_sheets;
@@ -138,5 +141,20 @@ class SheetServer implements AutoCloseable
     public void close()
     {
         MockBukkit.unmock();
+    }
+
+    private class Desk implements BackpackDesk
+    {
+        @Override
+        public void inspect(Player _moderator, Collection<ItemStack> _items)
+        {
+            _items.stream().filter(item -> !item.isEmpty()).map(ItemStack::getType).forEach(m_searched::add);
+        }
+
+        @Override
+        public void close(Player _player, ItemStack _backpack)
+        {
+            m_closed.add(_backpack.getType());
+        }
     }
 }

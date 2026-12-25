@@ -9,7 +9,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
-import org.bukkit.World;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
@@ -27,6 +26,8 @@ import org.joml.Vector3f;
 public class BorderPainter
 {
     private static final float POST_WIDTH = 0.18f;
+    /** The game gives the color of the fog to a display whose ends are far away, so a post cannot have the height of the world. */
+    private static final float POST_HEIGHT = 96;
     private static final float WALL_HEIGHT = 3;
     /** The size of the background of a space, which becomes the wall. */
     private static final float SPACE_WIDTH = 8;
@@ -73,13 +74,12 @@ public class BorderPainter
 
     private Entity paint(Player _player, BorderShape.Post _post)
     {
-        World world = _player.getWorld();
-        Location place = new Location(world, _post.x(), world.getMinHeight(), _post.z());
+        Location place = new Location(_player.getWorld(), _post.x(), _post.y(), _post.z());
         return spawn(_player, place, BlockDisplay.class, post ->
         {
             post.setBlock(_post.color().post().createBlockData());
             post.setTransformation(new Transformation(new Vector3f(-POST_WIDTH / 2, 0, -POST_WIDTH / 2), new Quaternionf(),
-                    new Vector3f(POST_WIDTH, world.getMaxHeight() - world.getMinHeight(), POST_WIDTH), new Quaternionf()));
+                    new Vector3f(POST_WIDTH, POST_HEIGHT, POST_WIDTH), new Quaternionf()));
         });
     }
 

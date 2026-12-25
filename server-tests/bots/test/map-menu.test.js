@@ -30,7 +30,7 @@ test('a zone goes from two clicks to the next update with the menu only', async 
   await enterBuildMode(builder)
   await stand(builder, CENTER)
   await builder.openMenu(() => builder.bot.chat('/build'))
-  await builder.click(builder.slotOf('blaze_rod'))
+  await builder.click(builder.slotOf('debug_stick'))
   await builder.waitForMessage(/Click on the first corner/)
   await clickOn(builder, 40, 40)
   await builder.waitForMessage(/Click on the opposite corner/)
@@ -41,7 +41,7 @@ test('a zone goes from two clicks to the next update with the menu only', async 
   await builder.readDialog()
   builder.clickDialog('Create the zone', 'Old Plaza')
   await builder.waitForMessage(/The zone old-plaza is created: 16 by 16 blocks/)
-  assert.equal(builder.count('blaze_rod'), 0)
+  assert.equal(builder.count('debug_stick'), 0)
 
   await builder.openMenu(() => builder.bot.chat('/build'))
   await builder.click(builder.slotOf('writable_book'))

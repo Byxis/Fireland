@@ -120,7 +120,7 @@ class ZoneSheet
 
     private void addRareButtons(Menu _menu, Player _player, String _name)
     {
-        _menu.set(middleOf(RESIZE), RESIZE, button(_player, _name, Material.BLAZE_ROD,
+        _menu.set(middleOf(RESIZE), RESIZE, button(_player, _name, Material.DEBUG_STICK,
                 (builder, zone) -> m_sketches.start(builder, zone.name()), MapZoneMessage.RESIZE, MapZoneMessage.RESIZE_HELP));
         _menu.set(middleOf(REFRESH), REFRESH, button(_player, _name, Material.GRASS_BLOCK, (builder, zone) ->
                         m_questions.confirm(builder, zone.name(), MapZoneMessage.ASK_REFRESH, MapZoneMessage.ASK_REFRESH_HELP,

@@ -138,7 +138,7 @@ public class ZoneMenu
 
     private void addLastRow(Menu _menu, Player _player, ZoneTab _tab, int _page)
     {
-        _menu.set(NEW_CARD.slot() + 1, NEW_CARD, new MenuButton(MenuIcon.of(Material.BLAZE_ROD,
+        _menu.set(NEW_CARD.slot() + 1, NEW_CARD, new MenuButton(MenuIcon.of(Material.DEBUG_STICK,
                 m_messages.text(_player, MapZoneMessage.NEW), m_messages.text(_player, MapZoneMessage.NEW_HELP)), click ->
         {
             click.player().closeInventory();

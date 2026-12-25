@@ -22,13 +22,14 @@ sealed interface BorderShape
     int z();
 
     /**
-     * A thin post in a corner, from the bottom to the top of the world.
+     * A thin and high post in a corner.
      *
      * @param x     the corner from the west to the east
+     * @param y     its bottom
      * @param z     the corner from the north to the south
      * @param color its color
      */
-    record Post(int x, int z, BorderColor color) implements BorderShape
+    record Post(int x, int y, int z, BorderColor color) implements BorderShape
     {
     }
 

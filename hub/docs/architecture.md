@@ -39,6 +39,8 @@ flowchart TD
         aside["<b>InventoryAside</b><br/>[Component: Paper]<br/>The inventory that waits"]:::inside
         mapLock["<b>MapLock and MapCommand</b><br/>[Component: Brigadier, Paper]<br/>/map, closes the real map"]:::inside
         zoneEditor["<b>ZoneEditor, ZoneCommand and ZoneBar</b><br/>[Component: Brigadier, Paper]<br/>/build zone, the limits of the zones"]:::inside
+        zoneMenu["<b>ZoneMenu, ZoneSheet and ZoneSketches</b><br/>[Component: Paper]<br/>The menu, and the tool that chooses the corners"]:::inside
+        zoneBorders["<b>ZoneBorders and BorderPainter</b><br/>[Component: Paper]<br/>The borders that each builder sees"]:::inside
         zoneReview["<b>ZoneReview</b><br/>[Component: Java]<br/>Checks, submits, approves, refuses"]:::inside
         updates["<b>MapUpdates and UpdateFiles</b><br/>[Component: Java]<br/>/map publish, what the next start does"]:::inside
         updater["<b>MapUpdater, UpdateListener and WallListener</b><br/>[Component: Java, Paper]<br/>Changes the map at the start, keeps the players outside"]:::inside
@@ -103,6 +105,11 @@ flowchart TD
     interruption -- Ends the build mode --> buildMode
     staff -- Opens, closes --> mapLock
     buildMode -- Leads to --> zoneEditor
+    buildMode -- Opens --> zoneMenu
+    zoneMenu -- Creates, resizes --> zoneEditor
+    zoneMenu -- Submits, approves, refuses --> zoneReview
+    zoneMenu -- Shows, hides --> zoneBorders
+    zoneBorders -- Reads the limits --> zones
     zoneEditor -- Keeps the limits --> zones
     zoneEditor -- Submits --> zoneReview
     mapLock -- Leads to --> zoneReview

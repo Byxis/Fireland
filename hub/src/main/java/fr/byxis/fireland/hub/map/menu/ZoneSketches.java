@@ -90,12 +90,12 @@ public class ZoneSketches
         takeTool(inventory);
         int slot = IntStream.range(0, HOTBAR).filter(index -> isFree(inventory.getItem(index))).findFirst()
                 .orElse(inventory.getHeldItemSlot());
-        ItemStack tool = MenuIcon.of(Material.BLAZE_ROD, m_messages.text(_player, MapZoneMessage.TOOL),
+        ItemStack tool = MenuIcon.of(Material.DEBUG_STICK, m_messages.text(_player, MapZoneMessage.TOOL),
                 m_messages.text(_player, MapZoneMessage.TOOL_HELP));
         tool.editMeta(meta -> meta.getPersistentDataContainer().set(m_key, PersistentDataType.BOOLEAN, true));
         inventory.setItem(slot, tool);
         inventory.setHeldItemSlot(slot);
-        m_messages.info(_player, MapZoneMessage.FIRST_CORNER);
+        showHint(_player);
     }
 
     /**
@@ -131,7 +131,7 @@ public class ZoneSketches
         if (sketch.first() == null)
         {
             m_sketches.put(_player.getUniqueId(), new Sketch(sketch.zone(), corner));
-            m_messages.info(_player, MapZoneMessage.SECOND_CORNER);
+            showHint(_player);
         }
         else if (!corner.equals(sketch.first()))
         {
@@ -204,6 +204,11 @@ public class ZoneSketches
     {
         return find(_player).map(sketch -> m_messages.text(_player,
                 sketch.first() == null ? MapZoneMessage.FIRST_CORNER : MapZoneMessage.SECOND_CORNER));
+    }
+
+    private void showHint(Player _player)
+    {
+        hintFor(_player).ifPresent(_player::sendActionBar);
     }
 
     private Optional<Sketch> find(Player _player)

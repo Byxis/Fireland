@@ -61,10 +61,11 @@ record BorderView(int x, int ground, int z)
         List<BorderShape> shapes = new ArrayList<>();
         int east = _area.maxX() + 1;
         int south = _area.maxZ() + 1;
+        int postBottom = Math.floorDiv(ground, STEP) * STEP - STEP;
         for (int cornerZ : new int[] {_area.minZ(), south})
         {
-            shapes.add(new BorderShape.Post(_area.minX(), cornerZ, _color));
-            shapes.add(new BorderShape.Post(east, cornerZ, _color));
+            shapes.add(new BorderShape.Post(_area.minX(), postBottom, cornerZ, _color));
+            shapes.add(new BorderShape.Post(east, postBottom, cornerZ, _color));
             int from = Math.max(_area.minX(), center(x) - WALL_REACH);
             int to = Math.min(east, center(x) + WALL_REACH);
             if (from < to && Math.abs(cornerZ - z) <= REACH)

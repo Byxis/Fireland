@@ -16,7 +16,7 @@ class BorderViewTest
 
     private static BorderShape post(int _x, int _z)
     {
-        return new BorderShape.Post(_x, _z, BorderColor.BUILDING);
+        return new BorderShape.Post(_x, 48, _z, BorderColor.BUILDING);
     }
 
     private static BorderShape wall(int _x, int _z, int _length, boolean _isEast)

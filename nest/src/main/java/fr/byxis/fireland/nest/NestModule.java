@@ -47,8 +47,10 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.bukkit.Location;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
@@ -69,6 +71,7 @@ public class NestModule
     private final NestSettings m_settings;
     private final NestWorld m_world;
     private final WaveSpawner m_waves;
+    private final Exits m_exits;
     private final ExpeditionService m_expeditions;
     private final CalendarMenu m_calendar;
     private final CommandProvider m_command;
@@ -109,8 +112,8 @@ public class NestModule
         SessionStore<Completions> completions = _sessions.add(new CompletionRepository(_database));
         Pets pets = new Pets(_plugin, completions);
         Rewards rewards = new Rewards(completions, pets, _tokens, _items, _links, m_settings, logger);
-        Exits exits = new Exits(_links.respawnOf(), _links.protections(), logger);
-        this.m_expeditions = new ExpeditionService(m_settings, m_world, m_waves, rewards, exits,
+        this.m_exits = new Exits(_links.respawnOf(), _links.protections(), logger);
+        this.m_expeditions = new ExpeditionService(m_settings, m_world, m_waves, rewards, m_exits,
                 new Revivals(_plugin, m_settings.revivalPermission()), new GroupMessages(_messages),
                 server.getPluginManager()::callEvent, _links.isBloodMoon(), m_clock);
 
@@ -179,6 +182,17 @@ public class NestModule
     {
         m_expeditions.closeAll();
         m_waves.stopAll();
+    }
+
+    /**
+     * Take a player out of their group without moving them. The group goes on without them.
+     *
+     * @param _player the player
+     * @return where the exit of the nest leads, or empty if the player has no group
+     */
+    public Optional<Location> leaveGroup(Player _player)
+    {
+        return m_expeditions.remove(_player).map(left -> m_exits.destinationOf(_player, left.nest().entrance()));
     }
 
     /**

@@ -28,7 +28,6 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -132,7 +131,7 @@ public class CalendarMenu
         int left = MenuBoard.detailsX(_index);
         int top = MenuBoard.top(_index);
         List<MenuText> texts = new ArrayList<>();
-        texts.add(boardOf(availability(_nest, now)).at(_index));
+        texts.add(boardOf(availability(_nest)).at(_index));
         texts.add(MenuSign.SKULL.repeated(skullsOf(_nest.rating()), left, top + SKULLS_Y, colorOf(_nest.rating())));
         boolean isDue = m_rewards.completionsOf(_player.getUniqueId()).isRewardDue(_nest.id(), m_settings.rewardDelay(), now);
         int signX = left;
@@ -168,12 +167,7 @@ public class CalendarMenu
     {
         Instant now = m_clock.instant();
         List<Component> lines = new ArrayList<>();
-        lines.add(m_texts.of(_player, availability(_nest, now)));
-        if (!_nest.opening().days().isEmpty())
-        {
-            lines.add(m_texts.of(_player, NestMessage.CALENDAR_DAYS,
-                    Placeholder.unparsed("days", days(_player, _nest))));
-        }
+        lines.add(m_texts.of(_player, availability(_nest)));
         lines.add(m_texts.of(_player, NestMessage.CALENDAR_RATING, Placeholder.component("rating", skulls(_nest.rating()))));
         if (_nest.reward().tokens() > 0)
         {
@@ -184,15 +178,11 @@ public class CalendarMenu
         return lines.toArray(Component[]::new);
     }
 
-    private NestMessage availability(Nest _nest, Instant _now)
+    private NestMessage availability(Nest _nest)
     {
         if (!_nest.isOpen())
         {
             return NestMessage.CALENDAR_CLOSED;
-        }
-        if (!_nest.opening().isOpenAt(_now))
-        {
-            return NestMessage.CALENDAR_NOT_TODAY;
         }
         return m_expeditions.in(_nest.id()).isPresent() ? NestMessage.CALENDAR_OCCUPIED : NestMessage.CALENDAR_OPEN;
     }
@@ -207,13 +197,6 @@ public class CalendarMenu
         Instant next = completions.in(_nest.id()).orElseThrow().lastReward().plus(m_settings.rewardDelay());
         return m_texts.of(_player, NestMessage.CALENDAR_REWARD_LATER,
                 m_texts.time(_player, Duration.between(_now, next)));
-    }
-
-    private String days(Player _player, Nest _nest)
-    {
-        return _nest.opening().days().stream().sorted()
-                .map(day -> m_texts.day(_player, day))
-                .collect(Collectors.joining(", "));
     }
 
     private static Component skulls(int _rating)

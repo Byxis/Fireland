@@ -256,6 +256,17 @@ public class Visits
     }
 
     /**
+     * Find where a visitor goes back to when they leave.
+     *
+     * @param _player the player
+     * @return the place, or empty if the player is not in a bunker
+     */
+    public Optional<Location> exitOf(Player _player)
+    {
+        return visitOf(_player).map(visit -> returnOf(_player));
+    }
+
+    /**
      * Get the faction of a player who is in the bunker of this faction.
      *
      * @param _player the player
@@ -383,13 +394,17 @@ public class Visits
 
     private void goBack(Player _player)
     {
-        ReturnPlace place = m_returns.get(_player.getUniqueId());
-        Location spawn = Bukkit.getWorlds().getFirst().getSpawnLocation();
         _player.leaveVehicle();
-        if (_player.isDead() || _player.teleport(place == null ? spawn : place.find().orElse(spawn)))
+        if (_player.isDead() || _player.teleport(returnOf(_player)))
         {
             forgetReturn(_player.getUniqueId());
         }
+    }
+
+    private Location returnOf(Player _player)
+    {
+        return Optional.ofNullable(m_returns.get(_player.getUniqueId())).flatMap(ReturnPlace::find)
+                .orElseGet(() -> Bukkit.getWorlds().getFirst().getSpawnLocation());
     }
 
     private void forgetReturn(UUID _player)

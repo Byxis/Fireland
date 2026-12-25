@@ -638,6 +638,16 @@ staff:
   stack:
     done: "Objets regroupés, emplacements libérés : <slots>."
     nothing: "Il n'y a rien à regrouper."
+  mode:
+    entered: "Mode staff activé : les joueurs ne vous voient plus. <click:run_command:'/mod off'><gold>/mod off</gold></click> pour revenir."
+    left: "Mode staff terminé, vous revoilà en jeu."
+    already: "Vous êtes déjà en mode staff. <gold>/mod off</gold> pour en sortir."
+    outside: "Vous n'êtes pas en mode staff."
+    dead: "Réapparaissez d'abord."
+    refused: "Une autre extension refuse votre changement de mode de jeu."
+    place-lost: "Votre place de départ n'existe plus, vous revenez à votre point de réapparition."
+    stuck: "Impossible de vous ramener en jeu pour le moment. Réessayez avec <gold>/mod off</gold>."
+    game-mode: "Le mode de jeu ne change pas en mode staff. <gold>/mod off</gold> d'abord."
 
 thirst:
   thirsty: "<dark_gray>Vous avez soif !"
@@ -672,7 +682,6 @@ nest:
     level: "Le niveau <gold><level></gold> est demandé."
     item: "Cet objet est demandé dans l'inventaire : <gold><item></gold>."
     closed: "Cet essaim est fermé."
-    not-today: "Cet essaim n'ouvre pas aujourd'hui."
     occupied: "Un groupe est déjà dans cet essaim."
     no-faction: "Il faut une faction pour entrer dans un essaim."
     other-faction: "Seuls les membres de la faction du chef peuvent venir."
@@ -715,13 +724,11 @@ nest:
     deadly-embrace: "<red>Étreinte Mortelle"
     blood-moon: "<dark_red><bold>Lune de Sang"
   calendar:
-    title: "Calendrier des essaims"
+    title: "Essaims"
     nest: "<white><nest>"
     open: "<gray>Disponibilité : <green>ouvert"
     closed: "<gray>Disponibilité : <red>fermé"
-    not-today: "<gray>Disponibilité : <red>fermé aujourd'hui"
     occupied: "<gray>Disponibilité : <yellow>occupé"
-    days: "<gray>Jours : <white><days>"
     rating: "<gray>Difficulté : <rating>"
     tokens: "<gray>Récompense : <aqua><tokens></aqua><white>⛁"
     reward-due: "<green>Récompense disponible"

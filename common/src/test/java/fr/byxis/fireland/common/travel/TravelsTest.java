@@ -212,6 +212,29 @@ class TravelsTest
     }
 
     @Test
+    void cancelsATripWithoutAMessage()
+    {
+        m_travels.start(m_player, trip());
+        waitFor(3);
+        messages();
+
+        m_travels.cancel(m_player);
+        waitFor(SECONDS);
+
+        assertFalse(hasArrived());
+        assertFalse(m_travels.isTraveling(m_player));
+        assertEquals(List.of(), messages());
+    }
+
+    @Test
+    void cancelsNothingForAPlayerWhoDoesNotTravel()
+    {
+        m_travels.cancel(m_player);
+
+        assertFalse(m_travels.isTraveling(m_player));
+    }
+
+    @Test
     void doesNotWaitInCreativeMode()
     {
         m_player.setGameMode(GameMode.CREATIVE);

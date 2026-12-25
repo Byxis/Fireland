@@ -100,7 +100,25 @@ public enum HubMessage implements MessageKey
     /** The items are grouped. */
     STACK_DONE("staff.stack.done"),
     /** There is nothing to group. */
-    STACK_NOTHING("staff.stack.nothing");
+    STACK_NOTHING("staff.stack.nothing"),
+    /** The moderator is in the staff mode. */
+    STAFF_MODE_ENTERED("staff.mode.entered"),
+    /** The moderator is back in the game. */
+    STAFF_MODE_LEFT("staff.mode.left"),
+    /** The moderator is already in the staff mode. */
+    STAFF_MODE_ALREADY("staff.mode.already"),
+    /** The moderator is not in the staff mode. */
+    STAFF_MODE_OUTSIDE("staff.mode.outside"),
+    /** The moderator is dead. */
+    STAFF_MODE_DEAD("staff.mode.dead"),
+    /** Another plugin keeps the game mode of the moderator. */
+    STAFF_MODE_REFUSED("staff.mode.refused"),
+    /** The place to come back to does not exist any more. */
+    STAFF_MODE_PLACE_LOST("staff.mode.place-lost"),
+    /** The game refuses every way back. */
+    STAFF_MODE_STUCK("staff.mode.stuck"),
+    /** The game mode cannot change during the staff mode. */
+    STAFF_MODE_GAME_MODE("staff.mode.game-mode");
 
     private final String m_path;
 

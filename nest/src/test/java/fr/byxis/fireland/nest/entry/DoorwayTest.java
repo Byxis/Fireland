@@ -124,7 +124,7 @@ class DoorwayTest
     @Test
     void anItemIsRecognizedByItsIdentifierOrItsMaterial()
     {
-        Nest needsKey = TestNests.nest("crypte", true, CRYPT.opening(), CRYPT.reward(),
+        Nest needsKey = TestNests.nest("crypte", true, null, CRYPT.reward(),
                 new EntryCondition.Item("latus_bunker_key", EntryCondition.Audience.LEADER),
                 new EntryCondition.Item("DIAMOND_SWORD", EntryCondition.Audience.LEADER));
         m_anna.getInventory().addItem(new ItemStack(Material.SLIME_BALL), new ItemStack(Material.DIAMOND_SWORD));

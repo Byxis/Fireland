@@ -69,7 +69,7 @@ public class NestMenu
             _player.closeInventory();
             return;
         }
-        Menu menu = new Menu(m_texts.of(_player, NestMessage.MENU_TITLE, NestTexts.name(_player, _group.nest())), ROWS);
+        Menu menu = new Menu(m_texts.of(_player, NestMessage.MENU_TITLE, m_texts.name(_player, _group.nest())), ROWS);
         m_layout.apply(menu, _player);
         menu.set(MEMBERS_SLOT, MenuButton.decoration(MenuIcon.of(Material.PLAYER_HEAD,
                 m_texts.of(_player, NestMessage.MENU_MEMBERS, Placeholders.number("amount", _group.members().size())),

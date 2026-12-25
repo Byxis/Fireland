@@ -9,14 +9,10 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Tag;
 import org.bukkit.entity.EntityType;
 
 /**
@@ -33,7 +29,6 @@ public record WorldSettings(Set<String> nightWorlds, AmbientSoundSettings ambien
     /** The name of the file. */
     public static final String FILE = "world.yml";
 
-    private static final String FAMILY = "#";
     private static final String BLOCKS = "blocks";
     private static final String CREATURES = "creatures";
     private static final int PERCENT = 100;
@@ -95,7 +90,7 @@ public record WorldSettings(Set<String> nightWorlds, AmbientSoundSettings ambien
             values.allowOnly(BLOCKS, "sound", "pitch");
             LootSound sound = new LootSound(values.requiredText("sound"),
                     (float) values.decimal("pitch", LOWEST_PITCH, HIGHEST_PITCH));
-            readBlocks(values).forEach(block ->
+            BlockNames.read(values, BLOCKS).forEach(block ->
                     values.check(sounds.put(block, sound) == null, BLOCKS, "has " + block + ", which already has a sound"));
         }
         return sounds;
@@ -104,28 +99,7 @@ public record WorldSettings(Set<String> nightWorlds, AmbientSoundSettings ambien
     private static Protection readProtection(FileSection _section)
     {
         _section.allowOnly("worlds", BLOCKS, CREATURES);
-        return new Protection(Set.copyOf(_section.texts("worlds")), readBlocks(_section), readCreatures(_section));
-    }
-
-    private static Set<Material> readBlocks(FileSection _section)
-    {
-        return _section.texts(BLOCKS).stream()
-                .flatMap(name -> readBlock(_section, name).stream())
-                .collect(Collectors.toUnmodifiableSet());
-    }
-
-    private static Set<Material> readBlock(FileSection _section, String _name)
-    {
-        if (_name.startsWith(FAMILY))
-        {
-            NamespacedKey key = NamespacedKey.fromString(_name.substring(FAMILY.length()).toLowerCase(Locale.ROOT));
-            Tag<Material> family = key == null ? null : Bukkit.getTag(Tag.REGISTRY_BLOCKS, key, Material.class);
-            _section.check(family != null, BLOCKS, "has " + _name + ", which is not a family of blocks");
-            return family.getValues();
-        }
-        Material block = Material.getMaterial(_name);
-        _section.check(block != null && block.isBlock(), BLOCKS, "has " + _name + ", which is not a block");
-        return Set.of(block);
+        return new Protection(Set.copyOf(_section.texts("worlds")), BlockNames.read(_section, BLOCKS), readCreatures(_section));
     }
 
     private static Set<EntityType> readCreatures(FileSection _section)

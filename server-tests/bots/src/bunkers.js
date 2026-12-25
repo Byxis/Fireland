@@ -160,7 +160,9 @@ export function storedDiamonds(player) {
  * @param {import('./test-player.js').TestPlayer} player the player
  */
 export async function giveDiamond(server, player) {
+  const before = player.count('diamond')
   await server.runAndWait(`give ${player.name} diamond`, /Gave 1 \[Diamond\]/)
+  await waitUntil(() => player.count('diamond') > before, `the diamond of ${player.name}`)
 }
 
 /**

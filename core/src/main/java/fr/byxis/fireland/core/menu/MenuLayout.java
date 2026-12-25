@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * Give every menu the same last row: a border, a button to close and, if there is a previous menu, a button to go back.
@@ -34,14 +35,16 @@ public class MenuLayout
     {
         int first = _menu.size() - Menu.ROW_SIZE;
         int last = _menu.size() - 1;
-        MenuButton border = MenuButton.decoration(MenuIcon.of(Material.WHITE_STAINED_GLASS_PANE, Component.empty()));
+        ItemStack pane = MenuIcon.of(Material.WHITE_STAINED_GLASS_PANE, Component.empty());
+        pane.editMeta(meta -> meta.setHideTooltip(true));
+        MenuButton border = MenuButton.decoration(pane, MenuModel.EMPTY);
         for (int slot = first; slot < last; slot++)
         {
             _menu.set(slot, border);
         }
         Component close = m_messages.text(_player, CoreMessage.MENU_CLOSE);
         _menu.set(last, new MenuButton(MenuIcon.of(Material.RED_STAINED_GLASS_PANE, close),
-                click -> click.player().closeInventory()));
+                click -> click.player().closeInventory(), MenuModel.CLOSE));
     }
 
     /**
@@ -55,6 +58,6 @@ public class MenuLayout
     {
         apply(_menu, _player);
         Component back = m_messages.text(_player, CoreMessage.MENU_BACK);
-        _menu.set(_menu.size() - Menu.ROW_SIZE, new MenuButton(MenuIcon.of(Material.ARROW, back), _back));
+        _menu.set(_menu.size() - Menu.ROW_SIZE, new MenuButton(MenuIcon.of(Material.ARROW, back), _back, MenuModel.BACK));
     }
 }

@@ -4,9 +4,14 @@ import static fr.byxis.fireland.common.message.Placeholders.number;
 
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
+import fr.byxis.fireland.core.menu.MenuCard;
 import fr.byxis.fireland.core.menu.MenuClick;
+import fr.byxis.fireland.core.menu.MenuDrawing;
+import fr.byxis.fireland.core.menu.MenuFont;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
+import fr.byxis.fireland.core.menu.MenuModel;
+import fr.byxis.fireland.core.menu.MenuText;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.faction.Faction;
 import fr.byxis.fireland.faction.FactionActions;
@@ -19,11 +24,14 @@ import fr.byxis.fireland.faction.Refusal;
 import fr.byxis.fireland.faction.Role;
 import fr.byxis.fireland.faction.RoleName;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -41,6 +49,17 @@ public class FactionMenu
     private static final int MEMBERS_SLOT = 26;
     private static final int MONEY_SLOT = 30;
     private static final int UPGRADES_SLOT = 35;
+    private static final MenuCard MEMBERS_CARD = new MenuCard(0, 4, 2);
+    private static final MenuCard ROLE_CARD = new MenuCard(4, 1, 2, 13);
+    private static final MenuCard MONEY_CARD = new MenuCard(5, 4, 2);
+    private static final MenuCard UPGRADES_CARD = new MenuCard(24, 3, 2);
+    private static final MenuCard LEAVE_CARD = new MenuCard(39, 3, 1);
+    private static final int MEMBERS_CENTER_X = 58;
+    private static final int MEMBERS_Y = 21;
+    private static final TextColor MEMBERS_COLOR = TextColor.color(0x3B2A1C);
+    private static final int MONEY_CENTER_X = 132;
+    private static final int MONEY_Y = 43;
+    private static final TextColor MONEY_COLOR = TextColor.color(0xF2C860);
     private static final int STEP = 100;
     private static final int LARGE_STEP = 1000;
 
@@ -52,7 +71,7 @@ public class FactionMenu
     private final MenuLayout m_layout;
     private final MembersMenu m_members;
     private final UpgradesMenu m_upgrades;
-    private final Map<Integer, BiFunction<Player, Faction, MenuButton>> m_buttons = new HashMap<>();
+    private final Map<Integer, Button> m_buttons = new HashMap<>();
 
     /**
      * Create the menu.
@@ -78,11 +97,12 @@ public class FactionMenu
      * Add the button of another part of the factions, such as the bunkers.
      *
      * @param _slot   the place, which is free
+     * @param _card   its card in the drawn menu
      * @param _button creates the button for a member and their faction
      */
-    public void addButton(int _slot, BiFunction<Player, Faction, MenuButton> _button)
+    public void addButton(int _slot, MenuCard _card, BiFunction<Player, Faction, MenuButton> _button)
     {
-        m_buttons.put(_slot, _button);
+        m_buttons.put(_slot, new Button(_card, _button));
     }
 
     /**
@@ -110,7 +130,8 @@ public class FactionMenu
             return;
         }
         Faction faction = found.get();
-        Menu menu = new Menu(m_messages.text(_player, FactionMessage.MENU_TITLE, FactionTexts.faction(faction)), ROWS);
+        Menu menu = new Menu(m_messages.text(_player, FactionMessage.MENU_TITLE, FactionTexts.faction(faction)), ROWS,
+                drawing(_player, faction));
         if (_back == null)
         {
             m_layout.apply(menu, _player);
@@ -120,20 +141,28 @@ public class FactionMenu
             m_layout.apply(menu, _player, _back);
         }
         Consumer<MenuClick> reopen = click -> open(click.player(), _back);
-        menu.set(LEAVE_SLOT, leaveButton(_player, faction));
-        menu.set(ROLE_SLOT, MenuButton.decoration(roleIcon(_player, faction)));
-        menu.set(MEMBERS_SLOT, new MenuButton(membersIcon(_player, faction),
+        menu.set(LEAVE_SLOT, LEAVE_CARD, leaveButton(_player, faction));
+        menu.set(ROLE_SLOT, ROLE_CARD, roleButton(_player, faction));
+        menu.set(MEMBERS_SLOT, MEMBERS_CARD, new MenuButton(membersIcon(_player, faction),
                 click -> m_members.open(click.player(), reopen)));
-        menu.set(MONEY_SLOT, new MenuButton(moneyIcon(_player, faction), click ->
+        menu.set(MONEY_SLOT, MONEY_CARD, new MenuButton(moneyIcon(_player, faction), click ->
         {
             moveMoney(click);
             reopen.accept(click);
         }));
-        menu.set(UPGRADES_SLOT, new MenuButton(MenuIcon.of(Material.ANVIL,
+        menu.set(UPGRADES_SLOT, UPGRADES_CARD, new MenuButton(MenuIcon.of(Material.ANVIL,
                 m_messages.text(_player, FactionMessage.MENU_UPGRADES)),
                 click -> m_upgrades.open(click.player(), reopen)));
-        m_buttons.forEach((slot, button) -> menu.set(slot, button.apply(_player, faction)));
+        m_buttons.forEach((slot, button) -> menu.set(slot, button.card(), button.create().apply(_player, faction)));
         menu.open(_player);
+    }
+
+    private MenuDrawing drawing(Player _player, Faction _faction)
+    {
+        String members = _faction.members().size() + "/" + m_rules.levelOf(_faction).members();
+        return new MenuDrawing("faction", m_messages.languageOf(_player), List.of(
+                MenuText.centered(MenuFont.TEXT, MEMBERS_CENTER_X, MEMBERS_Y, members, MEMBERS_COLOR),
+                MenuText.centered(MenuFont.TEXT, MONEY_CENTER_X, MONEY_Y, _faction.money() + "$", MONEY_COLOR)));
     }
 
     private MenuButton leaveButton(Player _player, Faction _faction)
@@ -155,12 +184,13 @@ public class FactionMenu
         });
     }
 
-    private ItemStack roleIcon(Player _player, Faction _faction)
+    private MenuButton roleButton(Player _player, Faction _faction)
     {
         Role role = _faction.roleOf(_player.getUniqueId()).orElseThrow();
-        return MenuIcon.of(Material.BOOK, m_messages.text(_player, FactionMessage.MENU_ROLE,
+        ItemStack icon = MenuIcon.of(Material.BOOK, m_messages.text(_player, FactionMessage.MENU_ROLE,
                 Placeholder.component("role", m_messages.text(_player, new RoleName(role)))),
                 m_messages.text(_player, FactionMessage.INFO_CREATED, FactionTexts.date(_faction.createdAt())));
+        return MenuButton.decoration(icon, new MenuModel("rank_" + role.name().toLowerCase(Locale.ROOT)));
     }
 
     private ItemStack membersIcon(Player _player, Faction _faction)
@@ -192,5 +222,15 @@ public class FactionMenu
         {
             m_actions.withdraw(_click.player(), amount);
         }
+    }
+
+    /**
+     * A button of another part of the factions.
+     *
+     * @param card   its card in the drawn menu
+     * @param create creates the button for a member and their faction
+     */
+    private record Button(MenuCard card, BiFunction<Player, Faction, MenuButton> create)
+    {
     }
 }

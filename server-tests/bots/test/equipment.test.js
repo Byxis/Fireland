@@ -35,6 +35,28 @@ test('a lamp is turned on, stays on after a crash, and is turned off', async () 
   assert.equal(back.count(LAMP_ON), 0)
 })
 
+test('a lamp lights where its holder looks, for the players around, and gives the real blocks back', async () => {
+  const holder = await server.join('Beamer')
+  const friend = await server.join('Witness')
+  await server.runAndWait('time set 18000', /Set the time to 18000/)
+  await server.teleport(holder, { x: 30.5, y: -60, z: 30.5 })
+  await server.teleport(friend, { x: 32.5, y: -60, z: 30.5 })
+  await giveItem(server, holder, LAMP_OFF, LAMP_TITLE)
+  await holder.bot.lookAt(holder.position.offset(0, 1.6, -20), true)
+  await holder.use(LAMP_OFF)
+
+  await waitUntil(() => lightsSeenBy(holder).length === 4, 'the beam for its holder')
+  await waitUntil(() => lightsSeenBy(friend).length === 4, 'the beam for a friend')
+  await server.runAndWait('execute if block 30 -59 12 air run say still air', /still air/)
+
+  await server.runAndWait('setblock 30 -59 25 stone', /Changed the block/)
+  await waitUntil(() => lightsSeenBy(friend).every(({ z }) => z > 25), 'the beam stopped by the wall')
+
+  await holder.bot.waitForTicks(LAMP_DELAY_TICKS)
+  await holder.use(LAMP_ON)
+  await waitUntil(() => lightsSeenBy(holder).length + lightsSeenBy(friend).length === 0, 'no light left')
+})
+
 test('an empty lamp stays off until a battery refills it', async () => {
   const player = await server.join('Refiller')
   await giveEmptyLamp(player)
@@ -66,6 +88,11 @@ test('a parachute opens in the air only, and its player lands without a wound', 
   await waitUntil(() => player.count(PARACHUTE_CLOSED) === 1, 'the parachute closed again', LANDING_LIMIT_MS)
   assert.equal(player.health, 20)
 })
+
+function lightsSeenBy(player) {
+  const { id } = player.bot.registry.blocksByName.light
+  return player.bot.findBlocks({ matching: id, maxDistance: 32, count: 20 })
+}
 
 async function giveEmptyLamp(player) {
   const data = `{PublicBukkitValues:{"weaponmechanics:weapon-title":"${LAMP_TITLE}","fireland:remaining":0.0d}}`

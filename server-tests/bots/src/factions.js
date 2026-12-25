@@ -50,7 +50,7 @@ export async function createFaction(server, leader, name, level = 0) {
  */
 export async function fillTreasury(server, member, amount) {
   await giveMoney(server, member, amount)
-  await member.type(`/faction deposit ${amount}`, new RegExp(`You deposited ${amount} \\$`))
+  await member.type(`/faction deposit ${amount}`, new RegExp(`You deposited ${amount}\\$`))
 }
 
 /**

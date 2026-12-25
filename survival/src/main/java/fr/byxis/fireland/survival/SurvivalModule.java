@@ -58,11 +58,15 @@ import fr.byxis.fireland.survival.mask.SporeCloud;
 import fr.byxis.fireland.survival.mask.SporeTask;
 import fr.byxis.fireland.survival.remedy.Remedies;
 import fr.byxis.fireland.survival.remedy.RemedyListener;
+import fr.byxis.fireland.survival.screen.EquipmentScreen;
+import fr.byxis.fireland.survival.screen.ScreenEffects;
+import fr.byxis.fireland.survival.screen.ScreenListener;
+import fr.byxis.fireland.survival.screen.ScreenSettings;
 import fr.byxis.fireland.survival.stealth.Monsters;
 import fr.byxis.fireland.survival.stealth.SeasonCalendar;
 import fr.byxis.fireland.survival.stealth.SeasonCommand;
 import fr.byxis.fireland.survival.stealth.ShotListener;
-import fr.byxis.fireland.survival.stealth.ShotNoise;
+import fr.byxis.fireland.survival.stealth.Noise;
 import fr.byxis.fireland.survival.stealth.Stealth;
 import fr.byxis.fireland.survival.stealth.StealthListener;
 import fr.byxis.fireland.survival.stealth.StealthReader;
@@ -77,9 +81,11 @@ import fr.byxis.fireland.survival.thirst.ThirstRepository;
 import fr.byxis.fireland.survival.thirst.ThirstRules;
 import fr.byxis.fireland.survival.thirst.ThirstSettings;
 import fr.byxis.fireland.survival.thirst.ThirstTask;
+import java.time.Duration;
 import java.time.InstantSource;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.ObjDoubleConsumer;
@@ -87,6 +93,7 @@ import java.util.random.RandomGenerator;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 
@@ -105,6 +112,7 @@ public class SurvivalModule
     private static final String STEALTH_FILE = "stealth.yml";
     private static final String WEAPONMECHANICS = "WeaponMechanics";
     private static final String COMBAT_FILE = "combat.yml";
+    private static final String SCREEN_FILE = "screen.yml";
 
     private final Plugin m_plugin;
     private final Messages m_messages;
@@ -125,6 +133,8 @@ public class SurvivalModule
     private final Traces m_traces;
     private final SeasonCalendar m_seasons;
     private final StealthReader m_stealth;
+    private final Monsters m_monsters;
+    private final Noise m_noise;
     private final CombatSettings m_combatSettings;
     private final Combats m_combats;
     private final CombatBars m_combatBars;
@@ -166,6 +176,8 @@ public class SurvivalModule
         this.m_stealthRules = new StealthRules(m_stealthSettings);
         this.m_traces = new Traces(m_stealthSettings.traceDurations(), m_clock);
         this.m_seasons = new SeasonCalendar(_plugin.getServer().getWorlds().getFirst());
+        this.m_monsters = new Monsters(m_stealthSettings.otherMonsters());
+        this.m_noise = new Noise(m_traces, m_monsters, RandomGenerator.getDefault()::nextDouble);
         this.m_stealth = new StealthReader(m_stealthRules, m_stealthSettings.camouflage(), m_traces, _items,
                 m_seasons::current);
         this.m_combatSettings = CombatSettings.from(load(COMBAT_FILE));
@@ -192,7 +204,7 @@ public class SurvivalModule
         startThirst();
         startInfection(_redScreen);
         startHallucinations();
-        startMasks();
+        startMasksAndScreen();
         m_equipment.start();
         m_backpacks.start();
         startInjuries();
@@ -234,13 +246,17 @@ public class SurvivalModule
                 m_clock)::run);
     }
 
-    private void startMasks()
+    private void startMasksAndScreen()
     {
+        ScreenEffects screen = new ScreenEffects(new EquipmentScreen(), Player::hasResourcePack,
+                ScreenSettings.from(load(SCREEN_FILE)));
+        register(new ScreenListener(screen));
+        repeat(ScreenEffects.PERIOD_TICKS, screen::run);
         Masks masks = new Masks(m_items, m_infectionSettings.maskWear(), Player::hasResourcePack);
         register(new MaskListener(masks, m_infections));
         repeat(MaskTask.PERIOD_TICKS, new MaskTask(masks, m_infections)::run);
-        repeat(SporeTask.PERIOD_TICKS,
-                new SporeTask(new SporeCloud(), masks, m_infections, m_infectionSettings.sporeDamage())::run);
+        repeat(SporeTask.PERIOD_TICKS, new SporeTask(new SporeCloud(), masks, m_infections, screen::breatheSpores,
+                m_infectionSettings.sporeDamage())::run);
     }
 
     private void startInjuries()
@@ -264,12 +280,10 @@ public class SurvivalModule
     private void startStealth()
     {
         PluginManager plugins = m_plugin.getServer().getPluginManager();
-        Monsters monsters = new Monsters(m_stealthSettings.otherMonsters());
-        register(new StealthListener(m_traces, m_stealth, m_stealthRules, monsters));
+        register(new StealthListener(m_traces, m_stealth, m_stealthRules, m_monsters));
         if (plugins.isPluginEnabled(WEAPONMECHANICS))
         {
-            ShotNoise noise = new ShotNoise(m_traces, monsters, RandomGenerator.getDefault()::nextDouble);
-            register(new ShotListener(noise, m_stealthRules, m_items));
+            register(new ShotListener(m_noise, m_stealthRules, m_items));
         }
         else
         {
@@ -325,6 +339,61 @@ public class SurvivalModule
     }
 
     /**
+     * Get the time left before the end of a combat.
+     *
+     * @param _player the player
+     * @return the time, or zero if the player is not in combat
+     */
+    public Duration remainingCombat(UUID _player)
+    {
+        return m_combats.remaining(_player);
+    }
+
+    /**
+     * Get the last one who hit a player during their combat.
+     *
+     * @param _player the player
+     * @return the attacker, or empty if nobody hit the player or if the combat is over
+     */
+    public Optional<UUID> attackerOf(UUID _player)
+    {
+        return m_combats.attackerOf(_player);
+    }
+
+    /**
+     * Get the thirst of a connected player.
+     *
+     * @param _player the player
+     * @return the thirst, or empty if the player is not connected
+     */
+    public Optional<Thirst> thirstOf(UUID _player)
+    {
+        return m_thirst.find(_player);
+    }
+
+    /**
+     * Show to the staff the first backpack among some items.
+     *
+     * @param _viewer who looks
+     * @param _items  what a player carries, connected or not
+     */
+    public void inspectBackpack(Player _viewer, Collection<ItemStack> _items)
+    {
+        m_backpacks.inspect(_viewer, _items);
+    }
+
+    /**
+     * Close a backpack that a player looks at, before it leaves their inventory.
+     *
+     * @param _player   the player
+     * @param _backpack any item. Nothing happens if it is not the open backpack
+     */
+    public void closeBackpack(Player _player, ItemStack _backpack)
+    {
+        m_backpacks.close(_player, _backpack);
+    }
+
+    /**
      * Let a player leave the game for a moment: their combat ends without a winner, and their parachute closes. The combat of
      * their opponents goes on.
      *
@@ -366,6 +435,17 @@ public class SurvivalModule
     public Stealth stealthOf(Player _player)
     {
         return m_stealth.read(_player);
+    }
+
+    /**
+     * Make a player heard, as with a shot: the monsters notice them, and the close ones come. Call it on the main thread.
+     *
+     * @param _player   the player
+     * @param _distance how far the monsters hear them, in blocks
+     */
+    public void makeNoise(Player _player, double _distance)
+    {
+        m_noise.spread(_player, _distance);
     }
 
     /**

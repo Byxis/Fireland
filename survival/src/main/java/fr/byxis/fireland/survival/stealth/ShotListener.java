@@ -16,7 +16,7 @@ import org.bukkit.inventory.ItemStack;
  */
 public class ShotListener implements Listener
 {
-    private final ShotNoise m_noise;
+    private final Noise m_noise;
     private final StealthRules m_rules;
     private final ItemCatalog m_items;
 
@@ -27,7 +27,7 @@ public class ShotListener implements Listener
      * @param _rules the rules
      * @param _items recognizes the firearms
      */
-    public ShotListener(ShotNoise _noise, StealthRules _rules, ItemCatalog _items)
+    public ShotListener(Noise _noise, StealthRules _rules, ItemCatalog _items)
     {
         this.m_noise = _noise;
         this.m_rules = _rules;

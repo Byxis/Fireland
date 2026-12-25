@@ -113,7 +113,7 @@ class StaffModeTest
     }
 
     @Test
-    void enteringTwiceAndLeavingOutsideAreRefused()
+    void leavingOutsideIsRefusedAndEnteringTwiceChangesNothing()
     {
         m_mode.leave(m_moderator);
         assertReads(m_moderator, "staff.mode.outside");
@@ -121,7 +121,7 @@ class StaffModeTest
         Location place = m_moderator.getLocation();
         enterAndMoveAway();
         m_mode.enter(m_moderator);
-        assertReads(m_moderator, "staff.mode.already");
+        assertReads(m_moderator);
 
         m_mode.leave(m_moderator);
         assertEquals(place, m_moderator.getLocation());

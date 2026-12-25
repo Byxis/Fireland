@@ -22,6 +22,8 @@ public class NoteDialog
 {
     private static final String FRENCH = "french";
     private static final String ENGLISH = "english";
+    private static final String NAME = "name";
+    private static final int NAME_LENGTH = 64;
     private static final int TEXT_WIDTH = 300;
     private static final int TEXT_HEIGHT = 80;
     private static final int TEXT_LENGTH = 4000;
@@ -59,7 +61,9 @@ public class NoteDialog
         _player.showDialog(Dialog.create(factory -> factory.empty()
                 .base(DialogBase.builder(m_messages.text(_player, WorldMessage.NOTE_EDIT_TITLE))
                         .inputs(List.of(input(_player, FRENCH, WorldMessage.NOTE_FRENCH, note.french()),
-                                input(_player, ENGLISH, WorldMessage.NOTE_ENGLISH, note.english())))
+                                input(_player, ENGLISH, WorldMessage.NOTE_ENGLISH, note.english()),
+                                DialogInput.text(NAME, m_messages.text(_player, WorldMessage.NOTE_NAME))
+                                        .width(TEXT_WIDTH).maxLength(NAME_LENGTH).initial(note.name()).build()))
                         .build())
                 .type(DialogType.confirmation(save, cancel))));
     }
@@ -77,7 +81,8 @@ public class NoteDialog
     private void save(Player _player, NotePlace _place, DialogResponseView _response)
     {
         Note note = new Note(Objects.requireNonNullElse(_response.getText(FRENCH), ""),
-                Objects.requireNonNullElse(_response.getText(ENGLISH), ""));
+                Objects.requireNonNullElse(_response.getText(ENGLISH), ""),
+                Objects.requireNonNullElse(_response.getText(NAME), ""));
         m_notes.write(_place, note, () -> m_messages.success(_player, WorldMessage.NOTE_SAVED),
                 () -> m_messages.error(_player, WorldMessage.NOTE_NOT_SAVED));
     }

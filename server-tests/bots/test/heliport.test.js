@@ -21,7 +21,7 @@ test('a travel needs money, and is paid once at the arrival', async () => {
   await giveMoney(server, player, 700)
   await choosePort(player)
 
-  await player.waitForMessage(/You paid 500 \$/)
+  await player.waitForMessage(/You paid 500\$/)
   await waitUntil(() => isAt(player, PORT), 'Traveler at the port')
   assert.equal(await player.money(), '200')
 })
@@ -67,7 +67,7 @@ test('a crash gives back the place and the money together', async () => {
   await giveMoney(server, player, 500)
   await server.save()
   await choosePort(player)
-  await player.waitForMessage(/You paid 500 \$/)
+  await player.waitForMessage(/You paid 500\$/)
 
   await server.crashAndRestart()
 

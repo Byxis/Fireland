@@ -24,7 +24,8 @@ The texts and the icons that the resource pack of the server needs. Copy the `as
   - `assets/fireland/font/notebook/`: the sketches, one file each, of 114 by 66 pixels. `sketch` in `notebook.yml` names the file.
 
 - `assets/fireland/font/`, `assets/fireland/textures/font/` and `assets/fireland/items/empty.json`: the main menu drawn over the chest,
-  see [ADR 0001 of hub](../hub/docs/adr/0001-menu-drawn-in-the-title.md). `menu_fr.png` and `menu_en.png` hold the names of the cards.
+  see [ADR 0001 of hub](../hub/docs/adr/0001-menu-drawn-in-the-title.md). The panel and the buttons of every other menu are there too, see
+  [ADR 0012 of core](../core/docs/adr/0012-menus-drawn-by-the-resource-pack.md). `menu_fr.png` and `menu_en.png` hold the names of the cards.
   `token.png` is the symbol `⛁` of the tokens, to replace by the one of the pack of the server.
 
 A player without the resource pack sees the French names of the items, the vanilla names and icons of the effects, nothing around the

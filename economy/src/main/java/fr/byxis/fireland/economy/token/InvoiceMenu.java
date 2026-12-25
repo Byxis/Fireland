@@ -4,6 +4,7 @@ import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
+import fr.byxis.fireland.core.menu.MenuModel;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.player.KnownPlayer;
@@ -95,19 +96,21 @@ public class InvoiceMenu
         }
         if (_offset > 0)
         {
-            menu.set(PREVIOUS_SLOT, pageButton(_viewer, EconomyMessage.PREVIOUS_PAGE, _owner, _offset - PAGE_SIZE));
+            menu.set(PREVIOUS_SLOT, pageButton(_viewer, EconomyMessage.PREVIOUS_PAGE, MenuModel.PREVIOUS_PAGE,
+                    _owner, _offset - PAGE_SIZE));
         }
         if (_page.hasNext())
         {
-            menu.set(NEXT_SLOT, pageButton(_viewer, EconomyMessage.NEXT_PAGE, _owner, _offset + PAGE_SIZE));
+            menu.set(NEXT_SLOT, pageButton(_viewer, EconomyMessage.NEXT_PAGE, MenuModel.NEXT_PAGE,
+                    _owner, _offset + PAGE_SIZE));
         }
         return menu;
     }
 
-    private MenuButton pageButton(Player _viewer, MessageKey _name, KnownPlayer _owner, int _offset)
+    private MenuButton pageButton(Player _viewer, MessageKey _name, MenuModel _model, KnownPlayer _owner, int _offset)
     {
         return new MenuButton(MenuIcon.of(Material.ARROW, m_messages.text(_viewer, _name)),
-                click -> open(click.player(), _owner, _offset));
+                click -> open(click.player(), _owner, _offset), _model);
     }
 
     private ItemStack icon(Player _viewer, Invoice _invoice)

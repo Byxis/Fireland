@@ -174,6 +174,18 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
    longer opens anything. When the players try the readers, the log gives the position of those that have no iron door next to them.
 10. **Heliport:** set the place and the price of each destination in `heliport.yml`. The shipped places are those of the old map.
     `heliport`, `time.doorpass` and `time.handpass` of `config.yml` are no longer read.
+11. **Buried stashes:** in `stashes.yml`, write each world of the map in `worlds`, with the number of stashes and the size of the map. Add
+    the item `shovel` of `items.yml` to the loots or to a shop, otherwise nobody can dig. The first stashes take about two hours to
+    appear everywhere. Upload the resource pack, which draws the red cross on the ground.
+
+## Notebook
+
+1. **Pages:** they are in `notebook.yml`, and their texts in `notebook_fr.yml` and `notebook_en.yml`, created at the first start. The
+   names of the creatures must be the ones of MythicMobs.
+2. **Places:** there is none until the regions of the new map exist. Write each one in `places`, with its texts in both files.
+3. **Notes:** with `/fnote`, give a name to each note that a place waits for. The log lists the names that no note has.
+4. **Story:** the letter of a complete page is the value `letter` of its texts. Without it, the page has no letter.
+5. **Bosses of the nests:** none has a page yet. Write each one in `creatures`, like the others, with its texts in both files.
 
 ## Factions
 

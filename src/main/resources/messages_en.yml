@@ -580,6 +580,21 @@ age:
   not-blocked: "<player> is not blocked because of their age."
   unavailable: "The database is not available, and nothing changed. Try again in a few minutes."
 
+sidebar:
+  title: "<white><bold>Statistics"
+  money: "<dark_gray>Money: <gold><money>$</gold>  | <aqua><tokens></aqua><white>⛁"
+  bank: "<dark_gray>Bank: <gold><money>$"
+  state: "<dark_gray>State: <state>"
+  infected: "<dark_green><infection> infection"
+  thirsty: "<dark_aqua>thirsty"
+  hungry: "<red>hungry"
+  healthy: "<gray>healthy"
+  stealth: "<dark_gray>Stealth: <score>"
+  wanted: "<red> (Wanted)"
+  level: "<dark_gray>Level: <gray><rank></gray> (Lvl. <level>)"
+  shown: "The board on the right is shown."
+  hidden: "The board on the right is hidden. Type /sidebar again to show it."
+
 language:
   changed: "Fireland now speaks English to you. The names of the items follow the language of your game."
   automatic: "Fireland follows the language of your game again."
@@ -864,6 +879,24 @@ note:
   not-saved: "The note could not be saved. Try again in a moment."
   not-found: "Look at a note less than 10 blocks away."
 
+notebook:
+  title: "<dark_gray><bold>My notebook"
+  guide: "<dark_red>Survival"
+  creatures: "<dark_red>Infected"
+  places: "<dark_red>Places"
+  papers: "<dark_red>Papers found"
+  unknown: "<gray>? ? ?"
+  killed: "Killed: <number>"
+  papers-found: "Papers: <found> / <total>"
+  nest-won: "Nest cleared"
+  nest-not-won: "Nest active"
+  read-letter: "<dark_red><underlined>Read the letter"
+  back: "<dark_gray>← Summary"
+  new-page: "<gray>New page in the notebook: <white><page>"
+  page-filled: "<gray>Something new in the notebook: <white><page>"
+  paper-kept: "<gray>Paper kept in the notebook"
+  page-complete: "<gray>Page complete"
+  paper-unknown: "You have not found this paper yet."
 travel:
   countdown: "Leaving in <seconds> s, do not move."
   departure: "Leaving!"
@@ -878,6 +911,16 @@ door:
   hand-needed: "Place your hand, without holding anything."
   in-combat: "Access denied, because you are in combat."
   infected: "Access denied, because you are infected."
+
+stash:
+  shovel-needed: "You need a shovel to dig here."
+  busy: "Somebody is already digging here."
+  progress: "<gray>Digging... <white><percent> %"
+  interrupted: "You stopped digging."
+  created: "The stash is buried here."
+  no-block: "Look at the block where the stash must be buried."
+  nearest: "The nearest stash is at <x> <y> <z>. This world has <count>."
+  none: "This world has no stash."
 
 heliport:
   title: "<white>🎠"

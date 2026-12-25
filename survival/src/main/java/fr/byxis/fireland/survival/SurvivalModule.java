@@ -66,7 +66,7 @@ import fr.byxis.fireland.survival.stealth.Monsters;
 import fr.byxis.fireland.survival.stealth.SeasonCalendar;
 import fr.byxis.fireland.survival.stealth.SeasonCommand;
 import fr.byxis.fireland.survival.stealth.ShotListener;
-import fr.byxis.fireland.survival.stealth.ShotNoise;
+import fr.byxis.fireland.survival.stealth.Noise;
 import fr.byxis.fireland.survival.stealth.Stealth;
 import fr.byxis.fireland.survival.stealth.StealthListener;
 import fr.byxis.fireland.survival.stealth.StealthReader;
@@ -130,6 +130,8 @@ public class SurvivalModule
     private final Traces m_traces;
     private final SeasonCalendar m_seasons;
     private final StealthReader m_stealth;
+    private final Monsters m_monsters;
+    private final Noise m_noise;
     private final CombatSettings m_combatSettings;
     private final Combats m_combats;
     private final CommandSupport m_support;
@@ -170,6 +172,8 @@ public class SurvivalModule
         this.m_stealthRules = new StealthRules(m_stealthSettings);
         this.m_traces = new Traces(m_stealthSettings.traceDurations(), m_clock);
         this.m_seasons = new SeasonCalendar(_plugin.getServer().getWorlds().getFirst());
+        this.m_monsters = new Monsters(m_stealthSettings.otherMonsters());
+        this.m_noise = new Noise(m_traces, m_monsters, RandomGenerator.getDefault()::nextDouble);
         this.m_stealth = new StealthReader(m_stealthRules, m_stealthSettings.camouflage(), m_traces, _items,
                 m_seasons::current);
         this.m_combatSettings = CombatSettings.from(load(COMBAT_FILE));
@@ -271,12 +275,10 @@ public class SurvivalModule
     private void startStealth()
     {
         PluginManager plugins = m_plugin.getServer().getPluginManager();
-        Monsters monsters = new Monsters(m_stealthSettings.otherMonsters());
-        register(new StealthListener(m_traces, m_stealth, m_stealthRules, monsters));
+        register(new StealthListener(m_traces, m_stealth, m_stealthRules, m_monsters));
         if (plugins.isPluginEnabled(WEAPONMECHANICS))
         {
-            ShotNoise noise = new ShotNoise(m_traces, monsters, RandomGenerator.getDefault()::nextDouble);
-            register(new ShotListener(noise, m_stealthRules, m_items));
+            register(new ShotListener(m_noise, m_stealthRules, m_items));
         }
         else
         {
@@ -361,6 +363,17 @@ public class SurvivalModule
     public Stealth stealthOf(Player _player)
     {
         return m_stealth.read(_player);
+    }
+
+    /**
+     * Make a player heard, as with a shot: the monsters notice them, and the close ones come. Call it on the main thread.
+     *
+     * @param _player   the player
+     * @param _distance how far the monsters hear them, in blocks
+     */
+    public void makeNoise(Player _player, double _distance)
+    {
+        m_noise.spread(_player, _distance);
     }
 
     /**

@@ -6,7 +6,6 @@ import static fr.byxis.player.packet.PacketFunctions.sendWorldBorderWarningDista
 
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
-import fr.byxis.command.FirelandCommand;
 import fr.byxis.db.DatabaseManager;
 import fr.byxis.event.*;
 import fr.byxis.fireland.analytics.AnalyticsModule;
@@ -57,6 +56,8 @@ import fr.byxis.fireland.link.WorldLinkFactory;
 import fr.byxis.fireland.nest.NestModule;
 import fr.byxis.fireland.nest.NestPermission;
 import fr.byxis.fireland.nest.NestSchema;
+import fr.byxis.fireland.notebook.NotebookModule;
+import fr.byxis.fireland.notebook.NotebookSchema;
 import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.progression.ProgressionPermission;
 import fr.byxis.fireland.progression.ProgressionSchema;
@@ -72,6 +73,8 @@ import fr.byxis.fireland.statistics.InjuryFactListener;
 import fr.byxis.fireland.statistics.InjuryFactType;
 import fr.byxis.fireland.statistics.NestFactListener;
 import fr.byxis.fireland.statistics.NestFactType;
+import fr.byxis.fireland.statistics.StashFactListener;
+import fr.byxis.fireland.statistics.StashFactType;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.fireland.utilities.WorldUtilities;
@@ -85,7 +88,6 @@ import fr.byxis.player.intendant.IntendantCommand;
 import fr.byxis.player.intendant.Manager;
 import fr.byxis.player.items.RepairKit;
 import fr.byxis.player.packet.PacketFunctions;
-import fr.byxis.player.scoreboard.PlayerScoreboardManager;
 import fr.byxis.player.shop.ShopCommandManager;
 import fr.byxis.player.shop.ShopEventManager;
 import fr.byxis.player.workshop.WorkshopManager;
@@ -177,6 +179,7 @@ public class Fireland extends JavaPlugin
         NestSchema.migrate(migrations);
         HubSchema.migrate(migrations);
         TradeSchema.migrate(migrations);
+        NotebookSchema.migrate(migrations);
         databaseManager = new DatabaseManager(database);
 
         PlayerDirectory players = new PlayerDirectory(new PlayerRepository(database));
@@ -198,6 +201,7 @@ public class Fireland extends JavaPlugin
         economy.start(getDataPath().resolve("jetonsdb.yml"), getDataPath().resolveSibling(ESSENTIALS_PLAYERS));
         registerCoreListeners(new EconomyFactListener(analytics.facts()),
                 new InfectionFactListener(analytics.facts()), new InjuryFactListener(analytics.facts()),
+                new StashFactListener(analytics.facts()),
                 new RepairKit(items.catalog()));
         progression = new ProgressionModule(this, database, messages, players, sessions, economy, items.catalog(),
                 PermissionUtilities::addPermission,
@@ -217,7 +221,7 @@ public class Fireland extends JavaPlugin
         Travels travels = new Travels(this, messages);
         world = new WorldModule(this, database, messages, players, sessions, economy.wallet(), items.catalog(),
                 WorldLinkFactory.create(protections, travels, progression, items.catalog(), this::isInCombat,
-                        this::isInfected));
+                        this::isInfected, survival::makeNoise));
         world.start();
 
         factions = new FactionModule(this, database, messages, players, economy.wallet(), progression.levels());
@@ -238,8 +242,11 @@ public class Fireland extends JavaPlugin
         trade = new TradeModule(this, database, messages, players);
         trade.start();
 
+        NotebookModule notebook = new NotebookModule(this, database, messages, players, sessions, world.notes());
+        notebook.start();
+
         hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
-        hub.start();
+        hub.start(economy, progression, survival, bounties);
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         Stream<PermissionNode> nodes = Stream.<PermissionNode[]>of(AnalyticsPermission.values(),
@@ -252,7 +259,7 @@ public class Fireland extends JavaPlugin
         registerCoreListeners(new CommandCaseListener(commandCase));
         CommandRegistrar commands = new CommandRegistrar(this, commandCase);
         commands.register(analytics.command(Stream.<FactType[]>of(EconomyFactType.values(), InfectionFactType.values(),
-                        InjuryFactType.values(), NestFactType.values())
+                        InjuryFactType.values(), NestFactType.values(), StashFactType.values())
                 .flatMap(Stream::of).toArray(FactType[]::new)));
         economy.commands().forEach(commands::register);
         survival.commands().forEach(commands::register);
@@ -265,6 +272,7 @@ public class Fireland extends JavaPlugin
         zones.commands().forEach(commands::register);
         nests.commands().forEach(commands::register);
         trade.commands().forEach(commands::register);
+        notebook.commands().forEach(commands::register);
     }
 
     private boolean isInCombat(Player _player)
@@ -321,7 +329,6 @@ public class Fireland extends JavaPlugin
         protocolManager = ProtocolLibrary.getProtocolManager();
 
         permissionUtilities = new PermissionUtilities(this);
-        getServer().getPluginManager().registerEvents(new PlayerScoreboardManager(this), this);
 
         enableCommand();
         enableEvent();

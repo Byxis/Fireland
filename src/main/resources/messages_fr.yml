@@ -580,6 +580,21 @@ age:
   not-blocked: "<player> n'est pas bloqué à cause de son âge."
   unavailable: "La base de données n'est pas disponible, rien n'a changé. Réessayez dans quelques minutes."
 
+sidebar:
+  title: "<white><bold>Statistiques"
+  money: "<dark_gray>Monnaie : <gold><money>$</gold>  | <aqua><tokens></aqua><white>⛁"
+  bank: "<dark_gray>Banque : <gold><money>$"
+  state: "<dark_gray>État : <state>"
+  infected: "<dark_green>Infection <infection>"
+  thirsty: "<dark_aqua>assoiffé"
+  hungry: "<red>affamé"
+  healthy: "<gray>sain"
+  stealth: "<dark_gray>Discrétion : <score>"
+  wanted: "<red> (Recherché)"
+  level: "<dark_gray>Niveau : <gray><rank></gray> (Niv. <level>)"
+  shown: "Le tableau de droite est affiché."
+  hidden: "Le tableau de droite est masqué. Refaites /sidebar pour l'afficher."
+
 language:
   changed: "Fireland vous parle maintenant en français. Le nom des objets suit la langue de votre jeu."
   automatic: "Fireland suit de nouveau la langue de votre jeu."
@@ -864,6 +879,24 @@ note:
   not-saved: "La note n'a pas pu être enregistrée. Réessayez dans un instant."
   not-found: "Regardez une note à moins de 10 blocs."
 
+notebook:
+  title: "<dark_gray><bold>Mon carnet"
+  guide: "<dark_red>Survivre"
+  creatures: "<dark_red>Infectés"
+  places: "<dark_red>Lieux"
+  papers: "<dark_red>Papiers trouvés"
+  unknown: "<gray>? ? ?"
+  killed: "Tués : <number>"
+  papers-found: "Papiers : <found> / <total>"
+  nest-won: "Essaim nettoyé"
+  nest-not-won: "Essaim actif"
+  read-letter: "<dark_red><underlined>Lire la lettre"
+  back: "<dark_gray>← Sommaire"
+  new-page: "<gray>Nouvelle page dans le carnet : <white><page>"
+  page-filled: "<gray>Du nouveau dans le carnet : <white><page>"
+  paper-kept: "<gray>Papier gardé dans le carnet"
+  page-complete: "<gray>Page complète"
+  paper-unknown: "Vous n'avez pas encore trouvé ce papier."
 travel:
   countdown: "Départ dans <seconds> s, ne bougez pas."
   departure: "Départ !"
@@ -878,6 +911,16 @@ door:
   hand-needed: "Veuillez placer votre main, sans rien tenir."
   in-combat: "L'accès vous a été refusé, car vous êtes en combat."
   infected: "L'accès vous a été refusé, car vous êtes infecté."
+
+stash:
+  shovel-needed: "Il faut une pelle pour creuser ici."
+  busy: "Quelqu'un creuse déjà ici."
+  progress: "<gray>Vous creusez... <white><percent> %"
+  interrupted: "Vous avez arrêté de creuser."
+  created: "La planque est enterrée ici."
+  no-block: "Regardez le bloc où enterrer la planque."
+  nearest: "La planque la plus proche est en <x> <y> <z>. Ce monde en a <count>."
+  none: "Ce monde n'a aucune planque."
 
 heliport:
   title: "<white>🎠"

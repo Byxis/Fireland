@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.core.menu.MenuButton;
+import fr.byxis.fireland.core.menu.MenuCard;
 import fr.byxis.fireland.core.menu.MenuIcon;
+import fr.byxis.fireland.core.menu.ResourcePack;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.faction.FactionColor;
 import fr.byxis.fireland.faction.FactionPermission;
@@ -14,6 +16,7 @@ import fr.byxis.fireland.faction.Perk;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Set;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
@@ -134,7 +137,7 @@ class FactionMenuTest
         EconomyServer.click(m_leader, PREFIX, ClickType.LEFT);
         assertTrue(m_server.factionOf(m_leader).owns(Perk.CHAT_PREFIX));
         assertEquals(List.of("faction.perk.chat-prefix.name", "faction.perk.chat-prefix.about",
-                "faction.upgrades.owned"), EconomyServer.icon(m_leader, PREFIX));
+                "faction.perk.chat-prefix.details", "faction.upgrades.owned"), EconomyServer.icon(m_leader, PREFIX));
     }
 
     @Test
@@ -175,9 +178,23 @@ class FactionMenuTest
     }
 
     @Test
+    void theResourcePackHasTheDrawings()
+    {
+        m_server.economy().allow(m_leader, FactionPermission.COLOR);
+        m_menu.open(m_leader);
+        assertEquals(Set.of(), ResourcePack.missingFor(m_leader));
+
+        for (int slot : new int[]{UPGRADES, COLOR})
+        {
+            EconomyServer.click(m_leader, slot, ClickType.LEFT);
+            assertEquals(Set.of(), ResourcePack.missingFor(m_leader));
+        }
+    }
+
+    @Test
     void anotherPartAddsItsButton()
     {
-        m_menu.addButton(22, (player, faction) -> MenuButton.decoration(
+        m_menu.addButton(22, new MenuCard(18, 3, 2), (player, faction) -> MenuButton.decoration(
                 MenuIcon.of(Material.STONE, Component.text(faction.name()))));
         m_menu.open(m_member);
 

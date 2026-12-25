@@ -34,7 +34,7 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 class InteractionTest
 {
     private static final Nest OPEN = TestNests.nest("crypte");
-    private static final Nest CRYPT = new Nest("crypte", OPEN.name(), OPEN.icon(), OPEN.rating(), true, OPEN.opening(),
+    private static final Nest CRYPT = new Nest("crypte", OPEN.name(), OPEN.icon(), OPEN.rating(), true, null,
             List.of(), OPEN.reward(), new NestKey("latus_bunker_key", Position.block(8, 20, 8)), OPEN.hall(),
             OPEN.entrance(), OPEN.signals(), Map.of());
 

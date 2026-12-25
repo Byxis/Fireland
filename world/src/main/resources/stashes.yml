@@ -1,0 +1,62 @@
+# The buried stashes: crosses on the earth, that the players dig with a shovel.
+
+# How many stashes each world has at the same time, and how far from the center they can be, in blocks on each axis.
+# After each one that is dug or that disappears, another one appears somewhere else.
+worlds:
+  world: { count: 300, radius: 3000 }
+
+# The smallest number of blocks between two stashes, and between a new stash and every player.
+distance: 100
+player-distance: 64
+
+# A stash only appears where the 5 by 5 blocks around it are all in this list, outside the safe zones.
+# A name that starts with # is a whole family of blocks: https://minecraft.wiki/w/Block_tag_(Java_Edition)
+ground: ["#dirt"]
+
+# The item of items.yml that digs, how many stashes it digs before it breaks, and how long the player stays without moving.
+shovel: shovel
+uses: 20
+seconds: 6
+
+# How far the monsters hear a player who starts to dig, in blocks. 0 makes the digging silent.
+noise: 30
+
+# In real days, also when the server is off. A stash that nobody dug hides something better, then it disappears.
+old-after-days: 3
+disappears-after-days: 5
+
+# What a stash hides. The total of the chances is 100. Each item of items.yml has its amount, from 1 to 64.
+finds:
+  bone: { chance: 10, items: { old_bone: 1 } }
+  watch: { chance: 10, items: { broken_watch: 1 } }
+  marble: { chance: 10, items: { marble: 1 } }
+  tooth: { chance: 10, items: { gold_tooth: 1 } }
+  button: { chance: 10, items: { lost_button: 1 } }
+  pebble: { chance: 10, items: { pebble: 1 } }
+  scrap: { chance: 11, items: { scrap: 2 } }
+  gunpowder: { chance: 6, items: { gunpowder: 2 } }
+  battery: { chance: 5, items: { battery: 1 } }
+  stew: { chance: 6, items: { canned_stew: 1 } }
+  water: { chance: 5, items: { water_bottle: 1 } }
+  cartridges: { chance: 4, items: { ammo_12_gauge: 6 } }
+  makarov: { chance: 1, items: { makarov: 1, magazine_makarov: 2 } }
+  colt: { chance: 1, items: { colt_1911: 1, magazine_colt_1911: 2 } }
+  cz52: { chance: 1, items: { cz52: 1, magazine_cz52: 2 } }
+
+# What an old stash hides, with the same rules.
+old-finds:
+  bone: { chance: 3, items: { old_bone: 1 } }
+  watch: { chance: 3, items: { broken_watch: 1 } }
+  marble: { chance: 3, items: { marble: 1 } }
+  tooth: { chance: 3, items: { gold_tooth: 1 } }
+  button: { chance: 3, items: { lost_button: 1 } }
+  pebble: { chance: 3, items: { pebble: 1 } }
+  scrap: { chance: 10, items: { scrap: 4 } }
+  gunpowder: { chance: 8, items: { gunpowder: 4 } }
+  battery: { chance: 8, items: { battery: 2 } }
+  stew: { chance: 8, items: { canned_stew: 2 } }
+  water: { chance: 8, items: { water_bottle: 2 } }
+  cartridges: { chance: 22, items: { ammo_12_gauge: 12 } }
+  makarov: { chance: 6, items: { makarov: 1, magazine_makarov: 2 } }
+  colt: { chance: 6, items: { colt_1911: 1, magazine_colt_1911: 2 } }
+  cz52: { chance: 6, items: { cz52: 1, magazine_cz52: 2 } }

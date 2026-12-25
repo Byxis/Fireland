@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import fr.byxis.fireland.common.travel.Travels;
+import fr.byxis.fireland.core.menu.MenuCard;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.faction.Perk;
 import fr.byxis.fireland.faction.menu.FactionMenu;
@@ -72,7 +73,7 @@ class ZoneMenuTest
     {
         FactionMenu faction = new FactionMenu(m_server.factions().factions(), m_server.factions().rules(),
                 m_server.factions().actions(), m_server.factions().texts());
-        faction.addButton(32, (player, owner) -> m_menu.button(player, click -> faction.open(click.player())));
+        faction.addButton(32, new MenuCard(21, 3, 2), (player, owner) -> m_menu.button(player, click -> faction.open(click.player())));
         faction.open(m_wolf);
         assertEquals(List.of("zone.menu.button", "zone.menu.about"), EconomyServer.icon(m_wolf, 32));
         EconomyServer.click(m_wolf, 32, ClickType.LEFT);

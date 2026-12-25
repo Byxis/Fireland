@@ -1,0 +1,22 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "fireland:font/menu/bunker_fr.png",
+      "height": 216,
+      "ascent": 35,
+      "chars": [
+        "\ue000"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "fireland:font/menu/bunker_en.png",
+      "height": 216,
+      "ascent": 35,
+      "chars": [
+        "\ue001"
+      ]
+    }
+  ]
+}

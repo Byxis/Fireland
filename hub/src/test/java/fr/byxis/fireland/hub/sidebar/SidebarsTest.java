@@ -57,7 +57,7 @@ class SidebarsTest
                 m_screens.add(new RecordingScoreboard(new ScoreboardMock()));
                 return m_screens.getLast().get();
             }
-        }, player -> content(), TestMessages.create(), m_players.store());
+        }, player -> m_main, player -> content(), TestMessages.create(), m_players.store());
     }
 
     @AfterEach

@@ -28,6 +28,7 @@ libraries are checked. The [upgrade](upgrade.md) page lists what to do on the se
 - [hub](../hub/README.md)
 - [items](../items/README.md)
 - [nest](../nest/README.md)
+- [notebook](../notebook/README.md)
 - [progression](../progression/README.md)
 - [survival](../survival/README.md)
 - [trade](../trade/README.md)

@@ -15,7 +15,9 @@ public enum WorldPermission implements PermissionNode
     /** Send a player to a safe zone. */
     SAFE_ZONE_SEND("fireland.safezone.send", PermissionDefault.OP, "Send a player to a safe zone with /safezone send"),
     /** Open the heliport without going there. */
-    HELIPORT_OPEN("fireland.heliport.open", PermissionDefault.OP, "Open the heliport anywhere, or for a player, with /heliport");
+    HELIPORT_OPEN("fireland.heliport.open", PermissionDefault.OP, "Open the heliport anywhere, or for a player, with /heliport"),
+    /** Add and find the buried stashes. */
+    STASH_MANAGE("fireland.stash.manage", PermissionDefault.OP, "Add a buried stash or find the nearest one, with /stash");
 
     private final String m_path;
     private final PermissionDefault m_default;

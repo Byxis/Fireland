@@ -79,7 +79,7 @@ public final class EconomyServer implements AutoCloseable
                 m_events, logger());
         this.m_accounts = m_sessions.add(new BankAccountRepository(m_database.get()));
         this.m_listener = new SessionListener(m_sessions, m_messages, logger());
-        m_server.getPluginManager().registerEvents(new MenuListener(Runnable::run), m_plugin);
+        m_server.getPluginManager().registerEvents(new MenuListener(Runnable::run, player -> false), m_plugin);
     }
 
     /**

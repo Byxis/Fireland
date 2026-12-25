@@ -8,13 +8,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.byxis.fireland.common.command.CommandSupport;
 import fr.byxis.fireland.core.menu.Menu;
+import fr.byxis.fireland.core.menu.MenuCard;
 import fr.byxis.fireland.core.menu.MenuListener;
+import fr.byxis.fireland.core.menu.ResourcePack;
 import fr.byxis.fireland.core.message.TestMessages;
 import fr.byxis.fireland.hub.CommandRunner;
 import fr.byxis.fireland.hub.HubMessage;
 import fr.byxis.fireland.hub.HubPermission;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -34,6 +39,7 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 class MainMenuTest
 {
     private static final int SLOT = 10;
+    private static final int CARD_SLOT = 2;
 
     private final List<Player> m_clicks = new ArrayList<>();
     private ServerMock m_server;
@@ -48,10 +54,11 @@ class MainMenuTest
     {
         m_server = MockBukkit.mock();
         m_plugin = MockBukkit.createMockPlugin();
-        m_server.getPluginManager().registerEvents(new MenuListener(Runnable::run), m_plugin);
+        m_server.getPluginManager().registerEvents(new MenuListener(Runnable::run, player -> false), m_plugin);
         m_anna = m_server.addPlayer("Anna");
         MainMenu menu = new MainMenu(TestMessages.create(),
-                List.of(MenuEntry.of(SLOT, HubMessage.MENU_QUESTS, Material.BELL, m_clicks::add)));
+                List.of(MenuEntry.of(SLOT, new MenuCard(CARD_SLOT, 2, 2), HubMessage.MENU_QUESTS, Material.BELL, m_clicks::add)),
+                player -> new MenuFigures(BigDecimal.TEN, Optional.of(3), 12));
         m_commands = new CommandRunner(new HubCommand(new CommandSupport(TestMessages.create(), null), menu,
                 (player, later) ->
                 {
@@ -88,6 +95,15 @@ class MainMenuTest
         m_anna.simulateInventoryClick(m_anna.getOpenInventory(), ClickType.LEFT, SLOT);
 
         assertEquals(List.of(m_anna), m_clicks);
+    }
+
+    @Test
+    void theResourcePackHasTheDrawing() throws CommandSyntaxException
+    {
+        allow();
+        m_commands.run(m_anna, "hub");
+
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
     }
 
     @Test

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { setTimeout as sleep } from 'node:timers/promises'
 import mineflayer from 'mineflayer'
 import nbt from 'prismarine-nbt'
 import { waitUntil } from './wait.js'
@@ -6,6 +7,8 @@ import { waitUntil } from './wait.js'
 const PROTOCOL_VERSION = '1.21.9'
 const PORT = 25599
 const TICKS_TO_RESPAWN = 10
+/** The server only knows the buttons of a dialog one tick after it shows it, and loses a click that comes before. */
+const MILLISECONDS_TO_READ = 250
 /** The slots of the body and of the saddle, which carry the images of the screen. */
 const SCREEN_SLOTS = [6, 7]
 const WELCOME_ANSWERS = ['fireland:welcome/english', 'fireland:welcome/accept', 'fireland:welcome/old-enough']
@@ -224,7 +227,9 @@ export class TestPlayer {
    * @returns {Promise<{title: string, buttons: string[]}>} what the player reads
    */
   async readDialog() {
-    const dialog = nbt.simplify(await waitUntil(() => this.#dialog, `a dialog for ${this.name}`))
+    await waitUntil(() => this.#dialog, `a dialog for ${this.name}`)
+    await sleep(MILLISECONDS_TO_READ)
+    const dialog = nbt.simplify(this.#dialog)
     return { title: textOf(dialog.title), buttons: buttonsOf(dialog).map(button => textOf(button.label)) }
   }
 
@@ -235,8 +240,9 @@ export class TestPlayer {
    */
   clickDialog(label) {
     const index = buttonsOf(nbt.simplify(this.#dialog)).findIndex(button => textOf(button.label) === label)
-    const { actions, yes, no } = this.#dialog.value
-    const action = (actions?.value.value ?? [yes.value, no.value])[index].action.value
+    const { actions, yes, no, exit_action: exit } = this.#dialog.value
+    const buttons = [...(actions?.value.value ?? [yes.value, no.value]), exit?.value]
+    const action = buttons[index].action.value
     this.#dialog = undefined
     this.#messages = []
     this.bot._client.writeRaw(customClickPacket(this.bot._client, action.id.value, action.additions))
@@ -406,7 +412,8 @@ function imageOf(item) {
 }
 
 function buttonsOf(dialog) {
-  return dialog.actions ?? [dialog.yes, dialog.no]
+  const buttons = dialog.actions ?? [dialog.yes, dialog.no]
+  return dialog.exit_action ? [...buttons, dialog.exit_action] : buttons
 }
 
 function textOf(component) {

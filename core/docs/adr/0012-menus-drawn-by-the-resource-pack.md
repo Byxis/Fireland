@@ -1,4 +1,4 @@
-# ADR 0011: the menus are drawn by the resource pack
+# ADR 0012: the menus are drawn by the resource pack
 
 - Status: proposed
 - Date: 2026-12-24

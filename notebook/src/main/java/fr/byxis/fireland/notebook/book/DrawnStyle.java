@@ -8,6 +8,7 @@ import java.util.Optional;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
@@ -32,6 +33,8 @@ final class DrawnStyle implements BookStyle
     private static final char LONG_STROKE = '\uE301';
     private static final int LONG_STROKE_WIDTH = 108;
     private static final int SHORT_TITLE = 12;
+    /** This letter goes back over the photo, then draws the tick on it. */
+    private static final String TICK = "\uE165\uE304";
     private static final List<String> SCRIBBLES = List.of("\uE302", "\uE303");
 
     @Override
@@ -46,11 +49,12 @@ final class DrawnStyle implements BookStyle
     }
 
     @Override
-    public List<Component> sketch(Optional<String> _sketch)
+    public List<Component> sketch(Optional<String> _sketch, boolean _isDone)
     {
         List<Component> lines = new ArrayList<>();
-        lines.add(_sketch.<Component>map(name -> Component.text(SKETCH, NamedTextColor.WHITE)
-                .font(Key.key("fireland", "notebook/" + name))).orElse(Component.empty()));
+        lines.add(_sketch.<Component>map(name -> Component.textOfChildren(
+                Component.text(SKETCH, NamedTextColor.WHITE).font(Key.key("fireland", "notebook/" + name)),
+                Component.text(_isDone ? TICK : "", NamedTextColor.WHITE))).orElse(Component.empty()));
         lines.addAll(Collections.nCopies(_sketch.isPresent() ? LINES_UNDER_SKETCH : 0, Component.empty()));
         return lines;
     }
@@ -59,6 +63,12 @@ final class DrawnStyle implements BookStyle
     public Component missing(Component _unknown, int _line)
     {
         return Component.text(SCRIBBLES.get(_line % SCRIBBLES.size()), NamedTextColor.WHITE);
+    }
+
+    @Override
+    public Component token()
+    {
+        return Component.text(TOKEN, NamedTextColor.WHITE).font(Style.DEFAULT_FONT);
     }
 
     @Override

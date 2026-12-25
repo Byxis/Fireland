@@ -13,6 +13,30 @@ public enum NotebookMessage implements MessageKey
     GUIDE("notebook.guide"),
     /** The part of the summary with the creatures. */
     CREATURES("notebook.creatures"),
+    /** The part of the summary with the nests. */
+    NESTS("notebook.nests"),
+    /** The player never beat the boss of the nest. */
+    BOSS_UNKNOWN("notebook.nest.boss-unknown"),
+    /** The player beat the boss of the nest. */
+    BOSS_BEATEN("notebook.nest.boss-beaten"),
+    /** The tokens of a nest that the player never won. */
+    TOKENS_TO_WIN("notebook.nest.tokens-to-win"),
+    /** The tokens of a nest, when the player can win them again. */
+    TOKENS_AGAIN("notebook.nest.tokens-again"),
+    /** The tokens of a nest, when the player has to wait. */
+    TOKENS_LATER("notebook.nest.tokens-later"),
+    /** The nest is closed. */
+    NEST_CLOSED("notebook.nest.closed"),
+    /** The player cannot enter again yet. */
+    NEST_WAITING("notebook.nest.waiting"),
+    /** A group is in the nest. */
+    NEST_OCCUPIED("notebook.nest.occupied"),
+    /** Nobody is in the nest. */
+    NEST_FREE("notebook.nest.free"),
+    /** The time before the player can enter again, in the summary. */
+    SUMMARY_WAIT("notebook.nest.summary-wait"),
+    /** The time before the player can win the tokens again, in the summary. */
+    SUMMARY_TOKENS("notebook.nest.summary-tokens"),
     /** The part of the summary with the places. */
     PLACES("notebook.places"),
     /** The part of the summary with the notes already read. */

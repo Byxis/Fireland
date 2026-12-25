@@ -3,12 +3,14 @@ package fr.byxis.fireland.notebook.book;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.nest.NestStatus;
 import fr.byxis.fireland.notebook.NotebookServer;
 import fr.byxis.fireland.notebook.player.Fact;
 import fr.byxis.fireland.world.note.Note;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
@@ -63,6 +65,7 @@ class NotebookBookTest
     {
         assertEquals(List.of("notebook.title\n\nnotebook.guide\nnotebook.unknown",
                 "notebook.title\n\nnotebook.creatures\nnotebook.unknown",
+                "notebook.title\n\nnotebook.nests\nnotebook.unknown",
                 "notebook.title\n\nnotebook.places\nnotebook.unknown"), open());
     }
 
@@ -85,7 +88,7 @@ class NotebookBookTest
         List<String> pages = open();
 
         assertEquals("notebook.title\n\nnotebook.creatures\n\u25a1 Infecté", pages.get(1));
-        assertEquals("Infecté\n\nnotebook.killed\nIl mord\nnotebook.unknown\nnotebook.back", pages.get(3));
+        assertEquals("Infecté\n\nnotebook.killed\nIl mord\nnotebook.unknown\nnotebook.back", pages.get(4));
     }
 
     @Test
@@ -99,13 +102,55 @@ class NotebookBookTest
 
         List<String> pages = open();
 
-        assertEquals(6, pages.size());
-        assertEquals("Infecté\n\nnotebook.killed\nIl mord\nLa tête\nnotebook.back   notebook.read-letter", pages.get(3));
-        assertEquals("Lettre une", pages.get(4));
-        assertEquals("Centrale\n\nnotebook.papers-found\nnotebook.nest-not-won\nAvec un masque\nnotebook.back", pages.get(5));
-        assertEquals(List.of(ClickEvent.changePage(4)), links(2));
-        assertEquals(List.of(ClickEvent.changePage(6)), links(3));
-        assertEquals(List.of(ClickEvent.changePage(1), ClickEvent.changePage(5)), links(4));
+        assertEquals(7, pages.size());
+        assertEquals("Infecté\n\nnotebook.killed\nIl mord\nLa tête\nnotebook.back   notebook.read-letter", pages.get(4));
+        assertEquals("Lettre une", pages.get(5));
+        assertEquals("Centrale\n\nnotebook.papers-found\nnotebook.nest-not-won\nAvec un masque\nnotebook.back", pages.get(6));
+        assertEquals(List.of(ClickEvent.changePage(5)), links(2));
+        assertEquals(List.of(ClickEvent.changePage(7)), links(4));
+        assertEquals(List.of(ClickEvent.changePage(1), ClickEvent.changePage(6)), links(5));
+    }
+
+    @Test
+    void aNestTellsWhatThePlayerCanDoThere()
+    {
+        record(Fact.Kind.NEST_STARTED, "centrale");
+
+        List<String> pages = open();
+        assertEquals("notebook.title\n\nnotebook.nests\n\u25a1 La centrale", pages.get(2));
+        assertEquals("La centrale\n\nnotebook.nest.boss-unknown\nnotebook.nest.tokens-to-win\nnotebook.nest.free\nnotebook.back",
+                pages.get(4));
+
+        m_server.setNest(new NestStatus(NestStatus.Access.OCCUPIED, Duration.ZERO, 0, Duration.ZERO));
+        assertEquals("La centrale\n\nnotebook.nest.boss-unknown\nnotebook.nest.occupied\nnotebook.back", open().get(4));
+    }
+
+    @Test
+    void aNestWithAMistakeInItsFileIsClosed()
+    {
+        record(Fact.Kind.NEST_STARTED, "centrale");
+        m_server.setNest(null);
+
+        assertEquals("La centrale\n\nnotebook.nest.boss-unknown\nnotebook.nest.closed\nnotebook.back", open().get(4));
+    }
+
+    @Test
+    void aWonNestShowsTheTwoWaits()
+    {
+        record(Fact.Kind.NEST, "centrale");
+        m_server.setNest(new NestStatus(NestStatus.Access.WAITING, Duration.ofHours(1), 8, Duration.ofDays(7)));
+
+        List<String> pages = open();
+        assertEquals("notebook.title\n\nnotebook.nests\n\u2714 La centrale notebook.nest.summary-wait", pages.get(2));
+        assertEquals("La centrale\n\nnotebook.nest.boss-beaten\nnotebook.nest.tokens-later\nnotebook.nest.waiting\n"
+                + "notebook.back   notebook.read-letter", pages.get(4));
+
+        m_server.setNest(new NestStatus(NestStatus.Access.FREE, Duration.ZERO, 8, Duration.ofDays(6)));
+        assertTrue(open().get(2).endsWith("\u2714 La centrale notebook.nest.summary-tokens"));
+
+        m_server.setNest(new NestStatus(NestStatus.Access.CLOSED, Duration.ZERO, 8, Duration.ZERO));
+        assertTrue(open().get(2).endsWith("\u2714 La centrale"));
+        assertTrue(open().get(4).contains("notebook.nest.tokens-again\nnotebook.nest.closed"));
     }
 
     @Test
@@ -115,7 +160,7 @@ class NotebookBookTest
         record(Fact.Kind.NOTE, "plant-1");
 
         assertEquals("notebook.title\n\nnotebook.papers\nNe descendez pas\u2026", open().getLast());
-        assertEquals(List.of(ClickEvent.runCommand("/notebook read plant-1")), links(4));
+        assertEquals(List.of(ClickEvent.runCommand("/notebook read plant-1")), links(5));
 
         m_server.opener().openPaper(m_server.player(), "plant-1");
         assertTrue(m_server.player().lastPages().getFirst().startsWith("Ne descendez pas au sous-sol"));

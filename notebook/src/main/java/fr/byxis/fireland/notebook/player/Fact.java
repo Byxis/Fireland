@@ -23,6 +23,8 @@ public record Fact(Kind kind, String name)
         NOTE,
         /** The player won a nest. */
         NEST,
+        /** The player started an expedition in a nest. */
+        NEST_STARTED,
         /** The player received an effect, which is how the game shows the thirst or an infection. */
         EFFECT,
         /** The player clicked on a kind of block. */

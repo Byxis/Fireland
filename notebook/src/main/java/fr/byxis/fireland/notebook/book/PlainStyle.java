@@ -3,6 +3,7 @@ package fr.byxis.fireland.notebook.book;
 import java.util.List;
 import java.util.Optional;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
 /**
@@ -17,7 +18,7 @@ final class PlainStyle implements BookStyle
     }
 
     @Override
-    public List<Component> sketch(Optional<String> _sketch)
+    public List<Component> sketch(Optional<String> _sketch, boolean _isDone)
     {
         return List.of(Component.empty());
     }
@@ -26,6 +27,12 @@ final class PlainStyle implements BookStyle
     public Component missing(Component _unknown, int _line)
     {
         return _unknown;
+    }
+
+    @Override
+    public Component token()
+    {
+        return Component.text(TOKEN, NamedTextColor.GOLD);
     }
 
     @Override

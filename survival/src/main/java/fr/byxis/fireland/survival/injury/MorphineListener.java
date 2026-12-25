@@ -1,32 +1,22 @@
 package fr.byxis.fireland.survival.injury;
 
+import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.survival.SurvivalMessage;
-import fr.byxis.fireland.survival.effect.Mortals;
+import fr.byxis.fireland.survival.effect.SyringeListener;
+import java.util.Optional;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.GameMode;
-import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Event;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.inventory.ItemStack;
 
 /**
- * Heal a leg with the morphine held in the main hand. The game sends a second click after a click on a player, so a short
- * cooldown makes both count once.
+ * Heal a leg with a syringe of morphine.
  */
-public class MorphineListener implements Listener
+public class MorphineListener extends SyringeListener<String>
 {
     private static final String MORPHINE = "morphine_syringe";
-    private static final int COOLDOWN_TICKS = 20;
-    private static final String SYRINGE_SOUND = "minecraft:gun.hud.seringue";
 
-    private final ItemCatalog m_items;
     private final Injuries m_injuries;
     private final Messages m_messages;
 
@@ -39,80 +29,50 @@ public class MorphineListener implements Listener
      */
     public MorphineListener(ItemCatalog _items, Injuries _injuries, Messages _messages)
     {
-        this.m_items = _items;
+        super(_items, player -> _injuries.isKnown(player.getUniqueId()), _messages);
         this.m_injuries = _injuries;
         this.m_messages = _messages;
     }
 
-    /**
-     * Heal one's own leg.
-     *
-     * @param _event the click
-     */
-    @EventHandler
-    public void onUse(PlayerInteractEvent _event)
+    @Override
+    protected Optional<String> find(String _item)
     {
-        Player player = _event.getPlayer();
-        if (_event.getAction().isRightClick() && _event.getHand() == EquipmentSlot.HAND && isHoldingMorphine(player))
-        {
-            _event.setUseItemInHand(Event.Result.DENY);
-            use(player, player);
-        }
+        return Optional.of(_item).filter(MORPHINE::equals);
     }
 
-    /**
-     * Heal the leg of a friend. A healer with a broken leg comes first, unless they sneak.
-     *
-     * @param _event the click
-     */
-    @EventHandler(ignoreCancelled = true)
-    public void onUseOnFriend(PlayerInteractEntityEvent _event)
+    @Override
+    protected boolean isHealing(String _morphine, Player _player)
     {
-        Player player = _event.getPlayer();
-        if (_event.getHand() == EquipmentSlot.HAND && _event.getRightClicked() instanceof Player friend
-                && m_injuries.isKnown(friend.getUniqueId()) && isHoldingMorphine(player))
-        {
-            boolean isHealerFirst = !player.isSneaking() && m_injuries.isLegBroken(player.getUniqueId());
-            use(player, isHealerFirst ? player : friend);
-        }
+        return m_injuries.isLegBroken(_player.getUniqueId());
     }
 
-    private boolean isHoldingMorphine(Player _player)
+    @Override
+    protected boolean isUseful(String _morphine, Player _receiver)
     {
-        return Mortals.canUseItems(_player)
-                && m_items.identify(_player.getInventory().getItemInMainHand()).filter(MORPHINE::equals).isPresent();
+        return isHealing(_morphine, _receiver);
     }
 
-    private void use(Player _healer, Player _injured)
+    @Override
+    protected MessageKey uselessMessage()
     {
-        ItemStack morphine = _healer.getInventory().getItemInMainHand();
-        if (_healer.hasCooldown(morphine.getType()))
+        return SurvivalMessage.LEG_NOT_BROKEN;
+    }
+
+    @Override
+    protected void announce(Component _syringe, Player _giver, Player _receiver)
+    {
+        if (_giver.equals(_receiver))
         {
+            m_messages.success(_receiver, SurvivalMessage.LEG_HEALED);
             return;
         }
-        _healer.setCooldown(morphine.getType(), COOLDOWN_TICKS);
-        if (!m_injuries.isLegBroken(_injured.getUniqueId()))
-        {
-            m_messages.error(_healer, SurvivalMessage.LEG_NOT_BROKEN);
-            return;
-        }
-        if (_healer.getGameMode() != GameMode.CREATIVE)
-        {
-            morphine.subtract();
-        }
-        m_injuries.heal(_injured);
-        _injured.getWorld().playSound(_injured.getLocation(), SYRINGE_SOUND, SoundCategory.PLAYERS, 1, 1);
-        announce(_healer, _injured);
+        m_messages.success(_giver, SurvivalMessage.FRIEND_HEALED, Placeholder.unparsed("player", _receiver.getName()));
+        m_messages.success(_receiver, SurvivalMessage.HEALED_BY_FRIEND, Placeholder.unparsed("player", _giver.getName()));
     }
 
-    private void announce(Player _healer, Player _injured)
+    @Override
+    protected void apply(String _morphine, Player _receiver)
     {
-        if (_healer.equals(_injured))
-        {
-            m_messages.success(_injured, SurvivalMessage.LEG_HEALED);
-            return;
-        }
-        m_messages.success(_healer, SurvivalMessage.FRIEND_HEALED, Placeholder.unparsed("player", _injured.getName()));
-        m_messages.success(_injured, SurvivalMessage.HEALED_BY_FRIEND, Placeholder.unparsed("player", _healer.getName()));
+        m_injuries.heal(_receiver);
     }
 }

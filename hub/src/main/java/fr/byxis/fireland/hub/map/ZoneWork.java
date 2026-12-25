@@ -1,6 +1,7 @@
 package fr.byxis.fireland.hub.map;
 
 import fr.byxis.fireland.hub.landmark.Landmark;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -42,4 +43,20 @@ public interface ZoneWork
      * @return done once the zone is the same as the real map
      */
     CompletableFuture<Void> refresh(MapZone _zone);
+
+    /**
+     * Read the place of a schematic.
+     *
+     * @param _schematic the file
+     * @return the place that it fills, later
+     */
+    CompletableFuture<Area> measure(Path _schematic);
+
+    /**
+     * Paste a schematic in the world of the builders, at its own place. The blocks above and below it do not change.
+     *
+     * @param _schematic the file
+     * @return done after the last block
+     */
+    CompletableFuture<Void> paste(Path _schematic);
 }

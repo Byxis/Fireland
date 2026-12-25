@@ -108,7 +108,7 @@ public class ZoneReview
 
     private void examine(CommandSender _sender, MapZone _zone, Runnable _next)
     {
-        work(_sender, _zone, HubMessage.ZONE_CHECKING, () -> m_work.compare(_zone.area()).thenCompose(difference ->
+        work(_sender, _zone.name(), HubMessage.ZONE_CHECKING, () -> m_work.compare(_zone.area()).thenCompose(difference ->
                 m_work.findProblems(_zone.area()).thenAccept(problems ->
                 {
                     report(_sender, _zone, difference);
@@ -159,7 +159,7 @@ public class ZoneReview
         boolean isUsed = Bukkit.getOnlinePlayers().stream().anyMatch(player -> !player.equals(_sender)
                 && m_mode.isInside(player)
                 && _zone.area().contains(player.getLocation().getBlockX(), player.getLocation().getBlockZ()));
-        work(_sender, _zone, HubMessage.ZONE_FREEZING, () -> m_work.freeze(_zone, _isConfirmed), problems ->
+        work(_sender, _zone.name(), HubMessage.ZONE_FREEZING, () -> m_work.freeze(_zone, _isConfirmed), problems ->
         {
             if (!problems.isEmpty())
             {
@@ -232,7 +232,7 @@ public class ZoneReview
      */
     public void refresh(Player _player, MapZone _zone)
     {
-        work(_player, _zone, HubMessage.ZONE_REFRESHING, () -> m_work.refresh(_zone), done ->
+        work(_player, _zone.name(), HubMessage.ZONE_REFRESHING, () -> m_work.refresh(_zone), done ->
         {
             m_zones.put(_zone.resize(_zone.area()));
             m_messages.success(_player, HubMessage.ZONE_REFRESHED, MapZone.placeholder(_zone.name()));
@@ -294,10 +294,20 @@ public class ZoneReview
                 Placeholder.unparsed(REASON, _zone.reason()));
     }
 
-    private <T> void work(CommandSender _sender, MapZone _zone, HubMessage _start, Supplier<CompletableFuture<T>> _work, Consumer<T> _next)
+    /**
+     * Do something long with a zone, which nobody else can use meanwhile.
+     *
+     * @param _sender who asks for it, and reads if it fails
+     * @param _zone   the name of the zone
+     * @param _start  what the sender reads first
+     * @param _work   starts the work, which ends on the main thread
+     * @param _next   what to do with the answer
+     * @param <T>     the type of the answer
+     */
+    <T> void work(CommandSender _sender, String _zone, HubMessage _start, Supplier<CompletableFuture<T>> _work, Consumer<T> _next)
     {
-        TagResolver name = MapZone.placeholder(_zone.name());
-        if (!m_busy.add(_zone.name()))
+        TagResolver name = MapZone.placeholder(_zone);
+        if (!m_busy.add(_zone))
         {
             m_messages.error(_sender, HubMessage.ZONE_BUSY, name);
             return;
@@ -306,10 +316,10 @@ public class ZoneReview
         CompletableFuture.completedFuture(null).thenCompose(nothing -> _work.get()).thenAccept(_next)
                 .whenComplete((nothing, failure) ->
                 {
-                    m_busy.remove(_zone.name());
+                    m_busy.remove(_zone);
                     if (failure != null)
                     {
-                        m_logger.log(Level.SEVERE, failure, () -> "The zone " + _zone.name() + " could not be read or written");
+                        m_logger.log(Level.SEVERE, failure, () -> "The zone " + _zone + " could not be read or written");
                         m_messages.error(_sender, HubMessage.ZONE_FAILED, name);
                     }
                 });

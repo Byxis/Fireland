@@ -1,14 +1,17 @@
 package fr.byxis.fireland.hub.map;
 
+import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import fr.byxis.fireland.hub.landmark.Blocks;
 import fr.byxis.fireland.hub.landmark.Landmark;
 import fr.byxis.fireland.hub.landmark.LootLink;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import org.bukkit.Bukkit;
 import org.bukkit.ChunkSnapshot;
@@ -159,5 +162,25 @@ public class ZoneWorker implements ZoneWork
         World map = findWorld(m_map);
         return m_copy.read(map, _zone.area(), false).thenCompose(content -> m_copy.write(build, content, block -> false))
                 .thenRun(() -> m_loot.write(build, _zone.area(), m_loot.in(map, _zone.area()), true));
+    }
+
+    @Override
+    public CompletableFuture<Area> measure(Path _schematic)
+    {
+        World build = findWorld(m_build);
+        return read(_schematic).thenApply(content -> WorldCopy.areaOf(build, content));
+    }
+
+    private CompletableFuture<Clipboard> read(Path _schematic)
+    {
+        return CompletableFuture.supplyAsync(() -> Schematics.read(_schematic), m_background)
+                .thenApplyAsync(Function.identity(), m_mainThread);
+    }
+
+    @Override
+    public CompletableFuture<Void> paste(Path _schematic)
+    {
+        World build = findWorld(m_build);
+        return read(_schematic).thenCompose(content -> m_copy.write(build, content, block -> false));
     }
 }

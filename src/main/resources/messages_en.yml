@@ -782,6 +782,10 @@ landmark:
   loot: "loot chest <name>"
 
 map:
+  import:
+    missing: "There is no file <gold><zone>.schem</gold> in the folder <gold>plugins/Fireland/map/imports</gold>."
+    reading: "Importing <gold><zone></gold>..."
+    done: "<gold><zone></gold> is in the world of the builders: <width> by <length> blocks. <gold>/build zone go <zone></gold> to see it."
   update:
     left-out: "Left out of the update, because they would break something: <gold><zones></gold>. The details are in the log."
     name: "A name has letters without accent, digits, - and _, 32 at most."

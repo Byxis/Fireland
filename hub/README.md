@@ -180,6 +180,7 @@ stand. Outside any zone, nothing reaches the players.
 | `/build zone delete <zone>` | `fireland.map.publish` | Forgets the zone and its approval, which frees its place. The blocks do not change |
 | `/map approve <zone>` | `fireland.map.publish` | Freezes the zone in a file, for the next update. It is refused if the zone [breaks something](#landmarks) |
 | `/map approve <zone> confirm` | `fireland.map.publish` | The same, and accepts to lose loot chests |
+| `/map import <zone>` | `fireland.map.publish` | Pastes the file `map/imports/<zone>.schem` in `build`, as a new zone |
 | `/map refuse <zone> <reason>` | `fireland.map.publish` | Gives it back. Its builder reads the reason now, or at their next connection |
 
 - A zone covers the whole height of the world, so only the two corners seen from above matter. Two zones never overlap, and a side has
@@ -194,6 +195,17 @@ stand. Outside any zone, nothing reaches the players.
 
 Everything is in the folder `map` of the plugin: `zones/<zone>.yml` for the limits and the state, `approved/<zone>.schem` for the photo, and `approved/<zone>.loot` for the links of its loot chests. They are
 written at once, so a crash keeps them.
+
+### Builds made outside the game
+
+Put a schematic of WorldEdit in the folder `map/imports` of the plugin, then type `/map import` with its name. The name follows the rules of a
+zone: small letters, digits, `-` and `_`.
+
+- It is pasted where it was copied with `//copy`, so a build copied from `build` or from the real map comes back at the same place. The air of
+  the schematic also replaces blocks, but what is above and below it does not change.
+- It is refused over another zone, or if a side is longer than `zone-limit`.
+- The zone is then in progress like any other one: the builders change it, submit it, and a reviewer approves it.
+- To import a new version, delete the zone first with `/build zone delete`.
 
 ### Landmarks
 

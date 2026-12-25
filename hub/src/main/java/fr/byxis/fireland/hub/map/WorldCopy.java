@@ -212,7 +212,7 @@ class WorldCopy
     }
 
     /**
-     * Write a content where it was read, in any world.
+     * Write a content where it was read, in any world. What is above and below it does not change.
      *
      * @param _world     the world
      * @param _clipboard the content
@@ -221,7 +221,15 @@ class WorldCopy
      */
     CompletableFuture<Void> write(World _world, Clipboard _clipboard, Predicate<Block> _isKept)
     {
-        return forEachSlice(_world, areaOf(_world, _clipboard), (chunk, slice) -> write(chunk, slice, _clipboard, _isKept));
+        int bottom = BukkitAdapter.adapt(_world, _clipboard.getMinimumPoint()).getBlockY();
+        int top = BukkitAdapter.adapt(_world, _clipboard.getMaximumPoint()).getBlockY() + 1;
+        return forEachSlice(_world, areaOf(_world, _clipboard), (chunk, slice) ->
+        {
+            if (slice.bottom() < top && slice.top() > bottom)
+            {
+                write(chunk, slice.between(bottom, top), _clipboard, _isKept);
+            }
+        });
     }
 
     /**
@@ -261,7 +269,7 @@ class WorldCopy
                 {
                     for (int z = _slice.part().minZ(); z <= _slice.part().maxZ(); z++)
                     {
-                        if (_slice.isFirstOfBiome(x, y, z, BIOME))
+                        if (_clipboard.hasBiomes() && _slice.isFirstOfBiome(x, y, z, BIOME))
                         {
                             writeBiome(session, _clipboard, BlockVector3.at(x, y, z));
                         }

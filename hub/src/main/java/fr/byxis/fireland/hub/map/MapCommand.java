@@ -23,12 +23,14 @@ public class MapCommand implements CommandProvider
 {
     private static final String REASON = "reason";
     private static final String UPDATE = "update";
+    private static final String FILE = "file";
 
     private final CommandSupport m_support;
     private final MapLock m_lock;
     private final MapZones m_zones;
     private final ZoneReview m_review;
     private final MapUpdates m_updates;
+    private final MapImport m_import;
 
     /**
      * Create the command.
@@ -38,14 +40,17 @@ public class MapCommand implements CommandProvider
      * @param _zones   every zone
      * @param _review  approves and refuses
      * @param _updates prepares the updates
+     * @param _import  brings the builds made outside the game
      */
-    public MapCommand(CommandSupport _support, MapLock _lock, MapZones _zones, ZoneReview _review, MapUpdates _updates)
+    public MapCommand(CommandSupport _support, MapLock _lock, MapZones _zones, ZoneReview _review, MapUpdates _updates,
+                      MapImport _import)
     {
         this.m_support = _support;
         this.m_lock = _lock;
         this.m_zones = _zones;
         this.m_review = _review;
         this.m_updates = _updates;
+        this.m_import = _import;
     }
 
     @Override
@@ -62,6 +67,17 @@ public class MapCommand implements CommandProvider
                     m_updates.publish(context.getSource().getSender(), StringArgumentType.getString(context, UPDATE));
                     return Command.SINGLE_SUCCESS;
                 })))
+                .then(Commands.literal("import").then(Commands.argument(FILE, StringArgumentType.word())
+                        .suggests((context, builder) ->
+                        {
+                            m_import.names().stream().filter(name -> name.startsWith(builder.getRemainingLowerCase()))
+                                    .forEach(builder::suggest);
+                            return builder.buildFuture();
+                        }).executes(context ->
+                        {
+                            m_import.run(context.getSource().getSender(), StringArgumentType.getString(context, FILE));
+                            return Command.SINGLE_SUCCESS;
+                        })))
                 .then(Commands.literal("approve").then(ZoneCommand.argument(m_zones)
                         .executes(context -> run(context, (sender, zone) -> m_review.approve(sender, zone, false)))
                         .then(Commands.literal("confirm").executes(context ->

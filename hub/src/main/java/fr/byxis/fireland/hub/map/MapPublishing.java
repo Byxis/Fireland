@@ -36,6 +36,7 @@ public class MapPublishing
     private final MapZones m_zones;
     private final ZoneReview m_review;
     private final ZoneEditor m_editor;
+    private final MapImport m_import;
     private final MapUpdates m_updates;
     private final MapUpdater m_updater;
     private final RealMap m_map;
@@ -68,10 +69,11 @@ public class MapPublishing
         Path folder = _plugin.getDataPath().resolve("map");
         ZoneFiles files = new ZoneFiles(folder);
         this.m_zones = new MapZones(files);
-        this.m_review = new ZoneReview(_mode, m_zones, files,
-                new ZoneWorker(_plugin, _settings.world(), _settings.map(), files, check, loot), _messages, _plugin.getLogger());
+        ZoneWork work = new ZoneWorker(_plugin, _settings.world(), _settings.map(), files, check, loot);
+        this.m_review = new ZoneReview(_mode, m_zones, files, work, _messages, _plugin.getLogger());
         this.m_editor = new ZoneEditor(_mode, m_zones, m_review::isBusy, ZoneEditor::readSelection, _settings.zoneLimit(),
                 _messages);
+        this.m_import = new MapImport(folder.resolve("imports"), m_zones, m_editor, m_review, work, _messages);
         UpdateFiles updates = new UpdateFiles(folder, files);
         this.m_map = new RealMap(_plugin, _settings.map(), check, loot, area -> mastsAround(landmarks, area));
         this.m_updater = new MapUpdater(updates, m_zones, m_map, _plugin.getLogger());
@@ -147,6 +149,6 @@ public class MapPublishing
      */
     public MapCommand mapCommand(CommandSupport _support, MapLock _lock)
     {
-        return new MapCommand(_support, _lock, m_zones, m_review, m_updates);
+        return new MapCommand(_support, _lock, m_zones, m_review, m_updates, m_import);
     }
 }

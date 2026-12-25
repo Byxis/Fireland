@@ -1,7 +1,9 @@
 package fr.byxis.fireland.hub.map;
 
 import fr.byxis.fireland.hub.landmark.Landmark;
+import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -63,6 +65,26 @@ class FakeWork implements ZoneWork
 
     @Override
     public CompletableFuture<Void> refresh(MapZone _zone)
+    {
+        return m_copy;
+    }
+
+    /** The file holds the first column of its place. */
+    @Override
+    public CompletableFuture<Area> measure(Path _schematic)
+    {
+        try
+        {
+            return CompletableFuture.completedFuture(FakeMap.areaAt(Integer.parseInt(Files.readString(_schematic))));
+        }
+        catch (IOException e)
+        {
+            return CompletableFuture.failedFuture(e);
+        }
+    }
+
+    @Override
+    public CompletableFuture<Void> paste(Path _schematic)
     {
         return m_copy;
     }

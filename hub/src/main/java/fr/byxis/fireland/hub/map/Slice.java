@@ -83,4 +83,16 @@ record Slice(Area part, int bottom, int top)
         return Math.floorMod(_y, _size) == 0 && (_x == part.minX() || Math.floorMod(_x, _size) == 0)
                 && (_z == part.minZ() || Math.floorMod(_z, _size) == 0);
     }
+
+    /**
+     * Keep only some heights.
+     *
+     * @param _bottom the lowest block
+     * @param _top    the first height above
+     * @return the part that is common to both
+     */
+    Slice between(int _bottom, int _top)
+    {
+        return new Slice(part, Math.max(bottom, _bottom), Math.min(top, _top));
+    }
 }

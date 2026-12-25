@@ -61,7 +61,7 @@ class MapUpdateTest
         m_updates = new UpdateFiles(m_folder, m_files);
         m_commands = new CommandRunner(new MapCommand(new CommandSupport(m_messages, null),
                 new MapLock(m_server.plugin(), Set.of("world"), m_messages), m_zones, null,
-                new MapUpdates(m_updates, m_zones, m_busy::contains, m_map, () -> m_state, m_messages)));
+                new MapUpdates(m_updates, m_zones, m_busy::contains, m_map, () -> m_state, m_messages), null));
         m_reviewer = m_server.join("Ben");
         m_reviewer.addAttachment(m_server.plugin(), HubPermission.MAP_PUBLISH.path(), true);
         m_map.build(0, "field");

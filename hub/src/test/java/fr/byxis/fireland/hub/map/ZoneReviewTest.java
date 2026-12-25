@@ -51,7 +51,7 @@ class ZoneReviewTest
         Messages messages = TestMessages.create();
         m_review = new ZoneReview(m_server.mode(), m_zones, m_files, m_work, messages, m_server.plugin().getLogger());
         m_commands = new CommandRunner(new MapCommand(new CommandSupport(messages, null),
-                new MapLock(m_server.plugin(), Set.of("world"), messages), m_zones, m_review, null));
+                new MapLock(m_server.plugin(), Set.of("world"), messages), m_zones, m_review, null, null));
         m_builder = m_server.join("Anna");
         m_reviewer = m_server.join("Ben");
         m_reviewer.addAttachment(m_server.plugin(), HubPermission.MAP_PUBLISH.path(), true);

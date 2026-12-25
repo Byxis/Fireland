@@ -47,6 +47,7 @@ flowchart TD
         landmarkNames["<b>LandmarkNames</b><br/>[Component: Paper]<br/>Their names in the world of the builders"]:::inside
         loot["<b>LootCopy and LootLinks</b><br/>[Component: PhatLoots]<br/>The links of the loot chests"]:::inside
         zones["<b>MapZones and ZoneFiles</b><br/>[Component: Java]<br/>Every zone, in the folder map"]:::inside
+        mapImport["<b>MapImport</b><br/>[Component: Java]<br/>Builds made outside the game"]:::inside
         zoneWorker["<b>ZoneWorker</b><br/>[Component: Paper, WorldEdit]<br/>Compares and copies, chunk by chunk"]:::inside
         editLocks["<b>WorldEditLock, AxiomLock and MapLockListener</b><br/>[Components: WorldEdit, Axiom, Paper]<br/>Refuse the changes"]:::inside
         statistics["<b>The fact listeners</b><br/>[Components: Paper]<br/>Turn events into facts"]:::inside
@@ -115,6 +116,9 @@ flowchart TD
     landmarkNames -- Shows --> landmarks
     realMap -- Copies the links --> loot
     mapLock -- Leads to --> updates
+    mapLock -- Leads to --> mapImport
+    mapImport -- Creates a zone --> zones
+    mapImport -- Pastes the file --> zoneWorker
     updates -- Takes the approved zones --> zones
     updater -- Reads what to do --> updates
     updater -- Saves, writes each zone --> realMap

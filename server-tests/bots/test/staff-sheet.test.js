@@ -10,6 +10,7 @@ import { waitUntil } from '../src/wait.js'
 const PLACE = { x: 60.5, y: -60, z: 60.5 }
 const FAR_PLACE = { x: 460.5, y: -60, z: 60.5 }
 const FIRST_HOTBAR_SLOT = 27
+const STATE_SLOT = 46
 const HELMET_SLOT = 36
 const COMBAT_SLOT = 47
 const MONEY_SLOT = 48
@@ -121,6 +122,22 @@ test('the sheet closes when the player leaves, then shows what they had', async 
   assert.equal(back.count('diamond'), 1)
   assert.equal(spectator.player.count('diamond'), 0)
   await spectator.player.waitForMessage(/This player has just connected/)
+})
+
+test('the sheet of a player who is away tells what they held', async () => {
+  const { player, spectator } = await joinBoth('Checker', 'Hider')
+  await giveDiamond(server, player)
+  await player.bot.clickWindow(player.bot.inventory.items().find(item => item.name === 'diamond').slot, 0, 0)
+  await server.settle()
+  await player.leave()
+  await server.settle()
+
+  await enter(spectator)
+  await spectator.player.openMenu(() => spectator.player.bot.chat('/mod see Hider'))
+
+  assert.equal(shown(spectator, FIRST_HOTBAR_SLOT), null)
+  assert.match(textOf(shown(spectator, STATE_SLOT)), /Held when they left/)
+  assert.match(textOf(shown(spectator, STATE_SLOT)), /minecraft\.diamond/)
 })
 
 async function joinBoth(moderatorName, playerName) {

@@ -682,6 +682,7 @@ staff:
     go: "<gold>Suivre ce joueur"
     away-date: "<gray>Parti le <white><date>"
     away-place: "<gray>Lieu : <white><x> <y> <z></white> (<world>)"
+    away-held: "<gray>Tenait en partant : <white><amount> x <item>"
     unreadable: "<red>Objet illisible"
     no-file: "Le serveur n'a pas l'inventaire de ce joueur."
     broken-file: "L'inventaire de ce joueur est illisible. Le détail est dans le journal du serveur."

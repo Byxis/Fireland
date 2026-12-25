@@ -682,6 +682,7 @@ staff:
     go: "<gold>Watch this player"
     away-date: "<gray>Left on <white><date>"
     away-place: "<gray>Place: <white><x> <y> <z></white> (<world>)"
+    away-held: "<gray>Held when they left: <white><amount> x <item>"
     unreadable: "<red>Unreadable item"
     no-file: "The server does not have the inventory of this player."
     broken-file: "The inventory of this player cannot be read. The log of the server has the details."

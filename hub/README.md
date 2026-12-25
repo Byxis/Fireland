@@ -126,6 +126,7 @@ place. Taking and giving items, the names and the trace follow, see [RFC 0002](d
 
 The sheet of a player who is not connected comes from `playerdata/<uuid>.dat`, the file that the server writes when they leave. It is
 read off the main thread and never written. An item that cannot be read shows a barrier, and the log of the server has the details.
+What the player held on the cursor or in a workstation when they left is written under their state.
 
 The return point is in the persistent data of the player, so the server saves it in the same file as the inventory and the position.
 

@@ -156,12 +156,15 @@ public class SheetText
      */
     ItemStack away(Player _reader, AwayPlayer _player)
     {
-        return icon(Material.CLOCK, _reader, SheetMessage.STATE, List.of(
+        List<Component> lines = new ArrayList<>(List.of(
                 text(_reader, SheetMessage.AWAY_DATE, FactionTexts.moment(_player.departure())),
                 text(_reader, SheetMessage.AWAY_PLACE, Placeholder.unparsed("world", _player.place().world()),
                         number("x", Math.round(_player.place().x())), number("y", Math.round(_player.place().y())),
                         number("z", Math.round(_player.place().z()))),
                 health(_reader, _player.health())));
+        _player.held().forEach(item -> lines.add(text(_reader, SheetMessage.AWAY_HELD, number("amount", item.getAmount()),
+                Placeholder.component("item", item.effectiveName()))));
+        return icon(Material.CLOCK, _reader, SheetMessage.STATE, lines);
     }
 
     /**

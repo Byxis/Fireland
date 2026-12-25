@@ -68,7 +68,23 @@ public enum WorldMessage implements MessageKey
     /** The change could not be stored. */
     NOTE_NOT_SAVED("note.not-saved"),
     /** The staff member does not look at a note. */
-    NOTE_NOT_FOUND("note.not-found");
+    NOTE_NOT_FOUND("note.not-found"),
+    /** The player clicks on a stash without the shovel. */
+    STASH_SHOVEL_NEEDED("stash.shovel-needed"),
+    /** Another player already digs this stash. */
+    STASH_BUSY("stash.busy"),
+    /** How much of the digging is done. */
+    STASH_PROGRESS("stash.progress"),
+    /** The player moved or changed the item in their hand. */
+    STASH_INTERRUPTED("stash.interrupted"),
+    /** The staff member added a stash. */
+    STASH_CREATED("stash.created"),
+    /** The staff member does not look at a block. */
+    STASH_NO_BLOCK("stash.no-block"),
+    /** Where the nearest stash is. */
+    STASH_NEAREST("stash.nearest"),
+    /** The world has no stash. */
+    STASH_NONE("stash.none");
 
     private final String m_path;
 

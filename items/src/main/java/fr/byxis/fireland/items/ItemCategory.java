@@ -32,5 +32,7 @@ public enum ItemCategory
     /** What opens a door. */
     KEY,
     /** A memory of a boss. */
-    TROPHY
+    TROPHY,
+    /** Something without any use. */
+    JUNK
 }

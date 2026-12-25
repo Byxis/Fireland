@@ -1,13 +1,11 @@
-package fr.byxis.fireland.statistics;
+package fr.byxis.fireland.hub.statistics;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import fr.byxis.fireland.analytics.fact.Fact;
 import fr.byxis.fireland.analytics.fact.FactRecorder;
 import fr.byxis.fireland.analytics.fact.PlayerFacts;
-import fr.byxis.fireland.survival.infection.InfectionKind;
-import fr.byxis.fireland.survival.infection.PlayerCuredEvent;
-import fr.byxis.fireland.survival.infection.PlayerInfectedEvent;
+import fr.byxis.fireland.world.stash.StashDugEvent;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-class InfectionFactListenerTest
+class StashFactListenerTest
 {
     private PlayerMock m_player;
 
@@ -35,17 +33,16 @@ class InfectionFactListenerTest
     }
 
     @Test
-    void recordsWhoIsInfectedAndWhoIsHealed()
+    void recordsWhoDigsAndWhatTheyFind()
     {
         List<Fact> facts = new ArrayList<>();
         FactRecorder recorder = new FactRecorder(facts::addAll, 100, Logger.getLogger("test"));
-        InfectionFactListener listener = new InfectionFactListener(new PlayerFacts(recorder, Clock.systemUTC(), "6.0"));
 
-        listener.onInfected(new PlayerInfectedEvent(m_player, InfectionKind.BUBONIC));
-        listener.onCured(new PlayerCuredEvent(m_player, InfectionKind.BUBONIC));
+        new StashFactListener(new PlayerFacts(recorder, Clock.systemUTC(), "6.0")).onStashDug(new StashDugEvent(m_player, "marble"));
         recorder.flush();
 
-        assertEquals(List.of("INFECTION_CAUGHT BUBONIC", "INFECTION_CURED BUBONIC"),
-                facts.stream().map(fact -> fact.type() + " " + fact.subject()).toList());
+        assertEquals(List.of("STASH_DUG"), facts.stream().map(Fact::type).toList());
+        assertEquals(m_player.getUniqueId(), facts.getFirst().player());
+        assertEquals("marble", facts.getFirst().subject());
     }
 }

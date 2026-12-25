@@ -16,9 +16,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.bukkit.Location;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterEach;
@@ -83,6 +85,20 @@ class NestModuleTest
         m_module.stop();
         assertEquals(m_server.overworld(), anna.getWorld());
         assertFalse(m_module.isInNest(anna));
+    }
+
+    @Test
+    void takesAPlayerOutOfTheirGroupWithoutMovingThem() throws CommandSyntaxException
+    {
+        PlayerMock anna = m_server.join("Anna");
+        assertEquals(Optional.empty(), m_module.leaveGroup(anna));
+        m_server.economy().run(m_server.economy().get().getConsoleSender(), "essaim forcejoin laboratoire Anna");
+
+        Location exit = m_module.leaveGroup(anna).orElseThrow();
+
+        assertEquals(m_server.overworld(), exit.getWorld());
+        assertEquals(m_server.world(), anna.getWorld());
+        assertEquals(Optional.empty(), m_module.leaveGroup(anna));
     }
 
     @Test

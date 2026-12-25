@@ -4,10 +4,7 @@ import fr.byxis.fireland.common.message.Placeholders;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.nest.definition.Nest;
-import java.time.DayOfWeek;
 import java.time.Duration;
-import java.time.format.TextStyle;
-import java.util.Locale;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -59,18 +56,6 @@ public class NestTexts
     public TagResolver name(Audience _player, Nest _nest)
     {
         return Placeholder.unparsed("nest", _nest.name().in(m_messages.languageOf(_player)));
-    }
-
-    /**
-     * Get the name of a day.
-     *
-     * @param _player who reads it
-     * @param _day    the day
-     * @return the full name, in the language of the player
-     */
-    public String day(Audience _player, DayOfWeek _day)
-    {
-        return _day.getDisplayName(TextStyle.FULL, Locale.of(m_messages.languageOf(_player).code()));
     }
 
     /**

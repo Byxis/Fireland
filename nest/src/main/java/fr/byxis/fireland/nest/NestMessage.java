@@ -93,20 +93,16 @@ public enum NestMessage implements MessageKey
     DIFFICULTY_TOKENS("difficulty.tokens"),
     /** The blood moon is not up. */
     DIFFICULTY_WAIT_FOR_MOON("difficulty.wait-for-moon"),
-    /** The title of the calendar. */
+    /** The title of the menu of the nests. */
     CALENDAR_TITLE("calendar.title"),
-    /** A nest in the calendar. */
+    /** A nest in the menu of the nests. */
     CALENDAR_NEST("calendar.nest"),
     /** The nest is open. */
     CALENDAR_OPEN("calendar.open"),
     /** The staff closed the nest. */
     CALENDAR_CLOSED("calendar.closed"),
-    /** The nest is not open on this day. */
-    CALENDAR_NOT_TODAY("calendar.not-today"),
     /** A group is inside. */
     CALENDAR_OCCUPIED("calendar.occupied"),
-    /** The days when the nest is open. */
-    CALENDAR_DAYS("calendar.days"),
     /** The difficulty of the nest. */
     CALENDAR_RATING("calendar.rating"),
     /** The tokens of the nest. */

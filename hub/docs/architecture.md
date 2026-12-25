@@ -24,6 +24,10 @@ flowchart TD
         restart["<b>PlannedRestart</b><br/>[Component: Paper]<br/>Announcements, bars, restart"]:::inside
         countdown["<b>Countdown</b><br/>[Component: Java]<br/>What to announce and when, without Paper"]:::inside
         staffCommands["<b>Commands of the staff and ElytraBoost</b><br/>[Component: Brigadier, Paper]<br/>/n, /speedfly, /rename, /stack"]:::inside
+        staffMode["<b>StaffMode, ModCommand and StaffModeListener</b><br/>[Component: Brigadier, Paper]<br/>/mod, who watches the game"]:::inside
+        interruption["<b>Interruption</b><br/>[Component: Java]<br/>Ends the combat, the trip, the visit"]:::inside
+        returns["<b>ReturnPoints and ReturnPlaces</b><br/>[Component: Paper]<br/>Where the moderator comes back to"]:::inside
+        hiddenStaff["<b>HiddenStaff</b><br/>[Component: Paper]<br/>Who sees whom"]:::inside
         statistics["<b>The fact listeners</b><br/>[Components: Paper]<br/>Turn events into facts"]:::inside
     end
     analytics["<b>analytics</b><br/>[Container: Java]<br/>Keeps the facts"]:::outside
@@ -51,6 +55,11 @@ flowchart TD
     mainMenu -- Opens the menus --> modules
     mainMenu -- Types /ah for the player --> auctions
     modules -- Send events --> statistics
+    staff -- Types --> staffMode
+    staffMode -- Asks to stop everything --> interruption
+    interruption -- Ends what the player does --> modules
+    staffMode -- Writes on the player, reads --> returns
+    staffMode -- Hides, shows --> hiddenStaff
     statistics -- Record --> analytics
     sidebars -- Shows the lines that changed --> player
     sidebars -- Asks if it is hidden --> players

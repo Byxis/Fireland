@@ -77,6 +77,8 @@ public enum SheetMessage implements MessageKey
     AWAY_DATE("staff.sheet.away-date"),
     /** Where the player left. */
     AWAY_PLACE("staff.sheet.away-place"),
+    /** An item that the player held when they left. */
+    AWAY_HELD("staff.sheet.away-held"),
     /** An item that cannot be read. */
     UNREADABLE("staff.sheet.unreadable"),
     /** The player has no file. */

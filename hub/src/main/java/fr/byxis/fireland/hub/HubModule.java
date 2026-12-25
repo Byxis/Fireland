@@ -50,6 +50,8 @@ import fr.byxis.fireland.hub.statistics.NestFactListener;
 import fr.byxis.fireland.hub.statistics.NestFactType;
 import fr.byxis.fireland.hub.statistics.ProgressionFactListener;
 import fr.byxis.fireland.hub.statistics.ProgressionFactType;
+import fr.byxis.fireland.hub.statistics.StashFactListener;
+import fr.byxis.fireland.hub.statistics.StashFactType;
 import fr.byxis.fireland.hub.welcome.AgeCommand;
 import fr.byxis.fireland.hub.welcome.PendingAnswers;
 import fr.byxis.fireland.hub.welcome.Rules;
@@ -150,6 +152,7 @@ public class HubModule
         m_plugin.getServer().getPluginManager().registerEvents(new InfectionFactListener(_facts), m_plugin);
         m_plugin.getServer().getPluginManager().registerEvents(new InjuryFactListener(_facts), m_plugin);
         m_plugin.getServer().getPluginManager().registerEvents(new NestFactListener(_facts), m_plugin);
+        m_plugin.getServer().getPluginManager().registerEvents(new StashFactListener(_facts), m_plugin);
         createMenu(_economy, _progression, _factions, _bounties, _nests);
         startSidebars(new SidebarReader(_economy, _progression, _survival, _bounties.bounties()));
         Server server = m_plugin.getServer();
@@ -192,12 +195,7 @@ public class HubModule
         m_nationChoice = _progression.nationDialog()::openPending;
     }
 
-    /**
-     * Open the main menu, for the button that goes back to it.
-     *
-     * @param _player who reads it
-     */
-    public void openMenu(Player _player)
+    private void openMenu(Player _player)
     {
         m_menu.open(_player);
     }
@@ -234,7 +232,8 @@ public class HubModule
     public static FactType[] factTypes()
     {
         return Stream.<FactType[]>of(EconomyFactType.values(), ProgressionFactType.values(), InfectionFactType.values(),
-                        InjuryFactType.values(), NestFactType.values(), StaffFactType.values()).flatMap(Stream::of).toArray(FactType[]::new);
+                        InjuryFactType.values(), NestFactType.values(), StashFactType.values(), StaffFactType.values())
+                .flatMap(Stream::of).toArray(FactType[]::new);
     }
 
     /**

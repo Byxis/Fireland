@@ -6,23 +6,19 @@ import fr.byxis.fireland.nest.definition.Nest;
 import fr.byxis.fireland.nest.definition.NestKey;
 import fr.byxis.fireland.nest.definition.NestName;
 import fr.byxis.fireland.nest.definition.NestReward;
-import fr.byxis.fireland.nest.definition.Opening;
 import fr.byxis.fireland.nest.definition.Signals;
 import fr.byxis.fireland.nest.definition.Wave;
 import fr.byxis.fireland.nest.definition.WaveAction;
 import io.papermc.paper.math.BlockPosition;
 import io.papermc.paper.math.FinePosition;
 import io.papermc.paper.math.Position;
-import java.time.DayOfWeek;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Predicate;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -61,12 +57,12 @@ public final class NestReader
      */
     public NestReading read(String _id, ConfigurationSection _file)
     {
-        CheckedSection file = CheckedSection.of(_file).allowOnly("name", "icon", "rating", "open", "opening",
+        CheckedSection file = CheckedSection.of(_file).allowOnly("name", "icon", "rating", "open", "cooldown",
                 "conditions", "rewards", "key", "places", "signals", "waves");
         List<String> warnings = new ArrayList<>();
         CheckedSection places = file.section("places").allowOnly("hall", "entrance");
         Nest nest = new Nest(_id, readName(file.section("name")), readIcon(file),
-                file.number("rating", 1, Nest.HIGHEST_RATING), file.flag("open"), readOpening(file),
+                file.number("rating", 1, Nest.HIGHEST_RATING), file.flag("open"), readCooldown(file),
                 file.sections("conditions").stream().flatMap(condition -> readCondition(condition).stream()).toList(),
                 readReward(file.section("rewards")), readKey(file, warnings), readPosition(places, "hall"),
                 readEntrance(places.section("entrance")), readSignals(file.section("signals"), warnings),
@@ -91,22 +87,9 @@ public final class NestReader
         return Optional.ofNullable(Material.getMaterial(_name)).filter(Material::isItem);
     }
 
-    private static Opening readOpening(CheckedSection _file)
+    private static Duration readCooldown(CheckedSection _file)
     {
-        if (!_file.has("opening"))
-        {
-            return new Opening(Set.of(), null);
-        }
-        CheckedSection opening = _file.section("opening").allowOnly("days", "wait");
-        Set<DayOfWeek> days = EnumSet.noneOf(DayOfWeek.class);
-        for (String name : opening.texts("days"))
-        {
-            findConstant(DayOfWeek.values(), name).ifPresentOrElse(days::add,
-                    () -> opening.mistake("days", "has an unknown day, " + name));
-        }
-        Duration cooldown = opening.has("wait")
-                ? opening.parsed("wait", NestText::duration, DURATION_FORMAT, Duration.ZERO) : null;
-        return new Opening(days, cooldown);
+        return _file.has("cooldown") ? _file.parsed("cooldown", NestText::duration, DURATION_FORMAT, Duration.ZERO) : null;
     }
 
     private static <E extends Enum<E>> Optional<E> findConstant(E[] _values, String _name)

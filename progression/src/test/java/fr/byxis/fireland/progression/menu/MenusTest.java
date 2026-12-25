@@ -40,6 +40,7 @@ class MenusTest
     private static final int PREVIOUS = 51;
     private static final int NEXT = 52;
     private static final int BONUS = 31;
+    private static final int FIRST_QUEST = 10;
 
     @TempDir
     private Path m_folder;
@@ -157,6 +158,17 @@ class MenusTest
 
         assertEquals(List.of("progression.quest.bonus-given"), EconomyServer.read(m_player));
         assertEquals("progression.quest.bonus-taken", EconomyServer.icon(m_player, BONUS).getLast());
+    }
+
+    @Test
+    void theRewardNamesTheTokensOnlyWhenThereAreSome() throws CommandSyntaxException
+    {
+        giveFinishedQuests();
+
+        m_server.economy().run(m_player, "quests");
+
+        assertTrue(EconomyServer.icon(m_player, FIRST_QUEST).contains("progression.quest.reward-money"));
+        assertTrue(EconomyServer.icon(m_player, BONUS).contains("progression.quest.reward"));
     }
 
     @Test

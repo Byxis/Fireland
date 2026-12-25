@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "fireland:font/notebook/sketch_infected.png",
+      "height": 66,
+      "ascent": 3,
+      "chars": [
+        "\ue000"
+      ]
+    }
+  ]
+}

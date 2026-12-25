@@ -228,7 +228,7 @@ public class PlayerSheets
     }
 
     /**
-     * Put away what the moderators have on their cursor. Call it before the inventories are saved.
+     * Put away what the moderators have on their cursor. Call it when the plugin stops, while the sheets still work.
      */
     public void clearCursors()
     {

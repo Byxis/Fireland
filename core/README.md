@@ -19,6 +19,7 @@ know any other module.
   - [ADR 0008, save the players with the world](docs/adr/0008-save-the-players-with-the-world.md)
   - [ADR 0010, one save for everyone](docs/adr/0010-one-save-for-everyone.md)
   - [ADR 0009, announce the save with an event](docs/adr/0009-announce-the-save-with-an-event.md)
+  - [ADR 0011, save what the players hold](docs/adr/0011-save-what-the-players-hold.md)
 
 ## How to
 
@@ -66,8 +67,11 @@ menu.open(player);
 ```
 
 `MenuLayout` fills the last row. A player with the resource pack sees the menu drawn on a panel, see
-[ADR 0011](docs/adr/0011-menus-drawn-by-the-resource-pack.md). `MenuModel` has the looks of the common buttons. A menu with its own
-drawing has cards over several slots, see [ADR 0012](docs/adr/0012-cards-drawn-over-several-slots.md). The service checks the price and the rights again, because a menu protects nothing.
+[ADR 0012](docs/adr/0012-menus-drawn-by-the-resource-pack.md). `MenuModel` has the looks of the common buttons. A menu with its own
+drawing has cards over several slots, see [ADR 0013](docs/adr/0013-cards-drawn-over-several-slots.md). The service checks the price and the rights again, because a menu protects nothing.
+
+The player can sort their inventory while the menu is open, see [ADR 0014](docs/adr/0014-sort-the-inventory-under-a-menu.md). So never
+remember the slot of an item of the player when the menu opens: look for the item again at the click.
 
 ### Add a permission
 

@@ -143,6 +143,8 @@ Choices that this document left open. Each one is easy to change.
 | A fall on wheat | Half of the damage, where the farmland is protected. Elsewhere, the fall destroys the wheat first |
 | A fall in a nest | The vanilla damage, and no broken leg |
 | A player leaves with a broken leg | It is still broken when they come back |
+| A fourth firearm in the hotbar or in the left hand | It goes to the rest of the inventory, or takes the place of another item when it is full |
+| The inventory only holds firearms | The fourth one stays in the hotbar: nothing is dropped |
 | A click with an item in each hand | Counts once, for the main hand |
 | A mask put on with a full inventory, or from the left hand | The two items are exchanged |
 | An empty bottle with a full inventory | It falls on the ground |

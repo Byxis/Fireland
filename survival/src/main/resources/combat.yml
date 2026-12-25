@@ -5,3 +5,6 @@ seconds: 30
 
 # The level that both players need to hurt each other.
 minimum-level: 10
+
+# How many firearms a player can have ready to shoot, in the hotbar and in the left hand. One more goes to the rest of the inventory.
+firearms: 3

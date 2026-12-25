@@ -20,6 +20,7 @@ import fr.byxis.fireland.survival.combat.DamageReduction;
 import fr.byxis.fireland.survival.combat.FightListener;
 import fr.byxis.fireland.survival.combat.FightReferee;
 import fr.byxis.fireland.survival.combat.FightRules;
+import fr.byxis.fireland.survival.combat.FirearmLimit;
 import fr.byxis.fireland.survival.combat.RefusalNotices;
 import fr.byxis.fireland.survival.combat.WeaponFightListener;
 import fr.byxis.fireland.survival.effect.BodyEffectListener;
@@ -302,6 +303,8 @@ public class SurvivalModule
             register(new WeaponFightListener(referee));
         }
         repeat(CombatTask.PERIOD_TICKS, new CombatTask(m_combats, m_combatBars, m_messages)::run);
+        register(new FirearmLimit(m_items, m_combatSettings.firearms(), m_messages,
+                task -> m_plugin.getServer().getScheduler().runTask(m_plugin, task)));
         ConfigurationSection armor = load(ARMOR_FILE);
         register(new ArmorListener(DamageReduction.from(armor, "fire"), DamageReduction.from(armor, "wither")));
     }

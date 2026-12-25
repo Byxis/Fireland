@@ -837,6 +837,7 @@ combat:
   fled: "<player> est mort en se déconnectant pendant un combat."
   attacker-level: "Votre niveau est trop bas pour attaquer un joueur."
   victim-level: "Le niveau de ce joueur est trop bas pour qu'il soit attaqué."
+  too-many-firearms: "Vous ne pouvez avoir que <limit> armes à feu prêtes à tirer. Celle-ci est rangée dans votre inventaire."
 
 backpack:
   too-many: "Vous ne pouvez porter qu'un seul sac à dos à la fois !"

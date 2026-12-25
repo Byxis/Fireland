@@ -7,6 +7,7 @@ import { FAR_PLACE, FIRST_HOTBAR_SLOT, joinBoth, PLACE, textOf } from '../src/sp
 import { TestServer } from '../src/test-server.js'
 import { waitUntil } from '../src/wait.js'
 
+const BUILDING_SLOT = 13
 const STATE_SLOT = 46
 const HELMET_SLOT = 36
 const COMBAT_SLOT = 47
@@ -65,6 +66,28 @@ test('a right click on a player shows their items, read again when they change',
   await waitUntil(() => spectator.shown(FIRST_HOTBAR_SLOT + 1)?.name === 'emerald', 'the new item in the sheet')
   await spectator.player.click(GO_SLOT)
   await waitUntil(() => spectator.isWatching(player), 'the view of Read')
+})
+
+test('the sheet of a builder never shows the items of the creative mode', async () => {
+  const { player, spectator } = await joinBoth(server, 'Sheriff', 'Suspect')
+  await giveDiamond(server, player)
+  await server.runAndWait('op Suspect', /Made Suspect a server operator/)
+  await spectator.enter()
+  await spectator.see('Suspect')
+  assert.equal(spectator.shown(FIRST_HOTBAR_SLOT).name, 'diamond')
+
+  await player.type('/build', /Build mode on/)
+  await spectator.player.waitForMessage(/entered or left the build mode/)
+  await server.runAndWait('give Suspect tnt', /Gave 1/)
+  await spectator.see('Suspect')
+
+  assert.equal(spectator.shown(BUILDING_SLOT).name, 'bricks')
+  assert.ok(!spectator.shown(FIRST_HOTBAR_SLOT))
+  await player.leave()
+  await spectator.player.waitForMessage(/has just disconnected/)
+  await spectator.see('Suspect')
+  assert.equal(spectator.shown(BUILDING_SLOT).name, 'bricks')
+  assert.ok(!spectator.shown(FIRST_HOTBAR_SLOT))
 })
 
 test('the list and the sheet show a combat', async () => {

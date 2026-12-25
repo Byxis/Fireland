@@ -9,6 +9,7 @@ depend:
   - WGRegionEvents
   - WorldGuard
 softdepend:
+  - AxiomPaper
   - MythicMobs
   - PhatLoots
   - WeaponMechanics

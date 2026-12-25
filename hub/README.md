@@ -125,6 +125,7 @@ place. See [RFC 0002](docs/rfc/0002-staff-mode.md).
 - The items move between the sheet and the inventory of the moderator, under it, like in a chest: cursor, right click, Shift, double
   click, drag and keys of the hotbar. The player is not told. The end of the sheet puts the item of the cursor in the
   inventory of the moderator. A save leaves it there, and `HeldItems` of core saves it.
+- The items of a player in the build mode are not shown, connected or not, because the ones of the creative mode must never enter the game.
 - Inside the mode, every name is visible, with the faction, and a player in combat is red with a `⚔`. Nothing changes for the others.
 - The line above the hotbar reminds of the mode, or gives the health, the item in the hand and the combat of the watched player.
 - During the mode, the damage, the clicks, the shots and the changes of game mode are refused.
@@ -136,6 +137,40 @@ expected item any more, its change is not applied and the log gives the two item
 What the player held on the cursor or in a workstation when they left is written under their state.
 
 The return point is in the persistent data of the player, so the server saves it in the same file as the inventory and the position.
+
+## Build mode
+
+`/build` lets a builder work in creative mode in the world `build`, a copy of the real map, while the inventory of the game waits. The zones
+and the updates follow, see [RFC 0003](docs/rfc/0003-build-mode-and-map-updates.md).
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/build` | `fireland.build.use` | Enters the mode, where the builder was the last time |
+| `/build off` | `fireland.build.use` | Comes back to the place, the game mode and the inventory of before |
+
+- It is refused in combat, in a nest, in a bunker, during a trip, in the staff mode, or dead.
+- A disconnection, a stop or a crash does not end the mode. Losing the permission, or `/mod`, ends it.
+- The world `build` is only entered and left with the mode, so no creative item reaches the game. The ender chests stay closed, and only
+  the commands of `build.yml` work. A spectator can visit it without the mode.
+- The potion effects wait with the inventory, and their time does not pass. The ones of the creative mode are lost at the end.
+- A creature that a builder hits disappears. It does not die, so it gives neither money, nor experience, nor loot.
+- What a builder receives during the mode, such as an item given by the console, is lost at the end like the rest of the creative inventory.
+- An operation of WorldEdit has a limit of blocks while somebody plays, because the server waits for its end. It is in `build.yml`.
+
+The inventory, the return point and the last place are in the persistent data of the player, so they are always from the same save as the
+inventory that the builder holds. The potion effects are there too.
+
+## Real map
+
+The worlds listed in `closed-worlds` of `build.yml` are closed to WorldEdit, to Axiom and to what is placed or broken by hand in creative
+mode, for everybody, operators included. The armor stands, the frames and the paintings are closed like the blocks.
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/map open` | `fireland.map.publish` | Opens them for a maintenance. It is refused while a player who is not of the staff is connected |
+| `/map close` | `fireland.map.publish` | Closes them again |
+
+The map stays open after a restart, and each reviewer who connects is reminded of it.
 
 ## Statistics
 

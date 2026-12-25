@@ -28,6 +28,7 @@ class SheetServer implements AutoCloseable
 {
     private final ServerMock m_server = MockBukkit.mock();
     private final Set<Player> m_fighters = new HashSet<>();
+    private final Set<Player> m_builders = new HashSet<>();
     private final List<Player> m_watched = new ArrayList<>();
     private final List<Player> m_left = new ArrayList<>();
     private final List<Material> m_searched = new ArrayList<>();
@@ -49,7 +50,7 @@ class SheetServer implements AutoCloseable
         Logger logger = Logger.getAnonymousLogger();
         logger.setUseParentHandlers(false);
         AwayChanges changes = new AwayChanges(null, null, logger);
-        m_sheets = new PlayerSheets(this::state,
+        m_sheets = new PlayerSheets(this::state, m_builders::contains,
                 new AwayInventory(_files, ItemDecoder::decode, Runnable::run, Runnable::run, logger), changes, text,
                 (moderator, target) -> m_watched.add(target), new Desk(), m_trace.get());
         m_server.getPluginManager().registerEvents(new AwayListener(changes, m_sheets), plugin);
@@ -102,6 +103,11 @@ class SheetServer implements AutoCloseable
     Set<Player> fighters()
     {
         return m_fighters;
+    }
+
+    Set<Player> builders()
+    {
+        return m_builders;
     }
 
     List<Player> watched()

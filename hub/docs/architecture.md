@@ -35,12 +35,17 @@ flowchart TD
         staffNames["<b>StaffNames and WatchBar</b><br/>[Component: Paper]<br/>Names above the heads, line above the hotbar"]:::inside
         staffTrace["<b>StaffTrace</b><br/>[Component: Java]<br/>What each moderator did"]:::inside
         hiddenStaff["<b>HiddenStaff</b><br/>[Component: Paper]<br/>Who sees whom"]:::inside
+        buildMode["<b>BuildMode, BuildCommand and BuildListener</b><br/>[Component: Brigadier, Paper]<br/>/build, who builds instead of playing"]:::inside
+        aside["<b>InventoryAside</b><br/>[Component: Paper]<br/>The inventory that waits"]:::inside
+        mapLock["<b>MapLock and MapCommand</b><br/>[Component: Brigadier, Paper]<br/>/map, closes the real map"]:::inside
+        editLocks["<b>WorldEditLock, AxiomLock and MapLockListener</b><br/>[Components: WorldEdit, Axiom, Paper]<br/>Refuse the changes"]:::inside
         statistics["<b>The fact listeners</b><br/>[Components: Paper]<br/>Turn events into facts"]:::inside
     end
     analytics["<b>analytics</b><br/>[Container: Java]<br/>Keeps the facts"]:::outside
     modules["<b>economy, faction, nest, progression, survival, world</b><br/>[Containers: Java]<br/>Money, bounties, rank and level, thirst, infection, stealth, stashes, menus"]:::outside
     auctions["<b>CrazyAuctions</b><br/>[External system]<br/>The auctions"]:::outside
     languages["<b>Languages</b> in core<br/>[Component: Java]<br/>The language of each reader"]:::outside
+    editors["<b>WorldEdit and Axiom</b><br/>[External systems]<br/>The tools of the builders"]:::outside
     database[("<b>MariaDB</b><br/>[External system]<br/>hub_players, hub_away_items")]:::outside
     items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::outside
 
@@ -80,6 +85,14 @@ flowchart TD
     staffTrace -- Record --> analytics
     staffNames -- Reads the players --> playerReader
     awayChanges -- Reads, saves with the world --> database
+    staff -- Types --> buildMode
+    buildMode -- Asks if the game needs the builder --> modules
+    buildMode -- Writes on the player, reads --> returns
+    buildMode -- Puts, gives back --> aside
+    interruption -- Ends the build mode --> buildMode
+    staff -- Opens, closes --> mapLock
+    editors -- Ask before each change --> editLocks
+    editLocks -- Ask if the map is closed --> mapLock
     statistics -- Record --> analytics
     sidebars -- Shows the lines that changed --> player
     sidebars -- Asks if it is hidden --> players

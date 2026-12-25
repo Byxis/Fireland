@@ -16,9 +16,12 @@ dependencies {
     implementation(libs.adventure.nbt) {
         isTransitive = false
     }
+    compileOnly(libs.axiom)
     compileOnly(libs.mechanicscore)
     compileOnly(libs.weaponmechanics)
+    compileOnly(libs.worldguard)
 
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.mockbukkit)
+    testImplementation(libs.worldguard)
 }

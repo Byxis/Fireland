@@ -31,7 +31,7 @@ class ModCommandTest
         m_server = new StaffModeServer();
         SheetText text = new SheetText(TestMessages.create());
         Watches watches = m_server.watches(true);
-        PlayerSheets sheets = new PlayerSheets(player -> null, null, null, text, watches::start, null,
+        PlayerSheets sheets = new PlayerSheets(player -> null, player -> false, null, null, text, watches::start, null,
                 m_server.trace().get());
         m_commands = new CommandRunner(new ModCommand(new CommandSupport(TestMessages.create(), null), m_server.mode(),
                 watches, new PlayerListMenu(player -> null, player -> false, sheets, text, watches::start,

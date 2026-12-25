@@ -1,0 +1,35 @@
+# The build mode, and the real map that it protects.
+
+# The world of the builders, a copy of the real map. Another plugin loads it, or the server does.
+world: build
+
+# The worlds of the real map. Nobody builds there with WorldEdit, Axiom or by hand, except between /map open and /map close.
+closed-worlds: [world]
+
+# What a builder can type during the mode. The commands of the game are refused, so nothing goes from the mode to the game.
+allowed-plugins: [WorldEdit, FastAsyncWorldEdit, AxiomPaper]
+allowed-commands:
+  - build
+  - map
+  - mod
+  - frestart
+  - msg
+  - tell
+  - w
+  - r
+  - reply
+  - list
+  - tp
+  - teleport
+  - gamemode
+  - time
+  - weather
+  - speedfly
+  - fs
+  - n
+  - nv
+  - language
+
+# The most blocks that one operation of WorldEdit changes while somebody plays, because the game waits for its end. Without any
+# player outside the mode, there is no limit.
+operation-limit: 100000

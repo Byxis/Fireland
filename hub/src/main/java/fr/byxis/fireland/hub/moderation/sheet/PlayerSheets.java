@@ -16,6 +16,7 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -32,6 +33,7 @@ public class PlayerSheets
     public static final long PERIOD_TICKS = 10;
 
     private static final int ROWS = 6;
+    private static final int BUILDING_SLOT = 13;
     private static final int STATE_SLOT = 46;
     private static final int COMBAT_SLOT = 47;
     private static final int MONEY_SLOT = 48;
@@ -40,6 +42,7 @@ public class PlayerSheets
     private static final int GO_SLOT = 52;
 
     private final Function<Player, PlayerState> m_reader;
+    private final Predicate<Player> m_isBuilding;
     private final AwayInventory m_away;
     private final AwayChanges m_changes;
     private final SheetText m_text;
@@ -53,18 +56,20 @@ public class PlayerSheets
     /**
      * Create the sheets.
      *
-     * @param _reader    reads the state of a connected player
-     * @param _away      reads the inventory of a player who is away
-     * @param _changes   keeps the changes for a player who is away
-     * @param _text      writes the icons
-     * @param _watch     brings a moderator to a player
-     * @param _backpacks shows and closes the backpacks
-     * @param _trace     records what the staff reads and moves
+     * @param _reader     reads the state of a connected player
+     * @param _isBuilding tells if a connected player is in the build mode, with items that are not from the game
+     * @param _away       reads the inventory of a player who is away
+     * @param _changes    keeps the changes for a player who is away
+     * @param _text       writes the icons
+     * @param _watch      brings a moderator to a player
+     * @param _backpacks  shows and closes the backpacks
+     * @param _trace      records what the staff reads and moves
      */
-    public PlayerSheets(Function<Player, PlayerState> _reader, AwayInventory _away, AwayChanges _changes, SheetText _text,
-                        BiConsumer<Player, Player> _watch, BackpackDesk _backpacks, StaffTrace _trace)
+    public PlayerSheets(Function<Player, PlayerState> _reader, Predicate<Player> _isBuilding, AwayInventory _away,
+                        AwayChanges _changes, SheetText _text, BiConsumer<Player, Player> _watch, BackpackDesk _backpacks, StaffTrace _trace)
     {
         this.m_reader = _reader;
+        this.m_isBuilding = _isBuilding;
         this.m_away = _away;
         this.m_changes = _changes;
         this.m_text = _text;
@@ -121,32 +126,40 @@ public class PlayerSheets
         menu.set(BANK_SLOT, bankButton(_moderator, _target));
         menu.set(MONEY_SLOT, new MenuButton(m_text.icon(Material.GOLD_INGOT, _moderator, SheetMessage.MONEY,
                 SheetMessage.MONEY_AWAY), click -> type(click.player(), "balance " + _target.name())));
-        Optional<Belongings> items = _content.map(found -> new AwayItems(_target.uuid(), found, m_changes));
+        Optional<Belongings> items = _content.filter(found -> !found.isBuilding())
+                .map(found -> new AwayItems(_target.uuid(), found, m_changes));
         _content.ifPresent(found -> menu.set(STATE_SLOT, MenuButton.decoration(m_text.away(_moderator, found))));
-        items.ifPresent(found -> addItemButtons(menu, _moderator, found));
-        show(_moderator, new Sheet(menu, _target, false, items));
+        boolean isBuilding = _content.filter(AwayPlayer::isBuilding).isPresent();
+        addItemButtons(menu, _moderator, items, isBuilding);
+        show(_moderator, new Sheet(menu, _target, false, isBuilding, items));
     }
 
     private void openConnected(Player _moderator, KnownPlayer _target, Player _player, Consumer<MenuClick> _back)
     {
         m_trace.read(_moderator, _target.name());
         Menu menu = create(_moderator, _target, SheetMessage.TITLE, _back);
-        Belongings items = new CarriedItems(_player);
+        boolean isBuilding = m_isBuilding.test(_player);
+        Optional<Belongings> items = isBuilding ? Optional.empty() : Optional.of(new CarriedItems(_player));
         menu.set(BANK_SLOT, bankButton(_moderator, _target));
         menu.set(GO_SLOT, new MenuButton(m_text.icon(Material.ENDER_PEARL, _moderator, SheetMessage.GO), click ->
         {
             click.player().closeInventory();
             Optional.ofNullable(Bukkit.getPlayer(_target.uuid())).ifPresent(found -> m_watch.accept(click.player(), found));
         }));
-        addItemButtons(menu, _moderator, items);
-        show(_moderator, new Sheet(menu, _target, true, Optional.of(items)));
+        addItemButtons(menu, _moderator, items, isBuilding);
+        show(_moderator, new Sheet(menu, _target, true, isBuilding, items));
     }
 
-    private void addItemButtons(Menu _menu, Player _moderator, Belongings _items)
+    private void addItemButtons(Menu _menu, Player _moderator, Optional<Belongings> _items, boolean _isBuilding)
     {
-        _menu.set(BACKPACK_SLOT, new MenuButton(m_text.icon(Material.LEATHER, _moderator, SheetMessage.BACKPACK),
+        _items.ifPresent(items -> _menu.set(BACKPACK_SLOT, new MenuButton(
+                m_text.icon(Material.LEATHER, _moderator, SheetMessage.BACKPACK),
                 click -> m_backpacks.inspect(click.player(), IntStream.range(0, SheetLayout.INVENTORY_SIZE)
-                        .mapToObj(_items::at).toList())));
+                        .mapToObj(items::at).toList()))));
+        if (_isBuilding)
+        {
+            _menu.set(BUILDING_SLOT, MenuButton.decoration(m_text.icon(Material.BRICKS, _moderator, SheetMessage.BUILDING)));
+        }
     }
 
     private Menu create(Player _moderator, KnownPlayer _target, SheetMessage _title, Consumer<MenuClick> _back)
@@ -178,9 +191,9 @@ public class PlayerSheets
             public Optional<SheetMessage> refusal()
             {
                 Player target = Bukkit.getPlayer(_sheet.target().uuid());
-                if (!_sheet.isCurrent())
+                if (!isCurrent(_sheet))
                 {
-                    return Optional.of(_sheet.changeOfTarget());
+                    return Optional.of(changeOf(_sheet));
                 }
                 return target != null && target.isDead() ? Optional.of(SheetMessage.PLAYER_DEAD) : Optional.empty();
             }
@@ -257,13 +270,13 @@ public class PlayerSheets
             {
                 m_open.remove(open.getKey());
             }
-            else if (sheet.isCurrent())
+            else if (isCurrent(sheet))
             {
                 update(moderator, sheet);
             }
             else
             {
-                close(moderator, sheet.changeOfTarget());
+                close(moderator, changeOf(sheet));
             }
         }
     }
@@ -304,16 +317,23 @@ public class PlayerSheets
         _moderator.performCommand(_command);
     }
 
-    private record Sheet(Menu menu, KnownPlayer target, boolean isConnected, Optional<Belongings> items)
+    private boolean isCurrent(Sheet _sheet)
     {
-        private boolean isCurrent()
-        {
-            return isConnected == (Bukkit.getPlayer(target.uuid()) != null);
-        }
+        Player target = Bukkit.getPlayer(_sheet.target().uuid());
+        return target == null ? !_sheet.isConnected()
+                : _sheet.isConnected() && _sheet.isBuilding() == m_isBuilding.test(target);
+    }
 
-        private SheetMessage changeOfTarget()
+    private static SheetMessage changeOf(Sheet _sheet)
+    {
+        if (!_sheet.isConnected())
         {
-            return isConnected ? SheetMessage.PLAYER_LEFT : SheetMessage.PLAYER_BACK;
+            return SheetMessage.PLAYER_BACK;
         }
+        return Bukkit.getPlayer(_sheet.target().uuid()) == null ? SheetMessage.PLAYER_LEFT : SheetMessage.BUILDING_CHANGED;
+    }
+
+    private record Sheet(Menu menu, KnownPlayer target, boolean isConnected, boolean isBuilding, Optional<Belongings> items)
+    {
     }
 }

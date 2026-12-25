@@ -81,6 +81,10 @@ public enum SheetMessage implements MessageKey
     AWAY_HELD("staff.sheet.away-held"),
     /** An item that cannot be read. */
     UNREADABLE("staff.sheet.unreadable"),
+    /** The player builds, so their items are not the ones of the game. */
+    BUILDING("staff.sheet.building"),
+    /** The player entered or left the build mode. */
+    BUILDING_CHANGED("staff.sheet.building-changed"),
     /** The player has no file. */
     NO_FILE("staff.sheet.no-file"),
     /** The file of the player cannot be read. */

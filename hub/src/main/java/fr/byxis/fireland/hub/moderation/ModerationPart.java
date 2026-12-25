@@ -7,6 +7,7 @@ import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.core.player.KnownPlayer;
+import fr.byxis.fireland.hub.building.BuildMode;
 import fr.byxis.fireland.hub.moderation.sheet.AwayChangeRepository;
 import fr.byxis.fireland.hub.moderation.sheet.AwayChanges;
 import fr.byxis.fireland.hub.moderation.sheet.AwayInventory;
@@ -59,19 +60,21 @@ public class ModerationPart
      * @param _support  what the commands share
      * @param _travels  cancels a trip
      * @param _modules  what the game knows about the players
+     * @param _building tells who builds, and ends this mode
      */
     public ModerationPart(Plugin _plugin, Database _database, CommandSupport _support, Travels _travels,
-                          GameModules _modules)
+                          GameModules _modules, BuildMode _building)
     {
         this.m_plugin = _plugin;
         this.m_messages = _support.messages();
         PlayerReader reader = new PlayerReader(_modules);
         StaffTrace trace = new StaffTrace(_modules.facts(), reader::isFighting, _modules.items()::identify,
                 InstantSource.system());
-        Interruption interruption = new Interruption(List.of(_modules.survival()::interrupt, _travels::cancel),
+        Interruption interruption = new Interruption(List.of(_building::interrupt, _modules.survival()::interrupt,
+                _travels::cancel),
                 List.of(_modules.nests()::leaveGroup, _modules.bunkers()::exitOf));
         this.m_mode = new StaffMode(interruption,
-                new ReturnPlaces(new WorldTerrain(), _modules.world()::respawnPointOf), new ReturnPoints(_plugin),
+                new ReturnPlaces(new WorldTerrain(), _modules.world()::respawnPointOf), new ReturnPoints(_plugin, "staff-mode"),
                 new HiddenStaff(_plugin), trace, m_messages, _plugin.getLogger());
         this.m_watches = new Watches(m_mode, (viewer, target) -> target.getTrackedBy().contains(viewer), trace,
                 m_messages);
@@ -87,7 +90,7 @@ public class ModerationPart
         this.m_worker = new DatabaseWorker(NAME, _plugin.getLogger());
         this.m_changes = new AwayChanges(new AwayChangeRepository(_database), m_worker.background(), _plugin.getLogger());
         SheetText text = new SheetText(m_messages);
-        this.m_sheets = new PlayerSheets(reader::read, away, m_changes, text, m_watches::start,
+        this.m_sheets = new PlayerSheets(reader::read, _building::isInside, away, m_changes, text, m_watches::start,
                 deskOf(_modules.survival()), trace);
         this.m_list = new PlayerListMenu(reader::read, reader::isFighting, m_sheets, text, m_watches::start, m_mode::leave);
         this.m_command = new ModCommand(_support, m_mode, m_watches, m_list);
@@ -142,6 +145,17 @@ public class ModerationPart
         {
             m_names.run(m_plugin.getServer().getOnlinePlayers());
         }
+    }
+
+    /**
+     * Tell if a player is in the staff mode.
+     *
+     * @param _player the player
+     * @return whether they watch the game
+     */
+    public boolean isInside(Player _player)
+    {
+        return m_mode.isInside(_player.getUniqueId());
     }
 
     /**

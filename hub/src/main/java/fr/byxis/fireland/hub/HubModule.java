@@ -1,5 +1,6 @@
 package fr.byxis.fireland.hub;
 
+import com.sk89q.worldedit.WorldEdit;
 import fr.byxis.fireland.analytics.fact.FactType;
 import fr.byxis.fireland.analytics.fact.PlayerFacts;
 import fr.byxis.fireland.common.command.CommandSupport;
@@ -15,6 +16,19 @@ import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.economy.EconomyModule;
 import fr.byxis.fireland.faction.FactionModule;
 import fr.byxis.fireland.faction.bounty.BountyModule;
+import fr.byxis.fireland.faction.bunker.BunkerModule;
+import fr.byxis.fireland.hub.building.AllowedCommands;
+import fr.byxis.fireland.hub.building.AxiomLock;
+import fr.byxis.fireland.hub.building.BuildCommand;
+import fr.byxis.fireland.hub.building.BuildListener;
+import fr.byxis.fireland.hub.building.BuildMode;
+import fr.byxis.fireland.hub.building.BuildRefusal;
+import fr.byxis.fireland.hub.building.BuildSettings;
+import fr.byxis.fireland.hub.building.InventoryAside;
+import fr.byxis.fireland.hub.building.MapCommand;
+import fr.byxis.fireland.hub.building.MapLock;
+import fr.byxis.fireland.hub.building.MapLockListener;
+import fr.byxis.fireland.hub.building.WorldEditLock;
 import fr.byxis.fireland.hub.chat.MentionListener;
 import fr.byxis.fireland.hub.discord.DiscordCommand;
 import fr.byxis.fireland.hub.language.LanguageCommand;
@@ -25,7 +39,10 @@ import fr.byxis.fireland.hub.menu.MainMenuEntries;
 import fr.byxis.fireland.hub.menu.MenuFigures;
 import fr.byxis.fireland.hub.moderation.GameModules;
 import fr.byxis.fireland.hub.moderation.ModerationPart;
+import fr.byxis.fireland.hub.moderation.ReturnPlaces;
+import fr.byxis.fireland.hub.moderation.ReturnPoints;
 import fr.byxis.fireland.hub.moderation.StaffFactType;
+import fr.byxis.fireland.hub.moderation.WorldTerrain;
 import fr.byxis.fireland.hub.player.HubPlayer;
 import fr.byxis.fireland.hub.player.HubPlayerRepository;
 import fr.byxis.fireland.hub.player.HubPlayers;
@@ -64,6 +81,7 @@ import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.nest.NestModule;
 import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.survival.SurvivalModule;
+import fr.byxis.fireland.world.WorldModule;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.Optional;
@@ -71,9 +89,11 @@ import java.util.concurrent.Executor;
 import java.util.function.BiPredicate;
 import java.util.stream.Stream;
 import org.bukkit.Server;
+import org.bukkit.command.PluginIdentifiableCommand;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.PluginManager;
 
 /**
  * What touches every module, or belongs to none of them. This is the only class that the plugin has to know: it creates
@@ -84,6 +104,7 @@ import org.bukkit.plugin.Plugin;
 public class HubModule
 {
     private static final String FILE = "hub.yml";
+    private static final String AXIOM = "AxiomPaper";
     private static final long TICKS_PER_SECOND = 20;
 
     private final Plugin m_plugin;
@@ -98,6 +119,8 @@ public class HubModule
     private final PlannedRestart m_restart;
     private final InstantSource m_clock = InstantSource.system();
     private ModerationPart m_moderation;
+    private BuildMode m_buildMode;
+    private MapLock m_mapLock;
     private MainMenu m_menu;
     private BiPredicate<Player, Runnable> m_nationChoice;
 
@@ -166,7 +189,53 @@ public class HubModule
     }
 
     /**
-     * Start the staff mode. Call it before the first player joins, because the mode of a moderator who left ends at their next
+     * Start the build mode, and close the real map to the builders. Call it before the staff mode and before the first player
+     * joins.
+     *
+     * @param _survival tells who is in combat
+     * @param _travels  tells who waits for a trip
+     * @param _nests    tells who is in a nest
+     * @param _bunkers  tells who is in a bunker
+     * @param _world    gives the respawn points
+     * @throws IllegalStateException if {@code build.yml} has a mistake
+     */
+    public void startBuildMode(SurvivalModule _survival, Travels _travels, NestModule _nests, BunkerModule _bunkers,
+                               WorldModule _world)
+    {
+        BuildSettings settings = BuildSettings.load(m_plugin.getDataPath(), HubModule.class.getClassLoader());
+        List<BuildRefusal> refusals = List.of(
+                new BuildRefusal(player -> m_moderation.isInside(player), HubMessage.BUILD_STAFF_MODE),
+                new BuildRefusal(player -> _survival.isInCombat(player.getUniqueId()), HubMessage.BUILD_COMBAT),
+                new BuildRefusal(player -> _nests.isInNest(player) || _bunkers.exitOf(player).isPresent(),
+                        HubMessage.BUILD_CLOSED_PLACE),
+                new BuildRefusal(_travels::isTraveling, HubMessage.BUILD_TRIP));
+        m_buildMode = new BuildMode(settings.world(), refusals,
+                new ReturnPlaces(new WorldTerrain(), _world::respawnPointOf), new ReturnPoints(m_plugin, BuildMode.DATA),
+                new ReturnPoints(m_plugin, "build-place"), new InventoryAside(m_plugin), m_support.messages(),
+                m_plugin.getLogger());
+        m_mapLock = new MapLock(m_plugin, settings.closedWorlds(), m_support.messages());
+        Server server = m_plugin.getServer();
+        PluginManager plugins = server.getPluginManager();
+        plugins.registerEvents(new BuildListener(m_buildMode, new AllowedCommands(settings, this::findOwner),
+                m_support.messages()), m_plugin);
+        plugins.registerEvents(new MapLockListener(m_mapLock), m_plugin);
+        if (plugins.isPluginEnabled(AXIOM))
+        {
+            plugins.registerEvents(new AxiomLock(m_mapLock), m_plugin);
+        }
+        WorldEdit.getInstance().getEventBus().register(new WorldEditLock(m_mapLock, settings.operationLimit(),
+                () -> server.getOnlinePlayers().stream().anyMatch(player -> !m_buildMode.isInside(player))));
+        server.getScheduler().runTaskTimer(m_plugin, m_buildMode::run, BuildMode.PERIOD_TICKS, BuildMode.PERIOD_TICKS);
+    }
+
+    private Optional<String> findOwner(String _command)
+    {
+        return m_plugin.getServer().getCommandMap().getCommand(_command) instanceof PluginIdentifiableCommand command
+                ? Optional.of(command.getPlugin().getName()) : Optional.empty();
+    }
+
+    /**
+     * Start the staff mode, after the build mode. Call it before the first player joins, because the mode of a moderator who left ends at their next
      * connection.
      *
      * @param _travels cancels a trip
@@ -174,7 +243,7 @@ public class HubModule
      */
     public void startStaffMode(Travels _travels, GameModules _modules)
     {
-        m_moderation = new ModerationPart(m_plugin, m_database, m_support, _travels, _modules);
+        m_moderation = new ModerationPart(m_plugin, m_database, m_support, _travels, _modules, m_buildMode);
         m_moderation.start();
     }
 
@@ -249,6 +318,7 @@ public class HubModule
                 new LanguageCommand(m_support, m_choices), new RulesCommand(m_support, m_dialogs),
                 new AgeCommand(m_support, m_players, background, m_plugin.getLogger()),
                 new DiscordCommand(m_support.messages()), new SidebarCommand(m_support, m_choices),
-                new HubCommand(m_support, m_menu, m_nationChoice), m_moderation.command());
+                new HubCommand(m_support, m_menu, m_nationChoice), m_moderation.command(),
+                new BuildCommand(m_support, m_buildMode), new MapCommand(m_mapLock));
     }
 }

@@ -12,8 +12,9 @@ import java.util.Optional;
  * @param region the region of WorldGuard
  * @param notes  the names of the notes that are there
  * @param nest   the identifier of its nest, if it has one
+ * @param sketch the name of its drawing, if it has one
  */
-public record PlacePage(String name, String region, List<String> notes, Optional<String> nest) implements Page
+public record PlacePage(String name, String region, List<String> notes, Optional<String> nest, Optional<String> sketch) implements Page
 {
     /**
      * Copy the notes, so nothing can change them.

@@ -85,7 +85,8 @@ public final class NotebookServer implements AutoCloseable
         Sessions sessions = new Sessions(new RecordingEventPublisher(), logger);
         this.m_notebooks = new Notebooks(sessions.add(new ProgressRepository(m_database)), pages,
                 new NotebookAnnouncer(m_messages, texts));
-        this.m_opener = new NotebookOpener(m_notebooks, new NotebookBook(m_messages, pages, texts, m_notes), m_notes, m_messages);
+        this.m_opener = new NotebookOpener(m_notebooks, new NotebookBook(m_messages, pages, texts, m_notes,
+                player -> false), m_notes, m_messages);
 
         SessionListener listener = new SessionListener(sessions, m_messages, logger);
         this.m_player = new ReaderPlayer(m_server);

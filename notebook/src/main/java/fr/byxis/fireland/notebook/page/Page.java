@@ -2,6 +2,7 @@ package fr.byxis.fireland.notebook.page;
 
 import fr.byxis.fireland.notebook.player.Fact;
 import fr.byxis.fireland.notebook.player.Progress;
+import java.util.Optional;
 
 /**
  * One subject of the notebook. A player knows a page from its first line, and completes it with the last one.
@@ -14,6 +15,13 @@ public sealed interface Page permits GuidePage, CreaturePage, PlacePage
      * @return the name
      */
     String name();
+
+    /**
+     * Get the drawing of the page.
+     *
+     * @return its name in the resource pack, or empty if the page has only a text
+     */
+    Optional<String> sketch();
 
     /**
      * Count what the page has to say.

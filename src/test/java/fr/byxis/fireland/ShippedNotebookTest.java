@@ -15,6 +15,8 @@ import fr.byxis.fireland.notebook.page.Pages;
 import fr.byxis.fireland.notebook.player.Fact;
 import fr.byxis.fireland.notebook.player.Progress;
 import fr.byxis.fireland.world.note.Notes;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -22,12 +24,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntUnaryOperator;
 import java.util.stream.Collectors;
 import net.kyori.adventure.identity.Identity;
 import net.kyori.adventure.pointer.Pointers;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -37,6 +41,8 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class ShippedNotebookTest
 {
+    private static final Path FONT = Path.of("resource-pack/assets/fireland/font/notebook.json");
+    private static final Path SKETCHES = Path.of("resource-pack/assets/fireland/font/notebook");
     private static final int PAGE_WIDTH = 114;
     private static final int PAGE_LINES = 14;
     private static final int WIDEST_LETTER = 6;
@@ -60,17 +66,41 @@ class ShippedNotebookTest
 
     @ParameterizedTest
     @ValueSource(strings = {"fr", "en"})
-    void everyPageFitsInTheBook(String _language)
+    void everyPageFitsInTheBookWithoutTheResourcePack(String _language)
+    {
+        assertFits(_language, false, ShippedNotebookTest::plainWidthOf);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"fr", "en"})
+    void everyPageFitsInTheBookWithTheResourcePack(String _language) throws IOException
+    {
+        NotebookFont font = NotebookFont.read(FONT);
+
+        assertFits(_language, true, letter -> font.widthOf(letter).orElseGet(() -> plainWidthOf(letter)));
+    }
+
+    @Test
+    void everySketchIsInTheResourcePack()
+    {
+        List<String> missing = NotebookFile.load(m_folder, getClass().getClassLoader()).all().stream()
+                .flatMap(page -> page.sketch().stream())
+                .filter(sketch -> Files.notExists(SKETCHES.resolve(sketch + ".json"))).toList();
+
+        assertEquals(List.of(), missing);
+    }
+
+    private void assertFits(String _language, boolean _hasDrawings, IntUnaryOperator _widths)
     {
         ClassLoader resources = getClass().getClassLoader();
         Pages pages = NotebookFile.load(m_folder, resources);
         NotebookBook book = new NotebookBook(new Messages(Translations.load(m_folder, resources), new Languages()), pages,
-                PageTexts.load(m_folder, resources, pages), new Notes(null, null));
+                PageTexts.load(m_folder, resources, pages), new Notes(null, null), player -> _hasDrawings);
 
         List<String> written = book.write(new Reader(m_server, Locale.of(_language)), complete(pages)).stream()
                 .map(PlainTextComponentSerializer.plainText()::serialize).toList();
-        Map<String, Integer> tooLong = written.stream().filter(page -> countLines(page) > PAGE_LINES)
-                .collect(Collectors.toMap(page -> page, ShippedNotebookTest::countLines));
+        Map<String, Integer> tooLong = written.stream().filter(page -> countLines(page, _widths) > PAGE_LINES)
+                .collect(Collectors.toMap(page -> page, page -> countLines(page, _widths)));
 
         assertTrue(written.size() > pages.all().size());
         assertEquals(Map.of(), tooLong);
@@ -85,7 +115,7 @@ class ShippedNotebookTest
         return new Progress(kills, facts);
     }
 
-    private static int countLines(String _page)
+    private static int countLines(String _page, IntUnaryOperator _widths)
     {
         List<Integer> widths = new ArrayList<>();
         for (String line : _page.split("\n", -1))
@@ -94,11 +124,11 @@ class ShippedNotebookTest
             for (String word : line.split(" "))
             {
                 int width = widths.removeLast();
-                int wider = width + (width == 0 ? 0 : widthOf(" ")) + widthOf(word);
+                int wider = width + (width == 0 ? 0 : widthOf(" ", _widths)) + widthOf(word, _widths);
                 if (width > 0 && wider > PAGE_WIDTH)
                 {
                     widths.add(width);
-                    wider = widthOf(word);
+                    wider = widthOf(word, _widths);
                 }
                 widths.add(wider);
             }
@@ -106,11 +136,15 @@ class ShippedNotebookTest
         return widths.size();
     }
 
-    private static int widthOf(String _text)
+    private static int widthOf(String _text, IntUnaryOperator _widths)
     {
-        return _text.chars().map(letter -> NARROW_LETTERS.entrySet().stream()
-                .filter(entry -> entry.getValue().indexOf(letter) >= 0).map(Map.Entry::getKey).findFirst()
-                .orElse(WIDEST_LETTER)).sum();
+        return _text.chars().map(_widths).sum();
+    }
+
+    private static int plainWidthOf(int _letter)
+    {
+        return NARROW_LETTERS.entrySet().stream().filter(entry -> entry.getValue().indexOf(_letter) >= 0)
+                .map(Map.Entry::getKey).findFirst().orElse(WIDEST_LETTER);
     }
 
     private static final class Reader extends PlayerMock

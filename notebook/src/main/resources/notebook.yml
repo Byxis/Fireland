@@ -19,8 +19,9 @@ guide:
   nests: { worlds: [essaim] }
 
 # The creatures, with their name in MythicMobs. Each number of kills writes one sentence, and the last one completes the page.
+# The optional value "sketch" is the name of a drawing of the resource pack. A page with a drawing has room for 4 lines of text.
 creatures:
-  infected: { creature: Infecte, thresholds: [1, 25, 100] }
+  infected: { creature: Infecte, thresholds: [1, 25, 100], sketch: infected }
   screamer: { creature: Hurleur, thresholds: [1, 15, 60] }
   infected-dog: { creature: Chieninfecte, thresholds: [1, 15] }
   exploder: { creature: Exploseur, thresholds: [1, 10, 40] }
@@ -31,5 +32,5 @@ creatures:
 
 # The places of the map. A place appears when the player enters its region. It is complete with every note read, and its nest won.
 # The names of the notes are the ones written with /fnote. The notes and the nest are optional.
-#   power-plant: { region: centrale, notes: [plant-1, plant-2], nest: centrale-nucleaire }
+#   power-plant: { region: centrale, notes: [plant-1, plant-2], nest: centrale-nucleaire, sketch: power-plant }
 places: {}

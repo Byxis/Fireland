@@ -1,11 +1,11 @@
-# ADR 0012: a menu can have cards drawn over several slots
+# ADR 0013: a menu can have cards drawn over several slots
 
 - Status: proposed
 - Date: 2026-12-24
 
 ## Context
 
-The common panel of [ADR 0011](0011-menus-drawn-by-the-resource-pack.md) keeps one item for each button. The menus of the factions, the
+The common panel of [ADR 0012](0012-menus-drawn-by-the-resource-pack.md) keeps one item for each button. The menus of the factions, the
 bunkers, the quests, the boosters and the bank should look like the main menu, with large cards. The plain chest must stay the same for
 a player without the pack.
 

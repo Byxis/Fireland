@@ -14,8 +14,8 @@ The texts and the icons that the resource pack of the server needs. Copy the `as
   see [ADR 0005](../survival/docs/adr/0005-screen-effects-in-unused-slots.md).
 - `assets/fireland/sounds.json` and `assets/fireland/sounds/ear_ringing.ogg`: the ears that ring after an explosion.
 
-- The menus drawn over the chest, see [ADR 0011](../core/docs/adr/0011-menus-drawn-by-the-resource-pack.md) and
-  [ADR 0012](../core/docs/adr/0012-cards-drawn-over-several-slots.md) of core. In `assets/fireland/`:
+- The menus drawn over the chest, see [ADR 0012](../core/docs/adr/0012-menus-drawn-by-the-resource-pack.md) and
+  [ADR 0013](../core/docs/adr/0013-cards-drawn-over-several-slots.md) of core. In `assets/fireland/`:
   - `font/menu_panel.json`: the panel that the menus share, for each number of rows.
   - `font/menu/`: the menus with their own drawing. The images are in `textures/font/menu/`, one for each language.
   - `font/menu_text/`, `font/menu_digits/`, `font/menu_tiles/`, `font/menu_boards/`, `font/menu_signs/` and `font/space.json`: write a number, a colored square, a board or a sign at a place of the menu. The name of a file is its height.

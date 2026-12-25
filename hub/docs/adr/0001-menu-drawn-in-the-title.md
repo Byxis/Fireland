@@ -25,4 +25,4 @@ the level are written after the image, with fonts that place them lower. A playe
 - The game writes "Inventory" over the image, in `#404040`. The image has a band of this exact color there, which hides it.
 - The game lights one slot under the mouse, not the whole card. This light is shared by every menu.
 - The name of a card is in the image: a new name needs a new image. The name shown under the mouse comes from the messages.
-- The drawing uses the shared classes of the core, see [ADR 0012 of core](../../../core/docs/adr/0012-cards-drawn-over-several-slots.md).
+- The drawing uses the shared classes of the core, see [ADR 0013 of core](../../../core/docs/adr/0013-cards-drawn-over-several-slots.md).

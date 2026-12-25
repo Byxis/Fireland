@@ -1,0 +1,20 @@
+name: { fr: Grotte, en: Cave }
+icon: STONE
+rating: 1
+open: true
+rewards: { tokens: 12, experience: 500, item: plan_spas12, pet: fireland.pet.test }
+places:
+  hall: 0.5 64 0.5
+  entrance: { world: world, at: 90.5 -60 90.5 }
+signals:
+  reset: 0 60 0
+  start: 1 60 0
+waves:
+  first:
+    monster: CaveZombie
+    amount: 2
+    follows-group-size: false
+    at: 6.5 64 6.5
+    first-delay: 1
+    delay: 0.5
+    actions: [essaim setblock 5 64 0 gold_block]

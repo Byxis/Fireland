@@ -45,7 +45,7 @@ class ZoneEditorTest
         Messages messages = TestMessages.create();
         ZoneEditor editor = new ZoneEditor(m_server.mode(), m_zones, m_busy::contains,
                 player -> Optional.ofNullable(m_selection), 100, messages);
-        ZoneReview review = new ZoneReview(m_server.mode(), m_zones, null, null, null, messages, null);
+        ZoneReview review = new ZoneReview(m_server.mode(), m_zones, null, null, null, null, messages, null);
         CommandSupport support = new CommandSupport(messages, null);
         m_commands = new CommandRunner(new BuildCommand(support, m_server.mode(), null, editor::list,
                 new ZoneCommand(support, m_zones, editor, review).build()));

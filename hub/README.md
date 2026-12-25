@@ -175,6 +175,7 @@ stand. Outside any zone, nothing reaches the players.
 | `/build zone resize <zone>` | `fireland.build.use` | Gives it the current selection. It must be submitted again |
 | `/build zone go <zone>` | `fireland.build.use` | Goes to its middle |
 | `/build zone check <zone>` | `fireland.build.use` | Counts the blocks that differ from the real map, inside and within 16 blocks around |
+| `/build zone refresh <zone>` | `fireland.build.use` | Copies the real map into the zone, after a confirmation because the work there is lost. The approved version does not change |
 | `/build zone submit <zone>` | `fireland.build.use` | Asks for the review. The reviewers are told now, or at their next connection |
 | `/build zone delete <zone>` | `fireland.map.publish` | Forgets the zone and its approval, which frees its place. The blocks do not change |
 | `/map approve <zone>` | `fireland.map.publish` | Freezes the zone in a file, for the next update |
@@ -187,6 +188,7 @@ stand. Outside any zone, nothing reaches the players.
   before.
 - The file has the blocks, the biomes, the frames, the paintings, the armor stands and the displays. It never has the notes, the creatures or
   the items on the ground.
+- New limits need a new approval, so the zone leaves the next update.
 - The copy is made one slice at each tick. A zone of 256 by 256 takes about 45 seconds and 200 MB of memory.
 
 Everything is in the folder `map` of the plugin: `zones/<zone>.yml` for the limits and the state, `approved/<zone>.schem` for the photo. They are
@@ -203,6 +205,35 @@ mode, for everybody, operators included. The armor stands, the frames and the pa
 | `/map close` | `fireland.map.publish` | Closes them again |
 
 The map stays open after a restart, and each reviewer who connects is reminded of it.
+
+### Updates
+
+The approved zones reach the real map together, at the next restart. `/frestart` plans it as usual.
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/map publish <name>` | `fireland.map.publish` | Prepares an update with every approved zone, as they are now |
+| `/map cancel` | `fireland.map.publish` | Forgets what the next restart had to do. The zones stay approved. Refused once the update has begun |
+| `/map undo` | `fireland.map.publish` | Prepares the return to the map before the last update. It works once |
+
+- The players wait outside while the map changes, and read why. The reviewers read the result at their connection.
+- Only the blocks that are different change. The content of a container stays when the same type of container is still there. The entities
+  created by the plugin stay too.
+- A new container arrives empty, and so do a pot, suspicious sand and a furnace: a creative item never enters the game this way. What is only
+  shown stays: the frames, the armor stands, the shelves, the campfires.
+- A zone approved or refused after `/map publish` does not change what was prepared. Use `/map cancel`, then publish again.
+- A published zone is in progress again, except if a newer version was approved or submitted.
+- A player who had disconnected where there is now a wall comes back at the first free place above, or else at their respawn point.
+
+Each update is in `map/updates/<name>`: `zones` has what it writes, and `before` what was there. The file `map/next` says what the next start
+does, and the world remembers what was done last.
+
+| Problem | What happens |
+|---|---|
+| The server is killed during the update | The next start does it again, from the same files |
+| A file is damaged | Nothing changes, and the zones stay approved |
+| An error stops the update in the middle | The map goes back to what it was, and the zones stay approved |
+| This return fails too, for example with a full disk | Nobody enters. Correct the cause given in the log, then start again |
 
 ## Statistics
 

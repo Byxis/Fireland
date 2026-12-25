@@ -16,16 +16,19 @@ import java.util.function.Consumer;
 import org.bukkit.command.CommandSender;
 
 /**
- * The /map command: a reviewer approves or refuses the zones, and opens the real map for a maintenance.
+ * The /map command: a reviewer approves or refuses the zones, prepares the updates, and opens the real
+ * map for a maintenance.
  */
 public class MapCommand implements CommandProvider
 {
     private static final String REASON = "reason";
+    private static final String UPDATE = "update";
 
     private final CommandSupport m_support;
     private final MapLock m_lock;
     private final MapZones m_zones;
     private final ZoneReview m_review;
+    private final MapUpdates m_updates;
 
     /**
      * Create the command.
@@ -34,13 +37,15 @@ public class MapCommand implements CommandProvider
      * @param _lock    opens and closes the map
      * @param _zones   every zone
      * @param _review  approves and refuses
+     * @param _updates prepares the updates
      */
-    public MapCommand(CommandSupport _support, MapLock _lock, MapZones _zones, ZoneReview _review)
+    public MapCommand(CommandSupport _support, MapLock _lock, MapZones _zones, ZoneReview _review, MapUpdates _updates)
     {
         this.m_support = _support;
         this.m_lock = _lock;
         this.m_zones = _zones;
         this.m_review = _review;
+        this.m_updates = _updates;
     }
 
     @Override
@@ -50,6 +55,13 @@ public class MapCommand implements CommandProvider
                 .requires(CommandSupport.requires(HubPermission.MAP_PUBLISH))
                 .then(action("open", m_lock::open))
                 .then(action("close", m_lock::close))
+                .then(action("cancel", sender -> m_updates.cancel(sender)))
+                .then(action("undo", sender -> m_updates.undo(sender)))
+                .then(Commands.literal("publish").then(Commands.argument(UPDATE, StringArgumentType.word()).executes(context ->
+                {
+                    m_updates.publish(context.getSource().getSender(), StringArgumentType.getString(context, UPDATE));
+                    return Command.SINGLE_SUCCESS;
+                })))
                 .then(Commands.literal("approve").then(ZoneCommand.argument(m_zones).executes(context ->
                         run(context, m_review::approve))))
                 .then(Commands.literal("refuse").then(ZoneCommand.argument(m_zones)
@@ -62,7 +74,7 @@ public class MapCommand implements CommandProvider
     @Override
     public String description()
     {
-        return "Review the zones of the builders, open or close the real map";
+        return "Review the zones of the builders, update the real map, open or close it";
     }
 
     private int run(CommandContext<CommandSourceStack> _context, BiConsumer<CommandSender, MapZone> _action)

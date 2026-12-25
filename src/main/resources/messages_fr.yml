@@ -730,6 +730,9 @@ build:
     none: "Il n'y a aucune note à moins de 10 blocs."
 
 map-zone:
+  refresh-ask: "La zone <gold><zone></gold> redevient comme la vraie map, et le travail fait dedans est perdu. <gold>/build zone refresh <zone> confirm</gold>"
+  refreshing: "Copie de la vraie map dans <gold><zone></gold>..."
+  refreshed: "La zone <gold><zone></gold> est comme la vraie map."
   state:
     building: "en cours"
     submitted: "à valider"
@@ -764,9 +767,23 @@ map-zone:
   bar-outside: "<gray>Hors zone : rien ici n'arrive chez les joueurs</gray>"
 
 map:
+  update:
+    name: "Un nom ne contient que des lettres sans accent, des chiffres, - et _, 32 au plus."
+    exists: "Une mise à jour s'appelle déjà <gold><update></gold>."
+    empty: "Aucune zone n'est validée."
+    planned: "La mise à jour <gold><update></gold> arrivera au prochain redémarrage, avec : <gold><zones></gold>. <gold>/frestart</gold> pour le prévoir, <gold>/map cancel</gold> pour annuler."
+    already: "Le prochain redémarrage change déjà la map : <gold><update></gold>. <gold>/map cancel</gold> pour annuler."
+    none: "Le prochain redémarrage ne change rien sur la map."
+    canceled: "Le prochain redémarrage ne touche plus à la map : <gold><update></gold> est annulé. Les zones restent validées."
+    begun: "La mise à jour <gold><update></gold> a commencé, elle ne peut plus être annulée : la map est peut-être à moitié changée. Corrigez la cause écrite dans les logs, puis redémarrez le serveur."
+    no-undo: "Seule la dernière mise à jour peut être défaite, et une seule fois."
+    undo-planned: "Le prochain redémarrage rend la map d'avant <gold><update></gold>."
+    wait: "La map se met à jour. Revenez dans quelques minutes !"
+    done: "La map a changé au dernier redémarrage."
+    failed: "Le dernier redémarrage n'a pas pu changer la map, qui est comme avant. La cause est dans les journaux du serveur."
   closed: "La vraie map est fermée. Construisez avec <gold>/build</gold>."
   opened: "Maintenance : la vraie map est ouverte aux builders. <gold>/map close</gold> à la fin."
-  closed-again: "La vraie map est fermée. La copie des builders n'a pas ce qui y a changé."
+  closed-again: "La vraie map est fermée. La copie des builders n'a pas ce qui y a changé : <gold>/build zone refresh</gold> pour chaque zone concernée."
   already-open: "La vraie map est déjà ouverte."
   already-closed: "La vraie map est déjà fermée."
   players: "La map ne s'ouvre que sans joueur. Encore connectés : <gold><players></gold>."

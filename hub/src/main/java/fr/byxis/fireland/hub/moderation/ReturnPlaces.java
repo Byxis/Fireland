@@ -8,7 +8,8 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 /**
- * Chooses where a moderator comes back to, so nobody falls, suffocates or gets stuck because of the staff mode.
+ * Chooses where a player comes back to, so nobody falls, suffocates or gets stuck because of the staff mode, the build mode or an
+ * update of the map.
  */
 public class ReturnPlaces
 {
@@ -72,7 +73,14 @@ public class ReturnPlaces
         return _point.mode() == GameMode.SPECTATOR ? kept : kept.flatMap(place -> findFree(_player, place));
     }
 
-    private Optional<Location> findFree(Player _player, Location _place)
+    /**
+     * Find the first place above a point where a player is not in a block.
+     *
+     * @param _player the player
+     * @param _place  the point
+     * @return the point itself if it is free, or empty if there is no place up to the top of the world
+     */
+    public Optional<Location> findFree(Player _player, Location _place)
     {
         Location place = _place.clone();
         while (m_terrain.isBlocked(_player, place))

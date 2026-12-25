@@ -62,18 +62,22 @@ public class ZoneCommand
                 .then(action("resize", m_editor::resize))
                 .then(action("go", m_editor::go))
                 .then(action("check", m_review::check))
+                .then(Commands.literal("refresh").then(argument(m_zones).executes(context -> run(context, m_review::askRefresh))
+                        .then(Commands.literal("confirm").executes(context -> run(context, m_review::refresh)))))
                 .then(action("submit", m_review::submit))
                 .then(action("delete", m_review::delete).requires(CommandSupport.requires(HubPermission.MAP_PUBLISH)));
     }
 
     private LiteralArgumentBuilder<CommandSourceStack> action(String _name, BiConsumer<Player, MapZone> _action)
     {
-        return Commands.literal(_name).then(argument(m_zones).executes(context ->
-        {
-            m_support.runForPlayer(context, player ->
-                    find(context, m_zones, m_support.messages()).ifPresent(zone -> _action.accept(player, zone)));
-            return Command.SINGLE_SUCCESS;
-        }));
+        return Commands.literal(_name).then(argument(m_zones).executes(context -> run(context, _action)));
+    }
+
+    private int run(CommandContext<CommandSourceStack> _context, BiConsumer<Player, MapZone> _action)
+    {
+        m_support.runForPlayer(_context, player ->
+                find(_context, m_zones, m_support.messages()).ifPresent(zone -> _action.accept(player, zone)));
+        return Command.SINGLE_SUCCESS;
     }
 
     /**

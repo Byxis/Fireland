@@ -83,12 +83,13 @@ export class TestPlayer {
    *
    * @param {string} command the command, with its slash
    * @param {RegExp} answer the expected message
+   * @param {number} [limit] the longest wait, in milliseconds
    * @returns {Promise<string>} the message
    */
-  async type(command, answer) {
+  async type(command, answer, limit) {
     this.#messages = []
     this.bot.chat(command)
-    return this.waitForMessage(answer)
+    return this.waitForMessage(answer, limit)
   }
 
   /**

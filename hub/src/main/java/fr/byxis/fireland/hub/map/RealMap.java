@@ -1,0 +1,88 @@
+package fr.byxis.fireland.hub.map;
+
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.function.Function;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.Plugin;
+
+/**
+ * The world of the real map. An update works with long ticks, because nobody plays at this moment.
+ */
+public class RealMap implements UpdatedMap
+{
+    private static final Duration TICK = Duration.ofMillis(500);
+
+    private final String m_world;
+    private final NamespacedKey m_key;
+    private final WorldCopy m_copy;
+    private final Executor m_mainThread;
+    private final Executor m_background;
+
+    /**
+     * Create the access.
+     *
+     * @param _plugin the plugin that asks for the work
+     * @param _world  the name of the world
+     */
+    public RealMap(Plugin _plugin, String _world)
+    {
+        this.m_world = _world;
+        this.m_key = new NamespacedKey(_plugin, "map-update");
+        this.m_mainThread = ZoneWorker.nextTick(_plugin);
+        this.m_background = ZoneWorker.background(_plugin);
+        this.m_copy = new WorldCopy(_plugin, TICK);
+    }
+
+    private World world()
+    {
+        return ZoneWorker.findWorld(m_world);
+    }
+
+    @Override
+    public Optional<PlannedUpdate> last()
+    {
+        return Optional.ofNullable(world().getPersistentDataContainer().get(m_key, PersistentDataType.STRING))
+                .map(PlannedUpdate::of);
+    }
+
+    @Override
+    public CompletableFuture<Area> check(Path _content)
+    {
+        World world = world();
+        return CompletableFuture.supplyAsync(() -> WorldCopy.areaOf(world, Schematics.read(_content)), m_background)
+                .thenApplyAsync(Function.identity(), m_mainThread);
+    }
+
+    @Override
+    public CompletableFuture<Void> save(Area _area, Path _file)
+    {
+        return m_copy.read(world(), _area, false)
+                .thenAcceptAsync(content -> ZoneFiles.replace(_file, file -> Schematics.write(content, file)), m_background)
+                .thenApplyAsync(Function.identity(), m_mainThread);
+    }
+
+    @Override
+    public CompletableFuture<Void> write(Path _content)
+    {
+        World world = world();
+        return CompletableFuture.supplyAsync(() -> Schematics.read(_content), m_background)
+                .thenApplyAsync(Function.identity(), m_mainThread).thenCompose(content -> m_copy.write(world, content));
+    }
+
+    @Override
+    public void finish(Optional<PlannedUpdate> _last)
+    {
+        World world = world();
+        world.save(true);
+        PersistentDataContainer data = world.getPersistentDataContainer();
+        _last.ifPresentOrElse(update -> data.set(m_key, PersistentDataType.STRING, update.mark()), () -> data.remove(m_key));
+        world.save(true);
+    }
+}

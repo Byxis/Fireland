@@ -121,6 +121,10 @@ Create the world of the builders when the map is ready:
    `axiom.blueprint.*` for Axiom.
 5. **Axiom:** in its configuration, set `blueprint-sharing` to `true`. Its free access is asked on its Discord, then renewed.
 
+The updates of the map are written at a restart, see [hub](../hub/README.md#updates). Each one keeps a copy of its zones in
+`plugins/Fireland/map/updates`. Put the folder `map` in the backups, with the worlds. An old update can be deleted, except the last one,
+which `/map undo` needs.
+
 The other settings are in `build.yml`, created at the first start. `map` names the world of the real map. If it is not `world`, change it, and
 `closed-worlds` too. Without the world `build`, `/build` only says that it does not exist.
 

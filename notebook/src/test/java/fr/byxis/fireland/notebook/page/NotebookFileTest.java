@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.core.config.ShippedFiles;
 import fr.byxis.fireland.core.message.Language;
+import fr.byxis.fireland.nest.file.NestInstaller;
 import fr.byxis.fireland.notebook.player.Fact;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -41,7 +42,7 @@ class NotebookFileTest
     private Pages read(String _guide, String _creatures, String _places) throws IOException
     {
         return ShippedFiles.read(m_folder, "notebook.yml",
-                "guide: " + _guide + "\ncreatures: " + _creatures + "\nplaces: " + _places + "\n", NotebookFile::load);
+                "guide: " + _guide + "\ncreatures: " + _creatures + "\nnests: {}\nplaces: " + _places + "\n", NotebookFile::load);
     }
 
     @Test
@@ -58,6 +59,23 @@ class NotebookFileTest
                         Optional.empty()),
                 new PlacePage("dock", "port", List.of(), Optional.empty(), Optional.empty())), pages.all());
         assertEquals(List.of("plant-1"), pages.notes());
+    }
+
+    @Test
+    void readsTheNests() throws IOException
+    {
+        Pages pages = ShippedFiles.read(m_folder, "notebook.yml", "guide: {}\ncreatures: {}\nplaces: {}\n"
+                + "nests: { power-plant: { nest: centrale-nucleaire, sketch: power-plant } }\n", NotebookFile::load);
+
+        assertEquals(List.of(new NestPage("power-plant", "centrale-nucleaire", Optional.of("power-plant"))), pages.all());
+    }
+
+    @Test
+    void everyShippedNestHasItsPage()
+    {
+        assertEquals(NestInstaller.SHIPPED.stream().sorted().toList(),
+                NotebookFile.load(m_folder, getClass().getClassLoader()).of(NestPage.class).stream().map(NestPage::nest).sorted()
+                        .toList());
     }
 
     @ParameterizedTest
@@ -98,7 +116,7 @@ class NotebookFileTest
     void refusesACreatureWithoutASentenceForEachThreshold() throws IOException
     {
         Files.writeString(m_folder.resolve("notebook.yml"),
-                "guide: {}\nplaces: {}\ncreatures: { infected: { creature: Infecte, thresholds: [1, 2, 3, 4] } }\n");
+                "guide: {}\nnests: {}\nplaces: {}\ncreatures: { infected: { creature: Infecte, thresholds: [1, 2, 3, 4] } }\n");
         Pages pages = NotebookFile.load(m_folder, getClass().getClassLoader());
 
         Exception error = assertThrows(IllegalStateException.class,

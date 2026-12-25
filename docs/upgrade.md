@@ -60,7 +60,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 ## Resource pack
 
 Upload the resource pack with the new `assets` folder before the new jar starts. The plugin knows that a player loaded the pack, not
-which version: with the old one, the title of the main menu shows squares. A player who refuses the pack sees the plain menu.
+which version: with the old one, the titles of the menus show squares. A player who refuses the pack sees plain menus.
 
 ## Noise of the shots
 
@@ -202,7 +202,11 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 4. **Resource pack:** merge the notebook of `resource-pack/assets`. If the pack of the server already changes `gui/book.png` or the button of
    the recipes, choose which one stays.
 5. **Story:** the letter of a complete page is the value `letter` of its texts. Without it, the page has no letter.
-6. **Bosses of the nests:** none has a page yet. Write each one in `creatures`, like the others, with its texts in both files.
+6. **Nests:** each shipped nest has its page in `nests` of `notebook.yml`. Add a line there, and a title in both files, for a new nest.
+7. **Old files:** a test server that already has the three files of the notebook does not start without the part `nests`. Delete them, so
+   that they are created again.
+8. **Symbol of the tokens:** the notebook shows the character `⛁` of the game font, like the sidebar, so it has the drawing of the
+   pack of the server.
 
 ## Factions
 

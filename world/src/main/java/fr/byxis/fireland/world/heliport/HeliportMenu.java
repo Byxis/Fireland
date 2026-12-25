@@ -58,7 +58,7 @@ public class HeliportMenu
     Menu create(Player _player)
     {
         Menu menu = new Menu(m_messages.text(_player, WorldMessage.HELIPORT_TITLE),
-                HeliportSettings.SLOTS / Menu.ROW_SIZE, false);
+                HeliportSettings.SLOTS / Menu.ROW_SIZE, title -> title);
         for (Destination destination : m_destinations)
         {
             MenuButton button = new MenuButton(iconOf(destination, _player), click ->

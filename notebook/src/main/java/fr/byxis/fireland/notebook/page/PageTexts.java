@@ -30,7 +30,8 @@ public final class PageTexts
      * @param _resources the class loader that holds the shipped files
      * @param _pages     the pages that need a text
      * @return the texts
-     * @throws IllegalStateException if a page has no text in one language, or a creature has not one sentence for each threshold
+     * @throws IllegalStateException if a page has no text in one language, or a creature has not one sentence for each threshold. A nest
+     *                               has only a title, because its sentences say where the player stands
      */
     public static PageTexts load(Path _folder, ClassLoader _resources, Pages _pages)
     {
@@ -59,8 +60,9 @@ public final class PageTexts
 
     private static PageText readText(Page _page, FileSection _text)
     {
-        _text.allowOnly(TITLE, TEXT, LETTER);
-        List<String> lines = _text.texts(TEXT);
+        boolean isNest = _page instanceof NestPage;
+        _text.allowOnly(isNest ? new String[] {TITLE, LETTER} : new String[] {TITLE, TEXT, LETTER});
+        List<String> lines = isNest ? List.of() : _text.texts(TEXT);
         _text.check(!(_page instanceof CreaturePage) || lines.size() == _page.total(), TEXT,
                 "must have one sentence for each threshold of notebook.yml, so " + _page.total());
         return new PageText(_text.requiredText(TITLE), lines, _text.text(LETTER).orElse(""));

@@ -7,7 +7,7 @@ import java.util.Optional;
 /**
  * One subject of the notebook. A player knows a page from its first line, and completes it with the last one.
  */
-public sealed interface Page permits GuidePage, CreaturePage, PlacePage
+public sealed interface Page permits GuidePage, CreaturePage, NestPage, PlacePage
 {
     /**
      * Get the name that the files use for this page.

@@ -37,9 +37,7 @@ public class MenuLayout
         int last = _menu.size() - 1;
         ItemStack pane = MenuIcon.of(Material.WHITE_STAINED_GLASS_PANE, Component.empty());
         pane.editMeta(meta -> meta.setHideTooltip(true));
-        MenuButton border = new MenuButton(pane, click ->
-        {
-        }, MenuModel.EMPTY);
+        MenuButton border = MenuButton.decoration(pane, MenuModel.EMPTY);
         for (int slot = first; slot < last; slot++)
         {
             _menu.set(slot, border);

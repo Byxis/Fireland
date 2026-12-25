@@ -3,6 +3,7 @@ package fr.byxis.fireland.core.menu;
 import java.util.Arrays;
 import java.util.List;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemFlag;
@@ -18,8 +19,8 @@ public final class MenuIcon
     }
 
     /**
-     * Create an icon. The texts are not in italic, unless they ask for it. The game does not add its own lines, such as the
-     * damage of a sword.
+     * Create an icon. The texts are not in italic, unless they ask for it. A line without a color is gray, because the dark purple
+     * of the game is hard to read. The game does not add its own lines, such as the damage of a sword.
      *
      * @param _material the item
      * @param _name     the name
@@ -54,7 +55,7 @@ public final class MenuIcon
 
     private static List<Component> linesOf(Component... _lines)
     {
-        return Arrays.stream(_lines).map(MenuIcon::withoutItalic).toList();
+        return Arrays.stream(_lines).map(line -> withoutItalic(line).colorIfAbsent(NamedTextColor.GRAY)).toList();
     }
 
     private static Component withoutItalic(Component _text)

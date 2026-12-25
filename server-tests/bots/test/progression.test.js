@@ -62,7 +62,7 @@ test('the first nation is free, and everybody knows it', async () => {
   player.bot.chat('/nation')
   const dialog = await player.readDialog()
   assert.equal(dialog.title, 'Choose your nation')
-  assert.deepEqual(dialog.buttons, ['the State', 'the Outcasts', 'the Neutrals'])
+  assert.deepEqual(dialog.buttons, ['the State', 'the Outcasts', 'the Neutrals', 'Cancel'])
   player.clickDialog('the State')
 
   await witness.waitForMessage(/NewCitizen joined the State/)
@@ -77,7 +77,7 @@ test('another nation costs tokens and money, and cannot be the same one', async 
   player.bot.chat('/nation')
   assert.equal((await player.readDialog()).title, 'Change your nation')
   player.clickDialog('Pay')
-  assert.deepEqual((await player.readDialog()).buttons, ['the Outcasts', 'the Neutrals'])
+  assert.deepEqual((await player.readDialog()).buttons, ['the Outcasts', 'the Neutrals', 'Cancel'])
   player.clickDialog('the Outcasts')
   await player.waitForMessage(/Traveller joined the Outcasts/)
 

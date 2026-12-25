@@ -60,6 +60,17 @@ test('the antidote heals the primary infection, not the mycelial one', async () 
   await waitUntil(() => !player.hasEffect(INFECTION_EFFECT), 'no more effect')
 })
 
+test('the combat stimulant gives speed for two minutes and heals for ten seconds', async () => {
+  const player = await server.join('Stimulated')
+  await giveItem(server, player, SYRINGE, 'Stimulant')
+
+  await use(player)
+
+  await player.waitForMessage(/The stimulant is working/)
+  await waitUntil(() => player.effectSeconds('Speed') === 120, 'the speed')
+  assert.equal(player.effectSeconds('Regeneration'), 10)
+})
+
 test('a friend is healed with a single syringe', async () => {
   const healer = await server.join('Healer')
   const friend = await server.join('Friend')

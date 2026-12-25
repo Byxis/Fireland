@@ -505,6 +505,7 @@ progression:
     price: "Un changement coûte <tokens> jetons et <money> $."
     buy: "<green>Payer"
     cancel: "<gray>Annuler"
+    later: "<gray>Plus tard"
     current: "<gray>Nation : <nation>"
     rank: "<gray>Rang : <rank>"
     kills: "<gray>Victimes : <kills>/<next>"
@@ -579,6 +580,16 @@ age:
   unblocked: "<player> n'est plus bloqué. La question de l'âge lui sera posée de nouveau."
   not-blocked: "<player> n'est pas bloqué à cause de son âge."
   unavailable: "La base de données n'est pas disponible, rien n'a changé. Réessayez dans quelques minutes."
+
+main-menu:
+  title: "<dark_gray>Intendant"
+  quests: "<yellow>Missions quotidiennes"
+  boosters: "<yellow>Boosters"
+  auctions: "<green>Hôtel des ventes"
+  nests: "<red>Essaims"
+  bounties: "<dark_red>Primes"
+  faction: "<green>Faction"
+  level: "<white>Votre niveau"
 
 sidebar:
   title: "<white><bold>Statistiques"
@@ -877,23 +888,24 @@ note:
   not-found: "Regardez une note à moins de 10 blocs."
 
 notebook:
-  title: "<dark_gray><bold>Mon carnet"
-  guide: "<dark_red>Survivre"
-  creatures: "<dark_red>Infectés"
-  places: "<dark_red>Lieux"
-  papers: "<dark_red>Papiers trouvés"
-  unknown: "<gray>? ? ?"
+  title: "Mon carnet"
+  guide: "<#a32d24>Survivre"
+  creatures: "<#a32d24>Infectés"
+  places: "<#a32d24>Lieux"
+  papers: "<#a32d24>Papiers trouvés"
+  unknown: "<#988a71>? ? ?"
   killed: "Tués : <number>"
   papers-found: "Papiers : <found> / <total>"
   nest-won: "Essaim nettoyé"
   nest-not-won: "Essaim actif"
-  read-letter: "<dark_red><underlined>Lire la lettre"
-  back: "<dark_gray>← Sommaire"
+  read-letter: "<#a32d24>Lettre →"
+  back: "<#988a71>← Retour"
   new-page: "<gray>Nouvelle page dans le carnet : <white><page>"
   page-filled: "<gray>Du nouveau dans le carnet : <white><page>"
   paper-kept: "<gray>Papier gardé dans le carnet"
   page-complete: "<gray>Page complète"
   paper-unknown: "Vous n'avez pas encore trouvé ce papier."
+
 travel:
   countdown: "Départ dans <seconds> s, ne bougez pas."
   departure: "Départ !"

@@ -36,6 +36,10 @@ player did, so a change in the files applies to everybody.
 1. Add it to `guide`, `creatures` or `places` in `notebook.yml`. Its name is only used by the files.
 2. Write its title and its text under the same name in `notebook_fr.yml` and `notebook_en.yml`. A creature has one sentence for each
    threshold. A test checks that every shipped page fits in the book.
-3. For the notes of a place, write their name with `/fnote`. At the start, the log lists the names that no note has.
+3. Optional: draw a sketch, see the [resource pack](../resource-pack/README.md), and give its name in `sketch`. The page then has room for
+   four lines of text.
+4. For the notes of a place, write their name with `/fnote`. At the start, the log lists the names that no note has.
+
+A page has 14 lines of 114 pixels. `BookStyle` has two looks: `DrawnStyle` with the resource pack, `PlainStyle` without it.
 
 A mistake in these files stops the start, and the log names the wrong value.

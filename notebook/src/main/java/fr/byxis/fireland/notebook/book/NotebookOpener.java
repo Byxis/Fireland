@@ -5,7 +5,6 @@ import fr.byxis.fireland.notebook.NotebookMessage;
 import fr.byxis.fireland.notebook.Notebooks;
 import fr.byxis.fireland.notebook.player.Fact;
 import fr.byxis.fireland.world.note.Note;
-import fr.byxis.fireland.world.note.NotePages;
 import fr.byxis.fireland.world.note.Notes;
 import java.util.List;
 import java.util.Optional;
@@ -61,8 +60,8 @@ public class NotebookOpener
     {
         Optional<Note> note = m_notebooks.progressOf(_player).knows(new Fact(Fact.Kind.NOTE, _name))
                 ? m_notes.named(_name) : Optional.empty();
-        note.ifPresentOrElse(found -> show(_player, NotePages.split(found.textIn(m_messages.languageOf(_player))).stream()
-                .<Component>map(Component::text).toList()),
+        note.ifPresentOrElse(
+                found -> show(_player, m_book.writeText(_player, found.textIn(m_messages.languageOf(_player)))),
                 () -> m_messages.error(_player, NotebookMessage.PAPER_UNKNOWN));
     }
 

@@ -22,9 +22,10 @@ class PagesTest
     private static final Fact SECOND_NOTE = new Fact(Fact.Kind.NOTE, "plant-2");
     private static final Fact NEST = new Fact(Fact.Kind.NEST, "centrale-nucleaire");
     private static final GuidePage GUIDE = new GuidePage("infection", Set.of(INFECTION));
-    private static final CreaturePage CREATURE = new CreaturePage("infected", "Infecte", List.of(1, 25, 100));
+    private static final CreaturePage CREATURE = new CreaturePage("infected", "Infecte", List.of(1, 25, 100),
+            Optional.empty());
     private static final PlacePage PLACE = new PlacePage("power-plant", "centrale", List.of("plant-1", "plant-2"),
-            Optional.of("centrale-nucleaire"));
+            Optional.of("centrale-nucleaire"), Optional.empty());
     private static final Pages PAGES = new Pages(List.of(GUIDE, CREATURE, PLACE));
 
     private static Progress progress(Fact... _facts)

@@ -22,6 +22,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.logging.Level;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 
@@ -62,7 +63,8 @@ public class NotebookModule
         PageTexts texts = PageTexts.load(folder, resources, m_pages);
         this.m_notebooks = new Notebooks(_sessions.add(new ProgressRepository(_database)), m_pages,
                 new NotebookAnnouncer(_messages, texts));
-        this.m_opener = new NotebookOpener(m_notebooks, new NotebookBook(_messages, m_pages, texts, _notes), _notes, _messages);
+        this.m_opener = new NotebookOpener(m_notebooks, new NotebookBook(_messages, m_pages, texts, _notes,
+                Player::hasResourcePack), _notes, _messages);
         this.m_command = new NotebookCommand(new CommandSupport(_messages, _players), m_opener);
     }
 

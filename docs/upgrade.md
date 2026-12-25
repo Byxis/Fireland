@@ -28,6 +28,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `fireland.command.Rename` | `fireland.staff.rename` |
 | `fireland.command.stack` | `fireland.staff.stack` |
 | Two names in the code, for the elytra | `fireland.staff.boost` |
+| `fireland.command.intendant`, `fireland.admin.intendant` | `fireland.hub.open` |
 | Operator, for `/frestart` | `fireland.restart.manage` |
 | `fireland.command.backpack` | `fireland.backpack.see` |
 | `fireland.command.infect` | `fireland.infection.give` |
@@ -53,6 +54,7 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `CrazyEnvoys/tiers/Normal.yml` | `level add xp 300 %Player%` becomes `level add %Player% 300` |
 | `EliteLootbox/lootbox/test1.yml` | The same change, if this test box is kept |
 | `CommandNPC/commands.yml` | For the sixteen bankers, `bank` typed by the player as an operator becomes `bank open %name` typed by the console |
+| `CommandNPC/commands.yml` | For the steward, `intendant %name` becomes `hub open %name`, typed by the console |
 | `CommandNPC/commands.yml` | For the nine heliports, `heliport` typed by the player as an operator becomes `heliport open %name` typed by the console |
 
 ## Noise of the shots
@@ -184,8 +186,10 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
    names of the creatures must be the ones of MythicMobs.
 2. **Places:** there is none until the regions of the new map exist. Write each one in `places`, with its texts in both files.
 3. **Notes:** with `/fnote`, give a name to each note that a place waits for. The log lists the names that no note has.
-4. **Story:** the letter of a complete page is the value `letter` of its texts. Without it, the page has no letter.
-5. **Bosses of the nests:** none has a page yet. Write each one in `creatures`, like the others, with its texts in both files.
+4. **Resource pack:** merge the notebook of `resource-pack/assets`. If the pack of the server already changes `gui/book.png` or the button of
+   the recipes, choose which one stays.
+5. **Story:** the letter of a complete page is the value `letter` of its texts. Without it, the page has no letter.
+6. **Bosses of the nests:** none has a page yet. Write each one in `creatures`, like the others, with its texts in both files.
 
 ## Factions
 

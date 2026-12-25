@@ -16,6 +16,8 @@ flowchart TD
         players["<b>HubPlayerRepository</b><br/>[Component: JDBC, sessions]<br/>The answers of the players"]:::inside
         mentionListener["<b>MentionListener</b><br/>[Component: Paper]<br/>Colors the names, plays the note"]:::inside
         mentions["<b>Mentions</b><br/>[Component: Java]<br/>Finds the names, without Paper"]:::inside
+        hubCommand["<b>HubCommand</b><br/>[Component: Brigadier]<br/>/hub"]:::inside
+        mainMenu["<b>MainMenu</b><br/>[Component: Paper]<br/>Leads to the menus of the modules"]:::inside
         sidebars["<b>Sidebars and SidebarCommand</b><br/>[Component: Paper]<br/>One board for each player, /sidebar"]:::inside
         reader["<b>SidebarReader</b><br/>[Component: Java]<br/>The values of a player"]:::inside
         restartCommand["<b>RestartCommand</b><br/>[Component: Brigadier]<br/>/frestart"]:::inside
@@ -23,7 +25,8 @@ flowchart TD
         countdown["<b>Countdown</b><br/>[Component: Java]<br/>What to announce and when, without Paper"]:::inside
         staffCommands["<b>Commands of the staff and ElytraBoost</b><br/>[Component: Brigadier, Paper]<br/>/n, /speedfly, /rename, /stack"]:::inside
     end
-    modules["<b>economy, faction, progression, survival</b><br/>[Containers: Java]<br/>Money, bounties, rank and level, thirst, infection, stealth"]:::outside
+    modules["<b>economy, faction, nest, progression, survival</b><br/>[Containers: Java]<br/>Money, bounties, rank and level, thirst, infection, stealth, menus"]:::outside
+    auctions["<b>CrazyAuctions</b><br/>[External system]<br/>The auctions"]:::outside
     languages["<b>Languages</b> in core<br/>[Component: Java]<br/>The language of each reader"]:::outside
     database[("<b>MariaDB</b><br/>[External system]<br/>hub_players")]:::outside
     items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::outside
@@ -40,6 +43,11 @@ flowchart TD
     players -- JDBC --> database
     player -- Writes in the chat --> mentionListener
     mentionListener -- Asks --> mentions
+    staff -- Types --> hubCommand
+    hubCommand -- Opens --> mainMenu
+    player -- Clicks --> mainMenu
+    mainMenu -- Opens the menus --> modules
+    mainMenu -- Types /ah for the player --> auctions
     sidebars -- Shows the lines that changed --> player
     sidebars -- Asks if it is hidden --> players
     sidebars -- Asks twice a second --> reader

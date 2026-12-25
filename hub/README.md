@@ -4,9 +4,8 @@ What a player meets everywhere: the windows of the first connection, the main me
 mentions of the chat. It also holds the planned restart and the commands of the staff. This module may use all
 the others, and none of them uses it.
 
-The parts move here one pull request at a time. The first connection, the choice of the language, `/discord`, the sidebar, the
-mentions of the chat, the planned restart and the commands of the staff are done. The rest is still in `src`, in the packages
-`player.intendant` and `fireland.statistics`.
+The parts move here one pull request at a time. The last one is the facts sent to the statistics, still in
+`fireland.statistics` of `src`.
 
 - Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md), [RFC 0002, the staff mode](docs/rfc/0002-staff-mode.md),
   [RFC 0003, the build mode and the map updates](docs/rfc/0003-build-mode-and-map-updates.md)
@@ -41,6 +40,19 @@ the language of the game, as for a player who never chose.
 
 The choice changes the messages, the menus and the texts of the quests at once. It does not change the names of the items, because the
 resource pack translates them. It is stored in `hub_players` and saved with the world.
+
+## Main menu
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/hub`, `/intendant` | `fireland.hub.open` | Opens the main menu for the staff |
+| `/hub open <player>` | `fireland.hub.open` | Opens it for a player. The console types it when they click on the steward |
+
+It leads to the quests, the boosters, the auctions, the nests, the bounties, the faction and the levels.
+
+- A player who can choose a nation sees this choice first. The button "Later" opens the main menu.
+- The auctions are the ones of CrazyAuctions. The player has its permission only while `/ah` runs. Without this plugin, the button is
+  not shown, and the log says it at the start.
 
 ## Sidebar
 

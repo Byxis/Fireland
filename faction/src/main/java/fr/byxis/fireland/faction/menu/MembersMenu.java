@@ -4,6 +4,7 @@ import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
 import fr.byxis.fireland.core.menu.MenuClick;
 import fr.byxis.fireland.core.menu.MenuDrawing;
+import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
 import fr.byxis.fireland.core.menu.MenuText;
 import fr.byxis.fireland.core.menu.MenuTile;
@@ -80,7 +81,7 @@ class MembersMenu
         FactionMessage name = connected != null && _reader.canSee(connected)
                 ? FactionMessage.MEMBERS_ONLINE
                 : FactionMessage.MEMBERS_OFFLINE;
-        return PlayerHead.of(_player, m_messages.text(_reader, name, m_texts.player(_player)),
+        return MenuIcon.head(_player, m_messages.text(_reader, name, m_texts.player(_player)),
                 m_messages.text(_reader, new RoleName(member.role())),
                 m_messages.text(_reader, FactionMessage.MEMBERS_SINCE, FactionTexts.date(member.since())));
     }

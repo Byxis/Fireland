@@ -120,11 +120,11 @@ class TokenCommandsTest
 
         m_server.run(m_admin, "invoices Anna");
         assertEquals(45, EconomyServer.countIcons(m_admin, "invoices.number"));
-        assertEquals(List.of("economy.next-page"), EconomyServer.icon(m_admin, NEXT));
+        assertEquals(List.of("menu.next"), EconomyServer.icon(m_admin, NEXT));
 
         EconomyServer.click(m_admin, NEXT, ClickType.LEFT);
         assertEquals(5, EconomyServer.countIcons(m_admin, "invoices.number"));
-        assertFalse(EconomyServer.icon(m_admin, NEXT).contains("economy.next-page"));
+        assertFalse(EconomyServer.icon(m_admin, NEXT).contains("menu.next"));
 
         EconomyServer.click(m_admin, PREVIOUS, ClickType.LEFT);
         assertEquals(45, EconomyServer.countIcons(m_admin, "invoices.number"));

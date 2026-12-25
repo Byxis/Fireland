@@ -11,14 +11,12 @@ import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuFont;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
-import fr.byxis.fireland.core.menu.MenuModel;
+import fr.byxis.fireland.core.menu.MenuPages;
 import fr.byxis.fireland.core.menu.MenuText;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
-import fr.byxis.fireland.economy.EconomyMessage;
 import fr.byxis.fireland.economy.wallet.Wallet;
 import fr.byxis.fireland.faction.FactionTexts;
-import fr.byxis.fireland.faction.menu.PlayerHead;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Comparator;
@@ -43,8 +41,6 @@ public class BountyMenu
     private static final int LIST_SLOT = 14;
     private static final int PAGE_SIZE = 45;
     private static final int EMPTY_SLOT = 22;
-    private static final int PREVIOUS_SLOT = 48;
-    private static final int NEXT_SLOT = 50;
     private static final int TARGET_SLOT = 13;
     private static final int CONFIRM_SLOT = 22;
     private static final int LIST_SIZE = 10;
@@ -75,6 +71,8 @@ public class BountyMenu
     private final FactionTexts m_texts;
     private final Messages m_messages;
     private final MenuLayout m_layout;
+    private final MenuPages m_bountyPages;
+    private final MenuPages m_playerPages;
 
     /**
      * Create the menus.
@@ -90,6 +88,8 @@ public class BountyMenu
         this.m_texts = _texts;
         this.m_messages = _texts.messages();
         this.m_layout = new MenuLayout(m_messages);
+        this.m_bountyPages = new MenuPages(m_messages, LIST_SIZE);
+        this.m_playerPages = new MenuPages(m_messages, PAGE_SIZE);
     }
 
     /**
@@ -112,19 +112,20 @@ public class BountyMenu
     private void openList(Player _player, int _page, Consumer<MenuClick> _back)
     {
         List<Bounty> all = m_bounties.all();
-        List<Bounty> shown = all.stream().skip((long) _page * LIST_SIZE).limit(LIST_SIZE).toList();
+        List<Bounty> shown = m_bountyPages.shown(all, _page);
         Menu menu = create(_player, LARGE_ROWS, _back, drawing(_player, "bounty_list", amounts(shown)));
         for (int slot = 0; slot < shown.size(); slot++)
         {
             Bounty bounty = shown.get(slot);
             int head = FIRST_POSTER + slot % POSTERS_PER_ROW * POSTER_COLUMNS
                     + slot / POSTERS_PER_ROW * POSTER_ROWS * Menu.ROW_SIZE;
-            menu.set(slot, new MenuCard(head, 1, POSTER_ROWS, head, true), MenuButton.decoration(PlayerHead.of(
+            menu.set(slot, new MenuCard(head, 1, POSTER_ROWS, head, true), MenuButton.decoration(MenuIcon.head(
                     bounty.target(), m_messages.text(_player, BountyMessage.MENU_PLAYER, m_texts.player(bounty.target())),
                     m_messages.text(_player, BountyMessage.MENU_AMOUNT, number("money", bounty.amount())),
                     m_messages.text(_player, BountyMessage.MENU_END, FactionTexts.moment(m_bounties.endOf(bounty))))));
         }
-        addPages(menu, _player, _page, new PageContent(all.size(), LIST_SIZE),
+        showIfEmpty(menu, _player, all);
+        m_bountyPages.addArrows(menu, _player, _page, m_bountyPages.hasNext(all.size(), _page),
                 (reader, page) -> openList(reader, page, _back));
         menu.open(_player);
     }
@@ -143,42 +144,28 @@ public class BountyMenu
         List<MenuButton> players = Bukkit.getOnlinePlayers().stream().filter(_player::canSee)
                 .filter(target -> m_bounties.refuse(_player, target.getUniqueId()).isEmpty())
                 .sorted(Comparator.comparing(Player::getName, String.CASE_INSENSITIVE_ORDER))
-                .map(target -> new MenuButton(PlayerHead.of(target.getUniqueId(), m_messages.text(_player,
+                .map(target -> new MenuButton(MenuIcon.head(target.getUniqueId(), m_messages.text(_player,
                         BountyMessage.MENU_PLAYER, m_texts.player(target.getUniqueId()))),
                         click -> openAmount(click.player(), target, 0, reopen))).toList();
         Menu menu = create(_player, LARGE_ROWS, _back, drawing(_player, "people", List.of()));
-        List<MenuButton> shown = players.stream().skip((long) _page * PAGE_SIZE).limit(PAGE_SIZE).toList();
+        List<MenuButton> shown = m_playerPages.shown(players, _page);
         for (int slot = 0; slot < shown.size(); slot++)
         {
             menu.set(slot, shown.get(slot));
         }
-        addPages(menu, _player, _page, new PageContent(players.size(), PAGE_SIZE),
+        showIfEmpty(menu, _player, players);
+        m_playerPages.addArrows(menu, _player, _page, m_playerPages.hasNext(players.size(), _page),
                 (reader, page) -> openPlayers(reader, page, _back));
         menu.open(_player);
     }
 
-    private void addPages(Menu _menu, Player _player, int _page, PageContent _content, PageOpener _opener)
+    private void showIfEmpty(Menu _menu, Player _player, List<?> _all)
     {
-        if (_content.total() == 0)
+        if (_all.isEmpty())
         {
             _menu.set(EMPTY_SLOT, MenuButton.decoration(MenuIcon.of(Material.BARRIER,
                     m_messages.text(_player, BountyMessage.MENU_EMPTY))));
         }
-        if (_page > 0)
-        {
-            _menu.set(PREVIOUS_SLOT, pageButton(_player, EconomyMessage.PREVIOUS_PAGE, _page - 1, _opener));
-        }
-        if (_content.total() > (_page + 1) * _content.size())
-        {
-            _menu.set(NEXT_SLOT, pageButton(_player, EconomyMessage.NEXT_PAGE, _page + 1, _opener));
-        }
-    }
-
-    private MenuButton pageButton(Player _player, MessageKey _name, int _page, PageOpener _opener)
-    {
-        return new MenuButton(MenuIcon.of(Material.ARROW, m_messages.text(_player, _name)),
-                click -> _opener.open(click.player(), _page),
-                _name == EconomyMessage.NEXT_PAGE ? MenuModel.NEXT_PAGE : MenuModel.PREVIOUS_PAGE);
     }
 
     private void openAmount(Player _player, Player _target, int _amount, Consumer<MenuClick> _back)
@@ -186,7 +173,7 @@ public class BountyMenu
         UUID target = _target.getUniqueId();
         Menu menu = create(_player, SMALL_ROWS, _back, drawing(_player, _amount > 0 ? "bounty_offer" : "bounty_amount",
                 List.of(MenuText.centered(MenuFont.TEXT, OFFER_CENTER_X, OFFER_Y, _amount + "$", AMOUNT_COLOR))));
-        menu.set(TARGET_SLOT, TARGET_CARD, MenuButton.decoration(PlayerHead.of(target,
+        menu.set(TARGET_SLOT, TARGET_CARD, MenuButton.decoration(MenuIcon.head(target,
                 m_messages.text(_player, BountyMessage.MENU_PLAYER, m_texts.player(target)),
                 m_messages.text(_player, BountyMessage.MENU_AMOUNT, number("money", _amount)))));
         int most = m_wallet.balance(_player).min(BigDecimal.valueOf(Integer.MAX_VALUE))
@@ -232,22 +219,6 @@ public class BountyMenu
     private MenuDrawing drawing(Player _player, String _name, List<MenuText> _texts)
     {
         return new MenuDrawing(_name, m_messages.languageOf(_player), _texts);
-    }
-
-    @FunctionalInterface
-    private interface PageOpener
-    {
-        void open(Player _reader, int _page);
-    }
-
-    /**
-     * What a list with pages holds.
-     *
-     * @param total the number of buttons in all the pages
-     * @param size  the number of buttons in one page
-     */
-    private record PageContent(int total, int size)
-    {
     }
 
     private record Step(int slot, MenuCard card, int money, Material icon)

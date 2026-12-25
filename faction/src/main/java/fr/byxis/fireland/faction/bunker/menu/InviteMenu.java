@@ -6,20 +6,18 @@ import fr.byxis.fireland.core.menu.MenuClick;
 import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
-import fr.byxis.fireland.core.menu.MenuModel;
+import fr.byxis.fireland.core.menu.MenuPages;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.faction.FactionTexts;
 import fr.byxis.fireland.faction.bunker.BunkerActions;
 import fr.byxis.fireland.faction.bunker.BunkerMessage;
 import fr.byxis.fireland.faction.bunker.Visits;
-import fr.byxis.fireland.faction.menu.PlayerHead;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 /**
@@ -29,14 +27,13 @@ class InviteMenu
 {
     private static final int ROWS = 6;
     private static final int PAGE_SIZE = 45;
-    private static final int PREVIOUS_SLOT = 48;
-    private static final int NEXT_SLOT = 50;
 
     private final Visits m_visits;
     private final BunkerActions m_actions;
     private final FactionTexts m_texts;
     private final Messages m_messages;
     private final MenuLayout m_layout;
+    private final MenuPages m_pages;
 
     /**
      * Create the menu.
@@ -52,6 +49,7 @@ class InviteMenu
         this.m_texts = _texts;
         this.m_messages = _texts.messages();
         this.m_layout = new MenuLayout(m_messages);
+        this.m_pages = new MenuPages(m_messages, PAGE_SIZE);
     }
 
     /**
@@ -71,31 +69,20 @@ class InviteMenu
             Menu menu = new Menu(m_messages.text(_player, BunkerMessage.INVITE_TITLE), ROWS,
                     new MenuDrawing("people", m_messages.languageOf(_player), List.of()));
             m_layout.apply(menu, _player, _back);
-            int first = Math.min(_page * PAGE_SIZE, players.size());
-            int last = Math.min(first + PAGE_SIZE, players.size());
-            for (int index = first; index < last; index++)
+            List<Player> shown = m_pages.shown(players, _page);
+            for (int slot = 0; slot < shown.size(); slot++)
             {
-                menu.set(index - first, button(_player, players.get(index).getUniqueId()));
+                menu.set(slot, button(_player, shown.get(slot).getUniqueId()));
             }
-            if (_page > 0)
-            {
-                menu.set(PREVIOUS_SLOT, new MenuButton(MenuIcon.of(Material.PAPER,
-                        m_messages.text(_player, BunkerMessage.INVITE_PREVIOUS)),
-                        click -> open(click.player(), _page - 1, _back), MenuModel.PREVIOUS_PAGE));
-            }
-            if (last < players.size())
-            {
-                menu.set(NEXT_SLOT, new MenuButton(MenuIcon.of(Material.PAPER,
-                        m_messages.text(_player, BunkerMessage.INVITE_NEXT)),
-                        click -> open(click.player(), _page + 1, _back), MenuModel.NEXT_PAGE));
-            }
+            m_pages.addArrows(menu, _player, _page, m_pages.hasNext(players.size(), _page),
+                    (reader, page) -> open(reader, page, _back));
             menu.open(_player);
         });
     }
 
     private MenuButton button(Player _player, UUID _target)
     {
-        return new MenuButton(PlayerHead.of(_target,
+        return new MenuButton(MenuIcon.head(_target,
                 m_messages.text(_player, BunkerMessage.INVITE_PLAYER, m_texts.player(_target))),
                 click -> Optional.ofNullable(Bukkit.getPlayer(_target))
                         .ifPresent(target -> m_actions.invite(click.player(), target)));

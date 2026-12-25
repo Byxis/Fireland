@@ -29,10 +29,6 @@ public enum ProgressionMessage implements MessageKey
     LEVEL_TAKE("level.take"),
     /** The reward was taken. */
     LEVEL_TAKEN("level.taken"),
-    /** The button of the previous page. */
-    LEVEL_PREVIOUS("level.previous"),
-    /** The button of the next page. */
-    LEVEL_NEXT("level.next"),
     /** A new level, on the screen. */
     LEVEL_REACHED("level.reached"),
     /** The staff changed a level. */

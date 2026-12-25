@@ -188,8 +188,6 @@ bunker:
   invite:
     title: "<dark_gray>Invite into the bunker"
     player: "<green><player>"
-    previous: "<gray>Previous page"
-    next: "<gray>Next page"
   machine:
     kitchen: "<dark_gray>Kitchen"
     workshop: "<dark_gray>Workshop"
@@ -241,6 +239,8 @@ items:
 menu:
   back: "<yellow>Back"
   close: "<red>Close"
+  previous: "<yellow>Previous page"
+  next: "<yellow>Next page"
 
 session:
   unavailable: "<red>Your data could not be loaded. Try again in a few minutes."
@@ -298,8 +298,6 @@ command:
 
 economy:
   unavailable: "The service is not available for now, and nothing was taken. Try again in a few minutes."
-  next-page: "<yellow>Next page"
-  previous-page: "<yellow>Previous page"
   reason:
     shop: "Shop purchase"
     sale: "Shop sale"
@@ -441,8 +439,6 @@ skins:
     past: "The date must be in the future."
   price: "<gray>Price: <aqua><price></aqua><white>⛁"
   none: "<red>The shop has no skin"
-  previous: "<yellow>Previous page"
-  following: "<yellow>Next page"
   unavailable: "The skins are not available. Try again in a few minutes."
 
 workshop:
@@ -494,8 +490,6 @@ progression:
     pet: "<gold>A pet"
     take: "<green><bold>Click to take the reward"
     taken: "<blue>Reward already taken"
-    previous: "<yellow>Previous page"
-    next: "<yellow>Next page"
     reached: "<gray>You reached level <level>"
     changed: "<player> is at level <level>, with <experience> points."
   nation:

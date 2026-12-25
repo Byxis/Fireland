@@ -6,6 +6,7 @@ import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
 import fr.byxis.fireland.core.menu.MenuModel;
+import fr.byxis.fireland.core.menu.MenuPages;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.player.KnownPlayer;
@@ -28,9 +29,7 @@ public class InvoiceMenu
 {
     private static final int ROWS = 6;
     private static final int PAGE_SIZE = (ROWS - 1) * Menu.ROW_SIZE;
-    private static final int PREVIOUS_SLOT = PAGE_SIZE + 3;
     private static final int BALANCE_SLOT = PAGE_SIZE + 4;
-    private static final int NEXT_SLOT = PAGE_SIZE + 5;
     private static final int EMPTY_SLOT = 22;
     private static final MenuModel BALANCE = new MenuModel("balance");
     private static final MenuModel GIVEN = new MenuModel("invoice_given");
@@ -42,6 +41,7 @@ public class InvoiceMenu
     private final PlayerDirectory m_players;
     private final Messages m_messages;
     private final MenuLayout m_layout;
+    private final MenuPages m_pages;
     private final ZoneId m_zone;
 
     /**
@@ -58,6 +58,7 @@ public class InvoiceMenu
         this.m_players = _players;
         this.m_messages = _messages;
         this.m_layout = new MenuLayout(_messages);
+        this.m_pages = new MenuPages(_messages, PAGE_SIZE);
         this.m_zone = _zone;
     }
 
@@ -72,52 +73,37 @@ public class InvoiceMenu
         open(_viewer, _owner, 0);
     }
 
-    private void open(Player _viewer, KnownPlayer _owner, int _offset)
+    private void open(Player _viewer, KnownPlayer _owner, int _page)
     {
-        m_tokens.findInvoices(_owner.uuid(), _offset, PAGE_SIZE, page ->
+        m_tokens.findInvoices(_owner.uuid(), _page * PAGE_SIZE, PAGE_SIZE, invoices ->
         {
             if (_viewer.isOnline())
             {
-                create(_viewer, _owner, _offset, page).open(_viewer);
+                create(_viewer, _owner, _page, invoices).open(_viewer);
             }
         }, () -> m_messages.error(_viewer, EconomyMessage.UNAVAILABLE));
     }
 
-    private Menu create(Player _viewer, KnownPlayer _owner, int _offset, InvoicePage _page)
+    private Menu create(Player _viewer, KnownPlayer _owner, int _page, InvoicePage _invoices)
     {
         Menu menu = new Menu(m_messages.text(_viewer, EconomyMessage.INVOICES_TITLE,
                 Placeholder.unparsed("player", _owner.name())), ROWS,
                 new MenuDrawing("invoices", m_messages.languageOf(_viewer), List.of()));
         m_layout.apply(menu, _viewer);
         menu.set(BALANCE_SLOT, MenuButton.decoration(MenuIcon.of(Material.SUNFLOWER,
-                text(_viewer, EconomyMessage.INVOICES_BALANCE, String.valueOf(_page.balance()))), BALANCE));
-        if (_page.invoices().isEmpty())
+                text(_viewer, EconomyMessage.INVOICES_BALANCE, String.valueOf(_invoices.balance()))), BALANCE));
+        if (_invoices.invoices().isEmpty())
         {
             menu.set(EMPTY_SLOT, MenuButton.decoration(MenuIcon.of(Material.BARRIER,
                     m_messages.text(_viewer, EconomyMessage.INVOICES_EMPTY))));
         }
-        for (int i = 0; i < _page.invoices().size(); i++)
+        for (int i = 0; i < _invoices.invoices().size(); i++)
         {
-            menu.set(i, MenuButton.decoration(icon(_viewer, _page.invoices().get(i)),
-                    model(_page.invoices().get(i))));
+            menu.set(i, MenuButton.decoration(icon(_viewer, _invoices.invoices().get(i)),
+                    model(_invoices.invoices().get(i))));
         }
-        if (_offset > 0)
-        {
-            menu.set(PREVIOUS_SLOT, pageButton(_viewer, EconomyMessage.PREVIOUS_PAGE, MenuModel.PREVIOUS_PAGE,
-                    _owner, _offset - PAGE_SIZE));
-        }
-        if (_page.hasNext())
-        {
-            menu.set(NEXT_SLOT, pageButton(_viewer, EconomyMessage.NEXT_PAGE, MenuModel.NEXT_PAGE,
-                    _owner, _offset + PAGE_SIZE));
-        }
+        m_pages.addArrows(menu, _viewer, _page, _invoices.hasNext(), (reader, page) -> open(reader, _owner, page));
         return menu;
-    }
-
-    private MenuButton pageButton(Player _viewer, MessageKey _name, MenuModel _model, KnownPlayer _owner, int _offset)
-    {
-        return new MenuButton(MenuIcon.of(Material.ARROW, m_messages.text(_viewer, _name)),
-                click -> open(click.player(), _owner, _offset), _model);
     }
 
     private ItemStack icon(Player _viewer, Invoice _invoice)

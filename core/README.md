@@ -70,6 +70,16 @@ menu.open(player);
 [ADR 0012](docs/adr/0012-menus-drawn-by-the-resource-pack.md). `MenuModel` has the looks of the common buttons. A menu with its own
 drawing has cards over several slots, see [ADR 0013](docs/adr/0013-cards-drawn-over-several-slots.md). The service checks the price and the rights again, because a menu protects nothing.
 
+`MenuPages` cuts a long list into pages and adds the arrows between them, after `MenuLayout`:
+
+```java
+MenuPages pages = new MenuPages(messages, 45);
+List<Item> shown = pages.shown(items, page);
+pages.addArrows(menu, player, page, pages.hasNext(items.size(), page), this::open);
+```
+
+`MenuIcon.head` is the icon with the head of a player.
+
 The player can sort their inventory while the menu is open, see [ADR 0014](docs/adr/0014-sort-the-inventory-under-a-menu.md). So never
 remember the slot of an item of the player when the menu opens: look for the item again at the click.
 

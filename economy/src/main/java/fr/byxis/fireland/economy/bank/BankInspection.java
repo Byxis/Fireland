@@ -8,7 +8,7 @@ import fr.byxis.fireland.core.menu.MenuButton;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
 import fr.byxis.fireland.core.menu.MenuModel;
-import fr.byxis.fireland.core.message.MessageKey;
+import fr.byxis.fireland.core.menu.MenuPages;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.player.KnownPlayer;
 import fr.byxis.fireland.core.session.SessionStore;
@@ -29,9 +29,7 @@ public class BankInspection
 {
     private static final int ROWS = 6;
     private static final int PAGE_SIZE = (ROWS - 1) * Menu.ROW_SIZE;
-    private static final int PREVIOUS_SLOT = PAGE_SIZE + 3;
     private static final int ACCOUNT_SLOT = PAGE_SIZE + 4;
-    private static final int NEXT_SLOT = PAGE_SIZE + 5;
     private static final MenuModel ACCOUNT = new MenuModel("account");
 
     private final SessionStore<BankAccount> m_connected;
@@ -40,6 +38,7 @@ public class BankInspection
     private final Background m_background;
     private final Messages m_messages;
     private final MenuLayout m_layout;
+    private final MenuPages m_pages;
 
     /**
      * Create the inspection.
@@ -59,6 +58,7 @@ public class BankInspection
         this.m_background = _background;
         this.m_messages = _messages;
         this.m_layout = new MenuLayout(_messages);
+        this.m_pages = new MenuPages(_messages, PAGE_SIZE);
     }
 
     /**
@@ -107,23 +107,9 @@ public class BankInspection
                 m_messages.text(_viewer, EconomyMessage.BANK_INSPECTION_ACCOUNT,
                         number("money", _content.account().money()),
                         number("level", _content.account().level()))), ACCOUNT));
-        if (_page > 0)
-        {
-            menu.set(PREVIOUS_SLOT, pageButton(_viewer, EconomyMessage.PREVIOUS_PAGE, MenuModel.PREVIOUS_PAGE,
-                    _content, _page - 1));
-        }
-        if (_content.items().keySet().stream().anyMatch(slot -> slot >= first + PAGE_SIZE))
-        {
-            menu.set(NEXT_SLOT, pageButton(_viewer, EconomyMessage.NEXT_PAGE, MenuModel.NEXT_PAGE,
-                    _content, _page + 1));
-        }
+        int size = _content.items().keySet().stream().mapToInt(slot -> slot + 1).max().orElse(0);
+        m_pages.addArrows(menu, _viewer, _page, m_pages.hasNext(size, _page), (reader, page) -> show(reader, _content, page));
         menu.open(_viewer);
-    }
-
-    private MenuButton pageButton(Player _viewer, MessageKey _name, MenuModel _model, Content _content, int _page)
-    {
-        return new MenuButton(MenuIcon.of(Material.ARROW, m_messages.text(_viewer, _name)),
-                click -> show(click.player(), _content, _page), _model);
     }
 
     /**

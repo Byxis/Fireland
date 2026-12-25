@@ -353,6 +353,16 @@ export class TestPlayer {
   }
 
   /**
+   * Clicks the nearest item frame.
+   */
+  async clickFrame() {
+    const frame = await waitUntil(() => this.bot.nearestEntity(entity => entity.name === 'item_frame'), 'an item frame')
+    await this.bot.lookAt(frame.position, true)
+    this.#messages = []
+    this.bot.useOn(frame)
+  }
+
+  /**
    * Uses an item on another player in reach.
    *
    * @param {TestPlayer} target the other player

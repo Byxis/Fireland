@@ -51,8 +51,9 @@ The arrows of [docs/architecture.md](docs/architecture.md) are the only dependen
 What a player owns is saved in one tick with the world: inventory, money, bank, thirst, experience, quests, crafts, factions
 and bunkers. It happens on the save of the main world, when any player leaves and when the server stops, always for everybody:
 a save of one player alone would copy or lose what they exchanged with the others. Paper's own player save is off
-(`player-auto-save.rate: 0`). A spend is saved at the same moment as what it buys. Only tokens spent on something that is not
-an item (skin, pet, booster), and tokens received from the shop, a vote or the staff, are written at once.
+(`player-auto-save.rate: 0`). `HeldItems` adds the items on the cursor and in a crafting grid, which Paper never saves. A spend
+is saved at the same moment as what it buys. Only tokens spent on something that is not an item (skin, pet, booster), and tokens
+received from the shop, a vote or the staff, are written at once.
 
 ## Commands
 

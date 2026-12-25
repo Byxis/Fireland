@@ -13,6 +13,15 @@ The texts and the icons that the resource pack of the server needs. Copy the `as
 - `assets/fireland/textures/misc/spores_*.png`, `blood_*.png` and `flash_*.png`: the smoke, the blood and the white veil on the screen,
   see [ADR 0005](../survival/docs/adr/0005-screen-effects-in-unused-slots.md).
 - `assets/fireland/sounds.json` and `assets/fireland/sounds/ear_ringing.ogg`: the ears that ring after an explosion.
+- `assets/minecraft/items/rooted_dirt.json`: a rooted dirt with the custom model data 1 is the cross of a buried stash. Its model and its
+  texture are `stash_cross` in `assets/fireland`.
+- The notebook, see [RFC 0001](../notebook/docs/rfc/0001-survivor-notebook.md):
+  - `assets/minecraft/textures/gui/book.png` and `textures/gui/sprites/widget/page_*.png`: the paper and the arrows of every book of the
+    game, so the notes of the map are old papers too.
+  - `assets/minecraft/textures/gui/sprites/recipe_book/button*.png`: the button of the inventory that opens it.
+  - `assets/fireland/font/notebook.json`: the handwriting, the strokes and the scribbles. A letter that it does not have comes from the
+    game.
+  - `assets/fireland/font/notebook/`: the sketches, one file each, of 114 by 66 pixels. `sketch` in `notebook.yml` names the file.
 
 - The menus drawn over the chest, see [ADR 0012](../core/docs/adr/0012-menus-drawn-by-the-resource-pack.md) and
   [ADR 0013](../core/docs/adr/0013-cards-drawn-over-several-slots.md) of core. In `assets/fireland/`:
@@ -23,6 +32,7 @@ The texts and the icons that the resource pack of the server needs. Copy the `as
   - `items/menu/`, `models/item/menu/` and `textures/item/menu/`: the buttons and the states.
   - `textures/font/token.png`: the symbol `⛁` of the tokens, to replace by the one of the pack of the server.
 
-A player without the resource pack sees the French names of the items, the vanilla names and icons of the effects, and nothing around
-the screen.
+A player without the resource pack sees the French names of the items, the vanilla names and icons of the effects, nothing around the
+screen, and a flat patch of rooted dirt on each buried stash.
+Their notebook has the letters of the game and no sketch.
 They also see the menus as plain chests.

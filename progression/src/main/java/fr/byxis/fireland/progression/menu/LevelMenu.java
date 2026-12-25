@@ -7,6 +7,7 @@ import fr.byxis.fireland.core.menu.MenuButton;
 import fr.byxis.fireland.core.menu.MenuClick;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
+import fr.byxis.fireland.core.menu.MenuModel;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.progression.ProgressionMessage;
@@ -105,13 +106,13 @@ public class LevelMenu
         {
             menu.set(PREVIOUS_SLOT, new MenuButton(MenuIcon.of(Material.ARROW,
                     text(_player, ProgressionMessage.LEVEL_PREVIOUS)),
-                    click -> openPage(click.player(), _page - 1, _back)));
+                    click -> openPage(click.player(), _page - 1, _back), MenuModel.PREVIOUS_PAGE));
         }
         if (last < m_levels.curve().maximum())
         {
             menu.set(NEXT_SLOT, new MenuButton(MenuIcon.of(Material.ARROW,
                     text(_player, ProgressionMessage.LEVEL_NEXT)),
-                    click -> openPage(click.player(), _page + 1, _back)));
+                    click -> openPage(click.player(), _page + 1, _back), MenuModel.NEXT_PAGE));
         }
         menu.open(_player);
     }

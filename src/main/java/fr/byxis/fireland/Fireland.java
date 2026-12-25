@@ -180,7 +180,7 @@ public class Fireland extends JavaPlugin
                 new SessionListener(sessions, messages, getLogger()),
                 new WorldSaveListener(sessions, this::saveServer),
                 new HeldItemsListener(heldItems),
-                new MenuListener(task -> getServer().getScheduler().runTask(this, task)));
+                new MenuListener(task -> getServer().getScheduler().runTask(this, task), Player::hasResourcePack));
         ItemsModule items = new ItemsModule(this, messages);
         items.start();
         analytics = new AnalyticsModule(this, database, messages, items.catalog()::identify);

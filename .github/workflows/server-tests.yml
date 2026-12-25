@@ -24,7 +24,7 @@ jobs:
       - name: Set up JDK 25 for the server and JDK 22 for the build
         uses: actions/setup-java@v6
         with:
-          distribution: temurin
+          distribution: zulu
           java-version: |
             25
             22

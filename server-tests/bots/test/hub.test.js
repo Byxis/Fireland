@@ -103,6 +103,7 @@ test('a message with @everyone is highlighted for the staff only', async () => {
 async function answer(player, title, button) {
   const dialog = await player.readDialog()
   assert.equal(dialog.title, title)
+  assert.equal(dialog.blocksAfterClick, false, `${title} would hide the reason of a disconnection`)
   const label = dialog.buttons.find(text => button instanceof RegExp ? button.test(text) : text === button)
   assert.notEqual(label, undefined, `${button} is not in ${dialog.buttons}`)
   player.clickDialog(label)

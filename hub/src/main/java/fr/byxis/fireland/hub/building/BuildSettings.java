@@ -11,22 +11,26 @@ import java.util.stream.Collectors;
  * The values of {@code build.yml}.
  *
  * @param world          the name of the world of the builders
+ * @param map            the name of the world of the real map, which receives the updates
  * @param closedWorlds   the names of the worlds of the real map, where nobody builds outside a maintenance
  * @param plugins        the plugins whose commands are allowed in the mode, in lower case
  * @param commands       the other commands allowed in the mode, without slash and in lower case
  * @param operationLimit the most blocks that one operation of WorldEdit changes while somebody plays
+ * @param zoneLimit      the longest side of a zone, in blocks
  */
-public record BuildSettings(String world, Set<String> closedWorlds, Set<String> plugins, Set<String> commands,
-                            int operationLimit)
+public record BuildSettings(String world, String map, Set<String> closedWorlds, Set<String> plugins,
+                            Set<String> commands, int operationLimit, int zoneLimit)
 {
     /** The name of the file. */
     public static final String FILE = "build.yml";
 
     private static final String WORLD = "world";
+    private static final String MAP = "map";
     private static final String CLOSED_WORLDS = "closed-worlds";
     private static final String PLUGINS = "allowed-plugins";
     private static final String COMMANDS = "allowed-commands";
     private static final String OPERATION_LIMIT = "operation-limit";
+    private static final String ZONE_LIMIT = "zone-limit";
 
     /**
      * Copy the collections.
@@ -49,12 +53,14 @@ public record BuildSettings(String world, Set<String> closedWorlds, Set<String> 
     public static BuildSettings load(Path _folder, ClassLoader _resources)
     {
         FileSection file = FileSection.loadAsWritten(_folder, FILE, _resources);
-        file.allowOnly(WORLD, CLOSED_WORLDS, PLUGINS, COMMANDS, OPERATION_LIMIT);
+        file.allowOnly(WORLD, MAP, CLOSED_WORLDS, PLUGINS, COMMANDS, OPERATION_LIMIT, ZONE_LIMIT);
         String world = file.requiredText(WORLD);
         List<String> closed = file.texts(CLOSED_WORLDS);
         file.check(!closed.contains(world), CLOSED_WORLDS, "the world of the builders cannot be closed");
-        return new BuildSettings(world, Set.copyOf(closed), lowerCase(file.texts(PLUGINS)),
-                lowerCase(file.texts(COMMANDS)), file.number(OPERATION_LIMIT, 1));
+        String map = file.requiredText(MAP);
+        file.check(closed.contains(map), MAP, "must be one of the closed worlds");
+        return new BuildSettings(world, map, Set.copyOf(closed), lowerCase(file.texts(PLUGINS)),
+                lowerCase(file.texts(COMMANDS)), file.number(OPERATION_LIMIT, 1), file.number(ZONE_LIMIT, 1));
     }
 
     private static Set<String> lowerCase(List<String> _names)

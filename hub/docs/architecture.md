@@ -35,9 +35,13 @@ flowchart TD
         staffNames["<b>StaffNames and WatchBar</b><br/>[Component: Paper]<br/>Names above the heads, line above the hotbar"]:::inside
         staffTrace["<b>StaffTrace</b><br/>[Component: Java]<br/>What each moderator did"]:::inside
         hiddenStaff["<b>HiddenStaff</b><br/>[Component: Paper]<br/>Who sees whom"]:::inside
-        buildMode["<b>BuildMode, BuildCommand and BuildListener</b><br/>[Component: Brigadier, Paper]<br/>/build, who builds instead of playing"]:::inside
+        buildMode["<b>BuildMode, BuildCommand, BuildNotes and BuildListener</b><br/>[Component: Brigadier, Paper]<br/>/build, who builds instead of playing"]:::inside
         aside["<b>InventoryAside</b><br/>[Component: Paper]<br/>The inventory that waits"]:::inside
         mapLock["<b>MapLock and MapCommand</b><br/>[Component: Brigadier, Paper]<br/>/map, closes the real map"]:::inside
+        zoneEditor["<b>ZoneEditor, ZoneCommand and ZoneBar</b><br/>[Component: Brigadier, Paper]<br/>/build zone, the limits of the zones"]:::inside
+        zoneReview["<b>ZoneReview</b><br/>[Component: Java]<br/>Checks, submits, approves, refuses"]:::inside
+        zones["<b>MapZones and ZoneFiles</b><br/>[Component: Java]<br/>Every zone, in the folder map"]:::inside
+        zoneWorker["<b>ZoneWorker</b><br/>[Component: Paper, WorldEdit]<br/>Compares and copies, chunk by chunk"]:::inside
         editLocks["<b>WorldEditLock, AxiomLock and MapLockListener</b><br/>[Components: WorldEdit, Axiom, Paper]<br/>Refuse the changes"]:::inside
         statistics["<b>The fact listeners</b><br/>[Components: Paper]<br/>Turn events into facts"]:::inside
     end
@@ -91,6 +95,13 @@ flowchart TD
     buildMode -- Puts, gives back --> aside
     interruption -- Ends the build mode --> buildMode
     staff -- Opens, closes --> mapLock
+    buildMode -- Leads to --> zoneEditor
+    zoneEditor -- Keeps the limits --> zones
+    zoneEditor -- Submits --> zoneReview
+    mapLock -- Leads to --> zoneReview
+    zoneReview -- Changes the state --> zones
+    zoneReview -- Asks to compare, to freeze --> zoneWorker
+    zoneWorker -- Writes the approved zone --> zones
     editors -- Ask before each change --> editLocks
     editLocks -- Ask if the map is closed --> mapLock
     statistics -- Record --> analytics

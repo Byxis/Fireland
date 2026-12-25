@@ -1,15 +1,14 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
-import { setTimeout as sleep } from 'node:timers/promises'
+import {
+  BUILD, enterBuildMode, isBlock, joinBuilder, MAP, PLACE, prepareBuildWorld, select, waitForBlock
+} from '../src/builders.js'
 import { createFaction, reachLevelTen } from '../src/factions.js'
-import { enterBunker, giveDiamond, isAt, writeBunkers } from '../src/bunkers.js'
+import { enterBunker, isAt, writeBunkers } from '../src/bunkers.js'
 import { TestServer } from '../src/test-server.js'
 import { waitUntil } from '../src/wait.js'
 
-const PLACE = { x: 60.5, y: -60, z: 60.5 }
 const WORKSHOP = { x: 5.5, y: 64, z: 5.5 }
-const MAP = 'minecraft:overworld'
-const BUILD = 'minecraft:build'
 const OPERATION_LIMIT = 100_000
 
 let server
@@ -17,18 +16,14 @@ let server
 before(async () => {
   server = await TestServer.start()
   writeBunkers()
-  server.run(`execute in ${BUILD} run forceload add -16 -16 15 15`)
-  await server.settle()
-  server.run(`execute in ${BUILD} run fill -10 63 -10 10 63 10 stone`)
-  await waitForBlock(BUILD, '5 63 5', 'stone')
-  await server.save()
+  await prepareBuildWorld(server)
 })
 after(async () => { await server.close() })
 
 test('a builder builds with an empty inventory, and gets their own back where they entered', async () => {
-  const builder = await joinBuilder('Builder')
+  const builder = await joinBuilder(server, 'Builder')
 
-  await enter(builder)
+  await enterBuildMode(builder)
   assert.equal(builder.bot.inventory.items().length, 0)
   await takeCreativeItems(builder)
 
@@ -37,21 +32,21 @@ test('a builder builds with an empty inventory, and gets their own back where th
 })
 
 test('a builder comes back where they were building', async () => {
-  const builder = await joinBuilder('Returning')
-  await enter(builder)
+  const builder = await joinBuilder(server, 'Returning')
+  await enterBuildMode(builder)
   await goToWorkshop(builder)
   await leave(builder)
 
-  await enter(builder)
+  await enterBuildMode(builder)
 
   await waitUntil(() => isAt(builder, WORKSHOP), () => `the last place, not ${builder.position}`)
   await leave(builder)
 })
 
 test('a builder leaves the world only with the mode, and nobody else enters it', async () => {
-  const builder = await joinBuilder('Locked')
-  const player = await joinBuilder('Curious')
-  await enter(builder)
+  const builder = await joinBuilder(server, 'Locked')
+  const player = await joinBuilder(server, 'Curious')
+  await enterBuildMode(builder)
 
   server.run(`execute in ${MAP} run tp Locked 60 -60 60`)
   await builder.waitForMessage(/Leave the build mode first/)
@@ -66,8 +61,8 @@ test('a builder leaves the world only with the mode, and nobody else enters it',
 })
 
 test('the commands of the game are refused in the mode, and a builder does not die', async () => {
-  const builder = await joinBuilder('Commander')
-  await enter(builder)
+  const builder = await joinBuilder(server, 'Commander')
+  await enterBuildMode(builder)
 
   await builder.type('/balance', /This command does not work in the build mode/)
   await builder.type('/bank', /This command does not work in the build mode/)
@@ -82,7 +77,7 @@ test('the commands of the game are refused in the mode, and a builder does not d
 })
 
 test('a player in combat or in a bunker cannot build', async () => {
-  const builder = await joinBuilder('Busy')
+  const builder = await joinBuilder(server, 'Busy')
   const opponent = await server.join('Rival')
   await reachLevelTen(server, builder)
   await reachLevelTen(server, opponent)
@@ -101,8 +96,8 @@ test('a player in combat or in a bunker cannot build', async () => {
 })
 
 test('the staff mode ends the build mode first', async () => {
-  const builder = await joinBuilder('Moderator')
-  await enter(builder)
+  const builder = await joinBuilder(server, 'Moderator')
+  await enterBuildMode(builder)
   await takeCreativeItems(builder)
 
   await builder.type('/mod', /Staff mode on/)
@@ -116,41 +111,41 @@ test('the staff mode ends the build mode first', async () => {
 })
 
 test('WorldEdit works in the world of the builders and not on the closed map, even for an operator', async () => {
-  const builder = await joinBuilder('Editor')
+  const builder = await joinBuilder(server, 'Editor')
   await select(builder, '50,-50,50', '52,-50,52')
   await builder.type('//set gold_block', /The real map is closed/)
   await server.settle()
-  assert.ok(await isBlock(MAP, '51 -50 51', 'air'))
+  assert.ok(await isBlock(server, MAP, '51 -50 51', 'air'))
 
-  await enter(builder)
+  await enterBuildMode(builder)
   await goToWorkshop(builder)
   await select(builder, '1,70,1', '3,70,3')
   builder.bot.chat('//set gold_block')
-  await waitForBlock(BUILD, '2 70 2', 'gold_block')
+  await waitForBlock(server, BUILD, '2 70 2', 'gold_block')
   builder.bot.chat('//undo')
-  await waitForBlock(BUILD, '2 70 2', 'air')
+  await waitForBlock(server, BUILD, '2 70 2', 'air')
   await leave(builder)
 })
 
 test('an undo does not change the map once it is closed again', async () => {
-  const builder = await joinBuilder('Undoer')
+  const builder = await joinBuilder(server, 'Undoer')
   await quitOthers(builder)
   await builder.type('/map open', /the real map is open/)
   await select(builder, '50,-45,50', '52,-45,52')
   builder.bot.chat('//set gold_block')
-  await waitForBlock(MAP, '51 -45 51', 'gold_block')
+  await waitForBlock(server, MAP, '51 -45 51', 'gold_block')
 
   await builder.type('/map close', /The real map is closed/)
   await builder.type('//undo', /The real map is closed/)
   await server.settle()
 
-  assert.ok(await isBlock(MAP, '51 -45 51', 'gold_block'))
+  assert.ok(await isBlock(server, MAP, '51 -45 51', 'gold_block'))
 })
 
 test('the size of an operation is limited only while somebody plays', async () => {
-  const builder = await joinBuilder('Large')
+  const builder = await joinBuilder(server, 'Large')
   await quitOthers(builder)
-  await enter(builder)
+  await enterBuildMode(builder)
   await goToWorkshop(builder)
   await select(builder, '-20,100,-20', '35,135,35')
   const player = await server.join('Playing')
@@ -160,12 +155,12 @@ test('the size of an operation is limited only while somebody plays', async () =
   await player.leave()
   await server.settle()
   builder.bot.chat('//set glass')
-  await waitForBlock(BUILD, '35 135 35', 'glass')
+  await waitForBlock(server, BUILD, '35 135 35', 'glass')
   await leave(builder)
 })
 
 test('the map opens for a maintenance without any player, and stays open after a restart', async () => {
-  const builder = await joinBuilder('Reviewer')
+  const builder = await joinBuilder(server, 'Reviewer')
   await quitOthers(builder)
   const player = await server.join('Ordinary')
   await builder.type('/map open', /Still connected: Ordinary/)
@@ -180,13 +175,13 @@ test('the map opens for a maintenance without any player, and stays open after a
   await back.waitForMessage(/The real map is open for a maintenance/)
   await select(back, '50,-40,50', '52,-40,52')
   back.bot.chat('//set gold_block')
-  await waitForBlock(MAP, '51 -40 51', 'gold_block')
+  await waitForBlock(server, MAP, '51 -40 51', 'gold_block')
   await back.type('/map close', /The real map is closed/)
   await back.type('//set stone', /The real map is closed/)
 })
 
 test('a block placed by hand in creative mode is refused on the closed map', async () => {
-  const builder = await joinBuilder('Handy')
+  const builder = await joinBuilder(server, 'Handy')
   server.run('gamemode creative Handy')
   await waitUntil(() => builder.bot.game.gameMode === 'creative', 'the creative mode')
   const ground = builder.bot.blockAt(builder.position.offset(1, -1, 0).floored())
@@ -194,11 +189,11 @@ test('a block placed by hand in creative mode is refused on the closed map', asy
   builder.bot.dig(ground).catch(() => {})
   await builder.waitForMessage(/The real map is closed/)
 
-  assert.ok(await isBlock(MAP, `${ground.position.x} ${ground.position.y} ${ground.position.z}`, ground.name))
+  assert.ok(await isBlock(server, MAP, `${ground.position.x} ${ground.position.y} ${ground.position.z}`, ground.name))
 })
 
 test('the decoration of the closed map stays, even for an operator with WorldEdit', async () => {
-  const builder = await joinBuilder('Decorator')
+  const builder = await joinBuilder(server, 'Decorator')
   await server.runAndWait(`execute in ${MAP} run summon armor_stand 62.5 -60 60.5 {Tags:["decor"]}`, /Summoned/)
   server.run(`execute in ${MAP} run setblock 60 -59 63 stone`)
   await server.runAndWait(`execute in ${MAP} run summon item_frame 60 -59 62 {Tags:["decor"],Facing:2b,`
@@ -218,9 +213,9 @@ test('the decoration of the closed map stays, even for an operator with WorldEdi
 })
 
 test('the effects of the creative mode stay in it, and a creature hit there gives nothing', async () => {
-  const builder = await joinBuilder('Drinker')
+  const builder = await joinBuilder(server, 'Drinker')
   await server.runAndWait('effect give Drinker minecraft:haste 600 1', /Applied effect/)
-  await enter(builder)
+  await enterBuildMode(builder)
   await goToWorkshop(builder)
   assert.ok(await server.ask('data get entity Drinker active_effects', /Found no elements/))
   await server.runAndWait('effect give Drinker minecraft:strength 600 4', /Applied effect/)
@@ -235,8 +230,8 @@ test('the effects of the creative mode stay in it, and a creature hit there give
 })
 
 test('a normal stop keeps the mode and what waits', async () => {
-  const builder = await joinBuilder('Stopper')
-  await enter(builder)
+  const builder = await joinBuilder(server, 'Stopper')
+  await enterBuildMode(builder)
   await takeCreativeItems(builder)
 
   await server.stop()
@@ -246,8 +241,8 @@ test('a normal stop keeps the mode and what waits', async () => {
 })
 
 test('a crash after a save keeps the mode and what waits', async () => {
-  const builder = await joinBuilder('CrashedAfter')
-  await enter(builder)
+  const builder = await joinBuilder(server, 'CrashedAfter')
+  await enterBuildMode(builder)
   await takeCreativeItems(builder)
   await server.save()
 
@@ -257,9 +252,9 @@ test('a crash after a save keeps the mode and what waits', async () => {
 })
 
 test('a crash before a save forgets the mode, with the inventory in place', async () => {
-  const builder = await joinBuilder('CrashedBefore')
+  const builder = await joinBuilder(server, 'CrashedBefore')
   await server.save()
-  await enter(builder)
+  await enterBuildMode(builder)
   await takeCreativeItems(builder)
 
   await server.crashAndRestart()
@@ -268,8 +263,8 @@ test('a crash before a save forgets the mode, with the inventory in place', asyn
 })
 
 test('a crash after the end of the mode copies nothing', async () => {
-  const builder = await joinBuilder('CrashedLate')
-  await enter(builder)
+  const builder = await joinBuilder(server, 'CrashedLate')
+  await enterBuildMode(builder)
   await takeCreativeItems(builder)
   await server.save()
   await leave(builder)
@@ -278,20 +273,6 @@ test('a crash after the end of the mode copies nothing', async () => {
 
   await assertStillBuilding('CrashedLate')
 })
-
-async function joinBuilder(name) {
-  const player = await server.join(name)
-  await server.runAndWait(`op ${name}`, new RegExp(`Made ${name} a server operator`))
-  await server.teleport(player, PLACE)
-  await giveDiamond(server, player)
-  return player
-}
-
-async function enter(player) {
-  await player.type('/build', /Build mode on/)
-  await waitUntil(() => player.bot.game.gameMode === 'creative', `${player.name} in creative mode`)
-  await player.bot.waitForChunksToLoad()
-}
 
 async function leave(player) {
   await player.type('/build off', /Build mode over/)
@@ -344,24 +325,4 @@ async function assertPlaying(name) {
 async function quitOthers(player) {
   await server.runAndWait(`kick @a[name=!${player.name}] End`, /Kicked|No player was found/)
   await server.settle()
-}
-
-async function select(player, first, second) {
-  player.bot.chat(`//pos1 ${first}`)
-  player.bot.chat(`//pos2 ${second}`)
-  await player.bot.waitForTicks(10)
-}
-
-async function isBlock(world, place, block) {
-  return Boolean(await server.ask(`execute in ${world} if block ${place} ${block}`, /Test passed/))
-}
-
-async function waitForBlock(world, place, block) {
-  for (let attempt = 0; attempt < 40; attempt++) {
-    if (await isBlock(world, place, block)) {
-      return
-    }
-    await sleep(250)
-  }
-  throw new Error(`No ${block} at ${place} in ${world}`)
 }

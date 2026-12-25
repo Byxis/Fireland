@@ -23,7 +23,7 @@ import org.mockbukkit.mockbukkit.world.WorldMock;
 /**
  * A server with the build mode, for the tests. This class contains no test.
  */
-class BuildServer implements AutoCloseable
+public class BuildServer implements AutoCloseable
 {
     private static final double GROUND = 64;
 
@@ -32,14 +32,14 @@ class BuildServer implements AutoCloseable
     private final WorldMock m_build = m_server.addSimpleWorld("build");
     private final Plugin m_plugin = MockBukkit.createMockPlugin();
     private final Set<Player> m_fighters = new HashSet<>();
-    private final BuildSettings m_settings = new BuildSettings("build", Set.of("world"), Set.of("worldedit"),
-            Set.of("build", "msg"), 10);
+    private final BuildSettings m_settings = new BuildSettings("build", "world", Set.of("world"), Set.of("worldedit"),
+            Set.of("build", "msg"), 10, 256);
     private final BuildMode m_mode;
 
     /**
      * Start the server.
      */
-    BuildServer()
+    public BuildServer()
     {
         m_mode = new BuildMode(m_settings.world(), List.of(new BuildRefusal(m_fighters::contains, HubMessage.BUILD_COMBAT)),
                 new ReturnPlaces(new OpenGround(), player -> respawn()), new ReturnPoints(m_plugin, "build-mode"),
@@ -56,7 +56,7 @@ class BuildServer implements AutoCloseable
      * @param _name their name
      * @return the player, in survival mode on the map
      */
-    PlayerMock join(String _name)
+    public PlayerMock join(String _name)
     {
         PlayerMock player = m_server.addPlayer(_name);
         player.setGameMode(GameMode.SURVIVAL);
@@ -72,7 +72,7 @@ class BuildServer implements AutoCloseable
      * @param _player    the player
      * @param _isAllowed whether they have it
      */
-    void allow(Player _player, boolean _isAllowed)
+    public void allow(Player _player, boolean _isAllowed)
     {
         _player.addAttachment(m_plugin, HubPermission.BUILD_USE.path(), _isAllowed);
     }
@@ -82,37 +82,67 @@ class BuildServer implements AutoCloseable
      *
      * @param _player the player
      */
-    void startFight(Player _player)
+    public void startFight(Player _player)
     {
         m_fighters.add(_player);
     }
 
-    Location respawn()
+    /**
+     * Get where a player without any place comes back.
+     *
+     * @return where a player without any place comes back
+     */
+    public Location respawn()
     {
         return new Location(m_map, -50, GROUND, -50);
     }
 
-    ServerMock get()
+    /**
+     * Get the server.
+     *
+     * @return the server
+     */
+    public ServerMock get()
     {
         return m_server;
     }
 
-    WorldMock map()
+    /**
+     * Get the real map.
+     *
+     * @return the real map
+     */
+    public WorldMock map()
     {
         return m_map;
     }
 
-    WorldMock buildWorld()
+    /**
+     * Get the world of the builders.
+     *
+     * @return the world of the builders
+     */
+    public WorldMock buildWorld()
     {
         return m_build;
     }
 
-    Plugin plugin()
+    /**
+     * Get the plugin of the mode.
+     *
+     * @return the plugin of the mode
+     */
+    public Plugin plugin()
     {
         return m_plugin;
     }
 
-    BuildMode mode()
+    /**
+     * Get the mode.
+     *
+     * @return the mode
+     */
+    public BuildMode mode()
     {
         return m_mode;
     }

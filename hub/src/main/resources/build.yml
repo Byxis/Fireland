@@ -3,6 +3,9 @@
 # The world of the builders, a copy of the real map. Another plugin loads it, or the server does.
 world: build
 
+# The world of the real map, which receives the updates. It must be one of the closed worlds.
+map: world
+
 # The worlds of the real map. Nobody builds there with WorldEdit, Axiom or by hand, except between /map open and /map close.
 closed-worlds: [world]
 
@@ -33,3 +36,6 @@ allowed-commands:
 # The most blocks that one operation of WorldEdit changes while somebody plays, because the game waits for its end. Without any
 # player outside the mode, there is no limit.
 operation-limit: 100000
+
+# The longest side of a zone, in blocks. While a zone of 256 by 256 is approved, it takes about 200 MB of memory.
+zone-limit: 256

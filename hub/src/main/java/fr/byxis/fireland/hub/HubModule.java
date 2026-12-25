@@ -22,16 +22,25 @@ import fr.byxis.fireland.hub.building.AxiomLock;
 import fr.byxis.fireland.hub.building.BuildCommand;
 import fr.byxis.fireland.hub.building.BuildListener;
 import fr.byxis.fireland.hub.building.BuildMode;
+import fr.byxis.fireland.hub.building.BuildNotes;
 import fr.byxis.fireland.hub.building.BuildRefusal;
 import fr.byxis.fireland.hub.building.BuildSettings;
 import fr.byxis.fireland.hub.building.InventoryAside;
-import fr.byxis.fireland.hub.building.MapCommand;
 import fr.byxis.fireland.hub.building.MapLock;
 import fr.byxis.fireland.hub.building.MapLockListener;
 import fr.byxis.fireland.hub.building.WorldEditLock;
 import fr.byxis.fireland.hub.chat.MentionListener;
 import fr.byxis.fireland.hub.discord.DiscordCommand;
 import fr.byxis.fireland.hub.language.LanguageCommand;
+import fr.byxis.fireland.hub.map.MapCommand;
+import fr.byxis.fireland.hub.map.MapZones;
+import fr.byxis.fireland.hub.map.ZoneBar;
+import fr.byxis.fireland.hub.map.ZoneCommand;
+import fr.byxis.fireland.hub.map.ZoneEditor;
+import fr.byxis.fireland.hub.map.ZoneFiles;
+import fr.byxis.fireland.hub.map.ZoneListener;
+import fr.byxis.fireland.hub.map.ZoneReview;
+import fr.byxis.fireland.hub.map.ZoneWorker;
 import fr.byxis.fireland.hub.menu.Auctions;
 import fr.byxis.fireland.hub.menu.HubCommand;
 import fr.byxis.fireland.hub.menu.MainMenu;
@@ -121,6 +130,9 @@ public class HubModule
     private ModerationPart m_moderation;
     private BuildMode m_buildMode;
     private MapLock m_mapLock;
+    private MapZones m_zones;
+    private ZoneReview m_zoneReview;
+    private ZoneEditor m_zoneEditor;
     private MainMenu m_menu;
     private BiPredicate<Player, Runnable> m_nationChoice;
 
@@ -226,6 +238,22 @@ public class HubModule
         WorldEdit.getInstance().getEventBus().register(new WorldEditLock(m_mapLock, settings.operationLimit(),
                 () -> server.getOnlinePlayers().stream().anyMatch(player -> !m_buildMode.isInside(player))));
         server.getScheduler().runTaskTimer(m_plugin, m_buildMode::run, BuildMode.PERIOD_TICKS, BuildMode.PERIOD_TICKS);
+        startZones(settings);
+    }
+
+    private void startZones(BuildSettings _settings)
+    {
+        ZoneFiles files = new ZoneFiles(m_plugin.getDataPath().resolve("map"));
+        ZoneWorker worker = new ZoneWorker(m_plugin, _settings.world(), _settings.map(), files);
+        m_zones = new MapZones(files);
+        m_zoneReview = new ZoneReview(m_buildMode, m_zones, files, worker::compare, worker::freeze, m_support.messages(),
+                m_plugin.getLogger());
+        m_zoneEditor = new ZoneEditor(m_buildMode, m_zones, m_zoneReview::isBusy, ZoneEditor::readSelection,
+                _settings.zoneLimit(), m_support.messages());
+        Server server = m_plugin.getServer();
+        server.getPluginManager().registerEvents(new ZoneListener(m_zoneReview), m_plugin);
+        server.getScheduler().runTaskTimer(m_plugin, new ZoneBar(m_buildMode, m_zones, m_support.messages())::run,
+                ZoneBar.PERIOD_TICKS, ZoneBar.PERIOD_TICKS);
     }
 
     private Optional<String> findOwner(String _command)
@@ -319,6 +347,8 @@ public class HubModule
                 new AgeCommand(m_support, m_players, background, m_plugin.getLogger()),
                 new DiscordCommand(m_support.messages()), new SidebarCommand(m_support, m_choices),
                 new HubCommand(m_support, m_menu, m_nationChoice), m_moderation.command(),
-                new BuildCommand(m_support, m_buildMode), new MapCommand(m_mapLock));
+                new BuildCommand(m_support, m_buildMode, new BuildNotes(m_plugin, m_buildMode, m_support.messages()),
+                        m_zoneEditor::list, new ZoneCommand(m_support, m_zones, m_zoneEditor, m_zoneReview).build()),
+                new MapCommand(m_support, m_mapLock, m_zones, m_zoneReview));
     }
 }

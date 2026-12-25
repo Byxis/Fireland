@@ -121,7 +121,8 @@ Create the world of the builders when the map is ready:
    `axiom.blueprint.*` for Axiom.
 5. **Axiom:** in its configuration, set `blueprint-sharing` to `true`. Its free access is asked on its Discord, then renewed.
 
-The other settings are in `build.yml`, created at the first start. Without the world `build`, `/build` only says that it does not exist.
+The other settings are in `build.yml`, created at the first start. `map` names the world of the real map. If it is not `world`, change it, and
+`closed-worlds` too. Without the world `build`, `/build` only says that it does not exist.
 
 ## Planned restart
 

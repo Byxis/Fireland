@@ -176,7 +176,75 @@ public enum HubMessage implements MessageKey
     /** Somebody plays, so the map stays closed. */
     MAP_PLAYERS("map.players"),
     /** A reviewer connects during a maintenance. */
-    MAP_STILL_OPEN("map.still-open");
+    MAP_STILL_OPEN("map.still-open"),
+    /** The state of a zone that the builders work on. */
+    ZONE_BUILDING("map-zone.state.building"),
+    /** The state of a zone that waits for a reviewer. */
+    ZONE_SUBMITTED("map-zone.state.submitted"),
+    /** The state of a zone that a reviewer refused. */
+    ZONE_REFUSED("map-zone.state.refused"),
+    /** The state of a zone that waits for the next update. */
+    ZONE_APPROVED("map-zone.state.approved"),
+    /** The name of a zone is wrong. */
+    ZONE_NAME("map-zone.name"),
+    /** A zone already has this name. */
+    ZONE_EXISTS("map-zone.exists"),
+    /** No zone has this name. */
+    ZONE_UNKNOWN("map-zone.unknown"),
+    /** The builder must select two corners first. */
+    ZONE_NO_SELECTION("map-zone.no-selection"),
+    /** The selection is too large for a zone. */
+    ZONE_TOO_LARGE("map-zone.too-large"),
+    /** Another zone is already there. */
+    ZONE_OVERLAPS("map-zone.overlaps"),
+    /** A zone is created. */
+    ZONE_CREATED("map-zone.created"),
+    /** A zone has new limits. */
+    ZONE_RESIZED("map-zone.resized"),
+    /** Nobody created a zone. */
+    ZONE_NONE("map-zone.none"),
+    /** The title of the list of the zones. */
+    ZONE_LIST("map-zone.list"),
+    /** A zone of the list. */
+    ZONE_LINE("map-zone.line"),
+    /** A zone is being read. */
+    ZONE_BUSY("map-zone.busy"),
+    /** The comparison with the real map starts. */
+    ZONE_CHECKING("map-zone.checking"),
+    /** What an update of the zone changes. */
+    ZONE_CHECKED("map-zone.checked"),
+    /** Blocks near the zone are not in it. */
+    ZONE_AROUND("map-zone.around"),
+    /** A zone is submitted. */
+    ZONE_SENT("map-zone.sent"),
+    /** A zone waits for a reviewer. */
+    ZONE_TO_REVIEW("map-zone.to-review"),
+    /** Only a submitted zone is reviewed. */
+    ZONE_NOT_SUBMITTED("map-zone.not-submitted"),
+    /** The approval starts. */
+    ZONE_FREEZING("map-zone.freezing"),
+    /** A zone is approved. */
+    ZONE_FROZEN("map-zone.frozen"),
+    /** Somebody built in the zone during the copy. */
+    ZONE_USED("map-zone.used"),
+    /** A zone is refused. */
+    ZONE_GIVEN_BACK("map-zone.given-back"),
+    /** A zone is deleted. */
+    ZONE_DELETED("map-zone.deleted"),
+    /** The builder reads why their zone is refused. */
+    ZONE_TO_CHANGE("map-zone.to-change"),
+    /** A zone could not be read or written. */
+    ZONE_FAILED("map-zone.failed"),
+    /** The zone where the builder stands. */
+    ZONE_BAR("map-zone.bar"),
+    /** The builder is outside any zone. */
+    ZONE_BAR_OUTSIDE("map-zone.bar-outside"),
+    /** A note of a builder is written. */
+    NOTE_ADDED("build.note.added"),
+    /** A note of a builder is removed. */
+    NOTE_REMOVED("build.note.removed"),
+    /** No note is near the builder. */
+    NOTE_NONE("build.note.none");
 
     private final String m_path;
 

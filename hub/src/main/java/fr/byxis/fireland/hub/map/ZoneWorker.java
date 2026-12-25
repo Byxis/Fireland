@@ -117,7 +117,7 @@ public class ZoneWorker
      */
     public CompletableFuture<Void> freeze(MapZone _zone)
     {
-        return m_copy.read(findWorld(m_build), _zone.area())
+        return m_copy.read(findWorld(m_build), _zone.area(), true)
                 .thenAcceptAsync(content -> m_files.approve(_zone.name(), file -> Schematics.write(content, file)), m_background)
                 .thenApplyAsync(Function.identity(), m_mainThread);
     }
@@ -131,6 +131,6 @@ public class ZoneWorker
     public CompletableFuture<Void> refresh(MapZone _zone)
     {
         World build = findWorld(m_build);
-        return m_copy.read(findWorld(m_map), _zone.area()).thenCompose(content -> m_copy.write(build, content));
+        return m_copy.read(findWorld(m_map), _zone.area(), false).thenCompose(content -> m_copy.write(build, content));
     }
 }

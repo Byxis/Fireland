@@ -5,6 +5,7 @@ import fr.byxis.fireland.hub.HubMessage;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.command.CommandSender;
@@ -18,6 +19,7 @@ public class MapUpdates
     private final MapZones m_zones;
     private final Predicate<String> m_isBusy;
     private final UpdatedMap m_map;
+    private final Supplier<UpdateState> m_state;
     private final Messages m_messages;
 
     /**
@@ -27,14 +29,17 @@ public class MapUpdates
      * @param _zones    every zone
      * @param _isBusy   tells if a zone is being read, by its name
      * @param _map      the real map
+     * @param _state    tells what happened to the map at this start
      * @param _messages the texts
      */
-    public MapUpdates(UpdateFiles _files, MapZones _zones, Predicate<String> _isBusy, UpdatedMap _map, Messages _messages)
+    public MapUpdates(UpdateFiles _files, MapZones _zones, Predicate<String> _isBusy, UpdatedMap _map,
+                      Supplier<UpdateState> _state, Messages _messages)
     {
         this.m_files = _files;
         this.m_zones = _zones;
         this.m_isBusy = _isBusy;
         this.m_map = _map;
+        this.m_state = _state;
         this.m_messages = _messages;
     }
 
@@ -96,7 +101,8 @@ public class MapUpdates
     }
 
     /**
-     * Forget what the next start had to do. The zones stay approved.
+     * Forget what the next start had to do. The zones stay approved. An update that has begun must end, because the map may be half
+     * changed, and only its files know what was there before.
      *
      * @param _sender the reviewer
      */
@@ -106,6 +112,11 @@ public class MapUpdates
         if (next.isEmpty())
         {
             m_messages.error(_sender, HubMessage.UPDATE_NONE);
+            return;
+        }
+        if (!m_state.get().isOpen())
+        {
+            m_messages.error(_sender, HubMessage.UPDATE_BEGUN, placeholder(next.get().name()));
             return;
         }
         m_files.forget(next.get(), false);

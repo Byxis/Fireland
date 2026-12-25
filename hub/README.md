@@ -189,12 +189,14 @@ The approved zones reach the real map together, at the next restart. `/frestart`
 | Command | Permission | What it does |
 |---|---|---|
 | `/map publish <name>` | `fireland.map.publish` | Prepares an update with every approved zone, as they are now |
-| `/map cancel` | `fireland.map.publish` | Forgets what the next restart had to do. The zones stay approved |
+| `/map cancel` | `fireland.map.publish` | Forgets what the next restart had to do. The zones stay approved. Refused once the update has begun |
 | `/map undo` | `fireland.map.publish` | Prepares the return to the map before the last update. It works once |
 
 - The players wait outside while the map changes, and read why. The reviewers read the result at their connection.
 - Only the blocks that are different change. The content of a container stays when the same type of container is still there. The entities
   created by the plugin stay too.
+- A new container arrives empty, and so do a pot, suspicious sand and a furnace: a creative item never enters the game this way. What is only
+  shown stays: the frames, the armor stands, the shelves, the campfires.
 - A zone approved or refused after `/map publish` does not change what was prepared. Use `/map cancel`, then publish again.
 - A published zone is in progress again, except if a newer version was approved or submitted.
 - A player who had disconnected where there is now a wall comes back at the first free place above, or else at their respawn point.

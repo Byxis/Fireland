@@ -48,6 +48,7 @@ class MapUpdateTest
     private UpdateFiles m_updates;
     private CommandRunner m_commands;
     private PlayerMock m_reviewer;
+    private UpdateState m_state = UpdateState.NOTHING;
 
     @BeforeEach
     void setUp()
@@ -58,7 +59,7 @@ class MapUpdateTest
         m_updates = new UpdateFiles(m_folder, m_files);
         m_commands = new CommandRunner(new MapCommand(new CommandSupport(m_messages, null),
                 new MapLock(m_server.plugin(), Set.of("world"), m_messages), m_zones, null,
-                new MapUpdates(m_updates, m_zones, m_busy::contains, m_map, m_messages)));
+                new MapUpdates(m_updates, m_zones, m_busy::contains, m_map, () -> m_state, m_messages)));
         m_reviewer = m_server.join("Ben");
         m_reviewer.addAttachment(m_server.plugin(), HubPermission.MAP_PUBLISH.path(), true);
         m_map.build(0, "field");
@@ -88,6 +89,7 @@ class MapUpdateTest
     {
         MapUpdater updater = new MapUpdater(m_updates, m_zones, m_map, Logger.getAnonymousLogger());
         updater.run();
+        m_state = updater.state();
         return updater;
     }
 
@@ -257,6 +259,8 @@ class MapUpdateTest
         assertEquals(UpdateState.STUCK, stuck.state());
         assertFalse(isAccepted(stuck));
         assertEquals(Optional.of(WINTER), m_updates.next());
+        assertEquals(List.of("map.update.begun"), type("cancel"));
+        assertTrue(m_updates.exists("winter"));
         assertEquals(UpdateState.DONE, restart().state());
         assertNewMap();
         type("undo");

@@ -5,6 +5,7 @@ import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.WorldEditException;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.entity.BaseEntity;
+import com.sk89q.worldedit.extent.Extent;
 import com.sk89q.worldedit.extent.clipboard.BlockArrayClipboard;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.function.entity.ExtentEntityCopy;
@@ -106,16 +107,17 @@ class WorldCopy
     /**
      * Read a place, with its biomes and its decoration.
      *
-     * @param _world the world
-     * @param _area  the place
+     * @param _world     the world
+     * @param _area      the place
+     * @param _isEmptied whether the containers look empty
      * @return the content, later
      */
-    CompletableFuture<Clipboard> read(World _world, Area _area)
+    CompletableFuture<Clipboard> read(World _world, Area _area, boolean _isEmptied)
     {
         CuboidRegion region = Slice.whole(_world, _area).region(_world);
         Clipboard clipboard = new BlockArrayClipboard(region);
         clipboard.setOrigin(region.getMinimumPoint());
-        return forEachSlice(_world, _area, (chunk, slice) -> read(chunk, slice, clipboard)).thenApply(done -> clipboard);
+        return forEachSlice(_world, _area, (chunk, slice) -> read(chunk, slice, clipboard, _isEmptied)).thenApply(done -> clipboard);
     }
 
     private CompletableFuture<Void> forEachSlice(World _world, Area _area, BiConsumer<Chunk, Slice> _step)
@@ -144,10 +146,11 @@ class WorldCopy
                 .thenCompose(Function.identity());
     }
 
-    private void read(Chunk _chunk, Slice _slice, Clipboard _clipboard)
+    private void read(Chunk _chunk, Slice _slice, Clipboard _clipboard, boolean _isEmptied)
     {
         CuboidRegion region = _slice.region(_chunk.getWorld());
-        ForwardExtentCopy copy = new ForwardExtentCopy(region.getWorld(), region, _clipboard, region.getMinimumPoint());
+        Extent source = _isEmptied ? new EmptiedExtent(region.getWorld()) : region.getWorld();
+        ForwardExtentCopy copy = new ForwardExtentCopy(source, region, _clipboard, region.getMinimumPoint());
         copy.setCopyingBiomes(true);
         copy.setCopyingEntities(false);
         try

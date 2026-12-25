@@ -259,8 +259,8 @@ public class HubModule
                 _settings.zoneLimit(), m_support.messages());
         UpdateFiles updateFiles = new UpdateFiles(folder, files);
         RealMap map = new RealMap(m_plugin, _settings.map());
-        m_updates = new MapUpdates(updateFiles, m_zones, m_zoneReview::isBusy, map, m_support.messages());
         MapUpdater updater = new MapUpdater(updateFiles, m_zones, map, m_plugin.getLogger());
+        m_updates = new MapUpdates(updateFiles, m_zones, m_zoneReview::isBusy, map, updater::state, m_support.messages());
         Server server = m_plugin.getServer();
         server.getPluginManager().registerEvents(new UpdateListener(updater, m_support.messages()), m_plugin);
         server.getPluginManager().registerEvents(new WallListener(m_plugin, _settings.map(), map, _places), m_plugin);

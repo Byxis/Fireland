@@ -63,7 +63,7 @@ public class RealMap implements UpdatedMap
     @Override
     public CompletableFuture<Void> save(Area _area, Path _file)
     {
-        return m_copy.read(world(), _area)
+        return m_copy.read(world(), _area, false)
                 .thenAcceptAsync(content -> ZoneFiles.replace(_file, file -> Schematics.write(content, file)), m_background)
                 .thenApplyAsync(Function.identity(), m_mainThread);
     }

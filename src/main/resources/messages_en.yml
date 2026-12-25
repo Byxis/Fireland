@@ -710,6 +710,7 @@ map:
     already: "The next restart already changes the map: <gold><update></gold>. <gold>/map cancel</gold> to give up."
     none: "The next restart changes nothing on the map."
     canceled: "The next restart does not touch the map any more: <gold><update></gold> is canceled. The zones stay approved."
+    begun: "The update <gold><update></gold> has begun, so it cannot be canceled: the map may be half changed. Correct the cause written in the log, then start the server again."
     no-undo: "Only the last update can be undone, and only once."
     undo-planned: "The next restart brings back the map from before <gold><update></gold>."
     wait: "The map is being updated. Come back in a few minutes!"

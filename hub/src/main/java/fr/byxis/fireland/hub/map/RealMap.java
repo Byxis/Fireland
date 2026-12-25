@@ -86,7 +86,7 @@ public class RealMap implements UpdatedMap
     {
         World world = world();
         LootCopy.write(_file, m_loot.in(world, _area));
-        return m_copy.read(world, _area)
+        return m_copy.read(world, _area, false)
                 .thenAcceptAsync(content -> ZoneFiles.replace(_file, file -> Schematics.write(content, file)), m_background)
                 .thenApplyAsync(Function.identity(), m_mainThread);
     }

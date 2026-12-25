@@ -253,6 +253,8 @@ public enum HubMessage implements MessageKey
     UPDATE_NONE("map.update.none"),
     /** The next start does nothing. */
     UPDATE_CANCELED("map.update.canceled"),
+    /** The update has begun, so it must end. */
+    UPDATE_BEGUN("map.update.begun"),
     /** There is no update to undo. */
     UPDATE_NO_UNDO("map.update.no-undo"),
     /** The return waits for the next start. */

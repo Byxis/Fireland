@@ -140,7 +140,7 @@ public class ZoneWorker implements ZoneWork
     public CompletableFuture<List<Landmark>> freeze(MapZone _zone, boolean _isConfirmed)
     {
         World build = findWorld(m_build);
-        return m_copy.read(build, _zone.area()).thenCompose(content -> findProblems(_zone.area(), WorldCopy.blocksOf(content))
+        return m_copy.read(build, _zone.area(), true).thenCompose(content -> findProblems(_zone.area(), WorldCopy.blocksOf(content))
                 .thenCompose(problems ->
                 {
                     List<Landmark> refused = problems.stream()
@@ -160,7 +160,7 @@ public class ZoneWorker implements ZoneWork
     {
         World build = findWorld(m_build);
         World map = findWorld(m_map);
-        return m_copy.read(map, _zone.area()).thenCompose(content -> m_copy.write(build, content, block -> false))
+        return m_copy.read(map, _zone.area(), false).thenCompose(content -> m_copy.write(build, content, block -> false))
                 .thenRun(() -> m_loot.write(build, _zone.area(), m_loot.in(map, _zone.area()), true));
     }
 

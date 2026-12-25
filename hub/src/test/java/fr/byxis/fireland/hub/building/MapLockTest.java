@@ -14,6 +14,7 @@ import fr.byxis.fireland.hub.map.MapCommand;
 import fr.byxis.fireland.hub.map.MapZones;
 import fr.byxis.fireland.hub.map.ZoneFiles;
 import io.papermc.paper.command.brigadier.Commands;
+import io.papermc.paper.event.player.PlayerItemFrameChangeEvent;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,8 +22,20 @@ import java.util.Set;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.damage.DamageType;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Zombie;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityPlaceEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -127,6 +140,38 @@ class MapLockTest
 
         m_lock.open(m_server.get().getConsoleSender());
         assertTrue(canBreak(m_reviewer));
+    }
+
+    @Test
+    void theDecorationIsClosedToo()
+    {
+        ArmorStand stand = m_server.map().spawn(m_reviewer.getLocation(), ArmorStand.class);
+        assertTrue(canHit(m_reviewer, stand));
+
+        m_reviewer.setGameMode(GameMode.CREATIVE);
+        assertFalse(canHit(m_reviewer, stand));
+        assertEquals(List.of("map.closed"), CommandRunner.messages(m_reviewer));
+        assertTrue(canHit(m_reviewer, m_server.map().spawn(m_reviewer.getLocation(), Zombie.class)));
+
+        ItemFrame frame = m_server.map().spawn(m_reviewer.getLocation(), ItemFrame.class);
+        PlayerItemFrameChangeEvent change = new PlayerItemFrameChangeEvent(m_reviewer, frame, new ItemStack(Material.STONE),
+                PlayerItemFrameChangeEvent.ItemFrameChangeAction.REMOVE);
+        m_server.get().getPluginManager().callEvent(change);
+        assertTrue(change.isCancelled());
+
+        EntityPlaceEvent place = new EntityPlaceEvent(stand, m_reviewer, m_server.map().getBlockAt(0, 64, 0), BlockFace.UP,
+                EquipmentSlot.HAND);
+        m_server.get().getPluginManager().callEvent(place);
+        assertTrue(place.isCancelled());
+    }
+
+    private boolean canHit(Player _player, Entity _entity)
+    {
+        EntityDamageByEntityEvent event = new EntityDamageByEntityEvent(_player, _entity,
+                EntityDamageEvent.DamageCause.ENTITY_ATTACK,
+                DamageSource.builder(DamageType.PLAYER_ATTACK).withCausingEntity(_player).withDirectEntity(_player).build(), 1);
+        m_server.get().getPluginManager().callEvent(event);
+        return !event.isCancelled();
     }
 
     @Test

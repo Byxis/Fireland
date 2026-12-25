@@ -132,11 +132,13 @@ updates of the real map follow, see [RFC 0003](docs/rfc/0003-build-mode-and-map-
 - A disconnection, a stop or a crash does not end the mode. Losing the permission, or `/mod`, ends it.
 - The world `build` is only entered and left with the mode, so no creative item reaches the game. The ender chests stay closed, and only
   the commands of `build.yml` work. A spectator can visit it without the mode.
+- The potion effects wait with the inventory, and their time does not pass. The ones of the creative mode are lost at the end.
+- A creature that a builder hits disappears. It does not die, so it gives neither money, nor experience, nor loot.
 - What a builder receives during the mode, such as an item given by the console, is lost at the end like the rest of the creative inventory.
 - An operation of WorldEdit has a limit of blocks while somebody plays, because the server waits for its end. It is in `build.yml`.
 
 The inventory, the return point and the last place are in the persistent data of the player, so they are always from the same save as the
-inventory that the builder holds.
+inventory that the builder holds. The potion effects are there too.
 
 ## Zones
 
@@ -205,8 +207,8 @@ already broken on the real map is not counted.
 
 ## Real map
 
-The worlds listed in `closed-worlds` of `build.yml` are closed to WorldEdit, to Axiom and to the blocks placed or broken by hand in creative
-mode, for everybody, operators included.
+The worlds listed in `closed-worlds` of `build.yml` are closed to WorldEdit, to Axiom and to what is placed or broken by hand in creative
+mode, for everybody, operators included. The armor stands, the frames and the paintings are closed like the blocks.
 
 | Command | Permission | What it does |
 |---|---|---|
@@ -222,12 +224,14 @@ The approved zones reach the real map together, at the next restart. `/frestart`
 | Command | Permission | What it does |
 |---|---|---|
 | `/map publish <name>` | `fireland.map.publish` | Prepares an update with every approved zone, as they are now |
-| `/map cancel` | `fireland.map.publish` | Forgets what the next restart had to do. The zones stay approved |
+| `/map cancel` | `fireland.map.publish` | Forgets what the next restart had to do. The zones stay approved. Refused once the update has begun |
 | `/map undo` | `fireland.map.publish` | Prepares the return to the map before the last update. It works once |
 
 - The players wait outside while the map changes, and read why. The reviewers read the result at their connection.
 - Only the blocks that are different change. The content of a container stays when the same type of container is still there. The entities
   created by the plugin stay too.
+- A new container arrives empty, and so do a pot, suspicious sand and a furnace: a creative item never enters the game this way. What is only
+  shown stays: the frames, the armor stands, the shelves, the campfires.
 - A zone approved or refused after `/map publish` does not change what was prepared. Use `/map cancel`, then publish again.
 - A published zone is in progress again, except if a newer version was approved or submitted.
 - A player who had disconnected where there is now a wall comes back at the first free place above, or else at their respawn point.

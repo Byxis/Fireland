@@ -1,6 +1,9 @@
 package fr.byxis.fireland.hub;
 
+import fr.byxis.fireland.analytics.fact.FactType;
+import fr.byxis.fireland.analytics.fact.PlayerFacts;
 import fr.byxis.fireland.common.command.CommandSupport;
+import fr.byxis.fireland.common.travel.Travels;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.config.ConfigurationFile;
 import fr.byxis.fireland.core.message.Languages;
@@ -12,6 +15,7 @@ import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.economy.EconomyModule;
 import fr.byxis.fireland.faction.FactionModule;
 import fr.byxis.fireland.faction.bounty.BountyModule;
+import fr.byxis.fireland.faction.bunker.BunkerModule;
 import fr.byxis.fireland.hub.chat.MentionListener;
 import fr.byxis.fireland.hub.discord.DiscordCommand;
 import fr.byxis.fireland.hub.language.LanguageCommand;
@@ -19,6 +23,16 @@ import fr.byxis.fireland.hub.menu.Auctions;
 import fr.byxis.fireland.hub.menu.HubCommand;
 import fr.byxis.fireland.hub.menu.MainMenu;
 import fr.byxis.fireland.hub.menu.MainMenuEntries;
+import fr.byxis.fireland.hub.moderation.HiddenStaff;
+import fr.byxis.fireland.hub.moderation.Interruption;
+import fr.byxis.fireland.hub.moderation.ModCommand;
+import fr.byxis.fireland.hub.moderation.ReturnPlaces;
+import fr.byxis.fireland.hub.moderation.ReturnPoints;
+import fr.byxis.fireland.hub.moderation.StaffMode;
+import fr.byxis.fireland.hub.moderation.StaffModeListener;
+import fr.byxis.fireland.hub.moderation.StaffWeaponListener;
+import fr.byxis.fireland.hub.moderation.WorldTerrain;
+import fr.byxis.fireland.hub.menu.MenuFigures;
 import fr.byxis.fireland.hub.player.HubPlayer;
 import fr.byxis.fireland.hub.player.HubPlayerRepository;
 import fr.byxis.fireland.hub.player.HubPlayers;
@@ -33,6 +47,18 @@ import fr.byxis.fireland.hub.staff.FlySpeedCommand;
 import fr.byxis.fireland.hub.staff.RenameCommand;
 import fr.byxis.fireland.hub.staff.StackCommand;
 import fr.byxis.fireland.hub.staff.VisionCommand;
+import fr.byxis.fireland.hub.statistics.EconomyFactListener;
+import fr.byxis.fireland.hub.statistics.EconomyFactType;
+import fr.byxis.fireland.hub.statistics.InfectionFactListener;
+import fr.byxis.fireland.hub.statistics.InfectionFactType;
+import fr.byxis.fireland.hub.statistics.InjuryFactListener;
+import fr.byxis.fireland.hub.statistics.InjuryFactType;
+import fr.byxis.fireland.hub.statistics.NestFactListener;
+import fr.byxis.fireland.hub.statistics.NestFactType;
+import fr.byxis.fireland.hub.statistics.ProgressionFactListener;
+import fr.byxis.fireland.hub.statistics.ProgressionFactType;
+import fr.byxis.fireland.hub.statistics.StashFactListener;
+import fr.byxis.fireland.hub.statistics.StashFactType;
 import fr.byxis.fireland.hub.welcome.AgeCommand;
 import fr.byxis.fireland.hub.welcome.PendingAnswers;
 import fr.byxis.fireland.hub.welcome.Rules;
@@ -45,25 +71,29 @@ import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.nest.NestModule;
 import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.survival.SurvivalModule;
+import fr.byxis.fireland.world.WorldModule;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.function.BiPredicate;
+import java.util.stream.Stream;
 import org.bukkit.Server;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.PluginManager;
 
 /**
  * What touches every module, or belongs to none of them. This is the only class that the plugin has to know: it creates
  * the others. For now it holds the windows of the first connection, the choice of the language, the mentions of the chat,
- * the main menu, the sidebar, the planned restart and the commands of the staff. The names above the heads and the
- * statistics follow.
+ * the main menu, the sidebar, the planned restart, the commands of the staff and the facts sent to the statistics. The names
+ * above the heads follow.
  */
 public class HubModule
 {
     private static final String FILE = "hub.yml";
+    private static final String WEAPONMECHANICS = "WeaponMechanics";
     private static final long TICKS_PER_SECOND = 20;
 
     private final Plugin m_plugin;
@@ -76,6 +106,7 @@ public class HubModule
     private final PendingAnswers m_answers = new PendingAnswers();
     private final PlannedRestart m_restart;
     private final InstantSource m_clock = InstantSource.system();
+    private StaffMode m_staffMode;
     private MainMenu m_menu;
     private BiPredicate<Player, Runnable> m_nationChoice;
 
@@ -113,6 +144,7 @@ public class HubModule
     /**
      * Start the listeners and the tasks.
      *
+     * @param _facts       where the statistics are recorded
      * @param _economy     the money and the boosters
      * @param _progression the ranks, the levels and the quests
      * @param _survival    the thirst, the infection and the stealth
@@ -120,9 +152,15 @@ public class HubModule
      * @param _bounties    the players with a bounty, and their menu
      * @param _nests       the calendar of the nests
      */
-    public void start(EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival,
+    public void start(PlayerFacts _facts, EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival,
                       FactionModule _factions, BountyModule _bounties, NestModule _nests)
     {
+        m_plugin.getServer().getPluginManager().registerEvents(new EconomyFactListener(_facts), m_plugin);
+        m_plugin.getServer().getPluginManager().registerEvents(new ProgressionFactListener(_facts), m_plugin);
+        m_plugin.getServer().getPluginManager().registerEvents(new InfectionFactListener(_facts), m_plugin);
+        m_plugin.getServer().getPluginManager().registerEvents(new InjuryFactListener(_facts), m_plugin);
+        m_plugin.getServer().getPluginManager().registerEvents(new NestFactListener(_facts), m_plugin);
+        m_plugin.getServer().getPluginManager().registerEvents(new StashFactListener(_facts), m_plugin);
         createMenu(_economy, _progression, _factions, _bounties, _nests);
         startSidebars(new SidebarReader(_economy, _progression, _survival, _bounties.bounties()));
         Server server = m_plugin.getServer();
@@ -133,6 +171,33 @@ public class HubModule
         server.getScheduler().runTaskTimer(m_plugin, m_restart::run, TICKS_PER_SECOND, TICKS_PER_SECOND);
         ElytraBoost boost = new ElytraBoost();
         server.getScheduler().runTaskTimer(m_plugin, () -> boost.run(server.getOnlinePlayers()), 1, 1);
+    }
+
+    /**
+     * Start the staff mode. Call it before the first player joins, because the mode of a moderator who left ends at their next
+     * connection.
+     *
+     * @param _survival ends a combat
+     * @param _travels  cancels a trip
+     * @param _nests    ends a visit in a nest
+     * @param _bunkers  gives where the exit of a bunker leads
+     * @param _world    gives the respawn points
+     */
+    public void startStaffMode(SurvivalModule _survival, Travels _travels, NestModule _nests, BunkerModule _bunkers,
+                               WorldModule _world)
+    {
+        Interruption interruption = new Interruption(List.of(_survival::interrupt, _travels::cancel),
+                List.of(_nests::leaveGroup, _bunkers::exitOf));
+        m_staffMode = new StaffMode(interruption, new ReturnPlaces(new WorldTerrain(), _world::respawnPointOf),
+                new ReturnPoints(m_plugin), new HiddenStaff(m_plugin), m_support.messages(), m_plugin.getLogger());
+        PluginManager plugins = m_plugin.getServer().getPluginManager();
+        plugins.registerEvents(new StaffModeListener(m_staffMode, m_support.messages()), m_plugin);
+        if (plugins.isPluginEnabled(WEAPONMECHANICS))
+        {
+            plugins.registerEvents(new StaffWeaponListener(m_staffMode), m_plugin);
+        }
+        m_plugin.getServer().getScheduler().runTaskTimer(m_plugin, m_staffMode::run, StaffMode.PERIOD_TICKS,
+                StaffMode.PERIOD_TICKS);
     }
 
     private void createMenu(EconomyModule _economy, ProgressionModule _progression, FactionModule _factions,
@@ -146,7 +211,10 @@ public class HubModule
         }
         m_menu = new MainMenu(m_support.messages(),
                 new MainMenuEntries(_economy, _progression, _factions, _bounties, _nests, auctions)
-                        .list(this::openMenu));
+                        .list(this::openMenu),
+                Player::hasResourcePack,
+                player -> new MenuFigures(_economy.wallet().balance(player),
+                        _economy.tokens().balance(player.getUniqueId()), _progression.levels().levelOf(player)));
         m_nationChoice = _progression.nationDialog()::openPending;
     }
 
@@ -173,6 +241,17 @@ public class HubModule
     }
 
     /**
+     * Get the kinds of facts that this module records about the others, for the commands of the statistics.
+     *
+     * @return the types
+     */
+    public static FactType[] factTypes()
+    {
+        return Stream.<FactType[]>of(EconomyFactType.values(), ProgressionFactType.values(), InfectionFactType.values(),
+                        InjuryFactType.values(), NestFactType.values(), StashFactType.values()).flatMap(Stream::of).toArray(FactType[]::new);
+    }
+
+    /**
      * Get the commands of the module. Call it after the start.
      *
      * @return the commands, to register
@@ -185,6 +264,6 @@ public class HubModule
                 new LanguageCommand(m_support, m_choices), new RulesCommand(m_support, m_dialogs),
                 new AgeCommand(m_support, m_players, background, m_plugin.getLogger()),
                 new DiscordCommand(m_support.messages()), new SidebarCommand(m_support, m_choices),
-                new HubCommand(m_support, m_menu, m_nationChoice));
+                new HubCommand(m_support, m_menu, m_nationChoice), new ModCommand(m_support, m_staffMode));
     }
 }

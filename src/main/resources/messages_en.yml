@@ -631,6 +631,16 @@ staff:
   stack:
     done: "Items grouped, free slots gained: <slots>."
     nothing: "There is nothing to group."
+  mode:
+    entered: "Staff mode on: the players no longer see you. <click:run_command:'/mod off'><gold>/mod off</gold></click> to come back."
+    left: "Staff mode over, you are back in the game."
+    already: "You are already in the staff mode. <gold>/mod off</gold> to leave it."
+    outside: "You are not in the staff mode."
+    dead: "Respawn first."
+    refused: "Another plugin refuses the change of your game mode."
+    place-lost: "The place where you were does not exist any more, so you are at your respawn point."
+    stuck: "You cannot be brought back for now. Try again with <gold>/mod off</gold>."
+    game-mode: "The game mode does not change in the staff mode. <gold>/mod off</gold> first."
 
 thirst:
   thirsty: "<dark_gray>You are thirsty!"
@@ -665,7 +675,6 @@ nest:
     level: "Level <gold><level></gold> is needed."
     item: "This item is needed in the inventory: <gold><item></gold>."
     closed: "This nest is closed."
-    not-today: "This nest does not open today."
     occupied: "A group is already in this nest."
     no-faction: "A faction is needed to enter a nest."
     other-faction: "Only members of the leader's faction can come."
@@ -708,13 +717,11 @@ nest:
     deadly-embrace: "<red>Deadly Embrace"
     blood-moon: "<dark_red><bold>Blood Moon"
   calendar:
-    title: "Calendar of the nests"
+    title: "Nests"
     nest: "<white><nest>"
     open: "<gray>Availability: <green>open"
     closed: "<gray>Availability: <red>closed"
-    not-today: "<gray>Availability: <red>closed today"
     occupied: "<gray>Availability: <yellow>occupied"
-    days: "<gray>Days: <white><days>"
     rating: "<gray>Difficulty: <rating>"
     tokens: "<gray>Reward: <aqua><tokens> <white>⛁"
     reward-due: "<green>Reward available"

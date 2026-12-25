@@ -5,6 +5,9 @@ import { TestServer } from '../src/test-server.js'
 import { waitUntil } from '../src/wait.js'
 
 const LANGUAGE_TITLE = 'Language / Langue'
+const PLAIN_SLOT_OF_THE_QUESTS = 10
+const FIRST_SLOT_OF_THE_CARD = 0
+const LAST_SLOT_OF_THE_CARD = 10
 
 let server
 
@@ -76,7 +79,7 @@ test('the board on the right hides and comes back', async () => {
   await waitUntil(() => player.bot.scoreboard.sidebar, 'the board')
 })
 
-test('the main menu asks for the nation first, and only the staff opens it with a command', async () => {
+test('the main menu asks for the nation first, and is drawn for a player with the resource pack', async () => {
   const player = await server.join('Guest')
 
   await player.type('/hub', /Unknown or incomplete command/)
@@ -85,6 +88,14 @@ test('the main menu asks for the nation first, and only the staff opens it with 
   player.clickDialog('the State')
   await player.waitForMessage(/State/)
   await player.openMenu(() => server.run('hub open Guest'))
+  assert.equal(player.slotOf('bell'), PLAIN_SLOT_OF_THE_QUESTS)
+
+  player.loadResourcePack()
+  await server.settle()
+  await player.openMenu(() => server.run('hub open Guest'))
+  assert.equal(player.slotOf('bell'), FIRST_SLOT_OF_THE_CARD)
+  await player.openMenu(() => player.click(LAST_SLOT_OF_THE_CARD))
+  assert.notEqual(player.slotOf('item_frame'), -1)
 })
 
 test('the calendar of the nests goes back to the main menu', async () => {
@@ -125,6 +136,7 @@ test('a message with @everyone is highlighted for the staff only', async () => {
 async function answer(player, title, button) {
   const dialog = await player.readDialog()
   assert.equal(dialog.title, title)
+  assert.equal(dialog.blocksAfterClick, false, `${title} would hide the reason of a disconnection`)
   const label = dialog.buttons.find(text => button instanceof RegExp ? button.test(text) : text === button)
   assert.notEqual(label, undefined, `${button} is not in ${dialog.buttons}`)
   player.clickDialog(label)

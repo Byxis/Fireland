@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import fr.byxis.fireland.core.message.Language;
 import fr.byxis.fireland.core.message.Languages;
 import fr.byxis.fireland.core.message.TestMessages;
-import java.time.DayOfWeek;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -37,12 +36,6 @@ class NestTextsTest
     {
         assertEquals("crypte " + Language.ENGLISH, PlainTextComponentSerializer.plainText().serialize(
                 MiniMessage.miniMessage().deserialize("<nest>", m_texts.name(FRENCH_GAME, TestNests.nest("crypte")))));
-    }
-
-    @Test
-    void theDaysAreInTheChosenLanguage()
-    {
-        assertEquals("Monday", m_texts.day(FRENCH_GAME, DayOfWeek.MONDAY));
     }
 
     private static class FrenchGame implements Audience

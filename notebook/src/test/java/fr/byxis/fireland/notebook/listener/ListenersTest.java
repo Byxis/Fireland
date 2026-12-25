@@ -9,7 +9,6 @@ import fr.byxis.fireland.nest.definition.Entrance;
 import fr.byxis.fireland.nest.definition.Nest;
 import fr.byxis.fireland.nest.definition.NestName;
 import fr.byxis.fireland.nest.definition.NestReward;
-import fr.byxis.fireland.nest.definition.Opening;
 import fr.byxis.fireland.nest.definition.Signals;
 import fr.byxis.fireland.nest.expedition.ExpeditionStartedEvent;
 import fr.byxis.fireland.nest.expedition.ExpeditionWonEvent;
@@ -147,7 +146,7 @@ class ListenersTest
     private static Nest nest()
     {
         return new Nest("centrale", new NestName("Centrale", "Power plant"), Material.STONE, 6, true,
-                new Opening(Set.of(), null), List.of(), new NestReward(18, 500, null, null), null,
+                null, List.of(), new NestReward(18, 500, null, null), null,
                 Position.fine(0, 0, 0), new Entrance("world", Position.fine(0, 0, 0)),
                 new Signals(Position.block(0, 0, 0), Position.block(0, 0, 0), null, List.of()), Map.of());
     }

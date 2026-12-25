@@ -11,7 +11,6 @@ import fr.byxis.event.*;
 import fr.byxis.fireland.analytics.AnalyticsModule;
 import fr.byxis.fireland.analytics.AnalyticsPermission;
 import fr.byxis.fireland.analytics.AnalyticsSchema;
-import fr.byxis.fireland.analytics.fact.FactType;
 import fr.byxis.fireland.common.protection.Protections;
 import fr.byxis.fireland.common.travel.Travels;
 import fr.byxis.fireland.core.command.CommandCase;
@@ -67,16 +66,6 @@ import fr.byxis.fireland.survival.SurvivalModule;
 import fr.byxis.fireland.survival.SurvivalPermission;
 import fr.byxis.fireland.survival.SurvivalSchema;
 import fr.byxis.fireland.survival.SurvivalLinks;
-import fr.byxis.fireland.statistics.EconomyFactListener;
-import fr.byxis.fireland.statistics.EconomyFactType;
-import fr.byxis.fireland.statistics.InfectionFactListener;
-import fr.byxis.fireland.statistics.InfectionFactType;
-import fr.byxis.fireland.statistics.InjuryFactListener;
-import fr.byxis.fireland.statistics.InjuryFactType;
-import fr.byxis.fireland.statistics.NestFactListener;
-import fr.byxis.fireland.statistics.NestFactType;
-import fr.byxis.fireland.statistics.StashFactListener;
-import fr.byxis.fireland.statistics.StashFactType;
 import fr.byxis.fireland.utilities.InGameUtilities;
 import fr.byxis.fireland.utilities.PermissionUtilities;
 import fr.byxis.fireland.utilities.WorldUtilities;
@@ -191,7 +180,7 @@ public class Fireland extends JavaPlugin
                 new SessionListener(sessions, messages, getLogger()),
                 new WorldSaveListener(sessions, this::saveServer),
                 new HeldItemsListener(heldItems),
-                new MenuListener(task -> getServer().getScheduler().runTask(this, task)));
+                new MenuListener(task -> getServer().getScheduler().runTask(this, task), Player::hasResourcePack));
         ItemsModule items = new ItemsModule(this, messages);
         items.start();
         analytics = new AnalyticsModule(this, database, messages, items.catalog()::identify);
@@ -199,10 +188,7 @@ public class Fireland extends JavaPlugin
         economy = new EconomyModule(this, database, messages, players, sessions, vaultEconomy,
                 PermissionUtilities::storePermission);
         economy.start(getDataPath().resolve("jetonsdb.yml"), getDataPath().resolveSibling(ESSENTIALS_PLAYERS));
-        registerCoreListeners(new EconomyFactListener(analytics.facts()),
-                new InfectionFactListener(analytics.facts()), new InjuryFactListener(analytics.facts()),
-                new StashFactListener(analytics.facts()),
-                new RepairKit(items.catalog()));
+        registerCoreListeners(new RepairKit(items.catalog()));
         progression = new ProgressionModule(this, database, messages, players, sessions, economy, items.catalog(),
                 PermissionUtilities::addPermission,
                 player -> survival.infections().isKilling(player));
@@ -235,7 +221,6 @@ public class Fireland extends JavaPlugin
         nests = new NestModule(this, database, messages, players, sessions, economy.tokens(), items.catalog(), travels,
                 NestLinkFactory.create(protections, factions.factions(), progression.levels(), survival, world));
         nests.start();
-        registerCoreListeners(new NestFactListener(analytics.facts()));
         bounties = new BountyModule(this, database, factions, economy.wallet());
         bounties.start();
 
@@ -247,7 +232,8 @@ public class Fireland extends JavaPlugin
         notebook.start();
 
         hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
-        hub.start(economy, progression, survival, factions, bounties, nests);
+        hub.start(analytics.facts(), economy, progression, survival, factions, bounties, nests);
+        hub.startStaffMode(survival, travels, nests, bunkers, world);
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         Stream<PermissionNode> nodes = Stream.<PermissionNode[]>of(AnalyticsPermission.values(),
@@ -259,9 +245,7 @@ public class Fireland extends JavaPlugin
         CommandCase commandCase = new CommandCase();
         registerCoreListeners(new CommandCaseListener(commandCase));
         CommandRegistrar commands = new CommandRegistrar(this, commandCase);
-        commands.register(analytics.command(Stream.<FactType[]>of(EconomyFactType.values(), InfectionFactType.values(),
-                        InjuryFactType.values(), NestFactType.values(), StashFactType.values())
-                .flatMap(Stream::of).toArray(FactType[]::new)));
+        commands.register(analytics.command(HubModule.factTypes()));
         economy.commands().forEach(commands::register);
         survival.commands().forEach(commands::register);
         world.commands().forEach(commands::register);
@@ -389,13 +373,13 @@ public class Fireland extends JavaPlugin
         {
             return;
         }
-        if (nests != null)
-        {
-            nests.stop();
-        }
         if (hub != null)
         {
             hub.stop();
+        }
+        if (nests != null)
+        {
+            nests.stop();
         }
         economy.stop();
         survival.stop();

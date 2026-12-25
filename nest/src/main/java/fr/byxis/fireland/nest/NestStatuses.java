@@ -63,12 +63,12 @@ public class NestStatuses
         Duration entryIn = atLeastZero(m_rules.timeLeft(_nest, completion.map(Completion::lastSuccess).orElse(null), _now));
         Duration tokensIn = atLeastZero(completion.map(Completion::lastReward)
                 .map(last -> Duration.between(_now, last.plus(m_rewardDelay))).orElse(Duration.ZERO));
-        return new NestStatus(accessTo(_nest, entryIn, _now), entryIn, _nest.reward().tokens(), tokensIn);
+        return new NestStatus(accessTo(_nest, entryIn), entryIn, _nest.reward().tokens(), tokensIn);
     }
 
-    private NestStatus.Access accessTo(Nest _nest, Duration _entryIn, Instant _now)
+    private NestStatus.Access accessTo(Nest _nest, Duration _entryIn)
     {
-        if (!_nest.isOpen() || !_nest.opening().isOpenAt(_now))
+        if (!_nest.isOpen())
         {
             return NestStatus.Access.CLOSED;
         }

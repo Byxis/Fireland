@@ -10,7 +10,7 @@ flowchart TD
     plugin["<b>plugin</b><br/>[Container: Java]<br/>Gives the faction, the level, the fights, the blood moon"]:::outside
     subgraph nest ["nest [Container]"]
         listeners["<b>Listeners</b><br/>[Component: Paper]<br/>Frames, keys, chests, deaths and departures"]:::inside
-        menus["<b>Menus</b><br/>[Component: Paper]<br/>Group, invitations, difficulty, calendar"]:::inside
+        menus["<b>Menus</b><br/>[Component: Paper]<br/>Group, invitations, difficulty, list of the nests"]:::inside
         command["<b>NestCommand</b><br/>[Component: Brigadier]<br/>/essaim"]:::inside
         doorway["<b>Doorway</b><br/>[Component: Paper]<br/>The ways in, with EntryRules and Invitations"]:::inside
         expeditions["<b>ExpeditionService</b><br/>[Component: Paper]<br/>Starts, finishes and stops each expedition"]:::inside

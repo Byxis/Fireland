@@ -26,6 +26,8 @@ public enum HubPermission implements PermissionNode
     STAFF_BOOST("fireland.staff.boost", PermissionDefault.OP, "Speed up while gliding with an empty hand"),
     /** Change the speed of the flight. */
     STAFF_FLY("fireland.staff.fly", PermissionDefault.OP, "Change the speed of the flight with /speedfly"),
+    /** Watch the game without playing. */
+    STAFF_MODE("fireland.staff.mod", PermissionDefault.OP, "Watch the game without playing with /mod, and see who does it"),
     /** Rename an item. */
     STAFF_RENAME("fireland.staff.rename", PermissionDefault.OP, "Rename the item in the hand with /rename"),
     /** Group the items of the inventory. */

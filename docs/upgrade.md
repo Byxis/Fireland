@@ -57,6 +57,11 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 | `CommandNPC/commands.yml` | For the steward, `intendant %name` becomes `hub open %name`, typed by the console |
 | `CommandNPC/commands.yml` | For the nine heliports, `heliport` typed by the player as an operator becomes `heliport open %name` typed by the console |
 
+## Resource pack
+
+Upload the resource pack with the new `assets` folder before the new jar starts. The plugin knows that a player loaded the pack, not
+which version: with the old one, the title of the main menu shows squares. A player who refuses the pack sees the plain menu.
+
 ## Noise of the shots
 
 `/rally` does not exist any more: the plugin listens to the shots itself. In the files of `plugins/WeaponMechanics/weapons`, remove
@@ -90,6 +95,13 @@ in memory a little longer than the time between two saves, which costs some memo
 
 Fireland has its own `/rules`. In `plugins/Essentials/config.yml`, add `rules` to `disabled-commands`. Every player answers the language,
 the rules and the age at their next connection, the old ones too. To change a rule, see [hub](../hub/README.md#first-connection).
+
+## Staff mode
+
+- Give `fireland.staff.mod` to the staff. It allows `/mod`, and shows who is in the mode.
+- Turn off the locator bar in every world with `/gamerule locatorBar false`. It would show where the players are.
+- `/mod` replaces `/vanish` and `/invsee` of EssentialsX. Decide if the staff keeps `essentials.vanish` and `essentials.invsee`: the
+  second one can change an inventory without a trace.
 
 ## Planned restart
 

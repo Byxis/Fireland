@@ -2,6 +2,7 @@ package fr.byxis.fireland.hub.menu;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -13,8 +14,10 @@ import fr.byxis.fireland.core.message.TestMessages;
 import fr.byxis.fireland.hub.CommandRunner;
 import fr.byxis.fireland.hub.HubMessage;
 import fr.byxis.fireland.hub.HubPermission;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -34,12 +37,15 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 class MainMenuTest
 {
     private static final int SLOT = 10;
+    private static final int CARD_SLOT = 2;
+    private static final int CLOSE_SLOT = 44;
 
     private final List<Player> m_clicks = new ArrayList<>();
     private ServerMock m_server;
     private Plugin m_plugin;
     private PlayerMock m_anna;
     private boolean m_mustChoose;
+    private boolean m_hasPack;
     private Runnable m_later;
     private CommandRunner m_commands;
 
@@ -48,10 +54,11 @@ class MainMenuTest
     {
         m_server = MockBukkit.mock();
         m_plugin = MockBukkit.createMockPlugin();
-        m_server.getPluginManager().registerEvents(new MenuListener(Runnable::run), m_plugin);
+        m_server.getPluginManager().registerEvents(new MenuListener(Runnable::run, player -> false), m_plugin);
         m_anna = m_server.addPlayer("Anna");
         MainMenu menu = new MainMenu(TestMessages.create(),
-                List.of(MenuEntry.of(SLOT, HubMessage.MENU_QUESTS, Material.BELL, m_clicks::add)));
+                List.of(MenuEntry.of(SLOT, new MenuCard(CARD_SLOT, 2, 2), HubMessage.MENU_QUESTS, Material.BELL, m_clicks::add)),
+                player -> m_hasPack, player -> new MenuFigures(BigDecimal.TEN, Optional.of(3), 12));
         m_commands = new CommandRunner(new HubCommand(new CommandSupport(TestMessages.create(), null), menu,
                 (player, later) ->
                 {
@@ -88,6 +95,35 @@ class MainMenuTest
         m_anna.simulateInventoryClick(m_anna.getOpenInventory(), ClickType.LEFT, SLOT);
 
         assertEquals(List.of(m_anna), m_clicks);
+    }
+
+    @Test
+    void everySlotOfACardOpensItInTheDrawnMenu() throws CommandSyntaxException
+    {
+        m_hasPack = true;
+        allow();
+        m_commands.run(m_anna, "hub");
+
+        for (int slot : List.of(2, 3, 11, 12))
+        {
+            assertEquals(Material.BELL, m_anna.getOpenInventory().getItem(slot).getType());
+            m_anna.simulateInventoryClick(m_anna.getOpenInventory(), ClickType.LEFT, slot);
+        }
+
+        assertEquals(List.of(m_anna, m_anna, m_anna, m_anna), m_clicks);
+        assertNull(m_anna.getOpenInventory().getTopInventory().getItem(SLOT));
+    }
+
+    @Test
+    void theDrawnMenuCloses() throws CommandSyntaxException
+    {
+        m_hasPack = true;
+        allow();
+        m_commands.run(m_anna, "hub");
+
+        m_anna.simulateInventoryClick(m_anna.getOpenInventory(), ClickType.LEFT, CLOSE_SLOT);
+
+        assertFalse(isMenuOpen());
     }
 
     @Test

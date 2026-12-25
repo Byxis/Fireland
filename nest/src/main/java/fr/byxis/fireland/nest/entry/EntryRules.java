@@ -39,10 +39,6 @@ public class EntryRules
         {
             return Optional.of(Refusal.Reason.CLOSED);
         }
-        if (!_nest.opening().isOpenAt(_now))
-        {
-            return Optional.of(Refusal.Reason.NOT_TODAY);
-        }
         if (_visitor.faction().isEmpty())
         {
             return Optional.of(Refusal.Reason.NO_FACTION);
@@ -51,7 +47,7 @@ public class EntryRules
     }
 
     /**
-     * Check a player who wants to join a group. The day does not matter, because the group is already inside.
+     * Check a player who wants to join a group. A nest closed meanwhile does not matter, because the group is already inside.
      *
      * @param _nest    the nest
      * @param _visitor the player
@@ -107,7 +103,7 @@ public class EntryRules
         {
             return Duration.ZERO;
         }
-        Duration cooldown = _nest.opening().cooldown() == null ? m_cooldown : _nest.opening().cooldown();
+        Duration cooldown = _nest.cooldown() == null ? m_cooldown : _nest.cooldown();
         return Duration.between(_now, _lastSuccess.plus(cooldown));
     }
 

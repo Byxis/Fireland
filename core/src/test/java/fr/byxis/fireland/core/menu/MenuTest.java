@@ -4,15 +4,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.core.message.TestMessages;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Queue;
+import java.util.stream.Collectors;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
@@ -20,6 +22,7 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
@@ -37,11 +40,15 @@ class MenuTest
 {
     private static final int BUTTON = 4;
     private static final int EMPTY = 5;
+    /** The place in the window of {@link #BAG_SLOT}. */
     private static final int PLAYER_INVENTORY = 30;
+    private static final int BAG_SLOT = 12;
+    private static final int FIRST_OF_HOTBAR = 54;
 
     private final List<ClickType> m_clicks = new ArrayList<>();
     private final Queue<Runnable> m_nextTick = new ArrayDeque<>();
-    private final MenuListener m_listener = new MenuListener(m_nextTick::add);
+    private boolean m_hasPack;
+    private final MenuListener m_listener = new MenuListener(m_nextTick::add, player -> m_hasPack);
     private ServerMock m_server;
     private PlayerMock m_player;
     private Menu m_menu;
@@ -62,11 +69,30 @@ class MenuTest
         MockBukkit.unmock();
     }
 
+    private InventoryClickEvent createClick(int _slot, ClickType _type)
+    {
+        return new InventoryClickEvent(m_player.getOpenInventory(), InventoryType.SlotType.CONTAINER, _slot, _type,
+                InventoryAction.UNKNOWN);
+    }
+
+    private InventoryDragEvent drag(Integer... _slots)
+    {
+        ItemStack stone = ItemStack.of(Material.STONE);
+        InventoryDragEvent event = new InventoryDragEvent(m_player.getOpenInventory(), null, stone, false,
+                Arrays.stream(_slots).collect(Collectors.toMap(slot -> slot, slot -> stone)));
+        m_listener.onDrag(event);
+        return event;
+    }
+
+    private boolean isEmpty(int _slot)
+    {
+        ItemStack item = m_player.getInventory().getItem(_slot);
+        return item == null || item.isEmpty();
+    }
+
     private InventoryClickEvent click(int _slot, ClickType _type)
     {
-        InventoryView view = m_player.getOpenInventory();
-        InventoryClickEvent event = new InventoryClickEvent(view, InventoryType.SlotType.CONTAINER, _slot, _type,
-                InventoryAction.UNKNOWN);
+        InventoryClickEvent event = createClick(_slot, _type);
         m_listener.onClick(event);
         return event;
     }
@@ -104,38 +130,173 @@ class MenuTest
     }
 
     @ParameterizedTest
-    @EnumSource(ClickType.class)
-    void neverMovesAnItemFromTheInventoryOfThePlayer(ClickType _type)
+    @EnumSource(names = {"LEFT", "RIGHT", "NUMBER_KEY", "SWAP_OFFHAND", "DROP", "CONTROL_DROP"})
+    void letsThePlayerSortTheirOwnInventory(ClickType _type)
     {
         m_menu.open(m_player);
 
-        assertTrue(clickAndWait(PLAYER_INVENTORY, _type).isCancelled());
+        assertFalse(clickAndWait(PLAYER_INVENTORY, _type).isCancelled());
 
         assertEquals(List.of(), m_clicks);
     }
 
     @Test
-    void ignoresAnEmptySlotAndAClickOutside()
+    void letsThePlayerDropAnItemOutsideTheWindow()
+    {
+        m_menu.open(m_player);
+
+        assertFalse(clickAndWait(InventoryView.OUTSIDE, ClickType.LEFT).isCancelled());
+    }
+
+    @Test
+    void blocksAnUnknownClickInTheInventoryOfThePlayer()
+    {
+        m_menu.open(m_player);
+
+        assertTrue(clickAndWait(PLAYER_INVENTORY, ClickType.UNKNOWN).isCancelled());
+    }
+
+    @Test
+    void movesAnItemFromTheBagToTheHotbarWithShift()
+    {
+        m_player.getInventory().setItem(BAG_SLOT, ItemStack.of(Material.DIAMOND, 5));
+        m_menu.open(m_player);
+
+        assertTrue(clickAndWait(PLAYER_INVENTORY, ClickType.SHIFT_LEFT).isCancelled());
+
+        assertEquals(ItemStack.of(Material.DIAMOND, 5), m_player.getInventory().getItem(0));
+        assertTrue(isEmpty(BAG_SLOT));
+        assertFalse(m_menu.getInventory().contains(Material.DIAMOND));
+    }
+
+    @Test
+    void movesAnItemFromTheHotbarToTheBagWithShift()
+    {
+        m_player.getInventory().setItem(0, ItemStack.of(Material.DIAMOND, 5));
+        m_menu.open(m_player);
+
+        clickAndWait(FIRST_OF_HOTBAR, ClickType.SHIFT_LEFT);
+
+        assertEquals(ItemStack.of(Material.DIAMOND, 5), m_player.getInventory().getItem(9));
+        assertTrue(isEmpty(0));
+    }
+
+    @Test
+    void completesTheStacksBeforeAnEmptySlotWithShift()
+    {
+        m_player.getInventory().setItem(BAG_SLOT, ItemStack.of(Material.DIAMOND, 5));
+        m_player.getInventory().setItem(3, ItemStack.of(Material.DIAMOND, 62));
+        m_menu.open(m_player);
+
+        clickAndWait(PLAYER_INVENTORY, ClickType.SHIFT_RIGHT);
+
+        assertEquals(64, m_player.getInventory().getItem(3).getAmount());
+        assertEquals(3, m_player.getInventory().getItem(0).getAmount());
+        assertTrue(isEmpty(BAG_SLOT));
+    }
+
+    @Test
+    void leavesWhatDoesNotFitInItsPlaceWithShift()
+    {
+        for (int slot = 0; slot < 9; slot++)
+        {
+            m_player.getInventory().setItem(slot, ItemStack.of(Material.STONE, 64));
+        }
+        m_player.getInventory().setItem(8, ItemStack.of(Material.DIAMOND, 62));
+        m_player.getInventory().setItem(BAG_SLOT, ItemStack.of(Material.DIAMOND, 5));
+        m_menu.open(m_player);
+
+        clickAndWait(PLAYER_INVENTORY, ClickType.SHIFT_LEFT);
+
+        assertEquals(64, m_player.getInventory().getItem(8).getAmount());
+        assertEquals(3, m_player.getInventory().getItem(BAG_SLOT).getAmount());
+    }
+
+    @Test
+    void movesNothingWithShiftWhenAnotherListenerRefusedTheClick()
+    {
+        m_player.getInventory().setItem(BAG_SLOT, ItemStack.of(Material.DIAMOND, 5));
+        m_menu.open(m_player);
+        InventoryClickEvent event = createClick(PLAYER_INVENTORY, ClickType.SHIFT_LEFT);
+        event.setCancelled(true);
+
+        m_listener.onClick(event);
+
+        assertTrue(event.isCancelled());
+        assertEquals(5, m_player.getInventory().getItem(BAG_SLOT).getAmount());
+    }
+
+    @Test
+    void gathersAnItemThatNoIconOfTheMenuShows()
+    {
+        m_menu.open(m_player);
+        m_player.setItemOnCursor(ItemStack.of(Material.DIAMOND));
+
+        assertFalse(clickAndWait(PLAYER_INVENTORY, ClickType.DOUBLE_CLICK).isCancelled());
+    }
+
+    @Test
+    void neverGathersTheIconsOfTheMenu()
+    {
+        m_menu.open(m_player);
+        m_player.setItemOnCursor(ItemStack.of(Material.STONE));
+
+        assertTrue(clickAndWait(PLAYER_INVENTORY, ClickType.DOUBLE_CLICK).isCancelled());
+    }
+
+    @Test
+    void putsTheHeldItemBackBeforeTheActionOfAButton()
+    {
+        m_menu.open(m_player);
+        m_player.setItemOnCursor(ItemStack.of(Material.DIAMOND, 5));
+
+        clickAndWait(BUTTON, ClickType.LEFT);
+
+        assertEquals(List.of(ClickType.LEFT), m_clicks);
+        assertTrue(m_player.getItemOnCursor().isEmpty());
+        assertTrue(m_player.getInventory().contains(Material.DIAMOND, 5));
+    }
+
+    @Test
+    void keepsOnTheCursorWhatDoesNotFitInAFullInventory()
+    {
+        for (int slot = 0; slot < m_player.getInventory().getSize(); slot++)
+        {
+            m_player.getInventory().setItem(slot, ItemStack.of(Material.STONE, 64));
+        }
+        m_menu.open(m_player);
+        m_player.setItemOnCursor(ItemStack.of(Material.DIAMOND, 5));
+
+        clickAndWait(BUTTON, ClickType.LEFT);
+
+        assertEquals(ItemStack.of(Material.DIAMOND, 5), m_player.getItemOnCursor());
+    }
+
+    @Test
+    void ignoresAnEmptySlot()
     {
         m_menu.open(m_player);
 
         assertTrue(clickAndWait(EMPTY, ClickType.LEFT).isCancelled());
-        assertTrue(clickAndWait(InventoryView.OUTSIDE, ClickType.LEFT).isCancelled());
 
         assertEquals(List.of(), m_clicks);
     }
 
     @Test
-    void blocksADrag()
+    void blocksADragThatTouchesTheMenu()
     {
         m_menu.open(m_player);
-        ItemStack stone = ItemStack.of(Material.STONE);
-        InventoryDragEvent event = new InventoryDragEvent(m_player.getOpenInventory(), null, stone, false,
-                Map.of(EMPTY, stone));
 
-        m_listener.onDrag(event);
+        assertTrue(drag(EMPTY).isCancelled());
+        assertTrue(drag(EMPTY, PLAYER_INVENTORY).isCancelled());
+    }
 
-        assertTrue(event.isCancelled());
+    @Test
+    void letsThePlayerSpreadAnItemInTheirOwnInventory()
+    {
+        m_menu.open(m_player);
+
+        assertFalse(drag(PLAYER_INVENTORY, FIRST_OF_HOTBAR).isCancelled());
     }
 
     @Test
@@ -147,6 +308,32 @@ class MenuTest
 
         assertFalse(event.isCancelled());
         assertEquals(List.of(), m_clicks);
+    }
+
+    private Component titleShownFor(Menu _menu)
+    {
+        _menu.open(m_player);
+        InventoryOpenEvent event = new InventoryOpenEvent(m_player.getOpenInventory());
+        m_listener.onOpen(event);
+        return event.titleOverride();
+    }
+
+    @Test
+    void drawsThePanelOnlyForAPlayerWithTheResourcePack()
+    {
+        assertNull(titleShownFor(m_menu));
+
+        m_hasPack = true;
+
+        assertEquals(MenuPanel.of(Component.text("Shop"), 3), titleShownFor(m_menu));
+    }
+
+    @Test
+    void keepsTheTitleOfAMenuThatDrawsItself()
+    {
+        m_hasPack = true;
+
+        assertEquals(Component.text("Drawn"), titleShownFor(new Menu(Component.text("Drawn"), 3, false)));
     }
 
     @Test

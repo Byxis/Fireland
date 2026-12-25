@@ -79,7 +79,7 @@ class Countdown extends BukkitRunnable
         }
     }
 
-    private void stop()
+    void stop()
     {
         end();
         m_player.stopSound(Travels.HELICOPTER);

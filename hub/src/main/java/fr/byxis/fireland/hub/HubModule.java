@@ -1,5 +1,7 @@
 package fr.byxis.fireland.hub;
 
+import fr.byxis.fireland.analytics.fact.FactType;
+import fr.byxis.fireland.analytics.fact.PlayerFacts;
 import fr.byxis.fireland.common.command.CommandSupport;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.config.ConfigurationFile;
@@ -17,8 +19,10 @@ import fr.byxis.fireland.hub.discord.DiscordCommand;
 import fr.byxis.fireland.hub.language.LanguageCommand;
 import fr.byxis.fireland.hub.menu.Auctions;
 import fr.byxis.fireland.hub.menu.HubCommand;
+import fr.byxis.fireland.hub.menu.InvisibleIcon;
 import fr.byxis.fireland.hub.menu.MainMenu;
 import fr.byxis.fireland.hub.menu.MainMenuEntries;
+import fr.byxis.fireland.hub.menu.MenuFigures;
 import fr.byxis.fireland.hub.player.HubPlayer;
 import fr.byxis.fireland.hub.player.HubPlayerRepository;
 import fr.byxis.fireland.hub.player.HubPlayers;
@@ -33,6 +37,18 @@ import fr.byxis.fireland.hub.staff.FlySpeedCommand;
 import fr.byxis.fireland.hub.staff.RenameCommand;
 import fr.byxis.fireland.hub.staff.StackCommand;
 import fr.byxis.fireland.hub.staff.VisionCommand;
+import fr.byxis.fireland.hub.statistics.EconomyFactListener;
+import fr.byxis.fireland.hub.statistics.EconomyFactType;
+import fr.byxis.fireland.hub.statistics.InfectionFactListener;
+import fr.byxis.fireland.hub.statistics.InfectionFactType;
+import fr.byxis.fireland.hub.statistics.InjuryFactListener;
+import fr.byxis.fireland.hub.statistics.InjuryFactType;
+import fr.byxis.fireland.hub.statistics.NestFactListener;
+import fr.byxis.fireland.hub.statistics.NestFactType;
+import fr.byxis.fireland.hub.statistics.ProgressionFactListener;
+import fr.byxis.fireland.hub.statistics.ProgressionFactType;
+import fr.byxis.fireland.hub.statistics.StashFactListener;
+import fr.byxis.fireland.hub.statistics.StashFactType;
 import fr.byxis.fireland.hub.welcome.AgeCommand;
 import fr.byxis.fireland.hub.welcome.PendingAnswers;
 import fr.byxis.fireland.hub.welcome.Rules;
@@ -50,6 +66,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.function.BiPredicate;
+import java.util.stream.Stream;
 import org.bukkit.Server;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -58,8 +75,8 @@ import org.bukkit.plugin.Plugin;
 /**
  * What touches every module, or belongs to none of them. This is the only class that the plugin has to know: it creates
  * the others. For now it holds the windows of the first connection, the choice of the language, the mentions of the chat,
- * the main menu, the sidebar, the planned restart and the commands of the staff. The names above the heads and the
- * statistics follow.
+ * the main menu, the sidebar, the planned restart, the commands of the staff and the facts sent to the statistics. The names
+ * above the heads follow.
  */
 public class HubModule
 {
@@ -113,6 +130,7 @@ public class HubModule
     /**
      * Start the listeners and the tasks.
      *
+     * @param _facts       where the statistics are recorded
      * @param _economy     the money and the boosters
      * @param _progression the ranks, the levels and the quests
      * @param _survival    the thirst, the infection and the stealth
@@ -120,9 +138,15 @@ public class HubModule
      * @param _bounties    the players with a bounty, and their menu
      * @param _nests       the calendar of the nests
      */
-    public void start(EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival,
+    public void start(PlayerFacts _facts, EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival,
                       FactionModule _factions, BountyModule _bounties, NestModule _nests)
     {
+        m_plugin.getServer().getPluginManager().registerEvents(new EconomyFactListener(_facts), m_plugin);
+        m_plugin.getServer().getPluginManager().registerEvents(new ProgressionFactListener(_facts), m_plugin);
+        m_plugin.getServer().getPluginManager().registerEvents(new InfectionFactListener(_facts), m_plugin);
+        m_plugin.getServer().getPluginManager().registerEvents(new InjuryFactListener(_facts), m_plugin);
+        m_plugin.getServer().getPluginManager().registerEvents(new NestFactListener(_facts), m_plugin);
+        m_plugin.getServer().getPluginManager().registerEvents(new StashFactListener(_facts), m_plugin);
         createMenu(_economy, _progression, _factions, _bounties, _nests);
         startSidebars(new SidebarReader(_economy, _progression, _survival, _bounties.bounties()));
         Server server = m_plugin.getServer();
@@ -146,7 +170,11 @@ public class HubModule
         }
         m_menu = new MainMenu(m_support.messages(),
                 new MainMenuEntries(_economy, _progression, _factions, _bounties, _nests, auctions)
-                        .list(this::openMenu));
+                        .list(this::openMenu),
+                Player::hasResourcePack,
+                player -> new MenuFigures(_economy.wallet().balance(player),
+                        _economy.tokens().balance(player.getUniqueId()), _progression.levels().levelOf(player)),
+                InvisibleIcon::of);
         m_nationChoice = _progression.nationDialog()::openPending;
     }
 
@@ -170,6 +198,17 @@ public class HubModule
     public void stop()
     {
         m_answers.cancelAll();
+    }
+
+    /**
+     * Get the kinds of facts that this module records about the others, for the commands of the statistics.
+     *
+     * @return the types
+     */
+    public static FactType[] factTypes()
+    {
+        return Stream.<FactType[]>of(EconomyFactType.values(), ProgressionFactType.values(), InfectionFactType.values(),
+                        InjuryFactType.values(), NestFactType.values(), StashFactType.values()).flatMap(Stream::of).toArray(FactType[]::new);
     }
 
     /**

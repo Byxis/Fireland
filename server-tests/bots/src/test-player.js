@@ -224,13 +224,18 @@ export class TestPlayer {
   /**
    * Waits for a dialog and gives the names of its buttons.
    *
-   * @returns {Promise<{title: string, buttons: string[]}>} what the player reads
+   * @returns {Promise<{title: string, buttons: string[], blocksAfterClick: boolean}>} what the player reads, and whether
+   *   the game waits for another dialog after a click, which hides the reason of a disconnection
    */
   async readDialog() {
     await waitUntil(() => this.#dialog, `a dialog for ${this.name}`)
     await sleep(MILLISECONDS_TO_READ)
     const dialog = nbt.simplify(this.#dialog)
-    return { title: textOf(dialog.title), buttons: buttonsOf(dialog).map(button => textOf(button.label)) }
+    return {
+      title: textOf(dialog.title),
+      buttons: buttonsOf(dialog).map(button => textOf(button.label)),
+      blocksAfterClick: dialog.after_action === 'wait_for_response'
+    }
   }
 
   /**

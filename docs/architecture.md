@@ -66,6 +66,7 @@ flowchart TD
     analytics -- Uses --> core
     economy -- Uses --> common
     economy -- Uses --> core
+    hub -- Uses --> analytics
     hub -- Uses --> common
     hub -- Uses --> core
     hub -- Uses --> economy
@@ -74,6 +75,7 @@ flowchart TD
     hub -- Uses --> nest
     hub -- Uses --> progression
     hub -- Uses --> survival
+    hub -- Uses --> world
     survival -- Uses --> common
     survival -- Uses --> core
     survival -- Uses --> items

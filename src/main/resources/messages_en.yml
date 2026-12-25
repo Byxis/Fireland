@@ -505,6 +505,7 @@ progression:
     price: "A change costs <tokens> tokens and $<money>."
     buy: "<green>Pay"
     cancel: "<gray>Cancel"
+    later: "<gray>Later"
     current: "<gray>Nation: <nation>"
     rank: "<gray>Rank: <rank>"
     kills: "<gray>Kills: <kills>/<next>"
@@ -579,6 +580,16 @@ age:
   unblocked: "<player> is no longer blocked. The question about the age will be asked again."
   not-blocked: "<player> is not blocked because of their age."
   unavailable: "The database is not available, and nothing changed. Try again in a few minutes."
+
+main-menu:
+  title: "<dark_gray>Steward"
+  quests: "<yellow>Daily quests"
+  boosters: "<yellow>Boosters"
+  auctions: "<green>Auction house"
+  nests: "<red>Nests"
+  bounties: "<dark_red>Bounties"
+  faction: "<green>Faction"
+  level: "<white>Your level"
 
 sidebar:
   title: "<white><bold>Statistics"

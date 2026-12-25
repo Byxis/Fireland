@@ -20,6 +20,3 @@ commands:
   workshop:
     description: commandes pour le workshop
     aliases: [ ws ]
-  intendant:
-    description: commande pour l intendant
-    permission: fireland.command.intendant

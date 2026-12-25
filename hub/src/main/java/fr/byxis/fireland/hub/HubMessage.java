@@ -9,6 +9,22 @@ public enum HubMessage implements MessageKey
 {
     /** The link of the Discord server. */
     DISCORD_INVITATION("discord.invitation"),
+    /** The title of the main menu. */
+    MENU_TITLE("main-menu.title"),
+    /** The button of the daily quests. */
+    MENU_QUESTS("main-menu.quests"),
+    /** The button of the boosters. */
+    MENU_BOOSTERS("main-menu.boosters"),
+    /** The button of the auctions. */
+    MENU_AUCTIONS("main-menu.auctions"),
+    /** The button of the nests. */
+    MENU_NESTS("main-menu.nests"),
+    /** The button of the bounties. */
+    MENU_BOUNTIES("main-menu.bounties"),
+    /** The button of the faction. */
+    MENU_FACTION("main-menu.faction"),
+    /** The button of the levels. */
+    MENU_LEVEL("main-menu.level"),
     /** The title of the sidebar. */
     SIDEBAR_TITLE("sidebar.title"),
     /** The line of the money and the tokens. */

@@ -1,18 +1,13 @@
 package fr.byxis.fireland.utilities;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.bukkit.Bukkit;
-import org.bukkit.DyeColor;
 import org.bukkit.Material;
-import org.bukkit.block.banner.Pattern;
-import org.bukkit.block.banner.PatternType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.BannerMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.inventory.meta.SkullMeta;
@@ -151,115 +146,6 @@ public class InventoryUtilities
         ItemMeta im = i.getItemMeta();
         im.setCustomModelData(cmd);
         i.setItemMeta(im);
-        return i;
-    }
-
-    public static ItemStack getBannisBanner(String name, List<String> lore)
-    {
-        ItemStack i = new ItemStack(Material.BLACK_BANNER, 1);
-        BannerMeta m = (BannerMeta) i.getItemMeta();
-        m.setDisplayName(name);
-        m.setLore(lore);
-
-        List<Pattern> patterns = new ArrayList<Pattern>();
-
-        patterns.add(new Pattern(DyeColor.LIGHT_GRAY, PatternType.SMALL_STRIPES));
-        patterns.add(new Pattern(DyeColor.GRAY, PatternType.FLOWER));
-        patterns.add(new Pattern(DyeColor.BLACK, PatternType.CURLY_BORDER));
-        patterns.add(new Pattern(DyeColor.BLACK, PatternType.TRIANGLE_TOP));
-        patterns.add(new Pattern(DyeColor.LIGHT_GRAY, PatternType.SKULL));
-        patterns.add(new Pattern(DyeColor.BLACK, PatternType.CREEPER));
-
-        m.setPatterns(patterns);
-        m.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
-        m.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
-        i.setItemMeta(m);
-        return i;
-    }
-
-    public static ItemStack getBannisBanner(String name)
-    {
-        ItemStack i = new ItemStack(Material.BLACK_BANNER, 1);
-        BannerMeta m = (BannerMeta) i.getItemMeta();
-        m.setDisplayName(name);
-
-        List<Pattern> patterns = new ArrayList<Pattern>();
-
-        patterns.add(new Pattern(DyeColor.LIGHT_GRAY, PatternType.SMALL_STRIPES));
-        patterns.add(new Pattern(DyeColor.GRAY, PatternType.FLOWER));
-        patterns.add(new Pattern(DyeColor.BLACK, PatternType.CURLY_BORDER));
-        patterns.add(new Pattern(DyeColor.BLACK, PatternType.TRIANGLE_TOP));
-        patterns.add(new Pattern(DyeColor.LIGHT_GRAY, PatternType.SKULL));
-        patterns.add(new Pattern(DyeColor.BLACK, PatternType.CREEPER));
-
-        m.setPatterns(patterns);
-        m.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
-        m.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
-        i.setItemMeta(m);
-        return i;
-    }
-
-    public static ItemStack getEtatBanner(String name, List<String> lore)
-    {
-        ItemStack i = new ItemStack(Material.WHITE_BANNER, 1);
-        BannerMeta m = (BannerMeta) i.getItemMeta();
-        m.setDisplayName(name);
-        m.setLore(lore);
-
-        List<Pattern> patterns = new ArrayList<Pattern>();
-
-        patterns.add(new Pattern(DyeColor.LIGHT_BLUE, PatternType.GRADIENT));
-        patterns.add(new Pattern(DyeColor.WHITE, PatternType.CURLY_BORDER));
-        patterns.add(new Pattern(DyeColor.WHITE, PatternType.CROSS));
-        patterns.add(new Pattern(DyeColor.LIGHT_BLUE, PatternType.CIRCLE));
-        patterns.add(new Pattern(DyeColor.LIGHT_BLUE, PatternType.FLOWER));
-        patterns.add(new Pattern(DyeColor.WHITE, PatternType.TRIANGLE_TOP));
-
-        m.setPatterns(patterns);
-        m.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
-        m.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
-        i.setItemMeta(m);
-        return i;
-    }
-
-    public static ItemStack getEtatBanner(String name)
-    {
-        ItemStack i = new ItemStack(Material.WHITE_BANNER, 1);
-        BannerMeta m = (BannerMeta) i.getItemMeta();
-        m.setDisplayName(name);
-
-        List<Pattern> patterns = new ArrayList<Pattern>();
-
-        patterns.add(new Pattern(DyeColor.LIGHT_BLUE, PatternType.GRADIENT));
-        patterns.add(new Pattern(DyeColor.WHITE, PatternType.CURLY_BORDER));
-        patterns.add(new Pattern(DyeColor.WHITE, PatternType.CROSS));
-        patterns.add(new Pattern(DyeColor.LIGHT_BLUE, PatternType.CIRCLE));
-        patterns.add(new Pattern(DyeColor.LIGHT_BLUE, PatternType.FLOWER));
-        patterns.add(new Pattern(DyeColor.WHITE, PatternType.TRIANGLE_TOP));
-
-        m.setPatterns(patterns);
-        m.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
-        m.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
-        i.setItemMeta(m);
-        return i;
-    }
-
-    public static ItemStack getNeutreBanner(String name, List<String> lore)
-    {
-        ItemStack i = new ItemStack(Material.WHITE_BANNER, 1);
-        BannerMeta m = (BannerMeta) i.getItemMeta();
-        m.setDisplayName(name);
-        m.setLore(lore);
-        i.setItemMeta(m);
-        return i;
-    }
-
-    public static ItemStack getNeutreBanner(String name)
-    {
-        ItemStack i = new ItemStack(Material.WHITE_BANNER, 1);
-        BannerMeta m = (BannerMeta) i.getItemMeta();
-        m.setDisplayName(name);
-        i.setItemMeta(m);
         return i;
     }
 

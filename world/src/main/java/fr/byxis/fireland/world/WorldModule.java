@@ -26,7 +26,6 @@ import fr.byxis.fireland.world.heliport.HeliportMenu;
 import fr.byxis.fireland.world.note.NoteCommand;
 import fr.byxis.fireland.world.note.NoteDialog;
 import fr.byxis.fireland.world.note.NoteListener;
-import fr.byxis.fireland.world.note.NotePlace;
 import fr.byxis.fireland.world.note.NoteRepository;
 import fr.byxis.fireland.world.note.Notes;
 import fr.byxis.fireland.world.protection.CobwebTask;
@@ -44,6 +43,16 @@ import fr.byxis.fireland.world.safezone.RegionListener;
 import fr.byxis.fireland.world.safezone.SafeZoneListener;
 import fr.byxis.fireland.world.safezone.SafeZones;
 import fr.byxis.fireland.world.safezone.WorldGuardZones;
+import fr.byxis.fireland.world.stash.DigListener;
+import fr.byxis.fireland.world.stash.Diggings;
+import fr.byxis.fireland.world.stash.Marks;
+import fr.byxis.fireland.world.stash.StashCommand;
+import fr.byxis.fireland.world.stash.StashGround;
+import fr.byxis.fireland.world.stash.StashRepository;
+import fr.byxis.fireland.world.stash.StashSaveListener;
+import fr.byxis.fireland.world.stash.StashSpawner;
+import fr.byxis.fireland.world.stash.Stashes;
+import java.time.InstantSource;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -81,6 +90,9 @@ public class WorldModule
     private final Doors m_doors;
     private final HeliportSettings m_heliportSettings;
     private final HeliportMenu m_heliportMenu;
+    private final StashSettings m_stashSettings;
+    private final Stashes m_stashes;
+    private final Marks m_marks;
 
     /**
      * Create the module. Call it before the first player joins.
@@ -91,7 +103,7 @@ public class WorldModule
      * @param _players  every known player
      * @param _sessions the data of the connected players
      * @param _wallet   the pocket money of the players
-     * @param _items    recognizes the passes
+     * @param _items    creates and recognizes the items
      * @param _links    the answers of the other modules
      * @throws IllegalStateException if a file of the module has a mistake
      */
@@ -120,10 +132,14 @@ public class WorldModule
         this.m_heliportSettings = HeliportSettings.load(_plugin.getDataPath(), WorldModule.class.getClassLoader());
         this.m_heliportMenu = new HeliportMenu(m_heliportSettings.destinations(),
                 new Heliport(m_heliportSettings.seconds(), _wallet, _links, _messages, _plugin.getLogger()), _messages);
+        this.m_stashSettings = StashSettings.load(_plugin.getDataPath(), WorldModule.class.getClassLoader(), _items::contains);
+        this.m_stashes = new Stashes(new StashRepository(_database), m_worker.background(),
+                m_stashSettings.oldAge(), InstantSource.system());
+        this.m_marks = new Marks(m_stashes);
     }
 
     /**
-     * Read the notes, then start the listeners and the tasks.
+     * Read the notes and the stashes, then start the listeners and the tasks.
      */
     public void start()
     {
@@ -133,6 +149,7 @@ public class WorldModule
         startAmbience();
         startProtection();
         startSafeZones();
+        startStashes();
         register(new ReaderListener(m_plugin, m_doorSettings, new DoorAccess(m_doorSettings, m_items, m_links, m_messages),
                 m_doors));
         m_server.getWorlds().stream()
@@ -171,6 +188,19 @@ public class WorldModule
         register(new RegionListener(m_safeZones));
     }
 
+    private void startStashes()
+    {
+        m_stashes.load();
+        Diggings diggings = new Diggings(m_plugin, m_stashSettings, m_stashes, m_marks,
+                m_items, m_links.noise(), m_messages);
+        register(new DigListener(m_stashes, diggings, m_messages, new ClickPause(m_plugin)));
+        register(new StashSaveListener(m_stashes));
+        every(Marks.PERIOD_TICKS, m_marks::refresh);
+        StashGround ground = new StashGround(m_stashSettings.ground(), place -> WorldGuardZones.at(place).isPresent());
+        every(StashSpawner.PERIOD_TICKS, new StashSpawner(m_plugin, m_stashSettings, m_stashes, ground,
+                RandomGenerator.getDefault())::run);
+    }
+
     private void register(Listener _listener)
     {
         m_server.getPluginManager().registerEvents(_listener, m_plugin);
@@ -187,6 +217,7 @@ public class WorldModule
         reportMissingWorlds(SafeZoneSettings.FILE, m_places.allWorlds());
         reportMissingWorlds(DoorSettings.FILE, m_doorSettings.worlds());
         reportMissingWorlds(HeliportSettings.FILE, m_heliportSettings.worlds());
+        reportMissingWorlds(StashSettings.FILE, m_stashSettings.areas().keySet());
         m_places.arrivals().forEach(this::reportArrivalOutside);
     }
 
@@ -288,13 +319,13 @@ public class WorldModule
     }
 
     /**
-     * Get where the notes are. Call it on the main thread.
+     * Get the notes of the map, to show again one that has a name. Call it on the main thread.
      *
-     * @return the places of the notes that have a text
+     * @return the notes
      */
-    public Set<NotePlace> notes()
+    public Notes notes()
     {
-        return m_notes.places();
+        return m_notes;
     }
 
     /**
@@ -305,15 +336,18 @@ public class WorldModule
     public List<CommandProvider> commands()
     {
         return List.of(new NoteCommand(m_support, m_noteDialog::open), new AmbientSoundCommand(m_support, m_ambientSounds),
-                new SafeZoneCommand(m_support, m_respawnPoints), new HeliportCommand(m_support, m_heliportMenu::open));
+                new SafeZoneCommand(m_support, m_respawnPoints), new HeliportCommand(m_support, m_heliportMenu::open),
+                new StashCommand(m_support, m_stashes, m_marks));
     }
 
     /**
-     * Close the doors, and finish the changes of the notes. Call it when the plugin stops, before the database closes.
+     * Close the doors, save the stashes, and finish the changes of the notes. Call it when the plugin stops, before the database closes.
      */
     public void stop()
     {
         m_doors.closeAll();
+        m_marks.clear();
+        m_stashes.save();
         m_worker.close();
     }
 }

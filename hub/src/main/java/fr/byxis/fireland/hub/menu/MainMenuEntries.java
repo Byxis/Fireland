@@ -1,5 +1,6 @@
 package fr.byxis.fireland.hub.menu;
 
+import fr.byxis.fireland.core.menu.MenuCard;
 import fr.byxis.fireland.economy.EconomyModule;
 import fr.byxis.fireland.faction.FactionModule;
 import fr.byxis.fireland.faction.bounty.BountyModule;
@@ -25,6 +26,14 @@ public class MainMenuEntries
     private static final int BOUNTIES_SLOT = 29;
     private static final int FACTION_SLOT = 31;
     private static final int LEVEL_SLOT = 33;
+
+    private static final MenuCard QUESTS_CARD = new MenuCard(0, 2, 2);
+    private static final MenuCard BOOSTERS_CARD = new MenuCard(2, 2, 2);
+    private static final MenuCard AUCTIONS_CARD = new MenuCard(5, 2, 2);
+    private static final MenuCard NESTS_CARD = new MenuCard(7, 2, 2);
+    private static final MenuCard BOUNTIES_CARD = new MenuCard(18, 3, 2);
+    private static final MenuCard FACTION_CARD = new MenuCard(21, 3, 2);
+    private static final MenuCard LEVEL_CARD = new MenuCard(24, 3, 2);
 
     private final EconomyModule m_economy;
     private final ProgressionModule m_progression;
@@ -63,21 +72,21 @@ public class MainMenuEntries
     public List<MenuEntry> list(Consumer<Player> _back)
     {
         List<MenuEntry> entries = new ArrayList<>(List.of(
-                MenuEntry.of(QUESTS_SLOT, HubMessage.MENU_QUESTS, Material.BELL,
+                MenuEntry.of(QUESTS_SLOT, QUESTS_CARD, HubMessage.MENU_QUESTS, Material.BELL,
                         player -> m_progression.questMenu().open(player, click -> _back.accept(click.player()))),
-                MenuEntry.of(BOOSTERS_SLOT, HubMessage.MENU_BOOSTERS, Material.FIREWORK_ROCKET,
+                MenuEntry.of(BOOSTERS_SLOT, BOOSTERS_CARD, HubMessage.MENU_BOOSTERS, Material.FIREWORK_ROCKET,
                         player -> m_economy.boosterMenu().openShop(player, click -> _back.accept(click.player()))),
-                MenuEntry.of(NESTS_SLOT, HubMessage.MENU_NESTS, Material.DEAD_FIRE_CORAL,
+                MenuEntry.of(NESTS_SLOT, NESTS_CARD, HubMessage.MENU_NESTS, Material.DEAD_FIRE_CORAL,
                         player -> m_nests.calendar().open(player, click -> _back.accept(click.player()))),
-                MenuEntry.of(BOUNTIES_SLOT, HubMessage.MENU_BOUNTIES, Material.PLAYER_HEAD,
+                MenuEntry.of(BOUNTIES_SLOT, BOUNTIES_CARD, HubMessage.MENU_BOUNTIES, Material.PLAYER_HEAD,
                         player -> m_bounties.menu().open(player, click -> _back.accept(click.player()))),
-                MenuEntry.of(FACTION_SLOT, HubMessage.MENU_FACTION, Material.NETHERITE_SWORD,
+                MenuEntry.of(FACTION_SLOT, FACTION_CARD, HubMessage.MENU_FACTION, Material.NETHERITE_SWORD,
                         player -> m_factions.menu().open(player, click -> _back.accept(click.player()))),
-                new MenuEntry(LEVEL_SLOT, HubMessage.MENU_LEVEL,
+                new MenuEntry(LEVEL_SLOT, LEVEL_CARD, HubMessage.MENU_LEVEL,
                         (player, name) -> NationBanner.of(m_progression.nations().nationOf(player), name),
                         player -> m_progression.levelMenu().open(player, click -> _back.accept(click.player())))));
-        m_auctions.ifPresent(auctions ->
-                entries.add(MenuEntry.of(AUCTIONS_SLOT, HubMessage.MENU_AUCTIONS, Material.EMERALD, auctions::open)));
+        m_auctions.ifPresent(auctions -> entries.add(MenuEntry.of(AUCTIONS_SLOT, AUCTIONS_CARD, HubMessage.MENU_AUCTIONS,
+                Material.EMERALD, auctions::open)));
         return entries;
     }
 }

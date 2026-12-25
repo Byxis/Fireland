@@ -4,6 +4,7 @@ import static fr.byxis.fireland.common.message.Placeholders.number;
 
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
+import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
 import fr.byxis.fireland.core.message.Messages;
@@ -18,6 +19,7 @@ import fr.byxis.fireland.faction.bunker.Product;
 import fr.byxis.fireland.faction.bunker.Visits;
 import fr.byxis.fireland.items.ItemCatalog;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -76,7 +78,8 @@ public class MachineMenu
             m_actions.refuse(_player, BunkerRefusal.VISITOR);
             return;
         }
-        Menu menu = new Menu(m_messages.text(_player, titleOf(_machine)), ROWS);
+        Menu menu = new Menu(m_messages.text(_player, titleOf(_machine)), ROWS, new MenuDrawing(
+                _machine.name().toLowerCase(Locale.ROOT), m_messages.languageOf(_player), List.of()));
         m_layout.apply(menu, _player);
         List<Product> products = m_rules.productsOf(_machine);
         for (int index = 0; index < products.size(); index++)

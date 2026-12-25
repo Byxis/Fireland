@@ -1,5 +1,6 @@
 package fr.byxis.fireland.hub.building;
 
+import fr.byxis.fireland.core.session.HeldItems;
 import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -71,7 +72,8 @@ public class InventoryAside
     }
 
     /**
-     * Replace what a player holds, and their effects, with their own ones, which do not wait any more.
+     * Replace what a player holds, and their effects, with their own ones, which do not wait any more. What was on their cursor at
+     * a disconnection comes from the creative mode too, so it is lost.
      *
      * @param _player the player
      * @param _items  what {@link #read} gave
@@ -80,6 +82,7 @@ public class InventoryAside
     {
         _player.getInventory().setContents(_items);
         _player.getPersistentDataContainer().remove(m_key);
+        _player.getPersistentDataContainer().remove(HeldItems.KEY);
         m_effects.giveBack(_player);
     }
 }

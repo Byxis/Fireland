@@ -453,7 +453,7 @@ class ExpeditionServiceTest
     @Test
     void anEntranceInAnUnknownWorldUsesTheRespawnPoint()
     {
-        Nest broken = new Nest("crypte", CRYPT.name(), CRYPT.icon(), 5, true, CRYPT.opening(), List.of(),
+        Nest broken = new Nest("crypte", CRYPT.name(), CRYPT.icon(), 5, true, null, List.of(),
                 CRYPT.reward(), null, CRYPT.hall(),
                 new Entrance("nowhere", Position.FINE_ZERO), CRYPT.signals(), Map.of());
         m_service.open(m_anna, broken);

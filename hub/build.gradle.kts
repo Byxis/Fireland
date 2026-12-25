@@ -13,6 +13,9 @@ dependencies {
     implementation(project(":progression"))
     implementation(project(":survival"))
     implementation(project(":world"))
+    implementation(libs.adventure.nbt) {
+        isTransitive = false
+    }
     compileOnly(libs.axiom)
     compileOnly(libs.mechanicscore)
     compileOnly(libs.phatloots)

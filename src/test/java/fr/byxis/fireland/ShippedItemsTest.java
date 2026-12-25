@@ -17,6 +17,7 @@ import fr.byxis.fireland.items.MechanicsItem;
 import fr.byxis.fireland.items.MechanicsKind;
 import fr.byxis.fireland.survival.backpack.BackpackSettings;
 import fr.byxis.fireland.survival.stealth.StealthSettings;
+import fr.byxis.fireland.world.StashSettings;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -135,5 +136,13 @@ class ShippedItemsTest
     void theResourcePackHasTheSameTextsInEveryLanguage() throws IOException
     {
         assertEquals(translations("fr_fr").keySet(), translations("en_us").keySet());
+    }
+
+    @Test
+    void theStashesOnlyHideKnownItems()
+    {
+        StashSettings stashes = StashSettings.load(m_folder, getClass().getClassLoader(), m_items.categories()::containsKey);
+
+        assertEquals(ItemCategory.EQUIPMENT, m_items.categories().get(stashes.shovel()));
     }
 }

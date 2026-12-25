@@ -1,8 +1,10 @@
 package fr.byxis.fireland.world.note;
 
 import fr.byxis.fireland.common.task.Background;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -12,6 +14,9 @@ import java.util.stream.Collectors;
  */
 public class Notes
 {
+    private static final Comparator<NotePlace> ORDER = Comparator.comparing(NotePlace::world)
+            .thenComparingInt(NotePlace::x).thenComparingInt(NotePlace::y).thenComparingInt(NotePlace::z);
+
     private final NoteRepository m_repository;
     private final Background m_background;
     private final Map<NotePlace, Note> m_notes = new HashMap<>();
@@ -56,6 +61,20 @@ public class Notes
     {
         return m_notes.entrySet().stream().filter(note -> !note.getValue().equals(Note.EMPTY)).map(Map.Entry::getKey)
                 .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /**
+     * Find a note by its name. If its copies have different texts, the same one is always chosen.
+     *
+     * @param _name the name
+     * @return the note, or empty if no note has this name
+     */
+    public Optional<Note> named(String _name)
+    {
+        return m_notes.entrySet().stream()
+                .filter(entry -> !_name.isEmpty() && entry.getValue().name().equals(_name))
+                .min(Map.Entry.comparingByKey(ORDER))
+                .map(Map.Entry::getValue);
     }
 
     /**

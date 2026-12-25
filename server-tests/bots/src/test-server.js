@@ -156,9 +156,11 @@ export class TestServer {
   }
 
   /**
-   * Saves the world and everything that follows it.
+   * Saves the world and everything that follows it. Waits first, since the command may otherwise overtake the last click of
+   * a player.
    */
   async save() {
+    await this.settle()
     await this.runAndWait('save-all flush', /Saved the game/)
     await this.settle()
   }

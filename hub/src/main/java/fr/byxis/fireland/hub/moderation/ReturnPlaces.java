@@ -12,6 +12,9 @@ import org.bukkit.entity.Player;
  */
 public class ReturnPlaces
 {
+    /** How far below the feet a block still carries a player. */
+    private static final double SUPPORT_DEPTH = 0.05;
+
     private final Terrain m_terrain;
     private final Function<Player, Location> m_respawn;
 
@@ -36,11 +39,24 @@ public class ReturnPlaces
     public Location choose(Player _player)
     {
         Location current = _player.getLocation();
-        if (_player.isFlying() || _player.isInWater() || _player.isClimbing())
+        if (_player.isFlying() || _player.isInWater() || _player.isClimbing() || isStanding(_player, current))
         {
             return current;
         }
         return m_terrain.findGround(current).orElseGet(() -> respawnOf(_player));
+    }
+
+    /**
+     * Tell if a block carries a player. On an edge, this block is not under their middle, so {@link Terrain#findGround} misses it.
+     *
+     * @param _player the player
+     * @param _place  where they are
+     * @return whether they stand on something
+     */
+    private boolean isStanding(Player _player, Location _place)
+    {
+        return !m_terrain.isBlocked(_player, _place)
+                && m_terrain.isBlocked(_player, _place.clone().subtract(0, SUPPORT_DEPTH, 0));
     }
 
     /**

@@ -10,12 +10,13 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
 /**
- * The inventories of the game that wait for the builders. Each one is written on its player, in the same file as the
+ * The inventories and the potion effects of the game that wait for the builders. Each one is written on its player, in the same file as the
  * inventory that they hold, so a crash can neither copy nor lose an item.
  */
 public class InventoryAside
 {
     private final NamespacedKey m_key;
+    private final EffectsAside m_effects;
     private final Logger m_logger;
 
     /**
@@ -26,11 +27,12 @@ public class InventoryAside
     public InventoryAside(Plugin _plugin)
     {
         this.m_key = new NamespacedKey(_plugin, "build-inventory");
+        this.m_effects = new EffectsAside(_plugin);
         this.m_logger = _plugin.getLogger();
     }
 
     /**
-     * Put the whole inventory of a player aside, with the armor and the left hand. Their inventory is then empty.
+     * Put the whole inventory of a player aside, with the armor, the left hand and the effects. They have nothing after that.
      *
      * @param _player the player
      */
@@ -39,6 +41,7 @@ public class InventoryAside
         _player.getPersistentDataContainer().set(m_key, PersistentDataType.BYTE_ARRAY,
                 ItemStack.serializeItemsAsBytes(_player.getInventory().getContents()));
         _player.getInventory().clear();
+        m_effects.put(_player);
     }
 
     /**
@@ -68,7 +71,7 @@ public class InventoryAside
     }
 
     /**
-     * Replace what a player holds with their own inventory, which does not wait any more.
+     * Replace what a player holds, and their effects, with their own ones, which do not wait any more.
      *
      * @param _player the player
      * @param _items  what {@link #read} gave
@@ -77,5 +80,6 @@ public class InventoryAside
     {
         _player.getInventory().setContents(_items);
         _player.getPersistentDataContainer().remove(m_key);
+        m_effects.giveBack(_player);
     }
 }

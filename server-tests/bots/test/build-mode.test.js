@@ -197,6 +197,43 @@ test('a block placed by hand in creative mode is refused on the closed map', asy
   assert.ok(await isBlock(MAP, `${ground.position.x} ${ground.position.y} ${ground.position.z}`, ground.name))
 })
 
+test('the decoration of the closed map stays, even for an operator with WorldEdit', async () => {
+  const builder = await joinBuilder('Decorator')
+  await server.runAndWait(`execute in ${MAP} run summon armor_stand 62.5 -60 60.5 {Tags:["decor"]}`, /Summoned/)
+  server.run(`execute in ${MAP} run setblock 60 -59 63 stone`)
+  await server.runAndWait(`execute in ${MAP} run summon item_frame 60 -59 62 {Tags:["decor"],Facing:2b,`
+    + 'Item:{id:"minecraft:diamond",count:1}}', /Summoned/)
+  await builder.type('/remove itemframes 10', /The real map is closed/)
+  await builder.type('/butcher -r 10', /The real map is closed/)
+
+  server.run('gamemode creative Decorator')
+  await waitUntil(() => builder.bot.game.gameMode === 'creative', 'the creative mode')
+  await hit(builder, 'armor_stand')
+  await builder.waitForMessage(/The real map is closed/)
+  await hit(builder, 'item_frame')
+  await builder.waitForMessage(/The real map is closed/)
+
+  assert.ok(await server.ask(`execute in ${MAP} if entity @e[type=armor_stand,tag=decor]`, /Test passed/))
+  assert.ok(await server.ask(`execute in ${MAP} as @e[type=item_frame,tag=decor] run data get entity @s Item`, /minecraft:diamond/))
+})
+
+test('the effects of the creative mode stay in it, and a creature hit there gives nothing', async () => {
+  const builder = await joinBuilder('Drinker')
+  await server.runAndWait('effect give Drinker minecraft:haste 600 1', /Applied effect/)
+  await enter(builder)
+  await goToWorkshop(builder)
+  assert.ok(await server.ask('data get entity Drinker active_effects', /Found no elements/))
+  await server.runAndWait('effect give Drinker minecraft:strength 600 4', /Applied effect/)
+  await server.runAndWait(`execute in ${BUILD} run summon zombie 7.5 64 5.5 {NoAI:1b,Tags:["target"]}`, /Summoned/)
+
+  await hit(builder, 'zombie')
+
+  assert.ok(await server.ask(`execute in ${BUILD} unless entity @e[tag=target]`, /Test passed/))
+  await leave(builder)
+  assert.ok(await server.ask('execute if entity @a[name=Drinker,nbt={active_effects:[{id:"minecraft:haste"}]}]', /Test passed/))
+  assert.ok(await server.ask('execute unless entity @a[name=Drinker,nbt={active_effects:[{id:"minecraft:strength"}]}]', /Test passed/))
+})
+
 test('a normal stop keeps the mode and what waits', async () => {
   const builder = await joinBuilder('Stopper')
   await enter(builder)
@@ -267,6 +304,14 @@ async function leave(player) {
 async function goToWorkshop(player) {
   await server.runAndWait(`execute in ${BUILD} run tp ${player.name} 5.5 64 5.5`, new RegExp(`Teleported ${player.name}`))
   await waitUntil(() => isAt(player, WORKSHOP), `${player.name} in the workshop`)
+}
+
+async function hit(player, type) {
+  const target = await waitUntil(() => player.bot.nearestEntity(entity => entity.name === type), `a ${type} seen by ${player.name}`)
+  await player.bot.lookAt(target.position, true)
+  await player.bot.waitForTicks(12)
+  player.bot.attack(target)
+  await player.bot.waitForTicks(12)
 }
 
 async function takeCreativeItems(player) {

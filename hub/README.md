@@ -130,16 +130,18 @@ and the updates follow, see [RFC 0003](docs/rfc/0003-build-mode-and-map-updates.
 - A disconnection, a stop or a crash does not end the mode. Losing the permission, or `/mod`, ends it.
 - The world `build` is only entered and left with the mode, so no creative item reaches the game. The ender chests stay closed, and only
   the commands of `build.yml` work. A spectator can visit it without the mode.
+- The potion effects wait with the inventory, and their time does not pass. The ones of the creative mode are lost at the end.
+- A creature that a builder hits disappears. It does not die, so it gives neither money, nor experience, nor loot.
 - What a builder receives during the mode, such as an item given by the console, is lost at the end like the rest of the creative inventory.
 - An operation of WorldEdit has a limit of blocks while somebody plays, because the server waits for its end. It is in `build.yml`.
 
 The inventory, the return point and the last place are in the persistent data of the player, so they are always from the same save as the
-inventory that the builder holds.
+inventory that the builder holds. The potion effects are there too.
 
 ## Real map
 
-The worlds listed in `closed-worlds` of `build.yml` are closed to WorldEdit, to Axiom and to the blocks placed or broken by hand in creative
-mode, for everybody, operators included.
+The worlds listed in `closed-worlds` of `build.yml` are closed to WorldEdit, to Axiom and to what is placed or broken by hand in creative
+mode, for everybody, operators included. The armor stands, the frames and the paintings are closed like the blocks.
 
 | Command | Permission | What it does |
 |---|---|---|

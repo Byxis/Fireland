@@ -61,6 +61,19 @@ public class AwayChanges
     }
 
     /**
+     * Tell if the item of a slot is known. While an older change of this slot cannot be read, nobody knows if the staff has already
+     * taken the item, so the slot must not change again.
+     *
+     * @param _player the player
+     * @param _slot   the slot
+     * @return false if a change that cannot be read waits for this slot
+     */
+    boolean isReadable(UUID _player, int _slot)
+    {
+        return m_unreadable.stream().noneMatch(change -> change.player().equals(_player) && change.slot() == _slot);
+    }
+
+    /**
      * Read a slot of a player who is not connected.
      *
      * @param _player the player

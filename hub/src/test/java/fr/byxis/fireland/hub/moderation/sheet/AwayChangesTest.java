@@ -1,6 +1,7 @@
 package fr.byxis.fireland.hub.moderation.sheet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.common.task.Background;
@@ -23,6 +24,7 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class AwayChangesTest
 {
+    private final UUID m_other = new UUID(0, 2);
     private final Logger m_logger = Logger.getAnonymousLogger();
     private ItemStack m_nothing;
     private ItemStack m_diamond;
@@ -147,6 +149,18 @@ class AwayChangesTest
         m_changes.save();
 
         assertEquals(List.of(), m_repository.load());
+    }
+
+    @Test
+    void aSlotWithAnUnreadableChangeIsClosed()
+    {
+        m_repository.save(List.of(new StoredChange(ben(), 0, new byte[] {1}, null)));
+
+        AwayChanges changes = restart();
+
+        assertFalse(changes.isReadable(ben(), 0));
+        assertTrue(changes.isReadable(ben(), 1));
+        assertTrue(changes.isReadable(m_other, 0));
     }
 
     @Test

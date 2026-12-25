@@ -1,18 +1,17 @@
 package fr.byxis.fireland.world.note;
 
+import fr.byxis.fireland.common.dialog.DialogClick;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.world.WorldMessage;
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.dialog.DialogResponseView;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.DialogBase;
-import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
 import io.papermc.paper.registry.data.dialog.input.TextDialogInput;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import java.util.List;
 import java.util.Objects;
-import net.kyori.adventure.text.event.ClickCallback;
 import org.bukkit.entity.Player;
 
 /**
@@ -54,8 +53,7 @@ public class NoteDialog
     {
         Note note = m_notes.at(_place);
         ActionButton save = ActionButton.create(m_messages.text(_player, WorldMessage.NOTE_SAVE), null, BUTTON_WIDTH,
-                DialogAction.customClick((response, writer) -> save(_player, _place, response),
-                        ClickCallback.Options.builder().uses(1).build()));
+                DialogClick.once((response, writer) -> save(_player, _place, response)));
         ActionButton cancel = ActionButton.create(m_messages.text(_player, WorldMessage.NOTE_CANCEL), null, BUTTON_WIDTH,
                 null);
         _player.showDialog(Dialog.create(factory -> factory.empty()

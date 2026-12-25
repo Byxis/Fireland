@@ -1,11 +1,11 @@
 package fr.byxis.fireland.faction;
 
+import fr.byxis.fireland.common.time.PlayerTime;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.player.KnownPlayer;
 import fr.byxis.fireland.core.player.PlayerDirectory;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 import java.util.function.Function;
@@ -20,9 +20,8 @@ import org.bukkit.entity.Player;
  */
 public class FactionTexts
 {
-    private static final ZoneId TIME_ZONE = ZoneId.of("Europe/Paris");
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy").withZone(TIME_ZONE);
-    private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(TIME_ZONE);
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy").withZone(PlayerTime.ZONE);
+    private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(PlayerTime.ZONE);
 
     private final Messages m_messages;
     private final PlayerDirectory m_players;
@@ -61,7 +60,7 @@ public class FactionTexts
     }
 
     /**
-     * Insert a day, in the time zone of the server.
+     * Insert a day, in the time zone of the players.
      *
      * @param _date the date
      * @return the placeholder {@code date}
@@ -72,7 +71,7 @@ public class FactionTexts
     }
 
     /**
-     * Insert a day with its hour, in the time zone of the server.
+     * Insert a day with its hour, in the time zone of the players.
      *
      * @param _date the date
      * @return the placeholder {@code date}

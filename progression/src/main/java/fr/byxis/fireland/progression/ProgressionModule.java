@@ -1,6 +1,7 @@
 package fr.byxis.fireland.progression;
 
 import fr.byxis.fireland.common.command.CommandSupport;
+import fr.byxis.fireland.common.time.PlayerTime;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.event.EventPublisher;
 import fr.byxis.fireland.core.message.Messages;
@@ -39,7 +40,6 @@ import fr.byxis.fireland.progression.quest.QuestTexts;
 import fr.byxis.fireland.progression.quest.Quests;
 import java.nio.file.Path;
 import java.time.Clock;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
@@ -55,7 +55,6 @@ import org.bukkit.plugin.PluginManager;
  */
 public class ProgressionModule
 {
-    private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
     private static final long TICKS_PER_SECOND = 20;
     private static final String MYTHIC_MOBS = "MythicMobs";
     private static final String REGION_EVENTS = "WGRegionEvents";
@@ -63,7 +62,7 @@ public class ProgressionModule
     private final Plugin m_plugin;
     private final Messages m_messages;
     private final SessionStore<PlayerProgress> m_players;
-    private final Clock m_clock = Clock.system(PARIS);
+    private final Clock m_clock = Clock.system(PlayerTime.ZONE);
     private final ExperienceFile m_experience;
     private final QuestTexts m_questTexts;
     private final GradeMessages m_grades;

@@ -1,8 +1,8 @@
 package fr.byxis.fireland.faction.zone;
 
+import fr.byxis.fireland.common.time.PlayerTime;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 
 /**
  * When the zones can be captured, each day, in the time of Paris.
@@ -12,9 +12,6 @@ import java.time.ZoneId;
  */
 record CaptureSchedule(int opens, int closes)
 {
-    /** The time zone of the players. */
-    static final ZoneId TIME_ZONE = ZoneId.of("Europe/Paris");
-
     /**
      * Tell whether a capture can start.
      *
@@ -23,7 +20,7 @@ record CaptureSchedule(int opens, int closes)
      */
     boolean isOpen(Instant _now)
     {
-        int hour = _now.atZone(TIME_ZONE).getHour();
+        int hour = _now.atZone(PlayerTime.ZONE).getHour();
         return hour >= opens && hour < closes;
     }
 
@@ -35,6 +32,6 @@ record CaptureSchedule(int opens, int closes)
      */
     static LocalDate dayOf(Instant _date)
     {
-        return LocalDate.ofInstant(_date, TIME_ZONE);
+        return LocalDate.ofInstant(_date, PlayerTime.ZONE);
     }
 }

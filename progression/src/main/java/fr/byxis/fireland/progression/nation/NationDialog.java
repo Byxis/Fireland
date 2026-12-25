@@ -2,6 +2,7 @@ package fr.byxis.fireland.progression.nation;
 
 import static fr.byxis.fireland.common.message.Placeholders.number;
 
+import fr.byxis.fireland.common.dialog.DialogClick;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.progression.ProgressionMessage;
@@ -14,7 +15,6 @@ import io.papermc.paper.registry.data.dialog.type.DialogType;
 import java.util.List;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
@@ -73,7 +73,7 @@ public class NationDialog
         boolean canChoose = m_nations.allegianceOf(_player).right() != ChoiceRight.NONE;
         if (canChoose)
         {
-            openChoice(_player, exit(_player, ProgressionMessage.NATION_LATER, click(_later)));
+            openChoice(_player, exit(_player, ProgressionMessage.NATION_LATER, DialogClick.once(_later)));
         }
         return canChoose;
     }
@@ -119,18 +119,12 @@ public class NationDialog
 
     private static ActionButton button(Component _name, Component _description, Runnable _action)
     {
-        return ActionButton.create(_name, _description, WIDTH, click(_action));
+        return ActionButton.create(_name, _description, WIDTH, DialogClick.once(_action));
     }
 
     private ActionButton exit(Player _player, MessageKey _name, @Nullable DialogAction _action)
     {
         return ActionButton.create(text(_player, _name), null, WIDTH, _action);
-    }
-
-    private static DialogAction click(Runnable _action)
-    {
-        return DialogAction.customClick((response, player) -> _action.run(),
-                ClickCallback.Options.builder().uses(1).build());
     }
 
     private Component text(Player _player, MessageKey _key, TagResolver... _values)

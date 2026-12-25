@@ -2,8 +2,6 @@ package fr.byxis.fireland.utilities;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 import org.apache.commons.io.IOUtils;
@@ -94,19 +92,5 @@ public class BasicUtilities
     public static int generateInt(int borneInf, int borneSup)
     {
         return borneInf + RANDOM.nextInt(borneSup - borneInf);
-    }
-
-    public static List<String> listMaker(String str1, String str2, String str3, String str4)
-    {
-        List<String> lore = new ArrayList<>();
-        if (!str1.isEmpty())
-            lore.add(str1);
-        if (!str2.isEmpty())
-            lore.add(str2);
-        if (!str3.isEmpty())
-            lore.add(str3);
-        if (!str4.isEmpty())
-            lore.add(str4);
-        return lore;
     }
 }

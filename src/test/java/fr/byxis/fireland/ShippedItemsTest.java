@@ -57,7 +57,7 @@ class ShippedItemsTest
     private static Map<String, String> translations(String _language) throws IOException
     {
         return new Gson().fromJson(Files.readString(LANGUAGES.resolve(_language + ".json")),
-                new TypeToken<Map<String, String>>() { }.getType());
+                TypeToken.getParameterized(Map.class, String.class, String.class).getType());
     }
 
     @Test

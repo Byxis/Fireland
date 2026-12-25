@@ -2,7 +2,7 @@
 
 Fireland is a Paper plugin for a survival server. The version of Paper is in
 [gradle/libs.versions.toml](gradle/libs.versions.toml), and the one of Java in
-[buildSrc](buildSrc/src/main/kotlin/fireland.java-conventions.gradle.kts). The old code in `src` moves into Gradle modules, one step at a time. Read [README.md](README.md), [docs/README.md](docs/README.md) and [docs/architecture.md](docs/architecture.md) first,
+[buildSrc](buildSrc/src/main/kotlin/fireland.java-conventions.gradle.kts). The code is split into Gradle modules. Only the shops and the workshop are still old code, in `src`. Read [README.md](README.md), [docs/README.md](docs/README.md) and [docs/architecture.md](docs/architecture.md) first,
 then the README, RFCs and ADRs of the module you touch.
 
 ## Workflow
@@ -38,7 +38,7 @@ The arrows of [docs/architecture.md](docs/architecture.md) are the only dependen
 | `items` | Every item by its identifier: create, recognize, give |
 | `analytics`, `economy`, ... | One area of the game each |
 | `server-tests` | Bots that play on a real server. Never in `Fireland.jar` |
-| `src` | The code not moved yet, and the plugin class that only starts and links the modules |
+| `src` | The plugin: it only starts, links and stops the modules. Never a rule. The shops and the workshop wait there for `trade` |
 
 - SQL goes through `core.persistence.Sql`. Dates are stored in UTC. A new table is a numbered script in
   `src/main/resources/db/<module>/`, never an edited one.

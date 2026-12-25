@@ -28,9 +28,7 @@ dependencies {
     implementation(project(":trade"))
     implementation(project(":world"))
     implementation(libs.commons.io)
-    implementation(libs.jansi)
 
-    compileOnly(libs.item.nbt.api)
     compileOnly(libs.json.simple)
     compileOnly(libs.luckperms)
     compileOnly(libs.mythicmobs)

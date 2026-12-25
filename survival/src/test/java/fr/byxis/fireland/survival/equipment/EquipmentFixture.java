@@ -33,7 +33,8 @@ final class EquipmentFixture
             "battery", Material.INK_SAC,
             "night_vision_goggles", Material.RED_DYE,
             "parachute", Material.POPPY,
-            "compass", Material.COMPASS);
+            "compass", Material.COMPASS,
+            "weapon_repair_kit", Material.IRON_INGOT);
 
     private EquipmentFixture()
     {

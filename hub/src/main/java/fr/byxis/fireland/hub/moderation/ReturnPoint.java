@@ -1,6 +1,6 @@
 package fr.byxis.fireland.hub.moderation;
 
-import fr.byxis.fireland.world.Place;
+import fr.byxis.fireland.common.place.Place;
 import java.util.Optional;
 import org.bukkit.GameMode;
 

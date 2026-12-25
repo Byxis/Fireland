@@ -2,6 +2,7 @@ package fr.byxis.fireland.faction.zone;
 
 import static fr.byxis.fireland.common.message.Placeholders.number;
 
+import fr.byxis.fireland.common.place.BlockPlace;
 import fr.byxis.fireland.common.travel.Travels;
 import fr.byxis.fireland.common.travel.Trip;
 import fr.byxis.fireland.core.message.MessageKey;
@@ -79,7 +80,7 @@ class ZoneTravel
 
     private static Optional<Location> arrivalOf(Zone _zone)
     {
-        return _zone.arrival().flatMap(Place::location);
+        return _zone.arrival().flatMap(BlockPlace::location);
     }
 
     private boolean isAllowed(Player _player, String _zone, BigDecimal _price)

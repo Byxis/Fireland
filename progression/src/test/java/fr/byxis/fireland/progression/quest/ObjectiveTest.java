@@ -2,6 +2,7 @@ package fr.byxis.fireland.progression.quest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import fr.byxis.fireland.common.place.BlockPlace;
 import java.util.List;
 import java.util.stream.Stream;
 import org.bukkit.Material;

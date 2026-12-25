@@ -1,6 +1,6 @@
 package fr.byxis.fireland.world.respawn;
 
-import fr.byxis.fireland.world.Place;
+import fr.byxis.fireland.common.place.Place;
 
 /**
  * Where a player comes back to life in a safe zone.

@@ -4,12 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.common.command.CommandSupport;
+import fr.byxis.fireland.common.place.Place;
 import fr.byxis.fireland.core.message.TestMessages;
 import fr.byxis.fireland.core.session.PlayerDataRepository;
 import fr.byxis.fireland.core.session.SessionListener;
 import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.core.session.Sessions;
-import fr.byxis.fireland.world.Place;
 import fr.byxis.fireland.world.SafeZoneSettings;
 import fr.byxis.fireland.world.TestPlaces;
 import fr.byxis.fireland.world.safezone.SafeZoneEnteredEvent;

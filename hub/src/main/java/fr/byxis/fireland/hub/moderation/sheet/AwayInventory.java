@@ -1,8 +1,8 @@
 package fr.byxis.fireland.hub.moderation.sheet;
 
+import fr.byxis.fireland.common.place.Place;
 import fr.byxis.fireland.core.session.HeldItems;
 import fr.byxis.fireland.hub.building.BuildMode;
-import fr.byxis.fireland.world.Place;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;

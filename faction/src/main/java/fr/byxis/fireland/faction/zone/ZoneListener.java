@@ -1,5 +1,6 @@
 package fr.byxis.fireland.faction.zone;
 
+import fr.byxis.fireland.common.place.BlockPlace;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.session.PlayerDataSaveEvent;
 import fr.byxis.fireland.faction.FactionTexts;
@@ -122,7 +123,7 @@ class ZoneListener implements Listener
 
     private static boolean isMast(Zone _zone, Block _block)
     {
-        Place center = _zone.center();
+        BlockPlace center = _zone.center();
         return _block.getX() == center.x() && _block.getZ() == center.z()
                 && _block.getWorld().getName().equals(center.world())
                 && Math.abs(_block.getY() - center.y()) <= _zone.value(ZoneValue.HEIGHT);

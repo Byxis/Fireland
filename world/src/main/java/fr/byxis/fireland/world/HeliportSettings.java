@@ -1,6 +1,7 @@
 package fr.byxis.fireland.world;
 
 import fr.byxis.fireland.common.config.FileSection;
+import fr.byxis.fireland.common.place.Place;
 import fr.byxis.fireland.core.message.Language;
 import fr.byxis.fireland.world.heliport.Destination;
 import java.nio.file.Path;

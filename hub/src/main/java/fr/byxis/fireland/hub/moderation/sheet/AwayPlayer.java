@@ -1,6 +1,6 @@
 package fr.byxis.fireland.hub.moderation.sheet;
 
-import fr.byxis.fireland.world.Place;
+import fr.byxis.fireland.common.place.Place;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;

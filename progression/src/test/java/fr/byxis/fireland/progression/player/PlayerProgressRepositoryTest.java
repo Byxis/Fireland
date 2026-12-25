@@ -2,6 +2,7 @@ package fr.byxis.fireland.progression.player;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import fr.byxis.fireland.common.place.BlockPlace;
 import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.core.persistence.MigrationRunner;
 import fr.byxis.fireland.core.persistence.TestDatabase;
@@ -10,7 +11,6 @@ import fr.byxis.fireland.progression.level.LevelProgress;
 import fr.byxis.fireland.progression.nation.Allegiance;
 import fr.byxis.fireland.progression.nation.ChoiceRight;
 import fr.byxis.fireland.progression.nation.Nation;
-import fr.byxis.fireland.progression.quest.BlockPlace;
 import fr.byxis.fireland.progression.quest.DailyQuests;
 import fr.byxis.fireland.progression.quest.QuestProgress;
 import java.sql.SQLException;

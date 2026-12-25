@@ -1,4 +1,4 @@
-package fr.byxis.fireland.faction.zone;
+package fr.byxis.fireland.common.place;
 
 import java.util.Optional;
 import org.bukkit.Bukkit;
@@ -12,7 +12,7 @@ import org.bukkit.Location;
  * @param y     the height
  * @param z     the position to the south
  */
-public record Place(String world, int x, int y, int z)
+public record BlockPlace(String world, int x, int y, int z)
 {
     private static final double CENTER = 0.5;
 
@@ -22,9 +22,9 @@ public record Place(String world, int x, int y, int z)
      * @param _location the position
      * @return the block
      */
-    public static Place of(Location _location)
+    public static BlockPlace of(Location _location)
     {
-        return new Place(_location.getWorld().getName(), _location.getBlockX(), _location.getBlockY(),
+        return new BlockPlace(_location.getWorld().getName(), _location.getBlockX(), _location.getBlockY(),
                 _location.getBlockZ());
     }
 

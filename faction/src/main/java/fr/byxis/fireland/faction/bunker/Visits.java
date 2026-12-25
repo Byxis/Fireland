@@ -1,5 +1,6 @@
 package fr.byxis.fireland.faction.bunker;
 
+import fr.byxis.fireland.common.place.Place;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.faction.Faction;
 import fr.byxis.fireland.faction.FactionTexts;
@@ -33,8 +34,8 @@ public class Visits
     private final FactionTexts m_texts;
     private final Map<UUID, Visit> m_inside = new HashMap<>();
     private final Map<UUID, Map<Integer, UUID>> m_hosts = new HashMap<>();
-    private final Map<UUID, ReturnPlace> m_returns = new HashMap<>();
-    private final Unsaved<UUID, ReturnPlace> m_unsaved = new Unsaved<>();
+    private final Map<UUID, Place> m_returns = new HashMap<>();
+    private final Unsaved<UUID, Place> m_unsaved = new Unsaved<>();
 
     /**
      * Create the visits.
@@ -62,7 +63,7 @@ public class Visits
      *
      * @param _returns the stored places
      */
-    void load(Map<UUID, ReturnPlace> _returns)
+    void load(Map<UUID, Place> _returns)
     {
         m_returns.putAll(_returns);
     }
@@ -320,7 +321,7 @@ public class Visits
      *
      * @return the changes
      */
-    Unsaved<UUID, ReturnPlace> unsaved()
+    Unsaved<UUID, Place> unsaved()
     {
         return m_unsaved;
     }
@@ -367,7 +368,7 @@ public class Visits
         {
             return Optional.of(BunkerRefusal.NOT_BUILT);
         }
-        ReturnPlace place = ReturnPlace.of(_player.getLocation());
+        Place place = Place.of(_player.getLocation());
         _player.leaveVehicle();
         if (!_player.teleport(entrance.get()))
         {
@@ -403,7 +404,7 @@ public class Visits
 
     private Location returnOf(Player _player)
     {
-        return Optional.ofNullable(m_returns.get(_player.getUniqueId())).flatMap(ReturnPlace::find)
+        return Optional.ofNullable(m_returns.get(_player.getUniqueId())).flatMap(Place::find)
                 .orElseGet(() -> Bukkit.getWorlds().getFirst().getSpawnLocation());
     }
 

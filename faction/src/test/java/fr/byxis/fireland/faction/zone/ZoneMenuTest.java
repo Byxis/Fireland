@@ -3,6 +3,7 @@ package fr.byxis.fireland.faction.zone;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import fr.byxis.fireland.common.place.BlockPlace;
 import fr.byxis.fireland.common.travel.Travels;
 import fr.byxis.fireland.core.menu.MenuCard;
 import fr.byxis.fireland.core.menu.ResourcePack;
@@ -42,7 +43,7 @@ class ZoneMenuTest
                 player -> true, m_server.messages(), m_server.factions().clock());
         m_menu = new ZoneMenu(m_server.file(), m_server.zones(), m_server.factions().factions(), travel,
                 m_server.messages(), m_server.factions().clock());
-        m_server.file().create("airport", Place.of(m_server.center().add(500, 0, 0)), 5);
+        m_server.file().create("airport", BlockPlace.of(m_server.center().add(500, 0, 0)), 5);
         m_server.own(m_wolf);
     }
 
@@ -81,7 +82,7 @@ class ZoneMenuTest
     {
         for (int number = 0; number < 15; number++)
         {
-            m_server.file().create("outpost-" + number, Place.of(m_server.center().add(500, 0, 0)), 5);
+            m_server.file().create("outpost-" + number, BlockPlace.of(m_server.center().add(500, 0, 0)), 5);
         }
         open();
         assertEquals(15, EconomyServer.countIcons(m_wolf, "zone.menu.name"));

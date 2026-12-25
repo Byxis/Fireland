@@ -1,10 +1,11 @@
 package fr.byxis.fireland.hub.landmark;
 
+import fr.byxis.fireland.common.place.BlockPlace;
+import fr.byxis.fireland.common.place.Place;
 import fr.byxis.fireland.core.message.Language;
 import fr.byxis.fireland.faction.DyedMaterial;
 import fr.byxis.fireland.faction.zone.Zone;
 import fr.byxis.fireland.faction.zone.ZoneModule;
-import fr.byxis.fireland.world.Place;
 import fr.byxis.fireland.world.SafeZoneSettings;
 import fr.byxis.fireland.world.WorldModule;
 import java.util.Locale;
@@ -96,7 +97,7 @@ public class MapLandmarks
         return m_zones.zones().stream().filter(zone -> zone.center().world().equals(m_map)).flatMap(zone -> Stream.concat(
                 Stream.of(new Landmark(LandmarkKind.MAST, zone.name(), zone.center().x(), zone.center().y(), zone.center().z(),
                         blocks -> hasMast(zone, blocks))),
-                zone.arrival().flatMap(fr.byxis.fireland.faction.zone.Place::location)
+                zone.arrival().flatMap(BlockPlace::location)
                         .map(place -> standing(LandmarkKind.CAPTURE_ARRIVAL, zone.name(), place)).stream()));
     }
 
@@ -113,7 +114,7 @@ public class MapLandmarks
      * @param _isWanted tells if a zone matters, from the block of its center
      * @return the blocks of the real map
      */
-    public Set<Block> masts(Predicate<fr.byxis.fireland.faction.zone.Place> _isWanted)
+    public Set<Block> masts(Predicate<BlockPlace> _isWanted)
     {
         return m_zones.zones().stream().filter(zone -> zone.center().world().equals(m_map) && _isWanted.test(zone.center()))
                 .flatMap(zone -> m_zones.mastOf(zone).stream()).collect(Collectors.toSet());

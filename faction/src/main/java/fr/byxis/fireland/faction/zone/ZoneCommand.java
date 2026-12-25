@@ -9,6 +9,7 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import fr.byxis.fireland.common.command.CommandSupport;
+import fr.byxis.fireland.common.place.BlockPlace;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.faction.FactionPermission;
@@ -90,7 +91,7 @@ class ZoneCommand implements CommandProvider
             }
             else
             {
-                m_file.create(id, Place.of(player.getLocation()), IntegerArgumentType.getInteger(_context, RADIUS));
+                m_file.create(id, BlockPlace.of(player.getLocation()), IntegerArgumentType.getInteger(_context, RADIUS));
                 m_messages.success(player, ZoneMessage.STAFF_CREATED, Placeholder.unparsed(ZONE, id));
             }
         });
@@ -111,7 +112,7 @@ class ZoneCommand implements CommandProvider
     {
         m_support.runForPlayer(_context, player -> change(_context, zone ->
         {
-            m_file.put(zone.withArrival(Place.of(player.getLocation())));
+            m_file.put(zone.withArrival(BlockPlace.of(player.getLocation())));
             m_messages.success(player, ZoneMessage.STAFF_ARRIVAL, ZoneMessage.zone(zone));
         }));
         return Command.SINGLE_SUCCESS;

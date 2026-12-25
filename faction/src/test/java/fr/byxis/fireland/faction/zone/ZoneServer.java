@@ -1,5 +1,6 @@
 package fr.byxis.fireland.faction.zone;
 
+import fr.byxis.fireland.common.place.BlockPlace;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.economy.EconomyServer;
@@ -44,7 +45,7 @@ final class ZoneServer implements AutoCloseable
         this.m_factions = new FactionServer(_folder);
         this.m_world = economy().get().addSimpleWorld("map");
         this.m_file = ZoneFile.load(_folder, getClass().getClassLoader());
-        m_file.create(HARBOR, Place.of(center()), RADIUS);
+        m_file.create(HARBOR, BlockPlace.of(center()), RADIUS);
         this.m_repository = new ZoneRepository(economy().database().get());
         this.m_zones = new Zones(m_repository, economy().background(), m_factions.factions(), economy().events(),
                 EconomyServer.logger());

@@ -1,6 +1,6 @@
 package fr.byxis.fireland.progression.listener;
 
-import fr.byxis.fireland.progression.quest.BlockPlace;
+import fr.byxis.fireland.common.place.BlockPlace;
 import fr.byxis.fireland.progression.quest.QuestAction;
 import fr.byxis.fireland.progression.quest.Quests;
 import org.bukkit.block.Block;
@@ -50,8 +50,8 @@ public class QuestListener implements Listener
         Block block = _event.getClickedBlock();
         if (_event.getAction() == Action.RIGHT_CLICK_BLOCK && _event.getHand() == EquipmentSlot.HAND && block != null)
         {
-            m_quests.record(_event.getPlayer(), new QuestAction.UseBlock(block.getType(),
-                    new BlockPlace(block.getWorld().getName(), block.getX(), block.getY(), block.getZ())));
+            m_quests.record(_event.getPlayer(),
+                    new QuestAction.UseBlock(block.getType(), BlockPlace.of(block.getLocation())));
         }
     }
 }

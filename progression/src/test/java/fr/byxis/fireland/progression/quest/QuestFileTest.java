@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.common.place.BlockPlace;
 import fr.byxis.fireland.core.config.ShippedFiles;
 import java.io.IOException;
 import java.nio.file.Files;

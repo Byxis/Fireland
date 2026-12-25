@@ -1,6 +1,7 @@
 package fr.byxis.fireland.progression.quest;
 
 import fr.byxis.fireland.common.config.FileSection;
+import fr.byxis.fireland.common.place.BlockPlace;
 import fr.byxis.fireland.core.message.Language;
 import java.nio.file.Path;
 import java.util.EnumMap;

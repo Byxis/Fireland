@@ -1,5 +1,6 @@
 package fr.byxis.fireland.hub.building;
 
+import fr.byxis.fireland.common.place.Place;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.hub.HubMessage;
@@ -7,7 +8,6 @@ import fr.byxis.fireland.hub.HubPermission;
 import fr.byxis.fireland.hub.moderation.ReturnPlaces;
 import fr.byxis.fireland.hub.moderation.ReturnPoint;
 import fr.byxis.fireland.hub.moderation.ReturnPoints;
-import fr.byxis.fireland.world.Place;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;

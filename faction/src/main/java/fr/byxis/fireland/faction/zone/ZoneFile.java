@@ -1,6 +1,7 @@
 package fr.byxis.fireland.faction.zone;
 
 import fr.byxis.fireland.common.config.FileSection;
+import fr.byxis.fireland.common.place.BlockPlace;
 import fr.byxis.fireland.core.config.ConfigurationFile;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -126,7 +127,7 @@ public final class ZoneFile
      * @param _center the middle of its circle
      * @param _radius the size of its circle
      */
-    void create(String _id, Place _center, int _radius)
+    void create(String _id, BlockPlace _center, int _radius)
     {
         put(new Zone(_id, _center, Optional.empty(), m_newZone).with(ZoneValue.RADIUS, _radius));
     }
@@ -162,7 +163,7 @@ public final class ZoneFile
         m_zones.remove(_id);
     }
 
-    private void writePlace(String _path, Place _place)
+    private void writePlace(String _path, BlockPlace _place)
     {
         m_written.set(_path + "." + WORLD, _place.world());
         m_written.set(_path + ".x", _place.x());
@@ -197,7 +198,7 @@ public final class ZoneFile
     private static Zone readZone(String _id, FileSection _zone)
     {
         _zone.allowOnly(Stream.concat(VALUES.stream(), Stream.of(CENTER, ARRIVAL)).toArray(String[]::new));
-        Optional<Place> arrival = _zone.keys().contains(ARRIVAL)
+        Optional<BlockPlace> arrival = _zone.keys().contains(ARRIVAL)
                 ? Optional.of(readPlace(_zone.section(ARRIVAL)))
                 : Optional.empty();
         return new Zone(_id, readPlace(_zone.section(CENTER)), arrival, readValues(_zone));
@@ -213,10 +214,10 @@ public final class ZoneFile
         return values;
     }
 
-    private static Place readPlace(FileSection _place)
+    private static BlockPlace readPlace(FileSection _place)
     {
         _place.allowOnly(WORLD, "x", "y", "z");
-        return new Place(_place.requiredText(WORLD), _place.number("x", Integer.MIN_VALUE),
+        return new BlockPlace(_place.requiredText(WORLD), _place.number("x", Integer.MIN_VALUE),
                 _place.number("y", Integer.MIN_VALUE), _place.number("z", Integer.MIN_VALUE));
     }
 }

@@ -1,5 +1,6 @@
 package fr.byxis.fireland.faction.zone;
 
+import fr.byxis.fireland.common.place.BlockPlace;
 import java.time.Duration;
 import java.util.EnumMap;
 import java.util.Locale;
@@ -15,7 +16,7 @@ import org.bukkit.Location;
  * @param arrival where the teleport arrives, or empty as long as the staff did not choose it
  * @param values  its numbers, with every {@link ZoneValue}
  */
-public record Zone(String id, Place center, Optional<Place> arrival, Map<ZoneValue, Integer> values)
+public record Zone(String id, BlockPlace center, Optional<BlockPlace> arrival, Map<ZoneValue, Integer> values)
 {
     private static final int SECONDS_PER_MINUTE = 60;
 
@@ -125,7 +126,7 @@ public record Zone(String id, Place center, Optional<Place> arrival, Map<ZoneVal
      * @param _arrival the new place
      * @return the changed zone
      */
-    Zone withArrival(Place _arrival)
+    Zone withArrival(BlockPlace _arrival)
     {
         return new Zone(id, center, Optional.of(_arrival), values);
     }

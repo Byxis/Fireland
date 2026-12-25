@@ -1,5 +1,6 @@
 package fr.byxis.fireland.world;
 
+import fr.byxis.fireland.common.place.Place;
 import fr.byxis.fireland.world.respawn.Arrival;
 import fr.byxis.fireland.world.respawn.Side;
 import java.time.Duration;

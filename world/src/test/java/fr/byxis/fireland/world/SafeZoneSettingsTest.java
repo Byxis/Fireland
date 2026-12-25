@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.common.place.Place;
 import fr.byxis.fireland.core.config.ShippedFiles;
 import fr.byxis.fireland.world.respawn.Arrival;
 import fr.byxis.fireland.world.respawn.Side;

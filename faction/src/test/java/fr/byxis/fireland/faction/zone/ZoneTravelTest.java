@@ -2,6 +2,7 @@ package fr.byxis.fireland.faction.zone;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import fr.byxis.fireland.common.place.BlockPlace;
 import fr.byxis.fireland.common.travel.Travels;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.faction.Perk;
@@ -34,7 +35,7 @@ class ZoneTravelTest
         m_wolf = m_server.lead("Anna", "Loups");
         m_server.own(m_wolf);
         m_server.factions().set(m_wolf, 1, 0, Perk.ZONE_TELEPORT);
-        m_server.file().put(m_server.harbor().withArrival(Place.of(m_server.center())));
+        m_server.file().put(m_server.harbor().withArrival(BlockPlace.of(m_server.center())));
         m_travel = create(m_server.zones());
         m_wolf.setGameMode(GameMode.CREATIVE);
         EconomyServer.read(m_wolf);
@@ -50,7 +51,7 @@ class ZoneTravelTest
     void thePlayerPaysOnArrival()
     {
         travel();
-        assertEquals(m_server.harbor().arrival().flatMap(Place::location).orElseThrow(), m_wolf.getLocation());
+        assertEquals(m_server.harbor().arrival().flatMap(BlockPlace::location).orElseThrow(), m_wolf.getLocation());
         assertEquals(new BigDecimal("998500"), money());
     }
 
@@ -105,11 +106,11 @@ class ZoneTravelTest
         m_server.economy().wallet().set(m_wolf, "499");
         assertEquals(List.of("faction.refused.pocket-empty"), travel());
         m_server.file().remove(ZoneServer.HARBOR);
-        m_server.file().create(ZoneServer.HARBOR, Place.of(m_server.center()), 5);
+        m_server.file().create(ZoneServer.HARBOR, BlockPlace.of(m_server.center()), 5);
         assertEquals(List.of("zone.travel.no-arrival"), travel());
         PlayerMock bear = m_server.lead("Ben", "Ours");
         m_server.own(bear);
-        m_server.file().put(m_server.harbor().withArrival(Place.of(m_server.center())));
+        m_server.file().put(m_server.harbor().withArrival(BlockPlace.of(m_server.center())));
         EconomyServer.read(bear);
         m_travel.start(bear, m_server.harbor());
         assertEquals(List.of("faction.refused.perk-missing"), EconomyServer.read(bear));

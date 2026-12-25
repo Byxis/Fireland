@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.common.place.BlockPlace;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,7 +20,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class ZoneFileTest
 {
-    private static final Place CENTER = new Place("world", -12, 64, 30);
+    private static final BlockPlace CENTER = new BlockPlace("world", -12, 64, 30);
 
     @TempDir
     private Path m_folder;
@@ -50,9 +51,9 @@ class ZoneFileTest
     {
         ZoneFile file = load();
         file.create("harbor", CENTER, 5);
-        file.create("tower", new Place("essaim", 0, -61, 0), 3);
+        file.create("tower", new BlockPlace("essaim", 0, -61, 0), 3);
         file.put(file.find("harbor").orElseThrow().with(ZoneValue.DAILY_MONEY, 900)
-                .withArrival(new Place("world", 1, 2, 3)));
+                .withArrival(new BlockPlace("world", 1, 2, 3)));
         file.remove("tower");
 
         ZoneFile again = load();
@@ -60,7 +61,7 @@ class ZoneFileTest
         assertEquals(1, again.all().size());
         Zone harbor = again.find("harbor").orElseThrow();
         assertEquals(CENTER, harbor.center());
-        assertEquals(Optional.of(new Place("world", 1, 2, 3)), harbor.arrival());
+        assertEquals(Optional.of(new BlockPlace("world", 1, 2, 3)), harbor.arrival());
         assertEquals(900, harbor.value(ZoneValue.DAILY_MONEY));
         assertTrue(Files.readString(m_folder.resolve("zones.yml")).contains("# The capture zones."));
     }

@@ -1,4 +1,4 @@
-package fr.byxis.fireland.world;
+package fr.byxis.fireland.common.place;
 
 import fr.byxis.fireland.common.config.FileSection;
 import java.util.Optional;

@@ -15,6 +15,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -92,6 +94,26 @@ class BuildModeTest
         assertHasOwnInventory();
         assertTrue(m_builder.getPersistentDataContainer().getKeys().stream()
                 .noneMatch(key -> "build-inventory".equals(key.getKey())));
+    }
+
+    @Test
+    void theEffectsOfTheCreativeModeNeverComeIntoTheGame()
+    {
+        PotionEffect poison = new PotionEffect(PotionEffectType.POISON, 200, 1, true, false, true);
+        m_builder.addPotionEffect(poison);
+        m_builder.setAbsorptionAmount(3);
+        enter();
+        assertTrue(m_builder.getActivePotionEffects().isEmpty());
+        assertEquals(0, m_builder.getAbsorptionAmount());
+        m_builder.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 9000, 4));
+        m_builder.setAbsorptionAmount(16);
+
+        m_mode.leave(m_builder);
+
+        assertEquals(List.of(poison), List.copyOf(m_builder.getActivePotionEffects()));
+        assertEquals(3, m_builder.getAbsorptionAmount());
+        assertTrue(m_builder.getPersistentDataContainer().getKeys().stream()
+                .noneMatch(key -> key.getKey().startsWith("build-effects")));
     }
 
     @Test

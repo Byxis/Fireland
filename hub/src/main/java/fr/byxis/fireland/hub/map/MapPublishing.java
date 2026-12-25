@@ -74,8 +74,8 @@ public class MapPublishing
                 _messages);
         UpdateFiles updates = new UpdateFiles(folder, files);
         this.m_map = new RealMap(_plugin, _settings.map(), check, loot, area -> mastsAround(landmarks, area));
-        this.m_updates = new MapUpdates(updates, m_zones, m_review::isBusy, m_map, _messages);
         this.m_updater = new MapUpdater(updates, m_zones, m_map, _plugin.getLogger());
+        this.m_updates = new MapUpdates(updates, m_zones, m_review::isBusy, m_map, m_updater::state, _messages);
         this.m_names = new LandmarkNames(_plugin, _settings.world(), landmarks, chunks, m_links, _messages);
     }
 

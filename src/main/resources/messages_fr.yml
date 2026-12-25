@@ -726,6 +726,7 @@ map:
     already: "Le prochain redémarrage change déjà la map : <gold><update></gold>. <gold>/map cancel</gold> pour annuler."
     none: "Le prochain redémarrage ne change rien sur la map."
     canceled: "Le prochain redémarrage ne touche plus à la map : <gold><update></gold> est annulé. Les zones restent validées."
+    begun: "La mise à jour <gold><update></gold> a commencé, elle ne peut plus être annulée : la map est peut-être à moitié changée. Corrigez la cause écrite dans les logs, puis redémarrez le serveur."
     no-undo: "Seule la dernière mise à jour peut être défaite, et une seule fois."
     undo-planned: "Le prochain redémarrage rend la map d'avant <gold><update></gold>."
     wait: "La map se met à jour. Revenez dans quelques minutes !"

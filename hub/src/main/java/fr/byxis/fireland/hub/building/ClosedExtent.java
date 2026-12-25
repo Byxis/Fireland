@@ -5,9 +5,11 @@ import com.sk89q.worldedit.entity.Entity;
 import com.sk89q.worldedit.extent.AbstractDelegateExtent;
 import com.sk89q.worldedit.extent.Extent;
 import com.sk89q.worldedit.math.BlockVector3;
+import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.util.Location;
 import com.sk89q.worldedit.world.biome.BiomeType;
 import com.sk89q.worldedit.world.block.BlockStateHolder;
+import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -48,6 +50,23 @@ class ClosedExtent extends AbstractDelegateExtent
     {
         refuse();
         return null;
+    }
+
+    @Override
+    public List<? extends Entity> getEntities()
+    {
+        return close(super.getEntities());
+    }
+
+    @Override
+    public List<? extends Entity> getEntities(Region _region)
+    {
+        return close(super.getEntities(_region));
+    }
+
+    private List<? extends Entity> close(List<? extends Entity> _entities)
+    {
+        return _entities.stream().map(entity -> new ClosedEntity(entity, this::refuse)).toList();
     }
 
     private boolean refuse()

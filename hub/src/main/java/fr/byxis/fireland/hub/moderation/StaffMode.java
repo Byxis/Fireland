@@ -77,7 +77,7 @@ public class StaffMode
     }
 
     /**
-     * Bring a moderator into the mode. Only a dead one must wait, because the game has no place for them.
+     * Bring a moderator into the mode. Nothing happens if they are already inside. Only a dead one must wait, because the game has no place for them.
      *
      * @param _player the moderator
      */
@@ -85,7 +85,6 @@ public class StaffMode
     {
         if (isInside(_player.getUniqueId()))
         {
-            m_messages.error(_player, HubMessage.STAFF_MODE_ALREADY);
             return;
         }
         if (_player.isDead())
@@ -177,6 +176,7 @@ public class StaffMode
     private void bringBack(Player _player)
     {
         ReturnPoint point = m_points.read(_player);
+        _player.closeInventory();
         if (_player.getGameMode() == GameMode.SPECTATOR)
         {
             _player.setSpectatorTarget(null);

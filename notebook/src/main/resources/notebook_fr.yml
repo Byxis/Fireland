@@ -87,3 +87,19 @@ chimera:
   text:
     - "Elle n'infecte pas."
     - "Rien n'apprend autant que la tuer."
+
+# The nests have only a title, and the optional letter.
+abyss: { title: "Les abysses" }
+broodmother: { title: "La pondeuse" }
+latus-bunker: { title: "Bunker de Latus" }
+power-plant: { title: "La centrale" }
+crypt: { title: "La crypte" }
+warehouse: { title: "L'entrepôt" }
+hangar: { title: "Le hangar" }
+building: { title: "L'immeuble" }
+laboratory: { title: "Le laboratoire" }
+carrier: { title: "Le porte-avion" }
+water-plant: { title: "Les eaux usées" }
+oil-station: { title: "Station pétrole" }
+yokai: { title: "Le yokai" }
+harbor-factory: { title: "L'usine" }

@@ -29,7 +29,8 @@ import org.bukkit.persistence.PersistentDataType;
  */
 public class HeldItems
 {
-    private static final NamespacedKey KEY = new NamespacedKey("fireland", "held_items");
+    /** Where the items are in the data of a player. Read them with {@link #decode}. */
+    public static final NamespacedKey KEY = new NamespacedKey("fireland", "held_items");
 
     /**
      * Save the players with what they hold, without moving any item.
@@ -107,7 +108,19 @@ public class HeldItems
     {
         PersistentDataContainer data = _player.getPersistentDataContainer();
         byte[] items = data.get(KEY, PersistentDataType.BYTE_ARRAY);
-        return items == null ? new ItemStack[0] : ItemStack.deserializeItemsFromBytes(items);
+        return items == null ? new ItemStack[0] : decode(items);
+    }
+
+    /**
+     * Read the items in the data of a player.
+     *
+     * @param _data the content of {@link #KEY}
+     * @return the items
+     * @throws RuntimeException if the server cannot read them
+     */
+    public static ItemStack[] decode(byte[] _data)
+    {
+        return ItemStack.deserializeItemsFromBytes(_data);
     }
 
     /**

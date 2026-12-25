@@ -7,7 +7,7 @@ The components of the module, with the [C4 model](https://c4model.com). The othe
 flowchart TD
     player(["<b>Player</b><br/>[Person]"]):::outside
     game["<b>Paper, MythicMobs, WGRegionEvents</b><br/>[External systems]<br/>Kills, regions, effects, clicks"]:::outside
-    nest["<b>nest</b><br/>[Container]<br/>Announces a victory"]:::outside
+    nest["<b>nest</b><br/>[Container]<br/>Announces a start and a victory,<br/>tells where a player stands"]:::outside
     world["<b>world</b><br/>[Container]<br/>Announces a reading, gives the notes"]:::outside
     files[("<b>Configuration files</b>")]:::outside
     core["<b>core</b><br/>[Container]<br/>Sessions, saved in MariaDB"]:::outside
@@ -33,6 +33,7 @@ flowchart TD
     book --> notebooks
     book --> pages
     book -- Reads a paper --> world
+    book -- Asks for the waits and the groups --> nest
     progress -- Is a session of --> core
     files -- Are read at the start by --> pages
 

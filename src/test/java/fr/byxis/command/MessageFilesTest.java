@@ -21,6 +21,8 @@ import fr.byxis.fireland.faction.bunker.BunkerMessage;
 import fr.byxis.fireland.faction.bunker.BunkerRefusal;
 import fr.byxis.fireland.faction.zone.ZoneMessage;
 import fr.byxis.fireland.hub.HubMessage;
+import fr.byxis.fireland.hub.moderation.sheet.Area;
+import fr.byxis.fireland.hub.moderation.sheet.SheetMessage;
 import fr.byxis.fireland.hub.welcome.WelcomeAnswer;
 import fr.byxis.fireland.hub.welcome.WelcomeOutcome;
 import fr.byxis.fireland.items.ItemsMessage;
@@ -113,7 +115,7 @@ class MessageFilesTest
 
         Stream.<MessageKey[]>of(CoreMessage.values(), AnalyticsMessage.values(),
                         CommonMessage.values(), EconomyMessage.values(), Reason.values(), ShopMessage.values(),
-                        WorkshopMessage.values(), HubMessage.values(), ItemsMessage.values(), NestMessage.values(),
+                        WorkshopMessage.values(), HubMessage.values(), SheetMessage.values(), Area.values(), ItemsMessage.values(), NestMessage.values(),
                         fr.byxis.fireland.nest.entry.Refusal.Reason.values(), Difficulty.values(),
                         NestCommandMessage.values(), Expedition.State.values(),
                         ProgressionMessage.values(), LevelRewards.Result.values(), rankNames(), SurvivalMessage.values(),

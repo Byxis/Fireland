@@ -6,6 +6,7 @@ import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.core.player.PlayerDirectory;
 import fr.byxis.fireland.core.session.Sessions;
+import fr.byxis.fireland.nest.NestStatuses;
 import fr.byxis.fireland.notebook.book.NotebookBook;
 import fr.byxis.fireland.notebook.book.NotebookOpener;
 import fr.byxis.fireland.notebook.listener.CreatureKillListener;
@@ -50,10 +51,11 @@ public class NotebookModule
      * @param _players  every known player
      * @param _sessions the data of the connected players
      * @param _notes    the notes of the map
+     * @param _nests    where the players stand with the nests
      * @throws IllegalStateException if a file has a mistake
      */
     public NotebookModule(Plugin _plugin, Database _database, Messages _messages, PlayerDirectory _players, Sessions _sessions,
-            Notes _notes)
+            Notes _notes, NestStatuses _nests)
     {
         this.m_plugin = _plugin;
         this.m_notes = _notes;
@@ -64,7 +66,7 @@ public class NotebookModule
         this.m_notebooks = new Notebooks(_sessions.add(new ProgressRepository(_database)), m_pages,
                 new NotebookAnnouncer(_messages, texts));
         this.m_opener = new NotebookOpener(m_notebooks, new NotebookBook(_messages, m_pages, texts, _notes,
-                Player::hasResourcePack), _notes, _messages);
+                _nests::of, Player::hasResourcePack), _notes, _messages);
         this.m_command = new NotebookCommand(new CommandSupport(_messages, _players), m_opener);
     }
 

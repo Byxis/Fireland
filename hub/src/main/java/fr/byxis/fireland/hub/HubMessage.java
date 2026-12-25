@@ -105,8 +105,12 @@ public enum HubMessage implements MessageKey
     STAFF_MODE_ENTERED("staff.mode.entered"),
     /** The moderator is back in the game. */
     STAFF_MODE_LEFT("staff.mode.left"),
-    /** The moderator is already in the staff mode. */
-    STAFF_MODE_ALREADY("staff.mode.already"),
+    /** The moderator watches a player. */
+    STAFF_MODE_WATCHING("staff.mode.watching"),
+    /** The watched player disconnected. */
+    STAFF_MODE_WATCHED_LEFT("staff.mode.watched-left"),
+    /** A moderator cannot watch themselves. */
+    STAFF_MODE_SELF("staff.mode.self"),
     /** The moderator is not in the staff mode. */
     STAFF_MODE_OUTSIDE("staff.mode.outside"),
     /** The moderator is dead. */

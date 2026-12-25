@@ -10,6 +10,7 @@ import fr.byxis.fireland.core.persistence.MigrationRunner;
 import fr.byxis.fireland.core.persistence.TestDatabase;
 import fr.byxis.fireland.core.session.SessionListener;
 import fr.byxis.fireland.core.session.Sessions;
+import fr.byxis.fireland.nest.NestStatus;
 import fr.byxis.fireland.notebook.book.NotebookBook;
 import fr.byxis.fireland.notebook.book.NotebookOpener;
 import fr.byxis.fireland.notebook.page.NotebookFile;
@@ -26,6 +27,8 @@ import java.net.InetAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
+import java.time.Duration;
+import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.event.Listener;
@@ -33,6 +36,7 @@ import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.plugin.Plugin;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Give the tests a server with one player and a small notebook. This class contains no test.
@@ -42,11 +46,13 @@ public final class NotebookServer implements AutoCloseable
     private static final String PAGES = """
             guide: { infection: { effects: [infested] } }
             creatures: { infected: { creature: Infecte, thresholds: [1, 3] } }
+            nests: { power-plant: { nest: centrale } }
             places: { plant: { region: centrale, notes: [plant-1], nest: centrale } }
             """;
     private static final String TEXTS = """
             infection: { title: Infection, text: [Soigne-toi] }
             infected: { title: Infecté, text: [Il mord, La tête], letter: Lettre une }
+            power-plant: { title: La centrale, letter: Lettre trois }
             plant: { title: Centrale, text: [Avec un masque], letter: Lettre deux }
             """;
 
@@ -58,6 +64,8 @@ public final class NotebookServer implements AutoCloseable
     private final Notebooks m_notebooks;
     private final NotebookOpener m_opener;
     private final ReaderPlayer m_player;
+    @Nullable
+    private NestStatus m_nest = new NestStatus(NestStatus.Access.FREE, Duration.ZERO, 8, Duration.ZERO);
 
     /**
      * Start the server.
@@ -86,7 +94,7 @@ public final class NotebookServer implements AutoCloseable
         this.m_notebooks = new Notebooks(sessions.add(new ProgressRepository(m_database)), pages,
                 new NotebookAnnouncer(m_messages, texts));
         this.m_opener = new NotebookOpener(m_notebooks, new NotebookBook(m_messages, pages, texts, m_notes,
-                player -> false), m_notes, m_messages);
+                (player, nest) -> Optional.ofNullable(m_nest), player -> false), m_notes, m_messages);
 
         SessionListener listener = new SessionListener(sessions, m_messages, logger);
         this.m_player = new ReaderPlayer(m_server);
@@ -105,6 +113,16 @@ public final class NotebookServer implements AutoCloseable
     public ReaderPlayer player()
     {
         return m_player;
+    }
+
+    /**
+     * Change where the player stands with every nest. At first they can enter, and win eight tokens.
+     *
+     * @param _nest the new status, or {@code null} for a nest with a mistake in its file
+     */
+    public void setNest(@Nullable NestStatus _nest)
+    {
+        m_nest = _nest;
     }
 
     /**

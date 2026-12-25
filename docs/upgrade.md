@@ -99,6 +99,7 @@ the rules and the age at their next connection, the old ones too. To change a ru
 ## Staff mode
 
 - Give `fireland.staff.mod` to the staff. It allows `/mod`, and shows who is in the mode.
+- For the buttons of the sheet of a player, give also `fireland.bank.see`, `fireland.backpack.see` and `fireland.money.others`.
 - Turn off the locator bar in every world with `/gamerule locatorBar false`. It would show where the players are.
 - `/mod` replaces `/vanish` and `/invsee` of EssentialsX. Decide if the staff keeps `essentials.vanish` and `essentials.invsee`: the
   second one can change an inventory without a trace.
@@ -201,7 +202,11 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 4. **Resource pack:** merge the notebook of `resource-pack/assets`. If the pack of the server already changes `gui/book.png` or the button of
    the recipes, choose which one stays.
 5. **Story:** the letter of a complete page is the value `letter` of its texts. Without it, the page has no letter.
-6. **Bosses of the nests:** none has a page yet. Write each one in `creatures`, like the others, with its texts in both files.
+6. **Nests:** each shipped nest has its page in `nests` of `notebook.yml`. Add a line there, and a title in both files, for a new nest.
+7. **Old files:** a test server that already has the three files of the notebook does not start without the part `nests`. Delete them, so
+   that they are created again.
+8. **Symbol of the tokens:** the notebook shows the character `⛁` of the game font, like the sidebar, so it has the drawing of the
+   pack of the server.
 
 ## Factions
 

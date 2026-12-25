@@ -209,6 +209,40 @@ test('a kick by the staff brings the player back to the entrance with their inve
   assert.equal(isAt(back, ENTRANCE), true)
 })
 
+test('a moderator who enters the staff mode leaves the group, stays inside, and comes back to the entrance', async () => {
+  await openNest()
+  const moderator = await explorer('NestMod', 'Guetteurs')
+  const member = await server.join('Follower2')
+  await server.runAndWait('op NestMod', /Made NestMod/)
+  await enter(moderator)
+  await startExpedition(moderator)
+  await server.runAndWait('give NestMod diamond', /Gave 1/)
+
+  await moderator.type('/mod', /Staff mode on/)
+  await server.settle()
+  assert.ok(isAt(moderator, HALL))
+  await moderator.type('/mod off', /Staff mode over/)
+
+  await waitUntil(() => isAt(moderator, ENTRANCE), () => `NestMod at the entrance, not at ${moderator.position}`)
+  assert.equal(moderator.count(LUGGAGE), 1)
+  assert.equal(member.health, 20)
+})
+
+test('the staff mode cancels a trip', async () => {
+  await openNest()
+  const moderator = await explorer('TripMod', 'Voyageurs')
+  await server.runAndWait('op TripMod', /Made TripMod/)
+  await server.teleport(moderator, DOORSTEP)
+  await moderator.clickFrame()
+  await moderator.bot.waitForTicks(20)
+
+  await moderator.type('/mod', /Staff mode on/)
+  await new Promise(resolve => setTimeout(resolve, TRAVEL_LIMIT_MS))
+  await moderator.type('/mod off', /Staff mode over/)
+
+  await waitUntil(() => isAt(moderator, DOORSTEP), () => `TripMod at the door, not at ${moderator.position}`)
+})
+
 async function prepareMap() {
   await server.runAndWait('forceload add 90 90', /force loaded/)
   await server.runAndWait('setblock 90 -59 86 stone', /Changed/)

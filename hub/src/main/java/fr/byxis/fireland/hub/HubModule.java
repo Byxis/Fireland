@@ -15,7 +15,6 @@ import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.economy.EconomyModule;
 import fr.byxis.fireland.faction.FactionModule;
 import fr.byxis.fireland.faction.bounty.BountyModule;
-import fr.byxis.fireland.faction.bunker.BunkerModule;
 import fr.byxis.fireland.hub.chat.MentionListener;
 import fr.byxis.fireland.hub.discord.DiscordCommand;
 import fr.byxis.fireland.hub.language.LanguageCommand;
@@ -23,16 +22,9 @@ import fr.byxis.fireland.hub.menu.Auctions;
 import fr.byxis.fireland.hub.menu.HubCommand;
 import fr.byxis.fireland.hub.menu.MainMenu;
 import fr.byxis.fireland.hub.menu.MainMenuEntries;
-import fr.byxis.fireland.hub.moderation.HiddenStaff;
-import fr.byxis.fireland.hub.moderation.Interruption;
-import fr.byxis.fireland.hub.moderation.ModCommand;
-import fr.byxis.fireland.hub.moderation.ReturnPlaces;
-import fr.byxis.fireland.hub.moderation.ReturnPoints;
-import fr.byxis.fireland.hub.moderation.StaffMode;
-import fr.byxis.fireland.hub.moderation.StaffModeListener;
-import fr.byxis.fireland.hub.moderation.StaffWeaponListener;
-import fr.byxis.fireland.hub.moderation.WorldTerrain;
 import fr.byxis.fireland.hub.menu.MenuFigures;
+import fr.byxis.fireland.hub.moderation.GameModules;
+import fr.byxis.fireland.hub.moderation.ModerationPart;
 import fr.byxis.fireland.hub.player.HubPlayer;
 import fr.byxis.fireland.hub.player.HubPlayerRepository;
 import fr.byxis.fireland.hub.player.HubPlayers;
@@ -71,7 +63,6 @@ import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.nest.NestModule;
 import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.survival.SurvivalModule;
-import fr.byxis.fireland.world.WorldModule;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.Optional;
@@ -82,7 +73,6 @@ import org.bukkit.Server;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.PluginManager;
 
 /**
  * What touches every module, or belongs to none of them. This is the only class that the plugin has to know: it creates
@@ -93,7 +83,6 @@ import org.bukkit.plugin.PluginManager;
 public class HubModule
 {
     private static final String FILE = "hub.yml";
-    private static final String WEAPONMECHANICS = "WeaponMechanics";
     private static final long TICKS_PER_SECOND = 20;
 
     private final Plugin m_plugin;
@@ -106,7 +95,7 @@ public class HubModule
     private final PendingAnswers m_answers = new PendingAnswers();
     private final PlannedRestart m_restart;
     private final InstantSource m_clock = InstantSource.system();
-    private StaffMode m_staffMode;
+    private ModerationPart m_moderation;
     private MainMenu m_menu;
     private BiPredicate<Player, Runnable> m_nationChoice;
 
@@ -177,27 +166,13 @@ public class HubModule
      * Start the staff mode. Call it before the first player joins, because the mode of a moderator who left ends at their next
      * connection.
      *
-     * @param _survival ends a combat
-     * @param _travels  cancels a trip
-     * @param _nests    ends a visit in a nest
-     * @param _bunkers  gives where the exit of a bunker leads
-     * @param _world    gives the respawn points
+     * @param _travels cancels a trip
+     * @param _modules what the game knows about the players
      */
-    public void startStaffMode(SurvivalModule _survival, Travels _travels, NestModule _nests, BunkerModule _bunkers,
-                               WorldModule _world)
+    public void startStaffMode(Travels _travels, GameModules _modules)
     {
-        Interruption interruption = new Interruption(List.of(_survival::interrupt, _travels::cancel),
-                List.of(_nests::leaveGroup, _bunkers::exitOf));
-        m_staffMode = new StaffMode(interruption, new ReturnPlaces(new WorldTerrain(), _world::respawnPointOf),
-                new ReturnPoints(m_plugin), new HiddenStaff(m_plugin), m_support.messages(), m_plugin.getLogger());
-        PluginManager plugins = m_plugin.getServer().getPluginManager();
-        plugins.registerEvents(new StaffModeListener(m_staffMode, m_support.messages()), m_plugin);
-        if (plugins.isPluginEnabled(WEAPONMECHANICS))
-        {
-            plugins.registerEvents(new StaffWeaponListener(m_staffMode), m_plugin);
-        }
-        m_plugin.getServer().getScheduler().runTaskTimer(m_plugin, m_staffMode::run, StaffMode.PERIOD_TICKS,
-                StaffMode.PERIOD_TICKS);
+        m_moderation = new ModerationPart(m_plugin, m_support, _travels, _modules);
+        m_moderation.start();
     }
 
     private void createMenu(EconomyModule _economy, ProgressionModule _progression, FactionModule _factions,
@@ -263,6 +238,6 @@ public class HubModule
                 new LanguageCommand(m_support, m_choices), new RulesCommand(m_support, m_dialogs),
                 new AgeCommand(m_support, m_players, background, m_plugin.getLogger()),
                 new DiscordCommand(m_support.messages()), new SidebarCommand(m_support, m_choices),
-                new HubCommand(m_support, m_menu, m_nationChoice), new ModCommand(m_support, m_staffMode));
+                new HubCommand(m_support, m_menu, m_nationChoice), m_moderation.command());
     }
 }

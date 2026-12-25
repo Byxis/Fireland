@@ -49,6 +49,7 @@ import fr.byxis.fireland.faction.zone.ZoneModule;
 import fr.byxis.fireland.hub.HubModule;
 import fr.byxis.fireland.hub.HubPermission;
 import fr.byxis.fireland.hub.HubSchema;
+import fr.byxis.fireland.hub.moderation.GameModules;
 import fr.byxis.fireland.items.ItemsModule;
 import fr.byxis.fireland.items.ItemsPermission;
 import fr.byxis.fireland.link.NestLinkFactory;
@@ -233,7 +234,8 @@ public class Fireland extends JavaPlugin
 
         hub = new HubModule(this, database, messages, languages, players, sessions, items.catalog());
         hub.start(analytics.facts(), economy, progression, survival, factions, bounties, nests);
-        hub.startStaffMode(survival, travels, nests, bunkers, world);
+        hub.startStaffMode(travels, new GameModules(economy, progression, survival, factions, bounties, bunkers, nests,
+                world));
 
         permissions = new PermissionRegistrar(getServer().getPluginManager());
         Stream<PermissionNode> nodes = Stream.<PermissionNode[]>of(AnalyticsPermission.values(),

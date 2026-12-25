@@ -52,6 +52,15 @@ class ReturnPlacesTest
     }
 
     @Test
+    void aPlayerOnTheEdgeOfABlockStaysThere()
+    {
+        m_player.setLocation(at(120));
+        m_server.terrain().build(120);
+
+        assertEquals(at(120), m_places.choose(m_player));
+    }
+
+    @Test
     void aPlayerWhoFliesComesBackInTheAir()
     {
         m_player.setLocation(at(120.5));

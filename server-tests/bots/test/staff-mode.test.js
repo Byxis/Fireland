@@ -45,6 +45,17 @@ test('a moderator who falls comes back to the ground', async () => {
   assert.equal(moderator.health, 20)
 })
 
+test('a moderator on the edge of a roof comes back on the roof', async () => {
+  const moderator = await joinStaff('Roofer')
+  const edge = { x: 71.2, y: -49, z: 60.5 }
+  await server.runAndWait('execute in minecraft:overworld run setblock 70 -50 60 stone', /Changed the block/)
+  await server.teleport(moderator, edge)
+
+  await enter(moderator)
+
+  await leave(moderator, edge)
+})
+
 test('a moderator who falls comes back to the surface of the water, or to their respawn point above the void', async () => {
   const moderator = await joinStaff('Diver')
   await server.runAndWait('execute in minecraft:overworld run fill 28 -60 60 32 -57 64 water', /filled 100/)

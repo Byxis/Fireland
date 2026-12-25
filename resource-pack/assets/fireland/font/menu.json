@@ -1,0 +1,43 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "\uf800": -1,
+        "\uf801": -2,
+        "\uf802": -4,
+        "\uf803": -8,
+        "\uf804": -16,
+        "\uf805": -32,
+        "\uf806": -64,
+        "\uf807": -128,
+        "\uf810": 1,
+        "\uf811": 2,
+        "\uf812": 4,
+        "\uf813": 8,
+        "\uf814": 16,
+        "\uf815": 32,
+        "\uf816": 64,
+        "\uf817": 128
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "fireland:font/menu_fr.png",
+      "height": 232,
+      "ascent": 35,
+      "chars": [
+        "\ue000"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "fireland:font/menu_en.png",
+      "height": 232,
+      "ascent": 35,
+      "chars": [
+        "\ue001"
+      ]
+    }
+  ]
+}

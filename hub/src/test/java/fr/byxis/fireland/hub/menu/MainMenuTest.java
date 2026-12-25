@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.byxis.fireland.common.command.CommandSupport;
 import fr.byxis.fireland.core.menu.Menu;
-import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuListener;
 import fr.byxis.fireland.core.message.TestMessages;
 import fr.byxis.fireland.hub.CommandRunner;
@@ -55,12 +54,11 @@ class MainMenuTest
     {
         m_server = MockBukkit.mock();
         m_plugin = MockBukkit.createMockPlugin();
-        m_server.getPluginManager().registerEvents(new MenuListener(Runnable::run), m_plugin);
+        m_server.getPluginManager().registerEvents(new MenuListener(Runnable::run, player -> false), m_plugin);
         m_anna = m_server.addPlayer("Anna");
         MainMenu menu = new MainMenu(TestMessages.create(),
                 List.of(MenuEntry.of(SLOT, new MenuCard(CARD_SLOT, 2, 2), HubMessage.MENU_QUESTS, Material.BELL, m_clicks::add)),
-                player -> m_hasPack, player -> new MenuFigures(BigDecimal.TEN, Optional.of(3), 12),
-                name -> MenuIcon.of(Material.PAPER, name));
+                player -> m_hasPack, player -> new MenuFigures(BigDecimal.TEN, Optional.of(3), 12));
         m_commands = new CommandRunner(new HubCommand(new CommandSupport(TestMessages.create(), null), menu,
                 (player, later) ->
                 {
@@ -108,7 +106,7 @@ class MainMenuTest
 
         for (int slot : List.of(2, 3, 11, 12))
         {
-            assertEquals(Material.PAPER, m_anna.getOpenInventory().getItem(slot).getType());
+            assertEquals(Material.BELL, m_anna.getOpenInventory().getItem(slot).getType());
             m_anna.simulateInventoryClick(m_anna.getOpenInventory(), ClickType.LEFT, slot);
         }
 

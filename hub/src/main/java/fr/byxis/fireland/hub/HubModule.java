@@ -20,7 +20,6 @@ import fr.byxis.fireland.hub.discord.DiscordCommand;
 import fr.byxis.fireland.hub.language.LanguageCommand;
 import fr.byxis.fireland.hub.menu.Auctions;
 import fr.byxis.fireland.hub.menu.HubCommand;
-import fr.byxis.fireland.hub.menu.InvisibleIcon;
 import fr.byxis.fireland.hub.menu.MainMenu;
 import fr.byxis.fireland.hub.menu.MainMenuEntries;
 import fr.byxis.fireland.hub.menu.MenuFigures;
@@ -192,8 +191,7 @@ public class HubModule
                         .list(this::openMenu),
                 Player::hasResourcePack,
                 player -> new MenuFigures(_economy.wallet().balance(player),
-                        _economy.tokens().balance(player.getUniqueId()), _progression.levels().levelOf(player)),
-                InvisibleIcon::of);
+                        _economy.tokens().balance(player.getUniqueId()), _progression.levels().levelOf(player)));
         m_nationChoice = _progression.nationDialog()::openPending;
     }
 

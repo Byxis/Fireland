@@ -20,6 +20,8 @@ public class Menu implements InventoryHolder
 
     private final Inventory m_inventory;
     private final Map<Integer, MenuButton> m_buttons = new HashMap<>();
+    private final boolean m_hasPanel;
+    private boolean m_isDrawn;
     private MenuItems m_items;
 
     /**
@@ -30,6 +32,20 @@ public class Menu implements InventoryHolder
      */
     public Menu(Component _title, int _rows)
     {
+        this(_title, _rows, true);
+    }
+
+    /**
+     * Create an empty menu that may have its own drawing.
+     *
+     * @param _title    the title, in the language of the player
+     * @param _rows     the number of rows, from 1 to 6
+     * @param _hasPanel whether to draw the common panel for a player with the resource pack. False if the title already
+     *                  draws the menu
+     */
+    public Menu(Component _title, int _rows, boolean _hasPanel)
+    {
+        this.m_hasPanel = _hasPanel;
         this.m_inventory = Bukkit.createInventory(this, _rows * ROW_SIZE, _title);
     }
 
@@ -46,7 +62,7 @@ public class Menu implements InventoryHolder
         {
             throw new IndexOutOfBoundsException("The menu has no slot " + _slot);
         }
-        m_inventory.setItem(_slot, _button.icon());
+        m_inventory.setItem(_slot, m_isDrawn ? _button.drawnIcon() : _button.icon());
         m_buttons.put(_slot, _button);
     }
 
@@ -84,6 +100,26 @@ public class Menu implements InventoryHolder
     public Inventory getInventory()
     {
         return m_inventory;
+    }
+
+    /**
+     * Change the buttons to their look for the resource pack, and those placed later too.
+     */
+    void draw()
+    {
+        m_isDrawn = true;
+        m_buttons.forEach((slot, button) -> m_inventory.setItem(slot, button.drawnIcon()));
+    }
+
+    /**
+     * Get the title for a player with the resource pack.
+     *
+     * @param _title the plain title
+     * @return the title that draws the menu
+     */
+    Component drawnTitle(Component _title)
+    {
+        return m_hasPanel ? MenuPanel.of(_title, size() / ROW_SIZE) : _title;
     }
 
     void click(int _slot, MenuClick _click)

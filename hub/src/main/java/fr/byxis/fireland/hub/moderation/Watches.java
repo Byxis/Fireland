@@ -23,8 +23,11 @@ public class Watches
     /** How often {@link #run} is called. */
     public static final long PERIOD_TICKS = 5;
 
-    /** The game of a moderator must know a player before it can show their view. It gives up after two seconds. */
-    private static final int LONGEST_WAIT = 8;
+    /**
+     * The game of a moderator must know a player before it can show their view. A busy server needs several seconds, so it gives
+     * up after ten.
+     */
+    private static final int LONGEST_WAIT = 40;
     private static final double NEAR_SQUARED = 16 * 16;
 
     private final StaffMode m_mode;

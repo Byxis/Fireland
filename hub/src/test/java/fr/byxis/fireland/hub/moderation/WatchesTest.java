@@ -17,7 +17,7 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class WatchesTest
 {
-    private static final int MANY_CHECKS = 20;
+    private static final int MANY_CHECKS = 50;
 
     private StaffModeServer m_server;
     private Watches m_watches;

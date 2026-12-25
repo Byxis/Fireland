@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
-import { giveItem } from '../src/items.js'
+import { giveAmmunition, giveItem } from '../src/items.js'
 import { TestServer } from '../src/test-server.js'
 import { waitUntil } from '../src/wait.js'
 
 const BACKPACK = 'bundle'
 const CONTENT = 'diamond'
+const AMMUNITION = 'wheat_seeds'
 const EMPTY_SLOT = 8
 const TICKS_TO_FALL = 40
 
@@ -50,6 +51,25 @@ test('a filled backpack does not enter a chest', async () => {
   await player.waitForMessage(/Empty this backpack before storing it here/)
   player.closeMenu()
   await waitUntil(() => player.count(BACKPACK) === 1, 'the backpack kept')
+})
+
+test('a pouch only accepts ammunition', async () => {
+  const player = await server.join('Shooter')
+  await giveItem(server, player, BACKPACK, 'pochette')
+  await giveAmmunition(server, player, AMMUNITION, 'CartoucheCal12', 6)
+  await server.runAndWait(`give Shooter ${CONTENT} 5`, /Gave 5/)
+  await waitUntil(() => player.count(CONTENT) === 5, 'the diamonds')
+  await open(player)
+
+  await player.store(CONTENT)
+  await player.waitForMessage(/This bag only accepts ammunition/)
+  await player.store(AMMUNITION)
+  await waitUntil(() => player.slotOf(AMMUNITION) >= 0, 'the ammunition inside')
+  assert.equal(player.slotOf(CONTENT), -1)
+
+  player.closeMenu()
+  await waitUntil(() => player.count(CONTENT) === 5, 'the diamonds kept')
+  assert.equal(player.count(AMMUNITION), 0)
 })
 
 test('a crash puts back in the pocket what was stored after the save', async () => {
@@ -110,7 +130,7 @@ test('a backpack given to another player brings its content once', async () => {
 
 async function equip(name) {
   const player = await server.join(name)
-  await giveItem(server, player, BACKPACK, 'pochette')
+  await giveItem(server, player, BACKPACK, 'sacados')
   await server.runAndWait(`give ${name} ${CONTENT} 5`, /Gave 5/)
   await waitUntil(() => player.count(CONTENT) === 5, 'the diamonds')
   return player

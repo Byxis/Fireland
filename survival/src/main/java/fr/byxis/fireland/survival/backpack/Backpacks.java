@@ -3,6 +3,7 @@ package fr.byxis.fireland.survival.backpack;
 import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.items.ItemCatalog;
+import fr.byxis.fireland.items.ItemCategory;
 import fr.byxis.fireland.survival.SurvivalMessage;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -33,7 +34,7 @@ class Backpacks
     private final BackpackRepository m_repository;
     private final Background m_background;
     private final ItemCatalog m_items;
-    private final Map<String, Integer> m_places;
+    private final BackpackSettings m_settings;
     private final Messages m_messages;
     private final Logger m_logger;
     private final Map<UUID, Backpack> m_loaded = new HashMap<>();
@@ -45,14 +46,27 @@ class Backpacks
         this.m_repository = _repository;
         this.m_background = _background;
         this.m_items = _items;
-        this.m_places = _settings.places();
+        this.m_settings = _settings;
         this.m_messages = _messages;
         this.m_logger = _logger;
     }
 
     boolean isBackpack(ItemStack _item)
     {
-        return m_items.identify(_item).filter(m_places::containsKey).isPresent();
+        return m_items.identify(_item).filter(m_settings.places()::containsKey).isPresent();
+    }
+
+    /**
+     * Tell if an item can go in a backpack.
+     *
+     * @param _backpack the backpack
+     * @param _item     the item
+     * @return false for anything but ammunition in a belt
+     */
+    boolean accepts(Backpack _backpack, ItemStack _item)
+    {
+        return !_backpack.isBelt()
+                || m_items.identify(_item).map(m_items::categoryOf).filter(ItemCategory.AMMUNITION::equals).isPresent();
     }
 
     /**
@@ -181,8 +195,9 @@ class Backpacks
 
     private Backpack create(UUID _number, UUID _holder, ItemStack _item, ItemStack[] _content)
     {
-        int places = m_items.identify(_item).map(m_places::get).orElseThrow();
-        Backpack backpack = new Backpack(_number, _holder, places, _content, nameOf(_item));
+        String id = m_items.identify(_item).orElseThrow();
+        Backpack backpack = new Backpack(_number, _holder, m_settings.places().get(id), m_settings.belts().contains(id),
+                _content, nameOf(_item));
         m_loaded.put(_number, backpack);
         return backpack;
     }

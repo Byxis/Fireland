@@ -87,6 +87,8 @@ public enum SurvivalMessage implements MessageKey
     BACKPACK_TOO_MANY("backpack.too-many"),
     /** A backpack cannot go in another one. */
     BACKPACK_INSIDE_ANOTHER("backpack.inside-another"),
+    /** A belt only accepts ammunition. */
+    BACKPACK_AMMUNITION_ONLY("backpack.ammunition-only"),
     /** A filled backpack cannot go in this inventory. */
     BACKPACK_FILLED("backpack.filled"),
     /** The content could not be read. */

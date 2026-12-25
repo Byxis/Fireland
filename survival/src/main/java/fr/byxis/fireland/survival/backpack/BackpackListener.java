@@ -28,8 +28,8 @@ import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Open the backpacks, and decide where they and their items can go: no backpack in another one, and a filled one stays with its
- * player, except in the chests that accept it.
+ * Open the backpacks, and decide where they and their items can go: no backpack in another one, only ammunition in a belt, and a
+ * filled one stays with its player, except in the chests that accept it.
  */
 class BackpackListener implements Listener
 {
@@ -38,7 +38,7 @@ class BackpackListener implements Listener
             InventoryAction.PICKUP_ALL_INTO_BUNDLE, InventoryAction.PICKUP_SOME_INTO_BUNDLE,
             InventoryAction.PLACE_FROM_BUNDLE, InventoryAction.PLACE_ALL_INTO_BUNDLE, InventoryAction.PLACE_SOME_INTO_BUNDLE);
     private static final Set<InventoryAction> PLACES = EnumSet.of(InventoryAction.PLACE_ALL, InventoryAction.PLACE_SOME,
-            InventoryAction.PLACE_ONE, InventoryAction.SWAP_WITH_CURSOR);
+            InventoryAction.PLACE_ONE, InventoryAction.SWAP_WITH_CURSOR, InventoryAction.PLACE_FROM_BUNDLE);
     /** The inventory of the player, alone on the screen. */
     private static final Set<InventoryType> OWN_INVENTORY = EnumSet.of(InventoryType.CRAFTING, InventoryType.CREATIVE,
             InventoryType.PLAYER);
@@ -179,17 +179,29 @@ class BackpackListener implements Listener
 
     private void checkStorage(Cancellable _event, InventoryView _view, ItemStack _item)
     {
-        if (!m_backpacks.isBackpack(_item) || OWN_INVENTORY.contains(_view.getTopInventory().getType()))
+        if (_item == null || _item.isEmpty() || OWN_INVENTORY.contains(_view.getTopInventory().getType()))
         {
             return;
         }
-        if (_view.getTopInventory().getHolder() instanceof Backpack)
+        if (_view.getTopInventory().getHolder() instanceof Backpack backpack)
+        {
+            checkContent(_event, _view, backpack, _item);
+        }
+        else if (m_backpacks.isBackpack(_item) && BackpackItem.isFilled(_item) && !m_acceptsFilled.test(_view))
+        {
+            refuse(_event, _view, SurvivalMessage.BACKPACK_FILLED);
+        }
+    }
+
+    private void checkContent(Cancellable _event, InventoryView _view, Backpack _backpack, ItemStack _item)
+    {
+        if (m_backpacks.isBackpack(_item))
         {
             refuse(_event, _view, SurvivalMessage.BACKPACK_INSIDE_ANOTHER);
         }
-        else if (BackpackItem.isFilled(_item) && !m_acceptsFilled.test(_view))
+        else if (!m_backpacks.accepts(_backpack, _item))
         {
-            refuse(_event, _view, SurvivalMessage.BACKPACK_FILLED);
+            refuse(_event, _view, SurvivalMessage.BACKPACK_AMMUNITION_ONLY);
         }
     }
 

@@ -21,6 +21,7 @@ final class Backpack implements InventoryHolder
 
     private final UUID m_number;
     private final int m_places;
+    private final boolean m_isBelt;
     private final int m_firstSlot;
     private final Inventory m_inventory;
     private UUID m_holder;
@@ -31,14 +32,16 @@ final class Backpack implements InventoryHolder
      * @param _number the number of the backpack
      * @param _holder the last player who opened it
      * @param _places how many places it has
+     * @param _isBelt whether it only accepts ammunition
      * @param _items  the items, one for each place
      * @param _title  the title
      */
-    Backpack(UUID _number, UUID _holder, int _places, ItemStack[] _items, Component _title)
+    Backpack(UUID _number, UUID _holder, int _places, boolean _isBelt, ItemStack[] _items, Component _title)
     {
         this.m_number = _number;
         this.m_holder = _holder;
         this.m_places = Math.max(_places, countUsed(_items));
+        this.m_isBelt = _isBelt;
         this.m_firstSlot = Math.max(0, (ROW_SIZE - m_places) / 2);
         this.m_inventory = Bukkit.createInventory(this, Math.ceilDiv(m_places, ROW_SIZE) * ROW_SIZE, _title);
         ItemStack border = createBorder();
@@ -87,6 +90,11 @@ final class Backpack implements InventoryHolder
     int places()
     {
         return m_places;
+    }
+
+    boolean isBelt()
+    {
+        return m_isBelt;
     }
 
     boolean isBorder(int _slot)

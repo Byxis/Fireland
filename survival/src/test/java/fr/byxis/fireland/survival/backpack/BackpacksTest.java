@@ -116,7 +116,7 @@ class BackpacksTest
         ItemStack[] items = new ItemStack[9];
         items[7] = m_scrap;
 
-        Backpack backpack = new Backpack(m_player.getUniqueId(), m_player.getUniqueId(), 5, items, Component.empty());
+        Backpack backpack = new Backpack(m_player.getUniqueId(), m_player.getUniqueId(), 5, false, items, Component.empty());
 
         assertEquals(8, backpack.places());
         assertEquals(m_scrap, backpack.items()[7]);

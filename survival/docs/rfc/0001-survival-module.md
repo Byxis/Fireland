@@ -162,6 +162,7 @@ Choices that this document left open. Each one is easy to change.
 | A player carries two backpacks | None opens, and a message says why |
 | A filled backpack goes in a chest | Refused, except in a chest of a bunker |
 | `backpacks.yml` gives fewer places than before | The items already inside keep their places |
+| A belt that already holds something else than ammunition | It can be taken out, but not put back |
 | A filled backpack is destroyed, for example in lava | Its content is lost with it |
 | The staff looks at a backpack that is in use | They see it live and cannot take anything |
 | The database does not answer | The backpack does not open, and nothing already in memory is lost before the server stops |

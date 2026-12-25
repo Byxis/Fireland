@@ -157,6 +157,46 @@ class BackpackListenerTest
     }
 
     @Test
+    void aBeltOnlyAcceptsAmmunition()
+    {
+        m_player = m_server.join(BackpackServer.POUCH);
+        m_server.open(m_player);
+
+        assertFalse(isPlaceRefused(m_server.create(BackpackServer.AMMUNITION), 2));
+        assertFalse(isDragRefused(m_server.create(BackpackServer.AMMUNITION), 2));
+        assertTrue(isPlaceRefused(ItemStack.of(Material.WHEAT_SEEDS), 2));
+        assertTrue(m_player.nextMessage().contains("backpack.ammunition-only"));
+        assertTrue(isDragRefused(ItemStack.of(Material.BREAD), 2));
+        assertTrue(isPlaceRefused(m_server.create(BackpackServer.LIGHT), 2));
+        assertTrue(m_player.nextMessage().contains("backpack.ammunition-only"));
+        assertTrue(m_player.nextMessage().contains("backpack.inside-another"));
+    }
+
+    @Test
+    void noKeyPutsAnythingElseInABelt()
+    {
+        m_player = m_server.join(BackpackServer.POUCH);
+        m_player.getInventory().setItem(KEY, ItemStack.of(Material.BREAD));
+        m_player.getInventory().setItemInOffHand(ItemStack.of(Material.BREAD));
+        m_server.open(m_player);
+
+        assertTrue(isRefused(slotBelow(KEY), ClickType.SHIFT_LEFT, InventoryAction.MOVE_TO_OTHER_INVENTORY, -1));
+        assertTrue(isRefused(2, ClickType.NUMBER_KEY, InventoryAction.HOTBAR_SWAP, KEY));
+        assertTrue(isRefused(2, ClickType.SWAP_OFFHAND, InventoryAction.HOTBAR_SWAP, -1));
+    }
+
+    @Test
+    void whatABeltAlreadyHoldsCanLeaveIt()
+    {
+        m_player = m_server.join(BackpackServer.POUCH);
+        m_server.open(m_player).setItem(2, ItemStack.of(Material.BREAD));
+
+        assertFalse(isRefused(2, ClickType.LEFT, InventoryAction.PICKUP_ALL, -1));
+        assertFalse(isRefused(2, ClickType.SHIFT_LEFT, InventoryAction.MOVE_TO_OTHER_INVENTORY, -1));
+        assertFalse(isRefused(2, ClickType.NUMBER_KEY, InventoryAction.HOTBAR_SWAP, KEY));
+    }
+
+    @Test
     void theOpenBackpackDoesNotMove()
     {
         m_player.getInventory().setItem(KEY, m_player.getInventory().getItemInMainHand());

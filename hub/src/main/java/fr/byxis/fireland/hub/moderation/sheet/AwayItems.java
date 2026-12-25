@@ -27,6 +27,6 @@ record AwayItems(UUID owner, AwayPlayer saved, AwayChanges changes) implements B
     @Override
     public boolean isReadable(int _slot)
     {
-        return !saved.unreadable().contains(_slot);
+        return !saved.unreadable().contains(_slot) && changes.isReadable(owner, _slot);
     }
 }

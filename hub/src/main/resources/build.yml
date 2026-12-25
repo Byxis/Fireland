@@ -10,7 +10,7 @@ map: world
 closed-worlds: [world]
 
 # What a builder can type during the mode. The commands of the game are refused, so nothing goes from the mode to the game.
-allowed-plugins: [WorldEdit, FastAsyncWorldEdit, AxiomPaper]
+allowed-plugins: [WorldEdit, FastAsyncWorldEdit, AxiomPaper, PhatLoots]
 allowed-commands:
   - build
   - map

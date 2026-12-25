@@ -19,13 +19,16 @@ import com.sk89q.worldedit.util.SideEffect;
 import com.sk89q.worldedit.util.SideEffectSet;
 import com.sk89q.worldedit.world.biome.BiomeType;
 import com.sk89q.worldedit.world.block.BaseBlock;
+import fr.byxis.fireland.hub.landmark.Blocks;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -122,10 +125,28 @@ class WorldCopy
 
     private CompletableFuture<Void> forEachSlice(World _world, Area _area, BiConsumer<Chunk, Slice> _step)
     {
+        return visit(_world, _area, (chunk, part) -> forEach(Slice.cut(_world, part), 1,
+                slice -> CompletableFuture.runAsync(() -> _step.accept(chunk, slice), m_pace)));
+    }
+
+    /**
+     * Do something in every chunk of a place, with its entities.
+     *
+     * @param _world the world
+     * @param _area  the place
+     * @param _step  what to do in a chunk, with the part of the place that is inside
+     * @return done after the last chunk
+     */
+    CompletableFuture<Void> forEachChunk(World _world, Area _area, BiConsumer<Chunk, Area> _step)
+    {
+        return visit(_world, _area, (chunk, part) -> CompletableFuture.runAsync(() -> _step.accept(chunk, part), m_pace));
+    }
+
+    private CompletableFuture<Void> visit(World _world, Area _area, BiFunction<Chunk, Area, CompletableFuture<Void>> _visit)
+    {
         return forEach(_area.cutByChunk(), LANES, part -> load(_world, part)
                 .thenComposeAsync(chunk -> waitForEntities(chunk, PATIENCE), m_nextTick)
-                .thenCompose(chunk -> forEach(Slice.cut(_world, part), 1,
-                        slice -> CompletableFuture.runAsync(() -> _step.accept(chunk, slice), m_pace))
+                .thenCompose(chunk -> _visit.apply(chunk, part)
                         .whenComplete((done, failure) -> chunk.removePluginChunkTicket(m_plugin))));
     }
 
@@ -195,11 +216,23 @@ class WorldCopy
      *
      * @param _world     the world
      * @param _clipboard the content
-     * @return done once everything is the same
+     * @param _isKept    tells if a block of this world never changes
+     * @return done once everything else is the same
      */
-    CompletableFuture<Void> write(World _world, Clipboard _clipboard)
+    CompletableFuture<Void> write(World _world, Clipboard _clipboard, Predicate<Block> _isKept)
     {
-        return forEachSlice(_world, areaOf(_world, _clipboard), (chunk, slice) -> write(chunk, slice, _clipboard));
+        return forEachSlice(_world, areaOf(_world, _clipboard), (chunk, slice) -> write(chunk, slice, _clipboard, _isKept));
+    }
+
+    /**
+     * Get the blocks of a content.
+     *
+     * @param _clipboard the content
+     * @return the blocks, by their place in the world
+     */
+    static Blocks blocksOf(Clipboard _clipboard)
+    {
+        return (x, y, z) -> BukkitAdapter.adapt(_clipboard.getBlock(BlockVector3.at(x, y, z)));
     }
 
     /**
@@ -216,7 +249,7 @@ class WorldCopy
         return new Area(first.getBlockX(), first.getBlockZ(), last.getBlockX(), last.getBlockZ());
     }
 
-    private void write(Chunk _chunk, Slice _slice, Clipboard _clipboard)
+    private void write(Chunk _chunk, Slice _slice, Clipboard _clipboard, Predicate<Block> _isKept)
     {
         World world = _chunk.getWorld();
         try (EditSession session = WorldEdit.getInstance().newEditSession(BukkitAdapter.adapt(world)))
@@ -228,7 +261,11 @@ class WorldCopy
                 {
                     for (int z = _slice.part().minZ(); z <= _slice.part().maxZ(); z++)
                     {
-                        writeBlock(session, world, _clipboard, BlockVector3.at(x, y, z), _slice.isFirstOfBiome(x, y, z, BIOME));
+                        if (_slice.isFirstOfBiome(x, y, z, BIOME))
+                        {
+                            writeBiome(session, _clipboard, BlockVector3.at(x, y, z));
+                        }
+                        writeBlock(session, world, _clipboard, BlockVector3.at(x, y, z), _isKept);
                     }
                 }
             }
@@ -249,29 +286,34 @@ class WorldCopy
         }
     }
 
-    private static void writeBlock(EditSession _session, World _world, Clipboard _clipboard, BlockVector3 _place,
-                                   boolean _hasBiome) throws WorldEditException
+    private static void writeBiome(EditSession _session, Clipboard _clipboard, BlockVector3 _place)
     {
-        if (_hasBiome)
+        BiomeType biome = _clipboard.getBiome(_place);
+        if (biome != null && !biome.equals(_session.getBiome(_place)))
         {
-            BiomeType biome = _clipboard.getBiome(_place);
-            if (biome != null && !biome.equals(_session.getBiome(_place)))
-            {
-                _session.setBiome(_place, biome);
-            }
+            _session.setBiome(_place, biome);
         }
+    }
+
+    private static void writeBlock(EditSession _session, World _world, Clipboard _clipboard, BlockVector3 _place,
+                                   Predicate<Block> _isKept) throws WorldEditException
+    {
         BaseBlock block = _clipboard.getFullBlock(_place);
         boolean isSame = block.getNbtData() == null
                 ? block.toImmutableState().equals(_session.getBlock(_place)) : block.equals(_session.getFullBlock(_place));
-        if (!isSame && !isKeptContainer(_world, _place, block))
+        if (isSame)
+        {
+            return;
+        }
+        Block current = BukkitAdapter.adapt(_world, _place).getBlock();
+        if (!isFilledAgain(current, block) && !_isKept.test(current))
         {
             _session.setBlock(_place, block);
         }
     }
 
-    private static boolean isKeptContainer(World _world, BlockVector3 _place, BaseBlock _block)
+    private static boolean isFilledAgain(Block _current, BaseBlock _block)
     {
-        Block current = BukkitAdapter.adapt(_world, _place).getBlock();
-        return current.getType() == BukkitAdapter.adapt(_block.getBlockType()) && current.getState(false) instanceof Container;
+        return _current.getType() == BukkitAdapter.adapt(_block.getBlockType()) && _current.getState(false) instanceof Container;
     }
 }

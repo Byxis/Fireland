@@ -276,7 +276,35 @@ public enum HubMessage implements MessageKey
     /** A reviewer connects after an update. */
     UPDATE_DONE("map.update.done"),
     /** A reviewer connects after an update that failed. */
-    UPDATE_FAILED("map.update.failed");
+    UPDATE_FAILED("map.update.failed"),
+    /** A zone would break something of the game. */
+    ZONE_PROBLEM("map-zone.problem"),
+    /** There are too many problems for the chat. */
+    ZONE_MORE_PROBLEMS("map-zone.more-problems"),
+    /** A zone with a problem is not approved. */
+    ZONE_BLOCKED("map-zone.blocked"),
+    /** A zone loses loot chests. */
+    ZONE_CONFIRM("map-zone.confirm"),
+    /** Zones stayed out of an update. */
+    UPDATE_LEFT_OUT("map.update.left-out"),
+    /** The name of an arrival. */
+    LANDMARK_ARRIVAL("landmark.arrival"),
+    /** The name of a heliport. */
+    LANDMARK_HELIPORT("landmark.heliport"),
+    /** The name of the mast of a capture zone. */
+    LANDMARK_MAST("landmark.mast"),
+    /** The name of the arrival of a capture zone. */
+    LANDMARK_CAPTURE_ARRIVAL("landmark.capture-arrival"),
+    /** The name of a note. */
+    LANDMARK_NOTE("landmark.note"),
+    /** The name of the entrance of a nest. */
+    LANDMARK_NEST("landmark.nest"),
+    /** The name of a reader without a door. */
+    LANDMARK_DOOR("landmark.door"),
+    /** The name of a container with items. */
+    LANDMARK_CONTAINER("landmark.container"),
+    /** The name of a loot chest. */
+    LANDMARK_LOOT("landmark.loot");
 
     private final String m_path;
 

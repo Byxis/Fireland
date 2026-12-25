@@ -18,10 +18,12 @@ dependencies {
     }
     compileOnly(libs.axiom)
     compileOnly(libs.mechanicscore)
+    compileOnly(libs.phatloots)
     compileOnly(libs.weaponmechanics)
     compileOnly(libs.worldguard)
 
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.mockbukkit)
+    testImplementation(libs.phatloots)
     testImplementation(libs.worldguard)
 }

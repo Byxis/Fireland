@@ -121,6 +121,12 @@ Create the world of the builders when the map is ready:
    `axiom.blueprint.*` for Axiom.
 5. **Axiom:** in its configuration, set `blueprint-sharing` to `true`. Its free access is asked on its Discord, then renewed.
 
+If the plugin that manages the worlds can be started before PhatLoots, do it. Otherwise PhatLoots does not find `build` when it starts, and
+Fireland reads the chests of this world again.
+
+Builders who add loot chests need `phatloots.link` and `phatloots.unlink`, also with the context `world=build`. Do not give them
+`phatloots.manage`: it changes the content of the tables everywhere. If `build.yml` exists already, add `PhatLoots` to `allowed-plugins`.
+
 The updates of the map are written at a restart, see [hub](../hub/README.md#updates). Each one keeps a copy of its zones in
 `plugins/Fireland/map/updates`. Put the folder `map` in the backups, with the worlds. An old update can be deleted, except the last one,
 which `/map undo` needs.

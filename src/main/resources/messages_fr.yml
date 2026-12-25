@@ -730,6 +730,10 @@ build:
     none: "Il n'y a aucune note à moins de 10 blocs."
 
 map-zone:
+  problem: "Casserait : <gold><landmark></gold> en <gold><place></gold>."
+  more-problems: "Et <gold><count></gold> de plus."
+  blocked: "La zone <gold><zone></gold> n'est pas validée. Les builders doivent d'abord corriger cela."
+  confirm: "Ces coffres de loot disparaîtraient. Si c'est voulu : <gold>/map approve <zone> confirm</gold>"
   refresh-ask: "La zone <gold><zone></gold> redevient comme la vraie map, et le travail fait dedans est perdu. <gold>/build zone refresh <zone> confirm</gold>"
   refreshing: "Copie de la vraie map dans <gold><zone></gold>..."
   refreshed: "La zone <gold><zone></gold> est comme la vraie map."
@@ -766,8 +770,20 @@ map-zone:
   bar: "<gold><zone></gold><gray>, <state></gray>"
   bar-outside: "<gray>Hors zone : rien ici n'arrive chez les joueurs</gray>"
 
+landmark:
+  arrival: "arrivée <name>"
+  heliport: "héliport <name>"
+  mast: "mât de <name>"
+  capture-arrival: "arrivée du trajet vers <name>"
+  note: "note"
+  nest: "entrée de l'essaim <name>"
+  door: "lecteur sans porte en fer"
+  container: "<name> avec des objets dedans"
+  loot: "coffre de loot <name>"
+
 map:
   update:
+    left-out: "Restées hors de la mise à jour, car elles casseraient quelque chose : <gold><zones></gold>. Le détail est dans les journaux du serveur."
     name: "Un nom ne contient que des lettres sans accent, des chiffres, - et _, 32 au plus."
     exists: "Une mise à jour s'appelle déjà <gold><update></gold>."
     empty: "Aucune zone n'est validée."

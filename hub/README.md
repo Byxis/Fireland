@@ -174,11 +174,12 @@ stand. Outside any zone, nothing reaches the players.
 | `/build zone create <zone>` | `fireland.build.use` | Creates a zone from the selection of WorldEdit |
 | `/build zone resize <zone>` | `fireland.build.use` | Gives it the current selection. It must be submitted again |
 | `/build zone go <zone>` | `fireland.build.use` | Goes to its middle |
-| `/build zone check <zone>` | `fireland.build.use` | Counts the blocks that differ from the real map, inside and within 16 blocks around |
+| `/build zone check <zone>` | `fireland.build.use` | Counts the blocks that differ from the real map, inside and within 16 blocks around, and says [what it would break](#landmarks) |
 | `/build zone refresh <zone>` | `fireland.build.use` | Copies the real map into the zone, after a confirmation because the work there is lost. The approved version does not change |
 | `/build zone submit <zone>` | `fireland.build.use` | Asks for the review. The reviewers are told now, or at their next connection |
 | `/build zone delete <zone>` | `fireland.map.publish` | Forgets the zone and its approval, which frees its place. The blocks do not change |
-| `/map approve <zone>` | `fireland.map.publish` | Freezes the zone in a file, for the next update |
+| `/map approve <zone>` | `fireland.map.publish` | Freezes the zone in a file, for the next update. It is refused if the zone [breaks something](#landmarks) |
+| `/map approve <zone> confirm` | `fireland.map.publish` | The same, and accepts to lose loot chests |
 | `/map refuse <zone> <reason>` | `fireland.map.publish` | Gives it back. Its builder reads the reason now, or at their next connection |
 
 - A zone covers the whole height of the world, so only the two corners seen from above matter. Two zones never overlap, and a side has
@@ -191,8 +192,30 @@ stand. Outside any zone, nothing reaches the players.
 - New limits need a new approval, so the zone leaves the next update.
 - The copy is made one slice at each tick. A zone of 256 by 256 takes about 45 seconds and 200 MB of memory.
 
-Everything is in the folder `map` of the plugin: `zones/<zone>.yml` for the limits and the state, `approved/<zone>.schem` for the photo. They are
+Everything is in the folder `map` of the plugin: `zones/<zone>.yml` for the limits and the state, `approved/<zone>.schem` for the photo, and `approved/<zone>.loot` for the links of its loot chests. They are
 written at once, so a crash keeps them.
+
+### Landmarks
+
+The game puts more than blocks on the map. A zone that breaks one of these landmarks is not approved, and the list says where to look. What is
+already broken on the real map is not counted.
+
+| Landmark | Needs | During an update |
+|---|---|---|
+| Arrival of a safe zone, base, tutorial, heliport, trip to a capture zone | Room for a player, and a ground at most 3 blocks below | Does not move |
+| Mast of a capture zone | Its glass, its wool and its banners, in any color | These blocks never change |
+| Entrance of a nest | A solid block behind the frame | The frame stays |
+| Note | Its block | Its text stays |
+| Reader of a door | An iron door beside it | Copied like the other blocks |
+| Container with items | The same type of container | It keeps its items |
+| Loot chest of PhatLoots | A block that can give loot | The chests linked in `build` are linked on the map, and one that is gone is not linked any more |
+
+- Only a loot chest can disappear, with `/map approve <zone> confirm`.
+- The update checks again at the start, for example if a player filled a container since. A zone with a problem stays out of it and stays
+  approved. The reviewers read its name, and the log has the details.
+- `/map undo` does not check: items put in a container of the update are lost with it.
+- In `build`, the name of each landmark floats at its place, except for the containers. A new landmark appears when its chunk loads again.
+- To add a loot chest, a builder looks at it in `build` and types `/loot link <table>`. `/build zone refresh` copies the links of the real map.
 
 ## Real map
 

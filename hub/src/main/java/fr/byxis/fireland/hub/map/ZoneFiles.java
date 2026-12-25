@@ -1,11 +1,13 @@
 package fr.byxis.fireland.hub.map;
 
+import fr.byxis.fireland.hub.landmark.LootLink;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -148,10 +150,12 @@ public class ZoneFiles
      * Write the file of an approved zone, and replace the one of an older approval.
      *
      * @param _name   the name of the zone
+     * @param _loot   the links of its chests, written first because they mean nothing without the blocks
      * @param _writer writes the content
      */
-    public void approve(String _name, FileWriter _writer)
+    public void approve(String _name, Set<LootLink> _loot, FileWriter _writer)
     {
+        LootCopy.write(approved(_name), _loot);
         replace(approved(_name), _writer);
     }
 
@@ -163,6 +167,7 @@ public class ZoneFiles
     public void removeApproved(String _name)
     {
         delete(approved(_name));
+        delete(LootCopy.fileOf(approved(_name)));
     }
 
     /**

@@ -5,7 +5,10 @@ import fr.byxis.fireland.faction.Faction;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.bukkit.DyeColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -42,6 +45,22 @@ class ZoneFlag implements ZoneView
     public void remove(Zone _zone)
     {
         paint(_zone, Optional.empty(), Optional.empty(), 0);
+    }
+
+    /**
+     * Get the blocks that change of color.
+     *
+     * @param _zone the zone
+     * @return the glass, the wool and the banners, or nothing without a mast
+     */
+    static Set<Block> blocksOf(Zone _zone)
+    {
+        return _zone.center().location().map(Location::getBlock).flatMap(ZoneFlag::groundOf).map(ground -> Stream.concat(
+                GROUND.stream().map(offset -> offset.from(ground)).filter(ZoneFlag::isGround)
+                        .flatMap(glass -> Stream.of(glass, below(glass))),
+                BANNERS.stream().map(offset -> offset.from(ground).getRelative(0, BANNER_HEIGHT, 0))
+                        .filter(block -> DyedMaterial.WALL_BANNER.matches(block.getType())))
+                .collect(Collectors.toUnmodifiableSet())).orElseGet(Set::of);
     }
 
     private static void paint(Zone _zone, Optional<Faction> _owner, Optional<Faction> _holder, int _percent)

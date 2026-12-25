@@ -289,6 +289,36 @@ public class WorldModule
     }
 
     /**
+     * Get where the players come back to life.
+     *
+     * @return the settings of the safe zones and of the bases
+     */
+    public SafeZoneSettings safeZones()
+    {
+        return m_places;
+    }
+
+    /**
+     * Get where the helicopter goes.
+     *
+     * @return the settings of the heliport
+     */
+    public HeliportSettings heliport()
+    {
+        return m_heliportSettings;
+    }
+
+    /**
+     * Get which blocks open the doors.
+     *
+     * @return the settings of the doors
+     */
+    public DoorSettings doors()
+    {
+        return m_doorSettings;
+    }
+
+    /**
      * Get the notes of the map, to show again one that has a name. Call it on the main thread.
      *
      * @return the notes

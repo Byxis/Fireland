@@ -122,8 +122,33 @@ public class UpdateFiles
             Files.createDirectories(folderOf(_name, true));
             for (String zone : _zones)
             {
+                copyIfPresent(LootCopy.fileOf(m_zones.approved(zone)), LootCopy.fileOf(file(_name, zone, false)));
                 Files.copy(m_zones.approved(zone), file(_name, zone, false));
             }
+        });
+    }
+
+    private static void copyIfPresent(Path _from, Path _to) throws IOException
+    {
+        if (Files.exists(_from))
+        {
+            Files.copy(_from, _to);
+        }
+    }
+
+    /**
+     * Take a zone out of an update. It stays approved.
+     *
+     * @param _name the name of the update
+     * @param _zone the name of the zone
+     */
+    public void leaveOut(String _name, String _zone)
+    {
+        Path blocks = file(_name, _zone, false);
+        run(blocks + " cannot be deleted", () ->
+        {
+            Files.deleteIfExists(blocks);
+            Files.deleteIfExists(LootCopy.fileOf(blocks));
         });
     }
 
@@ -137,7 +162,8 @@ public class UpdateFiles
     {
         try (Stream<Path> files = Files.list(folderOf(_name, false)))
         {
-            return files.map(file -> file.getFileName().toString().replace(SCHEMATIC, "")).sorted().toList();
+            return files.map(file -> file.getFileName().toString()).filter(file -> file.endsWith(SCHEMATIC))
+                    .map(file -> file.replace(SCHEMATIC, "")).sorted().toList();
         }
         catch (IOException e)
         {
@@ -173,9 +199,11 @@ public class UpdateFiles
     public boolean isStillApproved(String _name, String _zone)
     {
         Path approved = m_zones.approved(_zone);
+        Path published = file(_name, _zone, false);
         try
         {
-            return Files.exists(approved) && Files.mismatch(approved, file(_name, _zone, false)) < 0;
+            return Files.exists(approved) && Files.mismatch(approved, published) < 0
+                    && LootCopy.read(approved).equals(LootCopy.read(published));
         }
         catch (IOException e)
         {

@@ -12,6 +12,8 @@ import fr.byxis.fireland.hub.CommandRunner;
 import fr.byxis.fireland.hub.HubPermission;
 import fr.byxis.fireland.hub.building.BuildServer;
 import fr.byxis.fireland.hub.building.MapLock;
+import fr.byxis.fireland.hub.landmark.LandmarkKind;
+import fr.byxis.fireland.hub.landmark.LootLink;
 import java.net.InetAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -76,7 +78,7 @@ class MapUpdateTest
 
     private void approve(String _zone, int _place, String _content)
     {
-        m_files.approve(_zone, file -> Files.writeString(file, _place + " " + _content));
+        m_files.approve(_zone, Set.of(new LootLink(_place, 64, 0, _content)), file -> Files.writeString(file, _place + " " + _content));
         m_zones.put(new MapZone(_zone, FakeMap.areaAt(_place)).submit("Anna").approve());
     }
 
@@ -324,5 +326,61 @@ class MapUpdateTest
         CommandRunner.messages(m_reviewer);
         new UpdateListener(_updater, m_messages).onJoin(new PlayerJoinEvent(m_reviewer, Component.empty()));
         return CommandRunner.messages(m_reviewer);
+    }
+
+    @Test
+    void aZoneThatWouldBreakSomethingTodayStaysOut() throws CommandSyntaxException
+    {
+        type("publish winter");
+        m_map.refuse("tower", LandmarkKind.CONTAINER);
+        m_map.refuse("port", LandmarkKind.LOOT);
+
+        MapUpdater updater = restart();
+
+        assertEquals(UpdateState.DONE, updater.state());
+        assertEquals(Map.of(0, "field", 100, "port"), m_map.places());
+        assertEquals(List.of("tower"), updater.leftOut());
+        assertEquals(List.of("tower"), m_zones.approved());
+        assertEquals(List.of("map.update.done", "map.update.left-out"), join(updater));
+        type("undo");
+        restart();
+        assertOldMap();
+    }
+
+    @Test
+    void anUpdateWithoutAnyZoneLeftIsForgotten() throws CommandSyntaxException
+    {
+        type("publish winter");
+        m_map.refuse("tower", LandmarkKind.NEST);
+        m_map.refuse("port", LandmarkKind.NEST);
+
+        assertEquals(UpdateState.FAILED, restart().state());
+
+        assertOldMap();
+        assertEquals(List.of("map.update.planned"), type("publish winter"));
+    }
+
+    @Test
+    void anUndoNeverLeavesAZoneOut() throws CommandSyntaxException
+    {
+        type("publish winter");
+        restart();
+        m_map.refuse("field", LandmarkKind.CONTAINER);
+        type("undo");
+
+        assertEquals(UpdateState.DONE, restart().state());
+
+        assertOldMap();
+    }
+
+    @Test
+    void onlyANewLootLinkIsAlsoANewVersion() throws CommandSyntaxException
+    {
+        type("publish winter");
+        m_files.approve("harbor", Set.of(), file -> Files.writeString(file, "100 port"));
+
+        restart();
+
+        assertEquals(List.of("harbor"), m_zones.approved());
     }
 }

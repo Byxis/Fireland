@@ -5,6 +5,8 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Every note of the map. They are read from memory, and a change is written at once in the database. Use it on the main
@@ -48,6 +50,17 @@ public class Notes
     public Note at(NotePlace _place)
     {
         return m_notes.getOrDefault(_place, Note.EMPTY);
+    }
+
+    /**
+     * Get where the notes are.
+     *
+     * @return the places of the notes that have a text
+     */
+    public Set<NotePlace> places()
+    {
+        return m_notes.entrySet().stream().filter(note -> !note.getValue().equals(Note.EMPTY)).map(Map.Entry::getKey)
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     /**

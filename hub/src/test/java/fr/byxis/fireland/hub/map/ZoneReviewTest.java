@@ -12,6 +12,8 @@ import fr.byxis.fireland.hub.CommandRunner;
 import fr.byxis.fireland.hub.HubPermission;
 import fr.byxis.fireland.hub.building.BuildServer;
 import fr.byxis.fireland.hub.building.MapLock;
+import fr.byxis.fireland.hub.landmark.Landmark;
+import fr.byxis.fireland.hub.landmark.LandmarkKind;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,18 +39,17 @@ class ZoneReviewTest
     private CommandRunner m_commands;
     private PlayerMock m_builder;
     private PlayerMock m_reviewer;
-    private CompletableFuture<ZoneDifference> m_comparison = CompletableFuture.completedFuture(new ZoneDifference(12, 0));
-    private CompletableFuture<Void> m_copy = CompletableFuture.completedFuture(null);
+    private FakeWork m_work;
 
     @BeforeEach
     void setUp()
     {
         m_server = new BuildServer();
         m_files = new ZoneFiles(m_folder);
+        m_work = new FakeWork(m_files);
         m_zones = new MapZones(m_files);
         Messages messages = TestMessages.create();
-        m_review = new ZoneReview(m_server.mode(), m_zones, m_files, area -> m_comparison, this::freeze,
-                zone -> m_copy, messages, m_server.plugin().getLogger());
+        m_review = new ZoneReview(m_server.mode(), m_zones, m_files, m_work, messages, m_server.plugin().getLogger());
         m_commands = new CommandRunner(new MapCommand(new CommandSupport(messages, null),
                 new MapLock(m_server.plugin(), Set.of("world"), messages), m_zones, m_review, null));
         m_builder = m_server.join("Anna");
@@ -61,12 +62,6 @@ class ZoneReviewTest
     void tearDown()
     {
         m_server.close();
-    }
-
-    private CompletableFuture<Void> freeze(MapZone _zone)
-    {
-        m_files.approve(_zone.name(), file -> Files.writeString(file, _zone.author()));
-        return m_copy;
     }
 
     private MapZone harbor()
@@ -89,7 +84,7 @@ class ZoneReviewTest
     @Test
     void aCheckChangesNothing()
     {
-        m_comparison = CompletableFuture.completedFuture(new ZoneDifference(12, 3));
+        m_work.compareWith(CompletableFuture.completedFuture(new ZoneDifference(12, 3)));
 
         m_review.check(m_builder, harbor());
 
@@ -193,7 +188,8 @@ class ZoneReviewTest
     void aZoneIsReadOnlyOnceAtTheSameTime() throws CommandSyntaxException
     {
         submit();
-        m_copy = new CompletableFuture<>();
+        CompletableFuture<Void> copy = new CompletableFuture<>();
+        m_work.copyWith(copy);
         assertEquals(List.of("map-zone.freezing"), type("approve harbor"));
         assertTrue(m_review.isBusy("harbor"));
 
@@ -204,7 +200,7 @@ class ZoneReviewTest
         m_review.submit(m_builder, harbor());
         assertEquals(List.of("map-zone.busy"), CommandRunner.messages(m_builder));
 
-        m_copy.complete(null);
+        copy.complete(null);
         assertFalse(m_review.isBusy("harbor"));
         assertEquals(List.of("map-zone.frozen"), CommandRunner.messages(m_reviewer));
     }
@@ -213,11 +209,49 @@ class ZoneReviewTest
     void aFailureIsToldAndChangesNothing() throws CommandSyntaxException
     {
         submit();
-        m_copy = CompletableFuture.failedFuture(new IOException("The disk is full"));
+        m_work.copyWith(CompletableFuture.failedFuture(new IOException("The disk is full")));
 
         assertEquals(List.of("map-zone.freezing", "map-zone.failed"), type("approve harbor"));
 
         assertEquals(ZoneState.SUBMITTED, harbor().state());
         assertFalse(m_review.isBusy("harbor"));
+    }
+
+    private static Landmark landmark(LandmarkKind _kind)
+    {
+        return new Landmark(_kind, "north", 1, 64, 1, blocks -> false);
+    }
+
+    @Test
+    void aZoneThatBreaksSomethingIsNotApproved() throws CommandSyntaxException
+    {
+        m_work.problems().add(landmark(LandmarkKind.NEST));
+        m_review.submit(m_builder, harbor());
+        assertTrue(CommandRunner.messages(m_builder).contains("map-zone.problem"));
+
+        assertEquals(List.of("map-zone.freezing", "map-zone.problem", "map-zone.blocked"), lastOf(type("approve harbor"), 3));
+        assertEquals("map-zone.blocked", type("approve harbor confirm").getLast());
+        assertEquals(ZoneState.SUBMITTED, harbor().state());
+        assertFalse(Files.exists(m_files.approved("harbor")));
+    }
+
+    private static List<String> lastOf(List<String> _messages, int _count)
+    {
+        return _messages.subList(_messages.size() - _count, _messages.size());
+    }
+
+    @Test
+    void aReviewerCanAcceptToLoseLootChests() throws CommandSyntaxException
+    {
+        submit();
+        for (int chest = 0; chest < 10; chest++)
+        {
+            m_work.problems().add(landmark(LandmarkKind.LOOT));
+        }
+
+        assertEquals(List.of("map-zone.more-problems", "map-zone.confirm"), lastOf(type("approve harbor"), 2));
+        assertEquals("map-zone.frozen", type("approve harbor confirm").getLast());
+
+        assertEquals(ZoneState.APPROVED, harbor().state());
     }
 }

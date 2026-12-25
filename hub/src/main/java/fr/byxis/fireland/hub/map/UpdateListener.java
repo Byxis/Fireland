@@ -3,6 +3,7 @@ package fr.byxis.fireland.hub.map;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.hub.HubMessage;
 import fr.byxis.fireland.hub.HubPermission;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -65,6 +66,11 @@ public class UpdateListener implements Listener
         else if (m_updater.state() == UpdateState.FAILED)
         {
             m_messages.error(player, HubMessage.UPDATE_FAILED);
+        }
+        if (!m_updater.leftOut().isEmpty())
+        {
+            m_messages.error(player, HubMessage.UPDATE_LEFT_OUT,
+                    Placeholder.unparsed("zones", String.join(", ", m_updater.leftOut())));
         }
     }
 }

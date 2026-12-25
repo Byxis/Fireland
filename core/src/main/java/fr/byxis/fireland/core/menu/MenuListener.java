@@ -15,7 +15,7 @@ import org.bukkit.event.inventory.InventoryOpenEvent;
 
 /**
  * Draw every menu and every {@link MenuStorage} for the players with the resource pack, and run the buttons. While a menu is
- * open, no item can move, even in the inventory of the player.
+ * open, the player can sort their own inventory, but no item goes into the menu nor out of it.
  */
 public class MenuListener implements Listener
 {
@@ -64,7 +64,8 @@ public class MenuListener implements Listener
     }
 
     /**
-     * Block the click, then run the button under it at the next tick, if the menu is still open.
+     * Block a click on the menu, then run the button under it at the next tick, if the menu is still open. Any other click sorts the
+     * inventory of the player.
      *
      * @param _event the click
      */
@@ -75,9 +76,13 @@ public class MenuListener implements Listener
         {
             return;
         }
+        if (!menu.getInventory().equals(_event.getClickedInventory()))
+        {
+            OwnInventory.click(_event);
+            return;
+        }
         _event.setCancelled(true);
-        boolean isInMenu = menu.getInventory().equals(_event.getClickedInventory());
-        if (isInMenu && BUTTON_CLICKS.contains(_event.getClick()) && _event.getWhoClicked() instanceof Player player)
+        if (BUTTON_CLICKS.contains(_event.getClick()) && _event.getWhoClicked() instanceof Player player)
         {
             int slot = _event.getSlot();
             MenuClick click = new MenuClick(player, _event.getClick());
@@ -86,14 +91,14 @@ public class MenuListener implements Listener
     }
 
     /**
-     * Block an item spread over several slots.
+     * Block an item spread over several slots, unless they are all in the inventory of the player.
      *
      * @param _event the drag
      */
     @EventHandler
     public void onDrag(InventoryDragEvent _event)
     {
-        if (_event.getView().getTopInventory().getHolder() instanceof Menu)
+        if (_event.getView().getTopInventory().getHolder() instanceof Menu && !OwnInventory.contains(_event))
         {
             _event.setCancelled(true);
         }
@@ -103,6 +108,7 @@ public class MenuListener implements Listener
     {
         if (_menu.getInventory().getViewers().contains(_click.player()))
         {
+            OwnInventory.putBackCursor(_click.player());
             _menu.click(_slot, _click);
         }
     }

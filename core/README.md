@@ -70,6 +70,9 @@ menu.open(player);
 [ADR 0012](docs/adr/0012-menus-drawn-by-the-resource-pack.md). `MenuModel` has the looks of the common buttons. A menu with its own
 drawing has cards over several slots, see [ADR 0013](docs/adr/0013-cards-drawn-over-several-slots.md). The service checks the price and the rights again, because a menu protects nothing.
 
+The player can sort their inventory while the menu is open, see [ADR 0014](docs/adr/0014-sort-the-inventory-under-a-menu.md). So never
+remember the slot of an item of the player when the menu opens: look for the item again at the click.
+
 ### Add a permission
 
 List it in the enum of the module that implements `PermissionNode`. `PermissionRegistrar.register` declares the permissions of

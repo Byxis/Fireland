@@ -200,7 +200,7 @@ public class Fireland extends JavaPlugin
         Travels travels = new Travels(this, messages);
         world = new WorldModule(this, database, messages, players, sessions, economy.wallet(), items.catalog(),
                 WorldLinkFactory.create(protections, travels, progression, items.catalog(), this::isInCombat,
-                        this::isInfected));
+                        this::isInfected, survival::makeNoise));
         world.start();
 
         factions = new FactionModule(this, database, messages, players, economy.wallet(), progression.levels());

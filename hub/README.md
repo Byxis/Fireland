@@ -116,3 +116,4 @@ The server needs a `restart-script` to start again, see [Upgrade to version 6](.
 | `LEG_BROKEN` | | |
 | `NEST_STARTED` | The nest and its difficulty | |
 | `NEST_WON`, `NEST_LOST` | The nest and its difficulty | The duration, in seconds |
+| `STASH_DUG` | What the stash hid | |

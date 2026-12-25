@@ -12,6 +12,7 @@ dependencies {
     implementation(project(":nest"))
     implementation(project(":progression"))
     implementation(project(":survival"))
+    implementation(project(":world"))
 
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.mockbukkit)

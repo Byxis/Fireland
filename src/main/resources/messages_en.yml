@@ -905,6 +905,16 @@ door:
   in-combat: "Access denied, because you are in combat."
   infected: "Access denied, because you are infected."
 
+stash:
+  shovel-needed: "You need a shovel to dig here."
+  busy: "Somebody is already digging here."
+  progress: "<gray>Digging... <white><percent> %"
+  interrupted: "You stopped digging."
+  created: "The stash is buried here."
+  no-block: "Look at the block where the stash must be buried."
+  nearest: "The nearest stash is at <x> <y> <z>. This world has <count>."
+  none: "This world has no stash."
+
 heliport:
   title: "<white>🎠"
   price: "<yellow>Price of the travel: <price> $"

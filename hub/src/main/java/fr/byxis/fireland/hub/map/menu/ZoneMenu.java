@@ -8,10 +8,9 @@ import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
 import fr.byxis.fireland.core.menu.MenuModel;
+import fr.byxis.fireland.core.menu.MenuPages;
 import fr.byxis.fireland.core.menu.MenuText;
-import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
-import fr.byxis.fireland.economy.EconomyMessage;
 import fr.byxis.fireland.hub.HubPermission;
 import fr.byxis.fireland.hub.map.MapZone;
 import fr.byxis.fireland.hub.map.MapZones;
@@ -35,8 +34,8 @@ public class ZoneMenu
     private static final int TAB_WIDTH = 3;
     private static final MenuCard NEW_CARD = new MenuCard(45, 3, 1);
     private static final MenuCard BORDERS_CARD = new MenuCard(48, 3, 1);
-    private static final int PREVIOUS_SLOT = 51;
-    private static final int NEXT_SLOT = 52;
+    private static final int PREVIOUS_COLUMN = 6;
+    private static final int NEXT_COLUMN = 7;
 
     private final MapZones m_zones;
     private final ZoneSheet m_sheet;
@@ -44,6 +43,7 @@ public class ZoneMenu
     private final ZoneBorders m_borders;
     private final Messages m_messages;
     private final MenuLayout m_layout;
+    private final MenuPages m_pages;
 
     /**
      * Create the menu.
@@ -62,6 +62,7 @@ public class ZoneMenu
         this.m_borders = _borders;
         this.m_messages = _messages;
         this.m_layout = new MenuLayout(_messages);
+        this.m_pages = new MenuPages(_messages, ZoneDrawing.PAGE_SIZE, PREVIOUS_COLUMN, NEXT_COLUMN);
     }
 
     /**
@@ -90,7 +91,7 @@ public class ZoneMenu
     private void openList(Player _player, ZoneTab _tab, int _page)
     {
         List<MapZone> zones = _tab.of(m_zones);
-        List<MapZone> shown = zones.stream().skip((long) _page * ZoneDrawing.PAGE_SIZE).limit(ZoneDrawing.PAGE_SIZE).toList();
+        List<MapZone> shown = m_pages.shown(zones, _page);
         Menu menu = new Menu(m_messages.text(_player, MapZoneMessage.LIST_TITLE), ROWS,
                 new MenuDrawing(_tab.drawing(), m_messages.languageOf(_player), drawingOf(_player, shown)));
         m_layout.apply(menu, _player);
@@ -114,14 +115,8 @@ public class ZoneMenu
                     MenuIcon.of(Material.PAPER, m_messages.text(_player, MapZoneMessage.EMPTY))));
         }
         addLastRow(menu, _player, _tab, _page);
-        if (_page > 0)
-        {
-            menu.set(PREVIOUS_SLOT, pageButton(_player, EconomyMessage.PREVIOUS_PAGE, _tab, _page - 1));
-        }
-        if (zones.size() > (_page + 1) * ZoneDrawing.PAGE_SIZE)
-        {
-            menu.set(NEXT_SLOT, pageButton(_player, EconomyMessage.NEXT_PAGE, _tab, _page + 1));
-        }
+        m_pages.addArrows(menu, _player, _page, m_pages.hasNext(zones.size(), _page),
+                (reader, page) -> openList(reader, _tab, page));
         menu.open(_player);
     }
 
@@ -151,13 +146,6 @@ public class ZoneMenu
             m_borders.toggle(click.player());
             openList(click.player(), _tab, _page);
         }, new MenuModel(isShown ? "switch_on" : "switch_off")));
-    }
-
-    private MenuButton pageButton(Player _player, MessageKey _name, ZoneTab _tab, int _page)
-    {
-        return new MenuButton(MenuIcon.of(Material.ARROW, m_messages.text(_player, _name)),
-                click -> openList(click.player(), _tab, _page),
-                _name == EconomyMessage.NEXT_PAGE ? MenuModel.NEXT_PAGE : MenuModel.PREVIOUS_PAGE);
     }
 
     private ItemStack iconOf(Player _player, ZoneTab _tab, MapZone _zone)

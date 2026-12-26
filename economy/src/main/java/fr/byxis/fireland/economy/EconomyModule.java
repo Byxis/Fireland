@@ -2,6 +2,7 @@ package fr.byxis.fireland.economy;
 
 import fr.byxis.fireland.common.command.CommandSupport;
 import fr.byxis.fireland.common.task.DatabaseWorker;
+import fr.byxis.fireland.common.time.PlayerTime;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.event.EventPublisher;
 import fr.byxis.fireland.core.message.Messages;
@@ -52,7 +53,6 @@ import fr.byxis.fireland.economy.wallet.VaultEconomy;
 import fr.byxis.fireland.economy.wallet.Wallet;
 import java.nio.file.Path;
 import java.time.Clock;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -149,7 +149,7 @@ public class EconomyModule
                                 new HiddenPlayerRepository(_database), m_worker.background()), _players),
                 new EcoCommand(support, m_wallet),
                 new TokensCommand(support, m_tokens),
-                new InvoicesCommand(support, new InvoiceMenu(m_tokens, _players, _messages, ZoneId.systemDefault())),
+                new InvoicesCommand(support, new InvoiceMenu(m_tokens, _players, _messages, PlayerTime.ZONE)),
                 new BankCommand(support, m_bank, m_bankMenu,
                         new BankInspection(accounts, accountRepository, m_bankItems, m_worker.background(), _messages),
                         m_logger),

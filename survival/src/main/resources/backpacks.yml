@@ -6,3 +6,6 @@ places:
   sports_bag: 18
   hiking_backpack: 27
   military_backpack: 36
+
+# The backpacks of the list above that only accept ammunition. What is already inside can always be taken out.
+ammunition-only: [pouch, satchel]

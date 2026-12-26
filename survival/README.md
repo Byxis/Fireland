@@ -104,7 +104,10 @@ A right click with the main hand opens a backpack. How many places each one has 
 
 - **The content follows the number of the backpack**, which is hidden in its item, whoever carries it. It is saved with the world,
   in `survival_backpacks`.
-- A player opens a backpack only when they carry a single one, and a backpack never goes in another one.
+- A player can carry one belt and one other backpack. With two of the same kind, none of these two opens. A backpack never goes
+  in another one.
+- **Belts:** the pouch and the satchel only accept ammunition, which means the magazines and the bullets of `items.yml`. What they
+  held before this rule can be taken out, but not put back. The list is `ammunition-only` in `backpacks.yml`.
 - A filled backpack goes in no chest, except the ones of a bunker. It can always be taken out.
 - A copy, for example made in creative mode, becomes a new and empty backpack when it opens.
 - Fewer places in `backpacks.yml` never delete what is already inside.

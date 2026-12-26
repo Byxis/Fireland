@@ -116,7 +116,7 @@ class BackpacksTest
         ItemStack[] items = new ItemStack[9];
         items[7] = m_scrap;
 
-        Backpack backpack = new Backpack(m_player.getUniqueId(), m_player.getUniqueId(), 5, items, Component.empty());
+        Backpack backpack = new Backpack(m_player.getUniqueId(), m_player.getUniqueId(), 5, false, items, Component.empty());
 
         assertEquals(8, backpack.places());
         assertEquals(m_scrap, backpack.items()[7]);
@@ -227,13 +227,50 @@ class BackpacksTest
     @Test
     void doesNotOpenWithTwoBackpacks()
     {
-        m_player.getInventory().setItem(20, m_server.create(BackpackServer.POUCH));
+        m_player.getInventory().setItem(20, m_server.create(BackpackServer.LIGHT));
 
         m_server.click(m_player, EquipmentSlot.HAND);
         m_server.runBackground();
 
-        assertTrue(m_player.nextMessage().contains("backpack.too-many"));
+        assertTrue(m_player.nextMessage().endsWith("backpack.too-many"));
         assertFalse(isLookingInABackpack());
+    }
+
+    @Test
+    void doesNotOpenWithTwoBelts()
+    {
+        PlayerMock player = m_server.join(BackpackServer.POUCH);
+        player.getInventory().setItem(20, m_server.create(BackpackServer.POUCH));
+
+        m_server.click(player, EquipmentSlot.HAND);
+        m_server.runBackground();
+
+        assertTrue(player.nextMessage().endsWith("backpack.too-many-belts"));
+        assertTrue(BackpackItem.number(hand(player)).isEmpty());
+    }
+
+    @Test
+    void aBeltAndABackpackBothOpen()
+    {
+        m_player.getInventory().setItem(1, m_server.create(BackpackServer.POUCH));
+        fill(m_player);
+
+        m_player.getInventory().setHeldItemSlot(1);
+
+        assertEquals(null, m_server.open(m_player).getItem(4));
+        m_player.closeInventory();
+        m_player.getInventory().setHeldItemSlot(0);
+        assertEquals(m_scrap, m_server.open(m_player).getItem(4));
+    }
+
+    @Test
+    void aSecondBackpackDoesNotPreventTheBeltFromOpening()
+    {
+        PlayerMock player = m_server.join(BackpackServer.POUCH);
+        player.getInventory().setItem(20, m_server.create(BackpackServer.LIGHT));
+        player.getInventory().setItem(21, m_server.create(BackpackServer.LIGHT));
+
+        assertInstanceOf(Backpack.class, m_server.open(player).getHolder());
     }
 
     @Test

@@ -57,7 +57,7 @@ test('a moderator puts a piece of armor on a player, in its own slot only', asyn
 
 test('an open backpack closes before a moderator takes it, and keeps its content', async () => {
   const { player, spectator } = await joinBoth(server, 'Customs', 'Smuggler')
-  await giveItem(server, player, BACKPACK, 'pochette')
+  await giveItem(server, player, BACKPACK, 'sacados')
   await giveDiamond(server, player)
   await player.openMenu(() => player.use(BACKPACK))
   await player.store('diamond')

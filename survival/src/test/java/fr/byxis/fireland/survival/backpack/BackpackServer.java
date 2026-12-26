@@ -15,6 +15,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -30,13 +31,14 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 /**
- * A server with two kinds of backpacks and a real database. What uses the database waits until {@link #runBackground}.
+ * A server with a belt, a backpack, some ammunition and a real database. What uses the database waits until {@link #runBackground}.
  */
 final class BackpackServer implements AutoCloseable
 {
     static final String POUCH = "pouch";
     static final String LIGHT = "light_backpack";
-    static final BackpackSettings SETTINGS = new BackpackSettings(Map.of(POUCH, 5, LIGHT, 9));
+    static final BackpackSettings SETTINGS = new BackpackSettings(Map.of(POUCH, 5, LIGHT, 9), Set.of(POUCH));
+    static final String AMMUNITION = "ammo_12_gauge";
 
     private static final Logger LOGGER = Logger.getAnonymousLogger();
 
@@ -44,8 +46,9 @@ final class BackpackServer implements AutoCloseable
     private final Deque<Runnable> m_background = new ArrayDeque<>();
     private final Database m_database = TestDatabase.create();
     private final ItemCatalog m_items = new ItemCatalog(
-            Map.of(POUCH, ItemCategory.BACKPACK, LIGHT, ItemCategory.BACKPACK),
-            List.of(new CustomItemProvider(Map.of(POUCH, define(POUCH), LIGHT, define(LIGHT)), LOGGER)));
+            Map.of(POUCH, ItemCategory.BACKPACK, LIGHT, ItemCategory.BACKPACK, AMMUNITION, ItemCategory.AMMUNITION),
+            List.of(new CustomItemProvider(Map.of(POUCH, define(POUCH), LIGHT, define(LIGHT), AMMUNITION,
+                    new CustomItem(Material.WHEAT_SEEDS, 0, 64, Component.text(AMMUNITION), List.of())), LOGGER)));
     private Backpacks m_backpacks;
     private InventoryView m_bunkerChest;
 
@@ -101,9 +104,9 @@ final class BackpackServer implements AutoCloseable
         return player;
     }
 
-    ItemStack create(String _backpack)
+    ItemStack create(String _id)
     {
-        return m_items.create(_backpack, 1).orElseThrow();
+        return m_items.create(_id, 1).orElseThrow();
     }
 
     void runBackground()

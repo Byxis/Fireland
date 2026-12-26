@@ -9,7 +9,7 @@ import net.kyori.adventure.sound.Sound;
 import org.bukkit.Bukkit;
 
 /**
- * Tells how a capture goes: everyone when it begins, and the players around the zone while the points move.
+ * Tells how a capture goes: everyone when it begins, and the players around the zone while the points go up or down.
  */
 class CaptureNews implements ZoneView
 {
@@ -17,6 +17,7 @@ class CaptureNews implements ZoneView
     private static final int STEP_PERCENT = 10;
     private static final Sound STEP = sound("entity.experience_orb.pickup");
     private static final Sound PROGRESS = sound("block.note_block.basedrum");
+    private static final Sound LOSS = sound("block.note_block.bass");
 
     private final Messages m_messages;
     private final Map<String, Boolean> m_rising = new HashMap<>();
@@ -44,9 +45,9 @@ class CaptureNews implements ZoneView
         {
             tellProgress(_state);
         }
-        else if (wasRising)
+        else
         {
-            _state.presence().near().forEach(player -> m_messages.error(player, ZoneMessage.LOSING));
+            tellLoss(_state, wasRising);
         }
     }
 
@@ -66,6 +67,18 @@ class CaptureNews implements ZoneView
                     m_messages.error(player, ZoneMessage.ATTACKED, ZoneMessage.zone(_state.zone()),
                             FactionTexts.faction(faction))));
         }
+    }
+
+    private void tellLoss(ZoneState _state, boolean _wasRising)
+    {
+        _state.presence().near().forEach(player ->
+        {
+            player.playSound(LOSS);
+            if (_wasRising)
+            {
+                m_messages.error(player, ZoneMessage.LOSING);
+            }
+        });
     }
 
     private static Sound sound(String _name)

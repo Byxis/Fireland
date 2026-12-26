@@ -16,7 +16,7 @@ public enum Remedy
     VACCINE("prototype_vaccine"),
     /** Gives a great strength or the brutal infection, and kills an infected player. */
     BERSERKER_SERUM("berserker_serum"),
-    /** Gives a short speed. */
+    /** Gives speed, and heals for a short time. */
     STIMULANT("combat_stimulant");
 
     private final String m_item;

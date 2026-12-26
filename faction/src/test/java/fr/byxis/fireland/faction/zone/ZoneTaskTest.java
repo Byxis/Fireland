@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.GameMode;
 import org.junit.jupiter.api.AfterEach;
@@ -124,6 +126,20 @@ class ZoneTaskTest
         m_server.play(Duration.ofSeconds(5));
         assertEquals(List.of("zone.losing"), news(m_wolf));
         assertEquals(List.of(), news(m_bear));
+    }
+
+    @Test
+    void theNearOnesHearTheZoneOfAnotherFactionBeingUncaptured()
+    {
+        m_server.own(m_wolf);
+        m_server.play(Duration.ofHours(1));
+        m_server.move(m_bear, 0);
+        m_server.play(Duration.ofSeconds(1));
+        m_bear.clearSounds();
+        m_server.play(Duration.ofSeconds(1));
+
+        m_bear.assertSoundHeard(Sound.sound(Key.key("block.note_block.bass"), Sound.Source.AMBIENT, 1, 1));
+        assertEquals(List.of(), m_wolf.getHeardSounds());
     }
 
     @Test

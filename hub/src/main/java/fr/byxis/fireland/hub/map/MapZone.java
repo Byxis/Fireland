@@ -1,5 +1,7 @@
 package fr.byxis.fireland.hub.map;
 
+import java.text.Normalizer;
+import java.util.Locale;
 import java.util.regex.Pattern;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -15,7 +17,13 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
  */
 public record MapZone(String name, Area area, ZoneState state, String author, String reason)
 {
-    private static final Pattern NAME = Pattern.compile("[a-z0-9_-]{1,32}");
+    /** The most letters in a name. */
+    public static final int LENGTH = 32;
+
+    private static final Pattern NAME = Pattern.compile("[a-z0-9_-]{1," + LENGTH + "}");
+    private static final Pattern ACCENTS = Pattern.compile("\\p{M}+");
+    private static final Pattern OTHERS = Pattern.compile("[^a-z0-9_]+");
+    private static final Pattern EDGES = Pattern.compile("^-+|-+$");
 
     /**
      * Check the name, because a file is written with it.
@@ -51,12 +59,26 @@ public record MapZone(String name, Area area, ZoneState state, String author, St
     }
 
     /**
+     * Change what a builder typed into the name of a zone, so they do not have to know the rules.
+     *
+     * @param _text the text, such as {@code Rue du Marché}
+     * @return the name, such as {@code rue-du-marche}, or an empty text if nothing can be kept
+     */
+    public static String nameFrom(String _text)
+    {
+        String letters = ACCENTS.matcher(Normalizer.normalize(_text, Normalizer.Form.NFD)).replaceAll("");
+        String name = OTHERS.matcher(letters.toLowerCase(Locale.ROOT)).replaceAll("-");
+        String cut = name.substring(0, Math.min(name.length(), LENGTH));
+        return EDGES.matcher(cut).replaceAll("");
+    }
+
+    /**
      * Insert the name of a zone in a text.
      *
      * @param _name the name
      * @return the placeholder {@code zone}
      */
-    static TagResolver placeholder(String _name)
+    public static TagResolver placeholder(String _name)
     {
         return Placeholder.unparsed("zone", _name);
     }

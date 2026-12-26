@@ -4,6 +4,7 @@ import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.hub.HubMessage;
 import fr.byxis.fireland.hub.building.BuildMode;
 import java.util.Optional;
+import java.util.function.Function;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -19,6 +20,7 @@ public class ZoneBar
 
     private final BuildMode m_mode;
     private final MapZones m_zones;
+    private final Function<Player, Optional<Component>> m_hints;
     private final Messages m_messages;
 
     /**
@@ -26,12 +28,14 @@ public class ZoneBar
      *
      * @param _mode     tells who builds
      * @param _zones    every zone
+     * @param _hints    tells a builder who chooses corners what to do
      * @param _messages the texts
      */
-    public ZoneBar(BuildMode _mode, MapZones _zones, Messages _messages)
+    public ZoneBar(BuildMode _mode, MapZones _zones, Function<Player, Optional<Component>> _hints, Messages _messages)
     {
         this.m_mode = _mode;
         this.m_zones = _zones;
+        this.m_hints = _hints;
         this.m_messages = _messages;
     }
 
@@ -44,7 +48,7 @@ public class ZoneBar
         {
             if (m_mode.isInside(player))
             {
-                player.sendActionBar(textOf(player));
+                player.sendActionBar(m_hints.apply(player).orElseGet(() -> textOf(player)));
             }
         }
     }

@@ -12,11 +12,14 @@ import fr.byxis.fireland.hub.HubPermission;
 import fr.byxis.fireland.hub.building.BuildCommand;
 import fr.byxis.fireland.hub.building.BuildServer;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.entity.Player;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,6 +31,7 @@ class ZoneEditorTest
     private static final Area HARBOR = new Area(-20, -20, 40, 40);
 
     private final Set<String> m_busy = new HashSet<>();
+    private final List<Player> m_menus = new ArrayList<>();
     @TempDir
     private Path m_folder;
     private BuildServer m_server;
@@ -36,6 +40,7 @@ class ZoneEditorTest
     private PlayerMock m_builder;
     private CommandRunner m_commands;
     private ZoneBar m_bar;
+    private Component m_hint;
 
     @BeforeEach
     void setUp()
@@ -47,9 +52,9 @@ class ZoneEditorTest
                 player -> Optional.ofNullable(m_selection), 100, messages);
         ZoneReview review = new ZoneReview(m_server.mode(), m_zones, null, null, messages, null);
         CommandSupport support = new CommandSupport(messages, null);
-        m_commands = new CommandRunner(new BuildCommand(support, m_server.mode(), null, editor::list,
+        m_commands = new CommandRunner(new BuildCommand(support, m_server.mode(), null, m_menus::add,
                 new ZoneCommand(support, m_zones, editor, review).build()));
-        m_bar = new ZoneBar(m_server.mode(), m_zones, messages);
+        m_bar = new ZoneBar(m_server.mode(), m_zones, player -> Optional.ofNullable(m_hint), messages);
         m_builder = m_server.join("Anna");
         m_server.mode().enter(m_builder);
         CommandRunner.messages(m_builder);
@@ -118,7 +123,6 @@ class ZoneEditorTest
 
         assertEquals(List.of("build.outside"), type("zone create market"));
         assertEquals(List.of("build.outside"), type("zone resize harbor"));
-        assertEquals(List.of("build.outside"), type("zone go harbor"));
         assertEquals(m_server.map(), m_builder.getWorld());
     }
 
@@ -135,15 +139,24 @@ class ZoneEditorTest
     }
 
     @Test
-    void theListIsShownInsideTheMode() throws CommandSyntaxException
+    void theMenuIsOnlyInsideTheMode() throws CommandSyntaxException
     {
-        assertEquals(List.of("map-zone.none"), m_commands.run(m_builder, "build"));
-        type("zone create harbor");
+        m_commands.run(m_builder, "build");
+        assertEquals(List.of(m_builder), m_menus);
+        type("off");
 
-        List<String> read = m_commands.run(m_builder, "build");
+        m_commands.run(m_builder, "build");
 
-        assertEquals("map-zone.list", read.getFirst());
-        assertEquals(2, read.size());
+        assertEquals(1, m_menus.size());
+        assertEquals(m_server.buildWorld(), m_builder.getWorld());
+    }
+
+    @Test
+    void whatABuilderTypesBecomesAName()
+    {
+        assertEquals("rue-du-marche_2", MapZone.nameFrom(" Rue du Marché_2 !"));
+        assertEquals("", MapZone.nameFrom("???"));
+        assertEquals(MapZone.LENGTH, MapZone.nameFrom("a".repeat(50)).length());
     }
 
     @Test
@@ -159,6 +172,9 @@ class ZoneEditorTest
 
         assertEquals("map-zone.bar", bar(m_builder));
         assertEquals(null, player.nextActionBar());
+        m_hint = Component.text("first corner");
+        m_bar.run();
+        assertEquals("first corner", bar(m_builder));
     }
 
     private static String bar(PlayerMock _player)

@@ -24,7 +24,7 @@ public class BuildCommand implements CommandProvider
     private final CommandSupport m_support;
     private final BuildMode m_mode;
     private final BuildNotes m_notes;
-    private final Consumer<Player> m_zoneList;
+    private final Consumer<Player> m_menu;
     private final ArgumentBuilder<CommandSourceStack, ?> m_zones;
 
     /**
@@ -33,16 +33,16 @@ public class BuildCommand implements CommandProvider
      * @param _support  what the commands share
      * @param _mode     the build mode
      * @param _notes    the notes of the builders
-     * @param _zoneList shows the zones to a builder who is already in the mode
+     * @param _menu     opens the menu of a builder who is already in the mode
      * @param _zones    the part /build zone
      */
-    public BuildCommand(CommandSupport _support, BuildMode _mode, BuildNotes _notes, Consumer<Player> _zoneList,
+    public BuildCommand(CommandSupport _support, BuildMode _mode, BuildNotes _notes, Consumer<Player> _menu,
                         ArgumentBuilder<CommandSourceStack, ?> _zones)
     {
         this.m_support = _support;
         this.m_mode = _mode;
         this.m_notes = _notes;
-        this.m_zoneList = _zoneList;
+        this.m_menu = _menu;
         this.m_zones = _zones;
     }
 
@@ -51,7 +51,7 @@ public class BuildCommand implements CommandProvider
     {
         return Commands.literal("build")
                 .requires(CommandSupport.requires(HubPermission.BUILD_USE))
-                .executes(context -> run(context, this::enterOrList))
+                .executes(context -> run(context, this::enterOrOpen))
                 .then(Commands.literal("off").executes(context -> run(context, m_mode::leave)))
                 .then(m_zones)
                 .then(Commands.literal("note")
@@ -67,11 +67,11 @@ public class BuildCommand implements CommandProvider
         return "Build in a copy of the map";
     }
 
-    private void enterOrList(Player _player)
+    private void enterOrOpen(Player _player)
     {
         if (m_mode.isInside(_player))
         {
-            m_zoneList.accept(_player);
+            m_menu.accept(_player);
         }
         else
         {

@@ -201,12 +201,6 @@ public enum HubMessage implements MessageKey
     ZONE_CREATED("map-zone.created"),
     /** A zone has new limits. */
     ZONE_RESIZED("map-zone.resized"),
-    /** Nobody created a zone. */
-    ZONE_NONE("map-zone.none"),
-    /** The title of the list of the zones. */
-    ZONE_LIST("map-zone.list"),
-    /** A zone of the list. */
-    ZONE_LINE("map-zone.line"),
     /** A zone is being read. */
     ZONE_BUSY("map-zone.busy"),
     /** The comparison with the real map starts. */

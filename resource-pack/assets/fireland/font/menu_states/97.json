@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "fireland:font/menu_states.png",
+      "height": 9,
+      "ascent": -84,
+      "chars": [
+        "\ue000\ue001\ue002\ue003\ue004\ue005\ue006\ue007"
+      ]
+    }
+  ]
+}

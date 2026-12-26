@@ -13,14 +13,19 @@ import java.util.concurrent.CompletableFuture;
  * The long works on a zone, without any world, for the tests. The file of a zone holds the name of its builder. This class
  * contains no test.
  */
-class FakeWork implements ZoneWork
+public class FakeWork implements ZoneWork
 {
     private final ZoneFiles m_files;
     private final List<Landmark> m_problems = new ArrayList<>();
     private CompletableFuture<ZoneDifference> m_comparison = CompletableFuture.completedFuture(new ZoneDifference(12, 0));
     private CompletableFuture<Void> m_copy = CompletableFuture.completedFuture(null);
 
-    FakeWork(ZoneFiles _files)
+    /**
+     * Create the works.
+     *
+     * @param _files where the approved zones go
+     */
+    public FakeWork(ZoneFiles _files)
     {
         this.m_files = _files;
     }

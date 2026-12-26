@@ -1,7 +1,7 @@
 package fr.byxis.fireland.world.heliport;
 
+import fr.byxis.fireland.common.place.Place;
 import fr.byxis.fireland.core.message.Language;
-import fr.byxis.fireland.world.Place;
 import java.util.List;
 import java.util.Map;
 import org.bukkit.Material;

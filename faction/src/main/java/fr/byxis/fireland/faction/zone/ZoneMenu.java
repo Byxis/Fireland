@@ -10,11 +10,10 @@ import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuFont;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
-import fr.byxis.fireland.core.menu.MenuModel;
+import fr.byxis.fireland.core.menu.MenuPages;
 import fr.byxis.fireland.core.menu.MenuSign;
 import fr.byxis.fireland.core.menu.MenuText;
 import fr.byxis.fireland.core.message.Messages;
-import fr.byxis.fireland.economy.EconomyMessage;
 import fr.byxis.fireland.faction.DyedMaterial;
 import fr.byxis.fireland.faction.Faction;
 import fr.byxis.fireland.faction.FactionTexts;
@@ -45,8 +44,6 @@ class ZoneMenu
     private static final int FIRST_SLOT = 10;
     private static final int ZONES_PER_ROW = 7;
     private static final int PAGE_SIZE = 15;
-    private static final int PREVIOUS_SLOT = 48;
-    private static final int NEXT_SLOT = 50;
     private static final int SIGN_Y = 2;
     private static final int MONEY_Y = 9;
     private static final TextColor OWNED_COLOR = TextColor.color(0x7ED957);
@@ -58,6 +55,7 @@ class ZoneMenu
     private final ZoneTravel m_travel;
     private final Messages m_messages;
     private final MenuLayout m_layout;
+    private final MenuPages m_pages;
     private final Clock m_clock;
 
     /**
@@ -78,6 +76,7 @@ class ZoneMenu
         this.m_travel = _travel;
         this.m_messages = _messages;
         this.m_layout = new MenuLayout(_messages);
+        this.m_pages = new MenuPages(_messages, PAGE_SIZE);
         this.m_clock = _clock;
     }
 
@@ -99,7 +98,7 @@ class ZoneMenu
         m_factions.factionOf(_player.getUniqueId()).ifPresent(faction ->
         {
             List<Zone> all = m_file.all().stream().sorted(Comparator.comparing(zone -> !isOwned(zone, faction))).toList();
-            List<Zone> zones = all.stream().skip((long) _page * PAGE_SIZE).limit(PAGE_SIZE).toList();
+            List<Zone> zones = m_pages.shown(all, _page);
             List<MenuText> texts = IntStream.range(0, zones.size()).boxed()
                     .flatMap(index -> drawing(faction, zones.get(index), index).stream()).toList();
             Menu menu = new Menu(m_messages.text(_player, ZoneMessage.MENU_TITLE), ROWS,
@@ -110,18 +109,8 @@ class ZoneMenu
                 int slot = FIRST_SLOT + index / ZONES_PER_ROW * Menu.ROW_SIZE + index % ZONES_PER_ROW;
                 menu.set(slot, MenuBoard.card(index), zoneButton(_player, faction, zones.get(index)));
             }
-            if (_page > 0)
-            {
-                menu.set(PREVIOUS_SLOT, new MenuButton(MenuIcon.of(Material.ARROW,
-                        m_messages.text(_player, EconomyMessage.PREVIOUS_PAGE)),
-                        click -> open(click.player(), _page - 1, _back), MenuModel.PREVIOUS_PAGE));
-            }
-            if (all.size() > (_page + 1) * PAGE_SIZE)
-            {
-                menu.set(NEXT_SLOT, new MenuButton(MenuIcon.of(Material.ARROW,
-                        m_messages.text(_player, EconomyMessage.NEXT_PAGE)),
-                        click -> open(click.player(), _page + 1, _back), MenuModel.NEXT_PAGE));
-            }
+            m_pages.addArrows(menu, _player, _page, m_pages.hasNext(all.size(), _page),
+                    (reader, page) -> open(reader, page, _back));
             menu.open(_player);
         });
     }

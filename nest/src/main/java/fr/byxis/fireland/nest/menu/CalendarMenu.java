@@ -9,11 +9,10 @@ import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuFont;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
-import fr.byxis.fireland.core.menu.MenuModel;
+import fr.byxis.fireland.core.menu.MenuPages;
 import fr.byxis.fireland.core.menu.MenuSign;
 import fr.byxis.fireland.core.menu.MenuText;
 import fr.byxis.fireland.core.message.Messages;
-import fr.byxis.fireland.economy.EconomyMessage;
 import fr.byxis.fireland.nest.NestMessage;
 import fr.byxis.fireland.nest.NestTexts;
 import fr.byxis.fireland.nest.definition.Nest;
@@ -33,7 +32,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 /**
@@ -43,8 +41,8 @@ public class CalendarMenu
 {
     private static final int ROWS = 6;
     private static final int PAGE_SIZE = 15;
-    private static final int PREVIOUS_SLOT = 51;
-    private static final int NEXT_SLOT = 52;
+    private static final int PREVIOUS_COLUMN = 6;
+    private static final int NEXT_COLUMN = 7;
     private static final int SKULLS_Y = 2;
     private static final int TOKENS_Y = 9;
     private static final TextColor TOKENS_COLOR = TextColor.color(0x55FFFF);
@@ -61,6 +59,7 @@ public class CalendarMenu
     private final NestTexts m_texts;
     private final Messages m_messages;
     private final MenuLayout m_layout;
+    private final MenuPages m_pages;
     private final InstantSource m_clock;
 
     /**
@@ -83,6 +82,7 @@ public class CalendarMenu
         this.m_texts = new NestTexts(_messages);
         this.m_messages = _messages;
         this.m_layout = new MenuLayout(_messages);
+        this.m_pages = new MenuPages(_messages, PAGE_SIZE, PREVIOUS_COLUMN, NEXT_COLUMN);
         this.m_clock = _clock;
     }
 
@@ -99,7 +99,8 @@ public class CalendarMenu
 
     private void openPage(Player _player, int _page, Consumer<MenuClick> _back)
     {
-        List<Nest> nests = m_nests.all().stream().skip((long) _page * PAGE_SIZE).limit(PAGE_SIZE).toList();
+        List<Nest> all = m_nests.all();
+        List<Nest> nests = m_pages.shown(all, _page);
         List<MenuText> texts = IntStream.range(0, nests.size()).boxed()
                 .flatMap(index -> drawing(_player, nests.get(index), index).stream()).toList();
         Menu menu = new Menu(m_texts.of(_player, NestMessage.CALENDAR_TITLE), ROWS,
@@ -111,17 +112,8 @@ public class CalendarMenu
             menu.set(slot, MenuBoard.card(slot), MenuButton.decoration(MenuIcon.of(nest.icon(),
                     m_texts.of(_player, NestMessage.CALENDAR_NEST, m_texts.name(_player, nest)), lines(_player, nest))));
         }
-        if (_page > 0)
-        {
-            menu.set(PREVIOUS_SLOT, new MenuButton(MenuIcon.of(Material.ARROW,
-                    m_texts.of(_player, EconomyMessage.PREVIOUS_PAGE)),
-                    click -> openPage(click.player(), _page - 1, _back), MenuModel.PREVIOUS_PAGE));
-        }
-        if (m_nests.all().size() > (_page + 1) * PAGE_SIZE)
-        {
-            menu.set(NEXT_SLOT, new MenuButton(MenuIcon.of(Material.ARROW, m_texts.of(_player, EconomyMessage.NEXT_PAGE)),
-                    click -> openPage(click.player(), _page + 1, _back), MenuModel.NEXT_PAGE));
-        }
+        m_pages.addArrows(menu, _player, _page, m_pages.hasNext(all.size(), _page),
+                (reader, page) -> openPage(reader, page, _back));
         menu.open(_player);
     }
 

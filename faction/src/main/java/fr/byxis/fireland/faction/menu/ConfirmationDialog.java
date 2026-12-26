@@ -1,17 +1,16 @@
 package fr.byxis.fireland.faction.menu;
 
+import fr.byxis.fireland.common.dialog.DialogClick;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.faction.Confirmation;
 import fr.byxis.fireland.faction.FactionMessage;
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.DialogBase;
-import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import java.util.List;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickCallback;
 import org.bukkit.entity.Player;
 
 /**
@@ -37,8 +36,7 @@ public class ConfirmationDialog implements Confirmation
     public void ask(Player _player, Component _question, Component _warning, Runnable _action)
     {
         ActionButton accept = ActionButton.create(m_messages.text(_player, FactionMessage.CONFIRM_ACCEPT), null, WIDTH,
-                DialogAction.customClick((response, player) -> _action.run(),
-                        ClickCallback.Options.builder().uses(1).build()));
+                DialogClick.once(_action));
         ActionButton cancel = ActionButton.create(m_messages.text(_player, FactionMessage.CONFIRM_CANCEL), null, WIDTH,
                 null);
         _player.showDialog(Dialog.create(factory -> factory.empty()

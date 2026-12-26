@@ -24,10 +24,8 @@ import java.util.stream.IntStream;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.SkullMeta;
 
 /**
  * The members of the faction of the leader, who can be invited if they are connected.
@@ -92,9 +90,8 @@ public class InviteMenu
     {
         boolean isConnected = isConnected(_guest.uuid());
         TagResolver name = Placeholder.unparsed("player", _guest.name());
-        ItemStack icon = MenuIcon.of(Material.PLAYER_HEAD, m_texts.of(_leader, NestMessage.INVITE_PLAYER, name),
+        ItemStack icon = MenuIcon.head(_guest.uuid(), m_texts.of(_leader, NestMessage.INVITE_PLAYER, name),
                 m_texts.of(_leader, isConnected ? NestMessage.INVITE_CLICK : NestMessage.INVITE_AWAY));
-        icon.editMeta(SkullMeta.class, meta -> meta.setOwningPlayer(Bukkit.getOfflinePlayer(_guest.uuid())));
         return isConnected ? new MenuButton(icon, click -> invite(click.player(), _guest.uuid(), _group, _back))
                 : MenuButton.decoration(icon);
     }

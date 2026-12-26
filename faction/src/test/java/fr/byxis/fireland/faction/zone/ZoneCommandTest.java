@@ -3,6 +3,7 @@ package fr.byxis.fireland.faction.zone;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import fr.byxis.fireland.common.place.BlockPlace;
 import fr.byxis.fireland.faction.FactionPermission;
 import java.nio.file.Path;
 import java.sql.SQLException;
@@ -43,7 +44,7 @@ class ZoneCommandTest
         assertEquals(List.of("zone.staff.created"), run("zone create old-mine 8"));
         Zone mine = m_server.file().find("old-mine").orElseThrow();
         assertEquals(8, mine.value(ZoneValue.RADIUS));
-        assertEquals(Place.of(m_staff.getLocation()), mine.center());
+        assertEquals(BlockPlace.of(m_staff.getLocation()), mine.center());
         assertEquals(List.of("zone.staff.exists"), run("zone create old-mine 8"));
         assertEquals(List.of("zone.staff.name-invalid"), run("zone create Mine 8"));
     }
@@ -57,7 +58,7 @@ class ZoneCommandTest
         assertEquals(List.of("zone.staff.too-small"), run("zone set harbor radius 0"));
         assertEquals(List.of("zone.staff.unknown"), run("zone set port daily-money 900"));
         assertEquals(List.of("zone.staff.arrival"), run("zone set harbor teleport"));
-        assertEquals(Optional.of(Place.of(m_staff.getLocation())), m_server.harbor().arrival());
+        assertEquals(Optional.of(BlockPlace.of(m_staff.getLocation())), m_server.harbor().arrival());
     }
 
     @Test

@@ -9,10 +9,6 @@ public enum EconomyMessage implements MessageKey
 {
     /** The database did not answer. */
     UNAVAILABLE("economy.unavailable"),
-    /** The button of the next page. */
-    NEXT_PAGE("economy.next-page"),
-    /** The button of the previous page. */
-    PREVIOUS_PAGE("economy.previous-page"),
 
     /** The pocket money of the player. */
     MONEY_BALANCE("money.balance"),

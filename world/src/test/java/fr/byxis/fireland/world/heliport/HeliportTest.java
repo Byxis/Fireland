@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.common.place.Place;
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuListener;
 import fr.byxis.fireland.core.message.Language;
@@ -11,7 +12,6 @@ import fr.byxis.fireland.core.message.Languages;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.message.TestMessages;
 import fr.byxis.fireland.economy.wallet.MemoryWallet;
-import fr.byxis.fireland.world.Place;
 import fr.byxis.fireland.world.ReaderPlayer;
 import fr.byxis.fireland.world.TestLinks;
 import java.util.ArrayList;

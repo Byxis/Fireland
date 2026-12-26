@@ -1,5 +1,7 @@
 package fr.byxis.fireland.progression.quest;
 
+import fr.byxis.fireland.common.place.BlockPlace;
+
 /**
  * Touch one precise block.
  *

@@ -57,10 +57,6 @@ public enum TradeMessage implements MessageKey
     SKINS_PRICE("skins.price"),
     /** The shop has no skin. */
     SKINS_NONE("skins.none"),
-    /** The button to the previous page. */
-    SKINS_PREVIOUS("skins.previous"),
-    /** The button to the next page. */
-    SKINS_FOLLOWING("skins.following"),
     /** The database does not answer. */
     SKINS_UNAVAILABLE("skins.unavailable");
 

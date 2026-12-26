@@ -27,6 +27,7 @@ flowchart TD
         vitals["<b>LowHealthTask, HealthListener and RedScreen</b><br/>[Component: Paper, ProtocolLib]<br/>Heartbeat, red edge, health on a click"]:::inside
         injury["<b>FallListener and InjuryTask</b><br/>[Component: Paper]<br/>Falls, slowness, screen"]:::inside
         morphine["<b>MorphineListener</b><br/>[Component: Paper]<br/>Heals oneself or a friend"]:::inside
+        syringes["<b>SyringeListener</b><br/>[Component: Paper]<br/>The clicks with a syringe, on oneself or a friend"]:::inside
         injuries["<b>Injuries</b><br/>[Component: Java]<br/>Breaks and heals the legs"]:::inside
         injuryrules["<b>InjuryRules</b><br/>[Component: Java]<br/>The rules, without Paper"]:::inside
         command["<b>ThirstCommand and InfectionCommand</b><br/>[Component: Brigadier]<br/>/thirst and /infection"]:::inside
@@ -127,6 +128,8 @@ flowchart TD
     staff -- Types --> seasons
     reader -- Asks --> stealthRules
     reader -- Recognizes --> items
+    remedies -- Is a --> syringes
+    morphine -- Is a --> syringes
 
     classDef person fill:#08427b,stroke:#052e56,color:#fff
     classDef inside fill:#1168bd,stroke:#0b4884,color:#fff

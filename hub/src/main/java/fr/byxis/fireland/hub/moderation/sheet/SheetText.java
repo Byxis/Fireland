@@ -8,7 +8,6 @@ import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.player.KnownPlayer;
 import fr.byxis.fireland.faction.FactionTexts;
-import fr.byxis.fireland.faction.menu.PlayerHead;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -92,7 +91,7 @@ public class SheetText
         lines.add(text(_reader, SheetMessage.LIST_AREA,
                 Placeholder.component("area", text(_reader, _state.area()))));
         lines.add(text(_reader, SheetMessage.LIST_CLICKS));
-        return PlayerHead.of(_player.uuid(), text(_reader, SheetMessage.LIST_PLAYER, name(_player)),
+        return MenuIcon.head(_player.uuid(), text(_reader, SheetMessage.LIST_PLAYER, name(_player)),
                 lines.toArray(Component[]::new));
     }
 

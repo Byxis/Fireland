@@ -2,12 +2,15 @@ package fr.byxis.fireland.core.menu;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.SkullMeta;
 
 /**
  * Build the items shown in a menu.
@@ -36,6 +39,21 @@ public final class MenuIcon
             meta.lore(linesOf(_lines));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
         });
+        return icon;
+    }
+
+    /**
+     * Create an icon with the head of a player.
+     *
+     * @param _owner the player, connected or not
+     * @param _name  the name
+     * @param _lines the lines under the name
+     * @return the icon
+     */
+    public static ItemStack head(UUID _owner, Component _name, Component... _lines)
+    {
+        ItemStack icon = of(Material.PLAYER_HEAD, _name, _lines);
+        icon.editMeta(SkullMeta.class, meta -> meta.setOwningPlayer(Bukkit.getOfflinePlayer(_owner)));
         return icon;
     }
 

@@ -1,6 +1,7 @@
 package fr.byxis.fireland.progression.quest;
 
 import fr.byxis.fireland.common.config.FileSection;
+import fr.byxis.fireland.common.place.BlockPlace;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;

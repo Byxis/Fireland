@@ -1,5 +1,6 @@
 package fr.byxis.fireland.hub.map.menu;
 
+import fr.byxis.fireland.common.dialog.DialogClick;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.hub.HubMessage;
 import fr.byxis.fireland.hub.map.MapZone;
@@ -7,7 +8,6 @@ import fr.byxis.fireland.hub.map.MapZoneMessage;
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.DialogBase;
-import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.action.DialogActionCallback;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
@@ -17,7 +17,6 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
@@ -86,6 +85,6 @@ public class ZoneDialogs implements ZoneQuestions
         DialogActionCallback callback = (response, writer) ->
                 _answer.accept(Objects.requireNonNullElse(response.getText(TEXT), "").strip());
         return ActionButton.create(m_messages.text(_player, _name), null, BUTTON_WIDTH,
-                DialogAction.customClick(callback, ClickCallback.Options.builder().uses(1).build()));
+                DialogClick.once(callback));
     }
 }

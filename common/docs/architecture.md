@@ -13,6 +13,9 @@ flowchart TD
         background["<b>Background</b><br/>[Component: Java]<br/>Runs a task on this thread, answers on the main one"]:::inside
         travels["<b>Travels</b><br/>[Component: Bukkit scheduler]<br/>The teleports that ask to wait without moving"]:::inside
         protections["<b>Protections</b><br/>[Component: Bukkit listener]<br/>The players that nothing can hurt for a moment"]:::inside
+        places["<b>Place and BlockPlace</b><br/>[Component: Java]<br/>A place that can be saved, in a world that may not be loaded"]:::inside
+        time["<b>PlayerTime</b><br/>[Component: Java]<br/>The time zone of the players"]:::inside
+        dialogs["<b>DialogClick</b><br/>[Component: Paper]<br/>The button of a window that works once"]:::inside
     end
     core["<b>core</b><br/>[Container: Java]<br/>Messages, permissions, known players"]:::outside
 
@@ -23,6 +26,9 @@ flowchart TD
     modules -- Ask the database through --> background
     modules -- Teleport players with --> travels
     modules -- Protect players with --> protections
+    modules -- Remember places with --> places
+    modules -- Tell the hour with --> time
+    modules -- Create their windows with --> dialogs
     worker -- Creates --> background
     support -- Finds players and sends texts with --> core
     travels -- Sends texts with --> core

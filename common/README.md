@@ -14,6 +14,9 @@ once two modules need it, not before.
 | `DatabaseWorker` | The thread that uses the database for a module, and brings the answers back to the main thread |
 | `Protections` | The players that nothing can hurt for a moment, and what they are told |
 | `Travels` | The teleports that ask a player to wait without moving, one at a time |
+| `Place`, `BlockPlace` | A place or a block that can be saved, in a world that may not be loaded |
+| `PlayerTime` | The time zone of the players |
+| `DialogClick` | The button of a window that works once |
 | `CommonMessage` | The texts of these helpers |
 
 The components are drawn in the [architecture](docs/architecture.md).

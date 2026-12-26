@@ -121,12 +121,12 @@ class MenusTest
     {
         m_server.levels().set(m_player, 100);
         m_server.economy().run(m_player, "level");
-        assertEquals(List.of("progression.level.previous"), EconomyServer.icon(m_player, PREVIOUS));
+        assertEquals(List.of("menu.previous"), EconomyServer.icon(m_player, PREVIOUS));
         assertEquals(10, EconomyServer.countIcons(m_player, "progression.level.name") - 1);
 
         EconomyServer.click(m_player, PREVIOUS, ClickType.LEFT);
         EconomyServer.click(m_player, PREVIOUS, ClickType.LEFT);
-        assertEquals(List.of("progression.level.next"), EconomyServer.icon(m_player, NEXT));
+        assertEquals(List.of("menu.next"), EconomyServer.icon(m_player, NEXT));
         assertEquals("progression.nation.current", EconomyServer.icon(m_player, NATION).getFirst());
     }
 

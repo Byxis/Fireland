@@ -85,10 +85,6 @@ public enum BunkerMessage implements MessageKey
     INVITE_TITLE("invite.title"),
     /** Invites a player. */
     INVITE_PLAYER("invite.player"),
-    /** The previous page. */
-    INVITE_PREVIOUS("invite.previous"),
-    /** The next page. */
-    INVITE_NEXT("invite.next"),
     /** The title of the kitchen. */
     MACHINE_KITCHEN("machine.kitchen"),
     /** The title of the workshop. */

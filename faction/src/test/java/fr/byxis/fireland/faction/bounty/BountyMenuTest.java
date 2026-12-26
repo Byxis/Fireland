@@ -126,7 +126,7 @@ class BountyMenuTest
         assertEquals(10, EconomyServer.countIcons(m_hunter, "bounty.menu.player"));
         click(NEXT);
         assertEquals(1, EconomyServer.countIcons(m_hunter, "bounty.menu.player"));
-        assertEquals(List.of("economy.previous-page"), EconomyServer.icon(m_hunter, PREVIOUS));
+        assertEquals(List.of("menu.previous"), EconomyServer.icon(m_hunter, PREVIOUS));
     }
 
     @Test

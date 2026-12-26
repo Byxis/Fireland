@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import fr.byxis.fireland.world.Place;
+import fr.byxis.fireland.common.place.Place;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

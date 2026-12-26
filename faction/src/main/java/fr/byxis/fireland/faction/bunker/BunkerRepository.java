@@ -1,5 +1,6 @@
 package fr.byxis.fireland.faction.bunker;
 
+import fr.byxis.fireland.common.place.Place;
 import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.core.persistence.Sql;
 import java.sql.Connection;
@@ -64,9 +65,9 @@ public class BunkerRepository
             Sql.query(connection, result -> chests
                     .computeIfAbsent(new ChestId(result.getInt(FACTION), result.getInt("chest")), id -> new HashMap<>())
                     .put(result.getInt("slot"), result.getBytes("item")), READ_ITEMS);
-            Map<UUID, ReturnPlace> returns = new HashMap<>();
+            Map<UUID, Place> returns = new HashMap<>();
             Sql.query(connection, result -> returns.put(UUID.fromString(result.getString("player")),
-                    new ReturnPlace(result.getString("world"), result.getDouble("x"), result.getDouble("y"),
+                    new Place(result.getString("world"), result.getDouble("x"), result.getDouble("y"),
                             result.getDouble("z"), result.getFloat("yaw"), result.getFloat("pitch"))), READ_RETURNS);
             List<Bunker> bunkers = Sql.query(connection, result -> new Bunker(result.getInt(FACTION),
                     result.getInt("place"), result.getInt("level"), result.getString("skin"),
@@ -106,7 +107,7 @@ public class BunkerRepository
             {
                 writeChest(connection, chest.getKey(), chest.getValue().orElse(Map.of()));
             }
-            for (Map.Entry<UUID, Optional<ReturnPlace>> place : _changes.returns().entrySet())
+            for (Map.Entry<UUID, Optional<Place>> place : _changes.returns().entrySet())
             {
                 writeReturn(connection, place.getKey(), place.getValue());
             }
@@ -135,13 +136,13 @@ public class BunkerRepository
         }
     }
 
-    private static void writeReturn(Connection _connection, UUID _player, Optional<ReturnPlace> _place)
+    private static void writeReturn(Connection _connection, UUID _player, Optional<Place> _place)
             throws SQLException
     {
         Sql.update(_connection, DELETE_RETURN, _player.toString());
         if (_place.isPresent())
         {
-            ReturnPlace place = _place.get();
+            Place place = _place.get();
             Sql.update(_connection, WRITE_RETURN, _player.toString(), place.world(), place.x(), place.y(), place.z(),
                     place.yaw(), place.pitch());
         }

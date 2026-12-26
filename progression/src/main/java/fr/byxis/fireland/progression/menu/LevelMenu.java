@@ -9,6 +9,7 @@ import fr.byxis.fireland.core.menu.MenuFont;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
 import fr.byxis.fireland.core.menu.MenuModel;
+import fr.byxis.fireland.core.menu.MenuPages;
 import fr.byxis.fireland.core.menu.MenuPanel;
 import fr.byxis.fireland.core.menu.MenuText;
 import fr.byxis.fireland.core.menu.MenuTile;
@@ -46,8 +47,8 @@ public class LevelMenu
     private static final int LEVELS_PER_PAGE = (ROWS - 1) * Menu.ROW_SIZE;
     private static final int NATION_SLOT = LEVELS_PER_PAGE + 2;
     private static final int LEVEL_SLOT = LEVELS_PER_PAGE + 4;
-    private static final int PREVIOUS_SLOT = LEVELS_PER_PAGE + 6;
-    private static final int NEXT_SLOT = LEVELS_PER_PAGE + 7;
+    private static final int PREVIOUS_COLUMN = 6;
+    private static final int NEXT_COLUMN = 7;
     private static final int STEP = 25;
     private static final int FIRST_NUMBER_X = 15;
     private static final int FIRST_NUMBER_Y = 28;
@@ -62,6 +63,7 @@ public class LevelMenu
     private final NationDialog m_dialog;
     private final Messages m_messages;
     private final MenuLayout m_layout;
+    private final MenuPages m_pages;
 
     /**
      * Create the menu.
@@ -80,6 +82,7 @@ public class LevelMenu
         this.m_dialog = _dialog;
         this.m_messages = _messages;
         this.m_layout = new MenuLayout(_messages);
+        this.m_pages = new MenuPages(_messages, LEVELS_PER_PAGE, PREVIOUS_COLUMN, NEXT_COLUMN);
     }
 
     /**
@@ -116,18 +119,8 @@ public class LevelMenu
         menu.set(LEVEL_SLOT, MenuButton.decoration(MenuIcon.of(Material.EXPERIENCE_BOTTLE,
                 text(_player, ProgressionMessage.LEVEL_NAME, number("level", m_levels.levelOf(_player))),
                 experience(_player), text(_player, ProgressionMessage.LEVEL_HELP)), new MenuModel("level_info")));
-        if (_page > 0)
-        {
-            menu.set(PREVIOUS_SLOT, new MenuButton(MenuIcon.of(Material.ARROW,
-                    text(_player, ProgressionMessage.LEVEL_PREVIOUS)),
-                    click -> openPage(click.player(), _page - 1, _back), MenuModel.PREVIOUS_PAGE));
-        }
-        if (last < m_levels.curve().maximum())
-        {
-            menu.set(NEXT_SLOT, new MenuButton(MenuIcon.of(Material.ARROW,
-                    text(_player, ProgressionMessage.LEVEL_NEXT)),
-                    click -> openPage(click.player(), _page + 1, _back), MenuModel.NEXT_PAGE));
-        }
+        m_pages.addArrows(menu, _player, _page, last < m_levels.curve().maximum(),
+                (reader, page) -> openPage(reader, page, _back));
         menu.open(_player);
     }
 

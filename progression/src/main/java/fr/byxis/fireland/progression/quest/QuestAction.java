@@ -1,5 +1,6 @@
 package fr.byxis.fireland.progression.quest;
 
+import fr.byxis.fireland.common.place.BlockPlace;
 import org.bukkit.Material;
 
 /**

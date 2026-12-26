@@ -1,7 +1,7 @@
 package fr.byxis.fireland.world.respawn;
 
+import fr.byxis.fireland.common.place.Place;
 import fr.byxis.fireland.core.session.SessionStore;
-import fr.byxis.fireland.world.Place;
 import fr.byxis.fireland.world.SafeZoneSettings;
 import java.util.List;
 import java.util.Optional;

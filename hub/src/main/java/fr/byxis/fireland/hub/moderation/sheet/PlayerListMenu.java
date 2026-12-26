@@ -7,11 +7,10 @@ import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
 import fr.byxis.fireland.core.menu.MenuModel;
+import fr.byxis.fireland.core.menu.MenuPages;
 import fr.byxis.fireland.core.menu.MenuText;
 import fr.byxis.fireland.core.menu.MenuTile;
-import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.player.KnownPlayer;
-import fr.byxis.fireland.economy.EconomyMessage;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -32,9 +31,7 @@ public class PlayerListMenu
     private static final int ROWS = 6;
     private static final int PAGE_SIZE = 45;
     private static final int EMPTY_SLOT = 22;
-    private static final int PREVIOUS_SLOT = 48;
     private static final int LEAVE_SLOT = 49;
-    private static final int NEXT_SLOT = 50;
     private static final MenuModel LEAVE_MODEL = new MenuModel("staff_leave");
 
     private final Function<Player, PlayerState> m_reader;
@@ -44,6 +41,7 @@ public class PlayerListMenu
     private final BiConsumer<Player, Player> m_watch;
     private final Consumer<Player> m_leave;
     private final MenuLayout m_layout;
+    private final MenuPages m_pages;
 
     /**
      * Create the menu.
@@ -65,6 +63,7 @@ public class PlayerListMenu
         this.m_watch = _watch;
         this.m_leave = _leave;
         this.m_layout = new MenuLayout(_text.messages());
+        this.m_pages = new MenuPages(_text.messages(), PAGE_SIZE);
     }
 
     /**
@@ -93,7 +92,7 @@ public class PlayerListMenu
         List<? extends Player> players = Bukkit.getOnlinePlayers().stream().filter(player -> !player.equals(_moderator))
                 .sorted(Comparator.comparing((Player player) -> !m_isFighting.test(player))
                         .thenComparing(Player::getName, String.CASE_INSENSITIVE_ORDER)).toList();
-        List<? extends Player> shown = players.stream().skip((long) _page * PAGE_SIZE).limit(PAGE_SIZE).toList();
+        List<Player> shown = m_pages.shown(players, _page);
         Menu menu = new Menu(m_text.text(_moderator, SheetMessage.LIST_TITLE), ROWS,
                 new MenuDrawing("staff_list", m_text.messages().languageOf(_moderator), alerts(shown)));
         m_layout.apply(menu, _moderator);
@@ -109,28 +108,14 @@ public class PlayerListMenu
         menu.set(LEAVE_SLOT, new MenuButton(
                 MenuIcon.of(Material.OAK_DOOR, m_text.text(_moderator, SheetMessage.LIST_LEAVE)),
                 click -> m_leave.accept(click.player()), LEAVE_MODEL));
-        if (_page > 0)
-        {
-            menu.set(PREVIOUS_SLOT, pageButton(_moderator, EconomyMessage.PREVIOUS_PAGE, _page - 1));
-        }
-        if (players.size() > (_page + 1) * PAGE_SIZE)
-        {
-            menu.set(NEXT_SLOT, pageButton(_moderator, EconomyMessage.NEXT_PAGE, _page + 1));
-        }
+        m_pages.addArrows(menu, _moderator, _page, m_pages.hasNext(players.size(), _page), this::open);
         menu.open(_moderator);
     }
 
-    private List<MenuText> alerts(List<? extends Player> _shown)
+    private List<MenuText> alerts(List<Player> _shown)
     {
         return IntStream.range(0, _shown.size()).filter(slot -> m_isFighting.test(_shown.get(slot)))
                 .mapToObj(MenuTile.ALERT::at).toList();
-    }
-
-    private MenuButton pageButton(Player _moderator, MessageKey _name, int _page)
-    {
-        return new MenuButton(MenuIcon.of(Material.ARROW, m_text.text(_moderator, _name)),
-                click -> open(click.player(), _page),
-                _name == EconomyMessage.NEXT_PAGE ? MenuModel.NEXT_PAGE : MenuModel.PREVIOUS_PAGE);
     }
 
     private MenuButton head(Player _moderator, Player _target, int _page)

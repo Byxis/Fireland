@@ -10,6 +10,7 @@ import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
 import fr.byxis.fireland.core.menu.MenuModel;
+import fr.byxis.fireland.core.menu.MenuPages;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.trade.TradeMessage;
 import fr.byxis.fireland.trade.TradePermission;
@@ -40,8 +41,8 @@ public class SkinMenu
     private static final int LINES = 2;
     private static final int PAGE_SIZE = LINES * Menu.ROW_SIZE;
     private static final int EMPTY_SLOT = 22;
-    private static final int PREVIOUS_SLOT = 45;
-    private static final int FOLLOWING_SLOT = 46;
+    private static final int PREVIOUS_COLUMN = 0;
+    private static final int NEXT_COLUMN = 1;
     private static final int COUNT_SLOT = 48;
     private static final int OTHER_VIEW_SLOT = 49;
     private static final int DATE_SLOT = 50;
@@ -57,6 +58,7 @@ public class SkinMenu
     private final Background m_background;
     private final Messages m_messages;
     private final MenuLayout m_layout;
+    private final MenuPages m_pages;
     private final RotationDate m_dates;
     private final ZoneId m_zone;
 
@@ -75,6 +77,7 @@ public class SkinMenu
         this.m_background = _background;
         this.m_messages = _messages;
         this.m_layout = new MenuLayout(_messages);
+        this.m_pages = new MenuPages(_messages, PAGE_SIZE, PREVIOUS_COLUMN, NEXT_COLUMN);
         this.m_dates = _dates;
         this.m_zone = _zone;
     }
@@ -129,16 +132,8 @@ public class SkinMenu
         {
             _menu.set(EMPTY_SLOT, MenuButton.decoration(MenuIcon.of(Material.BARRIER, text(_player, TradeMessage.SKINS_NONE))));
         }
-        if (_page > 0)
-        {
-            _menu.set(PREVIOUS_SLOT, openButton(_player, Material.ARROW, TradeMessage.SKINS_PREVIOUS,
-                    MenuModel.PREVIOUS_PAGE, _view, _page - 1));
-        }
-        if ((_page + 1) * PAGE_SIZE < skins.size())
-        {
-            _menu.set(FOLLOWING_SLOT, openButton(_player, Material.ARROW, TradeMessage.SKINS_FOLLOWING,
-                    MenuModel.NEXT_PAGE, _view, _page + 1));
-        }
+        m_pages.addArrows(_menu, _player, _page, m_pages.hasNext(skins.size(), _page),
+                (reader, page) -> open(reader, _view, page));
         long count = _view == View.SALE ? _rotation.countOnSale() : _rotation.countNext();
         _menu.set(COUNT_SLOT, MenuButton.decoration(MenuIcon.of(Material.BOOK,
                 text(_player, _view.m_count, number("count", count), number("total", skins.size()))), COUNT));
@@ -150,16 +145,10 @@ public class SkinMenu
         }
         else
         {
-            _menu.set(OTHER_VIEW_SLOT, openButton(_player, Material.EMERALD, TradeMessage.SKINS_SALE_OPEN,
-                    SALE, View.SALE, _page));
+            _menu.set(OTHER_VIEW_SLOT, new MenuButton(MenuIcon.of(Material.EMERALD,
+                    text(_player, TradeMessage.SKINS_SALE_OPEN)), click -> open(click.player(), View.SALE, _page), SALE));
             showDate(_menu, _player, _page, _rotation);
         }
-    }
-
-    private MenuButton openButton(Player _player, Material _icon, TradeMessage _name, MenuModel _model, View _view,
-            int _page)
-    {
-        return new MenuButton(MenuIcon.of(_icon, text(_player, _name)), click -> open(click.player(), _view, _page), _model);
     }
 
     private ItemStack skinIcon(Player _player, View _view, Skin _skin)

@@ -11,6 +11,10 @@ public enum CoreMessage implements MessageKey
     MENU_BACK("menu.back"),
     /** The button that closes a menu. */
     MENU_CLOSE("menu.close"),
+    /** The arrow to the page before, in a menu with several pages. */
+    MENU_PREVIOUS("menu.previous"),
+    /** The arrow to the page after, in a menu with several pages. */
+    MENU_NEXT("menu.next"),
     /** Why a player whose data cannot be loaded is refused. */
     SESSION_UNAVAILABLE("session.unavailable");
 

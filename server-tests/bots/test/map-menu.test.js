@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { Vec3 } from 'vec3'
-import { BUILD, enterBuildMode, joinBuilder, prepareBuildWorld, waitForBlock } from '../src/builders.js'
+import { BUILD, enterBuildMode, joinBuilder, prepareBuildWorld, teleportBuilder, waitForBlock } from '../src/builders.js'
 import { TestServer } from '../src/test-server.js'
 import { waitUntil } from '../src/wait.js'
 
@@ -104,7 +104,7 @@ test('each builder sees the borders and hides them', async () => {
 })
 
 async function stand(player, x) {
-  await server.runAndWait(`execute in ${BUILD} run tp ${player.name} ${x}.5 64 ${CENTER}.5`, /Teleported/)
+  await teleportBuilder(server, player, { x: x + 0.5, y: 64, z: CENTER + 0.5 })
   await player.bot.waitForTicks(10)
 }
 

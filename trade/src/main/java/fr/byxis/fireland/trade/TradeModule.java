@@ -2,6 +2,7 @@ package fr.byxis.fireland.trade;
 
 import fr.byxis.fireland.common.command.CommandSupport;
 import fr.byxis.fireland.common.task.DatabaseWorker;
+import fr.byxis.fireland.common.time.PlayerTime;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.persistence.Database;
@@ -11,7 +12,6 @@ import fr.byxis.fireland.trade.skin.SkinCommand;
 import fr.byxis.fireland.trade.skin.SkinMenu;
 import fr.byxis.fireland.trade.skin.SkinRepository;
 import java.time.InstantSource;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.logging.Level;
@@ -48,8 +48,8 @@ public class TradeModule
         this.m_logger = _plugin.getLogger();
         this.m_worker = new DatabaseWorker("trade", m_logger);
         this.m_skins = new SkinRepository(_database);
-        ZoneId zone = ZoneId.systemDefault();
-        SkinMenu menu = new SkinMenu(m_skins, m_worker.background(), _messages, new RotationDate(m_clock, zone), zone);
+        SkinMenu menu = new SkinMenu(m_skins, m_worker.background(), _messages, new RotationDate(m_clock, PlayerTime.ZONE),
+                PlayerTime.ZONE);
         this.m_commands = List.of(new SkinCommand(new CommandSupport(_messages, _players), menu));
     }
 

@@ -303,7 +303,8 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 ## Skins
 
 1. **Permission:** give `fireland.skins.manage` to the staff who chooses the skins on sale with `/skins`.
-2. **Time zone:** the date of a rotation uses the time zone of the server. Check that the first date proposed is tomorrow at 18:00 for you.
+2. **Time zone:** the date of a rotation is in the time of Paris, whatever the one of the machine is. Check that the first date
+   proposed is tomorrow at 18:00 in Paris.
 
 ## Items
 

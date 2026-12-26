@@ -64,6 +64,10 @@ This module knows neither the levels, nor the factions, nor the safe zones. The 
 
 A refused shot of WeaponMechanics is stopped before it becomes damage, so the statistics do not count it as a hit.
 
+A player has three firearms at most in the hotbar and in the left hand together. One more goes to the rest of the inventory, with a
+message, however it came. When the inventory is full, it takes the place of another item, which comes to the hotbar. A melee weapon
+and a grenade do not count, and the staff in creative mode has no limit.
+
 The armor also protects from other damage:
 
 | Full set | Fire, lava and hot blocks | Wither effect |

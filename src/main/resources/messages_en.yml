@@ -994,6 +994,7 @@ combat:
   fled: "<player> died by leaving the server during a combat."
   attacker-level: "Your level is too low to attack a player."
   victim-level: "The level of this player is too low to be attacked."
+  too-many-firearms: "You can only have <limit> firearms ready to shoot. This one is put away in your inventory."
 
 backpack:
   too-many: "You can only carry one backpack at a time!"

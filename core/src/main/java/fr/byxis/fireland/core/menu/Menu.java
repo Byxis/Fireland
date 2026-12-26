@@ -3,6 +3,7 @@ package fr.byxis.fireland.core.menu;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -23,6 +24,7 @@ public class Menu implements InventoryHolder
     private final Map<Integer, MenuButton> m_plain = new HashMap<>();
     private final Map<Integer, MenuButton> m_drawn = new HashMap<>();
     private boolean m_isDrawn;
+    private MenuItems m_items;
 
     /**
      * Create an empty menu with the common panel.
@@ -62,7 +64,8 @@ public class Menu implements InventoryHolder
     }
 
     /**
-     * Place a button that has a card in the drawn menu. The whole card is the button, and shows only the model of the button.
+     * Place a button that has a card in the drawn menu. The whole card is the button, and shows only its model, or its
+     * icon if the card asks for it.
      *
      * @param _slot   the place in the plain chest, from 0
      * @param _card   the place in the drawn menu
@@ -74,8 +77,8 @@ public class Menu implements InventoryHolder
         put(m_plain, _slot, _button);
         for (int slot : _card.slots())
         {
-            boolean hasModel = slot == _card.modelSlot() && _button.model() != null;
-            put(m_drawn, slot, hasModel ? _button : new MenuButton(_button.icon(), _button.action(), MenuModel.EMPTY));
+            boolean isShown = slot == _card.modelSlot() && (_card.hasItem() || _button.model() != null);
+            put(m_drawn, slot, isShown ? _button : new MenuButton(_button.icon(), _button.action(), MenuModel.EMPTY));
         }
     }
 
@@ -94,6 +97,16 @@ public class Menu implements InventoryHolder
         {
             m_inventory.setItem(_slot, _button.icon());
         }
+    }
+
+    /**
+     * Let the player move real items in this menu.
+     *
+     * @param _items moves them
+     */
+    public void setItems(MenuItems _items)
+    {
+        this.m_items = _items;
     }
 
     /**
@@ -160,5 +173,18 @@ public class Menu implements InventoryHolder
         {
             button.action().accept(_click);
         }
+    }
+
+    /**
+     * Put away the real item that a player has on the cursor, if this menu moves some.
+     */
+    public void clearCursor()
+    {
+        items().ifPresent(MenuItems::close);
+    }
+
+    Optional<MenuItems> items()
+    {
+        return Optional.ofNullable(m_items);
     }
 }

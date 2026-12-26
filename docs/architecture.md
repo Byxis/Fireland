@@ -33,7 +33,7 @@ The plugin is one jar. It is built from modules, and the arrows are the only dep
 ```mermaid
 flowchart TD
     subgraph jar ["Fireland.jar [System]"]
-        legacy["<b>src</b><br/>[Container: Java]<br/>The code that is not split into modules yet"]:::inside
+        plugin["<b>src</b><br/>[Container: Java]<br/>Starts and links the modules. Still holds the shops and the workshop"]:::inside
         analytics["<b>analytics</b><br/>[Container: Java]<br/>Statistics, maps and heatmaps"]:::inside
         items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::inside
         economy["<b>economy</b><br/>[Container: Java]<br/>Money, tokens, bank and boosters"]:::inside
@@ -50,19 +50,19 @@ flowchart TD
     end
     database[("<b>MariaDB</b><br/>[External system]<br/>One database for the whole plugin")]:::outside
 
-    legacy -- Uses --> analytics
-    legacy -- Uses --> economy
-    legacy -- Uses --> faction
-    legacy -- Uses --> hub
-    legacy -- Uses --> items
-    legacy -- Uses --> nest
-    legacy -- Uses --> notebook
-    legacy -- Uses --> progression
-    legacy -- Uses --> survival
-    legacy -- Uses --> trade
-    legacy -- Uses --> world
-    legacy -- Uses --> common
-    legacy -- Uses --> core
+    plugin -- Uses --> analytics
+    plugin -- Uses --> economy
+    plugin -- Uses --> faction
+    plugin -- Uses --> hub
+    plugin -- Uses --> items
+    plugin -- Uses --> nest
+    plugin -- Uses --> notebook
+    plugin -- Uses --> progression
+    plugin -- Uses --> survival
+    plugin -- Uses --> trade
+    plugin -- Uses --> world
+    plugin -- Uses --> common
+    plugin -- Uses --> core
     analytics -- Uses --> core
     economy -- Uses --> common
     economy -- Uses --> core

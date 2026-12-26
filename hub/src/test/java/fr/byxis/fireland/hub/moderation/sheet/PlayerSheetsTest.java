@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.core.menu.Menu;
+import fr.byxis.fireland.core.menu.ResourcePack;
 import fr.byxis.fireland.core.player.KnownPlayer;
 import fr.byxis.fireland.hub.CommandRunner;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
@@ -24,9 +26,11 @@ class PlayerSheetsTest
 {
     private static final int FIRST_HOTBAR_SLOT = 27;
     private static final int SECOND_HOTBAR_SLOT = 28;
+    private static final int BUILDING_SLOT = 13;
     private static final int STATE_SLOT = 46;
     private static final int COMBAT_SLOT = 47;
     private static final int BACKPACK_SLOT = 50;
+    private static final int OWN_FIRST_HOTBAR_SLOT = 81;
     private static final int GO_SLOT = 52;
 
     @TempDir
@@ -64,6 +68,11 @@ class PlayerSheetsTest
         CommandRunner.messages(m_anna);
     }
 
+    private void click(ClickType _type, int _slot)
+    {
+        m_anna.simulateInventoryClick(m_anna.getOpenInventory(), _type, _slot);
+    }
+
     private boolean isSheetOpen()
     {
         Inventory opened = m_anna.getOpenInventory().getTopInventory();
@@ -81,6 +90,24 @@ class PlayerSheetsTest
     }
 
     @Test
+    void theResourcePackDrawsEachMenu()
+    {
+        open(m_ben);
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
+        m_server.fighters().add(m_ben);
+        m_server.sheets().run();
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
+
+        leaveWithAFile();
+        open(m_ben);
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
+        m_server.sheets().open(m_anna, new KnownPlayer(new UUID(0, 5), "Dora"), click ->
+        {
+        });
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
+    }
+
+    @Test
     void readsThePlayerAgain()
     {
         open(m_ben);
@@ -94,14 +121,75 @@ class PlayerSheetsTest
     }
 
     @Test
-    void theItemsCannotBeTaken()
+    void closesTheBackpackBeforeItMoves()
     {
+        m_ben.getInventory().setItem(0, ItemStack.of(Material.DIAMOND, 5));
         open(m_ben);
 
-        assertTrue(m_anna.simulateInventoryClick(m_anna.getOpenInventory(), ClickType.LEFT, FIRST_HOTBAR_SLOT).isCancelled());
+        click(ClickType.SHIFT_LEFT, FIRST_HOTBAR_SLOT);
 
-        assertEquals(ItemStack.of(Material.DIAMOND), m_ben.getInventory().getItem(0));
+        assertTrue(new CarriedItems(m_ben).at(0).isEmpty());
+        assertEquals(ItemStack.of(Material.DIAMOND, 5), m_anna.getInventory().getItem(0));
+        assertEquals(Material.AIR, SheetServer.shown(m_anna, FIRST_HOTBAR_SLOT));
+        assertEquals(List.of(Material.DIAMOND), m_server.closed());
+    }
+
+    @Test
+    void takesNothingWhenThePlayerMovedTheItem()
+    {
+        open(m_ben);
+        m_ben.getInventory().setItem(0, ItemStack.of(Material.EMERALD));
+
+        click(ClickType.LEFT, FIRST_HOTBAR_SLOT);
+
+        assertEquals(ItemStack.of(Material.EMERALD), m_ben.getInventory().getItem(0));
         assertTrue(m_anna.getInventory().isEmpty());
+        assertEquals(Material.EMERALD, SheetServer.shown(m_anna, FIRST_HOTBAR_SLOT));
+    }
+
+    @Test
+    void takesNothingFromADeadPlayer()
+    {
+        open(m_ben);
+        m_ben.setHealth(0);
+        m_ben.getInventory().setItem(0, ItemStack.of(Material.DIAMOND));
+
+        click(ClickType.LEFT, FIRST_HOTBAR_SLOT);
+
+        assertTrue(m_anna.getInventory().isEmpty());
+        assertTrue(CommandRunner.messages(m_anna).contains("staff.sheet.player-dead"));
+    }
+
+    @Test
+    void aPlayerWhoIsAwayFindsTheChanges()
+    {
+        m_ben.getInventory().setItem(39, ItemStack.of(Material.IRON_HELMET));
+        m_anna.getInventory().setItem(8, ItemStack.of(Material.EMERALD));
+        leaveWithAFile();
+        open(m_ben);
+        click(ClickType.SHIFT_LEFT, FIRST_HOTBAR_SLOT);
+        click(ClickType.SHIFT_LEFT, SECOND_HOTBAR_SLOT);
+        open(m_ben);
+        assertEquals(Material.AIR, SheetServer.shown(m_anna, FIRST_HOTBAR_SLOT));
+        click(ClickType.SHIFT_LEFT, OWN_FIRST_HOTBAR_SLOT + 8);
+
+        m_ben.reconnect();
+
+        assertFalse(isSheetOpen());
+        assertEquals(ItemStack.of(Material.DIAMOND), m_anna.getInventory().getItem(0));
+        assertTrue(new CarriedItems(m_anna).at(8).isEmpty());
+        assertEquals(ItemStack.of(Material.EMERALD), m_ben.getInventory().getItem(0));
+    }
+
+    @Test
+    void aFastReconnectionClosesTheSheet()
+    {
+        open(m_ben);
+        m_ben.disconnect();
+
+        m_ben.reconnect();
+
+        assertFalse(isSheetOpen());
     }
 
     @Test
@@ -151,11 +239,49 @@ class PlayerSheetsTest
         open(m_ben);
 
         m_ben.reconnect();
-        CommandRunner.messages(m_anna);
-        m_server.sheets().run();
 
         assertFalse(isSheetOpen());
-        assertEquals(List.of("staff.sheet.player-back"), CommandRunner.messages(m_anna));
+        assertTrue(CommandRunner.messages(m_anna).contains("staff.sheet.player-back"));
+    }
+
+    @Test
+    void theItemsOfABuilderAreNotShown()
+    {
+        m_server.builders().add(m_ben);
+
+        open(m_ben);
+        m_server.sheets().run();
+
+        assertEquals(Material.AIR, SheetServer.shown(m_anna, FIRST_HOTBAR_SLOT));
+        assertEquals(Material.BRICKS, SheetServer.shown(m_anna, BUILDING_SLOT));
+        assertEquals(Material.GOLDEN_APPLE, SheetServer.shown(m_anna, STATE_SLOT));
+    }
+
+    @Test
+    void aPlayerWhoStartsToBuildKeepsTheirItems()
+    {
+        open(m_ben);
+        m_server.builders().add(m_ben);
+
+        click(ClickType.SHIFT_LEFT, FIRST_HOTBAR_SLOT);
+
+        assertFalse(m_anna.getInventory().contains(Material.DIAMOND));
+        m_server.sheets().run();
+        assertFalse(isSheetOpen());
+        assertTrue(CommandRunner.messages(m_anna).contains("staff.sheet.building-changed"));
+    }
+
+    @Test
+    void theItemsOfABuilderWhoIsAwayAreNotShown()
+    {
+        PlayerFile.writeBuilder(m_files, m_ben.getUniqueId());
+        m_ben.disconnect();
+
+        open(m_ben);
+
+        assertEquals(Material.AIR, SheetServer.shown(m_anna, FIRST_HOTBAR_SLOT));
+        assertEquals(Material.BRICKS, SheetServer.shown(m_anna, BUILDING_SLOT));
+        assertEquals(Material.CLOCK, SheetServer.shown(m_anna, STATE_SLOT));
     }
 
     @Test

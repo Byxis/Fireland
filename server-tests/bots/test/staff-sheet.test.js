@@ -3,13 +3,11 @@ import { after, before, test } from 'node:test'
 import { giveDiamond } from '../src/bunkers.js'
 import { reachLevelTen } from '../src/factions.js'
 import { giveItem } from '../src/items.js'
-import { Spectator } from '../src/spectator.js'
+import { FAR_PLACE, FIRST_HOTBAR_SLOT, joinBoth, PLACE, textOf } from '../src/spectator.js'
 import { TestServer } from '../src/test-server.js'
 import { waitUntil } from '../src/wait.js'
 
-const PLACE = { x: 60.5, y: -60, z: 60.5 }
-const FAR_PLACE = { x: 460.5, y: -60, z: 60.5 }
-const FIRST_HOTBAR_SLOT = 27
+const BUILDING_SLOT = 13
 const STATE_SLOT = 46
 const HELMET_SLOT = 36
 const COMBAT_SLOT = 47
@@ -24,7 +22,7 @@ before(async () => { server = await TestServer.start() })
 after(async () => { await server.close() })
 
 test('a moderator goes to a player and follows them into another world, until they sneak', async () => {
-  const { player, spectator } = await joinBoth('Follower', 'Traveller')
+  const { player, spectator } = await joinBoth(server, 'Follower', 'Traveller')
   await server.teleport(player, FAR_PLACE)
 
   await spectator.player.type('/mod Traveller', /You watch Traveller/)
@@ -41,8 +39,8 @@ test('a moderator goes to a player and follows them into another world, until th
 })
 
 test('a left click on a player watches them, and /mod off stops it', async () => {
-  const { player, spectator } = await joinBoth('Clicker', 'Clicked')
-  await enter(spectator)
+  const { player, spectator } = await joinBoth(server, 'Clicker', 'Clicked')
+  await spectator.enter()
 
   await spectator.leftClick(player)
   await waitUntil(() => spectator.isWatching(player), 'the view of Clicked')
@@ -54,33 +52,51 @@ test('a left click on a player watches them, and /mod off stops it', async () =>
   assert.ok(spectator.player.position.x < 100)
 })
 
-test('a right click on a player shows their items, which stay in their inventory', async () => {
-  const { player, spectator } = await joinBoth('Reader', 'Read')
+test('a right click on a player shows their items, read again when they change', async () => {
+  const { player, spectator } = await joinBoth(server, 'Reader', 'Read')
   await giveDiamond(server, player)
   await server.runAndWait('item replace entity Read armor.head with iron_helmet', /Replaced a slot/)
-  await enter(spectator)
+  await spectator.enter()
 
   await spectator.player.openMenu(() => spectator.rightClick(player))
-  assert.equal(shown(spectator, FIRST_HOTBAR_SLOT).name, 'diamond')
-  assert.equal(shown(spectator, HELMET_SLOT).name, 'iron_helmet')
-  await spectator.player.click(FIRST_HOTBAR_SLOT)
-  await server.settle()
-  assert.equal(player.count('diamond'), 1)
-  assert.equal(spectator.player.count('diamond'), 0)
+  assert.equal(spectator.shown(FIRST_HOTBAR_SLOT).name, 'diamond')
+  assert.equal(spectator.shown(HELMET_SLOT).name, 'iron_helmet')
 
   await server.runAndWait('give Read emerald', /Gave 1/)
-  await waitUntil(() => shown(spectator, FIRST_HOTBAR_SLOT + 1)?.name === 'emerald', 'the new item in the sheet')
+  await waitUntil(() => spectator.shown(FIRST_HOTBAR_SLOT + 1)?.name === 'emerald', 'the new item in the sheet')
   await spectator.player.click(GO_SLOT)
   await waitUntil(() => spectator.isWatching(player), 'the view of Read')
 })
 
+test('the sheet of a builder never shows the items of the creative mode', async () => {
+  const { player, spectator } = await joinBoth(server, 'Sheriff', 'Suspect')
+  await giveDiamond(server, player)
+  await server.runAndWait('op Suspect', /Made Suspect a server operator/)
+  await spectator.enter()
+  await spectator.see('Suspect')
+  assert.equal(spectator.shown(FIRST_HOTBAR_SLOT).name, 'diamond')
+
+  await player.type('/build', /Build mode on/)
+  await spectator.player.waitForMessage(/entered or left the build mode/)
+  await server.runAndWait('give Suspect tnt', /Gave 1/)
+  await spectator.see('Suspect')
+
+  assert.equal(spectator.shown(BUILDING_SLOT).name, 'bricks')
+  assert.ok(!spectator.shown(FIRST_HOTBAR_SLOT))
+  await player.leave()
+  await spectator.player.waitForMessage(/has just disconnected/)
+  await spectator.see('Suspect')
+  assert.equal(spectator.shown(BUILDING_SLOT).name, 'bricks')
+  assert.ok(!spectator.shown(FIRST_HOTBAR_SLOT))
+})
+
 test('the list and the sheet show a combat', async () => {
-  const { player, spectator } = await joinBoth('Referee', 'Victim')
+  const { player, spectator } = await joinBoth(server, 'Referee', 'Victim')
   const attacker = await server.join('Attacker')
   await reachLevelTen(server, player)
   await reachLevelTen(server, attacker)
   await server.teleport(attacker, { ...PLACE, x: 62.5 })
-  await enter(spectator)
+  await spectator.enter()
   await attacker.hit(player)
   await player.waitForMessage(/You are in combat/)
 
@@ -89,34 +105,33 @@ test('the list and the sheet show a combat', async () => {
   assert.match(textOf(list.slots[1]), /In combat/)
   spectator.player.closeMenu()
 
-  await spectator.player.openMenu(() => spectator.player.bot.chat('/mod see Victim'))
-  assert.match(textOf(shown(spectator, COMBAT_SLOT)), /Attacker/)
-  assert.match(textOf(shown(spectator, MONEY_SLOT)), /Level/)
+  await spectator.see('Victim')
+  assert.match(textOf(spectator.shown(COMBAT_SLOT)), /Attacker/)
+  assert.match(textOf(spectator.shown(MONEY_SLOT)), /Level/)
 })
 
 test('the sheet closes when the player leaves, then shows what they had', async () => {
-  const { player, spectator } = await joinBoth('Archivist', 'Leaver')
+  const { player, spectator } = await joinBoth(server, 'Archivist', 'Leaver')
   await giveDiamond(server, player)
   await giveItem(server, player, 'bundle', 'pochette')
   await server.runAndWait('item replace entity Leaver armor.head with iron_helmet[damage=7,custom_name="Hat"]', /Replaced a slot/)
-  await enter(spectator)
-  await spectator.player.openMenu(() => spectator.player.bot.chat('/mod see Leaver'))
+  await spectator.enter()
+  await spectator.see('Leaver')
 
   await player.leave()
   await spectator.player.waitForMessage(/This player has just disconnected/)
 
-  await spectator.player.openMenu(() => spectator.player.bot.chat('/mod see Leaver'))
-  assert.equal(shown(spectator, FIRST_HOTBAR_SLOT).name, 'diamond')
-  assert.match(textOf(shown(spectator, HELMET_SLOT)), /Hat/)
-  await spectator.player.click(FIRST_HOTBAR_SLOT)
+  await spectator.see('Leaver')
+  assert.equal(spectator.shown(FIRST_HOTBAR_SLOT).name, 'diamond')
+  assert.match(textOf(spectator.shown(HELMET_SLOT)), /Hat/)
   await spectator.player.click(BACKPACK_SLOT)
   await spectator.player.waitForMessage(/This backpack was never opened/)
 
   await spectator.player.click(MONEY_SLOT)
   await spectator.player.waitForMessage(/Leaver.*\$/)
-  await spectator.player.openMenu(() => spectator.player.bot.chat('/mod see Leaver'))
+  await spectator.see('Leaver')
   await spectator.player.openMenu(() => spectator.player.click(BANK_SLOT))
-  await spectator.player.openMenu(() => spectator.player.bot.chat('/mod see Leaver'))
+  await spectator.see('Leaver')
 
   const back = await server.join('Leaver')
   assert.equal(back.count('diamond'), 1)
@@ -125,39 +140,17 @@ test('the sheet closes when the player leaves, then shows what they had', async 
 })
 
 test('the sheet of a player who is away tells what they held', async () => {
-  const { player, spectator } = await joinBoth('Checker', 'Hider')
+  const { player, spectator } = await joinBoth(server, 'Checker', 'Hider')
   await giveDiamond(server, player)
   await player.bot.clickWindow(player.bot.inventory.items().find(item => item.name === 'diamond').slot, 0, 0)
   await server.settle()
   await player.leave()
   await server.settle()
 
-  await enter(spectator)
-  await spectator.player.openMenu(() => spectator.player.bot.chat('/mod see Hider'))
+  await spectator.enter()
+  await spectator.see('Hider')
 
-  assert.equal(shown(spectator, FIRST_HOTBAR_SLOT), null)
-  assert.match(textOf(shown(spectator, STATE_SLOT)), /Held when they left/)
-  assert.match(textOf(shown(spectator, STATE_SLOT)), /minecraft\.diamond/)
+  assert.equal(spectator.shown(FIRST_HOTBAR_SLOT), null)
+  assert.match(textOf(spectator.shown(STATE_SLOT)), /Held when they left/)
+  assert.match(textOf(spectator.shown(STATE_SLOT)), /minecraft\.diamond/)
 })
-
-async function joinBoth(moderatorName, playerName) {
-  const moderator = await server.join(moderatorName)
-  const player = await server.join(playerName)
-  await server.runAndWait(`op ${moderatorName}`, new RegExp(`Made ${moderatorName} a server operator`))
-  await server.teleport(moderator, PLACE)
-  await server.teleport(player, PLACE)
-  return { player, spectator: new Spectator(moderator) }
-}
-
-async function enter(spectator) {
-  await spectator.player.type('/mod', /Staff mode on/)
-  await waitUntil(() => spectator.player.bot.game.gameMode === 'spectator', `${spectator.player.name} as a spectator`)
-}
-
-function shown(spectator, slot) {
-  return spectator.player.bot.currentWindow?.slots[slot]
-}
-
-function textOf(item) {
-  return JSON.stringify(item)
-}

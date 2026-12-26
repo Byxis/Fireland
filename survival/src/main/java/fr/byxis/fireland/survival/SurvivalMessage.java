@@ -102,7 +102,9 @@ public enum SurvivalMessage implements MessageKey
     /** The player carries no backpack. */
     BACKPACK_NONE("backpack.none"),
     /** The backpack was never opened, so it is empty. */
-    BACKPACK_NEVER_OPENED("backpack.never-opened");
+    BACKPACK_NEVER_OPENED("backpack.never-opened"),
+    /** The health of the player who was clicked. */
+    HEALTH("vitals.health");
 
     private final String m_path;
 

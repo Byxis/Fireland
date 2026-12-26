@@ -5,7 +5,6 @@
 com.zaxxer:HikariCP:7.1.0=runtimeClasspath
 commons-io:commons-io:2.22.0=runtimeClasspath
 net.kyori:adventure-nbt:4.25.0=runtimeClasspath
-org.fusesource.jansi:jansi:2.4.3=runtimeClasspath
 org.mariadb.jdbc:mariadb-java-client:3.5.11=runtimeClasspath
 org.slf4j:slf4j-api:2.0.17=runtimeClasspath
 empty=

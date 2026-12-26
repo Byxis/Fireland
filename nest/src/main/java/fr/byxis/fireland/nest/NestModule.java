@@ -52,6 +52,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Location;
 import org.bukkit.Server;
+import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
@@ -77,6 +78,7 @@ public class NestModule
     private final NestStatuses m_statuses;
     private final CommandProvider m_command;
     private final List<Listener> m_listeners;
+    private final NestFrames m_frames;
 
     /**
      * Read the files and create the module. Call it before the first player joins.
@@ -127,11 +129,11 @@ public class NestModule
         this.m_calendar = new CalendarMenu(nests, m_expeditions, rewards, m_settings, _messages, m_clock);
         this.m_statuses = new NestStatuses(nests, m_expeditions, rewards, rules, m_settings.rewardDelay(), m_clock);
 
-        NestFrames frames = new NestFrames(_plugin);
+        this.m_frames = new NestFrames(_plugin);
         this.m_command = new NestCommand(new CommandSupport(_messages, _players), nests, new NestEditor(files, nests),
-                m_expeditions, m_waves, m_world, doorway, refusals, frames, logger);
+                m_expeditions, m_waves, m_world, doorway, refusals, m_frames, logger);
         this.m_listeners = List.of(new PresenceListener(m_expeditions, m_world, _links),
-                new FrameListener(frames, nests, m_expeditions, doorway, menu, refusals),
+                new FrameListener(m_frames, nests, m_expeditions, doorway, menu, refusals),
                 new KeyListener(m_expeditions, m_world, _items), new WaveListener(m_waves), pets);
     }
 
@@ -152,6 +154,17 @@ public class NestModule
     public boolean isInNest(Player _player)
     {
         return m_world.is(_player.getWorld());
+    }
+
+    /**
+     * Get the nest that a frame opens.
+     *
+     * @param _frame the frame
+     * @return the identifier of the nest, or empty if the frame is an ordinary one
+     */
+    public Optional<String> nestOf(ItemFrame _frame)
+    {
+        return m_frames.nestOf(_frame);
     }
 
     /**

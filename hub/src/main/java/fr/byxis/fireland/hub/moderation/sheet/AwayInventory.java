@@ -1,6 +1,7 @@
 package fr.byxis.fireland.hub.moderation.sheet;
 
 import fr.byxis.fireland.core.session.HeldItems;
+import fr.byxis.fireland.hub.building.BuildMode;
 import fr.byxis.fireland.world.Place;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -24,6 +25,7 @@ import net.kyori.adventure.nbt.BinaryTagIO;
 import net.kyori.adventure.nbt.ByteArrayBinaryTag;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.nbt.ListBinaryTag;
+import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 
 /**
@@ -36,6 +38,7 @@ public class AwayInventory
             "offhand", 40);
     private static final String SLOT = "Slot";
     private static final String PLUGIN_DATA = "BukkitValues";
+    private static final String BUILDING = new NamespacedKey(HeldItems.KEY.getNamespace(), BuildMode.DATA).asString();
     private static final String VERSION = "DataVersion";
 
     private final Path m_folder;
@@ -109,7 +112,8 @@ public class AwayInventory
                 }
             });
             return Optional.of(new AwayPlayer(Arrays.asList(items), Set.copyOf(unreadable), readHeld(player),
-                    player.getFloat("Health"), placeOf(player), Files.getLastModifiedTime(_file).toInstant()));
+                    player.getFloat("Health"), placeOf(player), Files.getLastModifiedTime(_file).toInstant(),
+                    player.getCompound(PLUGIN_DATA).keySet().contains(BUILDING)));
         }
         catch (IOException | RuntimeException e)
         {

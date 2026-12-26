@@ -2,11 +2,18 @@ package fr.byxis.fireland.nest.menu;
 
 import fr.byxis.fireland.common.message.Placeholders;
 import fr.byxis.fireland.core.menu.Menu;
+import fr.byxis.fireland.core.menu.MenuBoard;
 import fr.byxis.fireland.core.menu.MenuButton;
 import fr.byxis.fireland.core.menu.MenuClick;
+import fr.byxis.fireland.core.menu.MenuDrawing;
+import fr.byxis.fireland.core.menu.MenuFont;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
+import fr.byxis.fireland.core.menu.MenuModel;
+import fr.byxis.fireland.core.menu.MenuSign;
+import fr.byxis.fireland.core.menu.MenuText;
 import fr.byxis.fireland.core.message.Messages;
+import fr.byxis.fireland.economy.EconomyMessage;
 import fr.byxis.fireland.nest.NestMessage;
 import fr.byxis.fireland.nest.NestTexts;
 import fr.byxis.fireland.nest.definition.Nest;
@@ -21,9 +28,12 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 /**
@@ -32,6 +42,14 @@ import org.bukkit.entity.Player;
 public class CalendarMenu
 {
     private static final int ROWS = 6;
+    private static final int PAGE_SIZE = 15;
+    private static final int PREVIOUS_SLOT = 51;
+    private static final int NEXT_SLOT = 52;
+    private static final int SKULLS_Y = 2;
+    private static final int TOKENS_Y = 9;
+    private static final TextColor TOKENS_COLOR = TextColor.color(0x55FFFF);
+    private static final TextColor DONE_COLOR = TextColor.color(0x7ED957);
+    private static final TextColor TAKEN_COLOR = TextColor.color(0x7A7A7A);
     private static final int SKULLS_PER_COLOR = 3;
     private static final List<NamedTextColor> SKULL_COLORS = List.of(NamedTextColor.GREEN, NamedTextColor.YELLOW,
             NamedTextColor.RED, NamedTextColor.DARK_RED);
@@ -41,6 +59,7 @@ public class CalendarMenu
     private final Rewards m_rewards;
     private final NestSettings m_settings;
     private final NestTexts m_texts;
+    private final Messages m_messages;
     private final MenuLayout m_layout;
     private final InstantSource m_clock;
 
@@ -62,6 +81,7 @@ public class CalendarMenu
         this.m_rewards = _rewards;
         this.m_settings = _settings;
         this.m_texts = new NestTexts(_messages);
+        this.m_messages = _messages;
         this.m_layout = new MenuLayout(_messages);
         this.m_clock = _clock;
     }
@@ -74,16 +94,73 @@ public class CalendarMenu
      */
     public void open(Player _player, Consumer<MenuClick> _back)
     {
-        Menu menu = new Menu(m_texts.of(_player, NestMessage.CALENDAR_TITLE), ROWS);
+        openPage(_player, 0, _back);
+    }
+
+    private void openPage(Player _player, int _page, Consumer<MenuClick> _back)
+    {
+        List<Nest> nests = m_nests.all().stream().skip((long) _page * PAGE_SIZE).limit(PAGE_SIZE).toList();
+        List<MenuText> texts = IntStream.range(0, nests.size()).boxed()
+                .flatMap(index -> drawing(_player, nests.get(index), index).stream()).toList();
+        Menu menu = new Menu(m_texts.of(_player, NestMessage.CALENDAR_TITLE), ROWS,
+                new MenuDrawing("nest_calendar", m_messages.languageOf(_player), texts));
         m_layout.apply(menu, _player, _back);
-        List<Nest> nests = m_nests.all().stream().limit((ROWS - 1) * Menu.ROW_SIZE).toList();
         for (int slot = 0; slot < nests.size(); slot++)
         {
             Nest nest = nests.get(slot);
-            menu.set(slot, MenuButton.decoration(MenuIcon.of(nest.icon(),
+            menu.set(slot, MenuBoard.card(slot), MenuButton.decoration(MenuIcon.of(nest.icon(),
                     m_texts.of(_player, NestMessage.CALENDAR_NEST, m_texts.name(_player, nest)), lines(_player, nest))));
         }
+        if (_page > 0)
+        {
+            menu.set(PREVIOUS_SLOT, new MenuButton(MenuIcon.of(Material.ARROW,
+                    m_texts.of(_player, EconomyMessage.PREVIOUS_PAGE)),
+                    click -> openPage(click.player(), _page - 1, _back), MenuModel.PREVIOUS_PAGE));
+        }
+        if (m_nests.all().size() > (_page + 1) * PAGE_SIZE)
+        {
+            menu.set(NEXT_SLOT, new MenuButton(MenuIcon.of(Material.ARROW, m_texts.of(_player, EconomyMessage.NEXT_PAGE)),
+                    click -> openPage(click.player(), _page + 1, _back), MenuModel.NEXT_PAGE));
+        }
         menu.open(_player);
+    }
+
+    private List<MenuText> drawing(Player _player, Nest _nest, int _index)
+    {
+        Instant now = m_clock.instant();
+        int left = MenuBoard.detailsX(_index);
+        int top = MenuBoard.top(_index);
+        List<MenuText> texts = new ArrayList<>();
+        texts.add(boardOf(availability(_nest)).at(_index));
+        texts.add(MenuSign.SKULL.repeated(skullsOf(_nest.rating()), left, top + SKULLS_Y, colorOf(_nest.rating())));
+        boolean isDue = m_rewards.completionsOf(_player.getUniqueId()).isRewardDue(_nest.id(), m_settings.rewardDelay(), now);
+        int signX = left;
+        if (_nest.reward().tokens() > 0)
+        {
+            MenuText tokens = new MenuText(MenuFont.DIGITS, left, top + TOKENS_Y, String.valueOf(_nest.reward().tokens()),
+                    isDue ? TOKENS_COLOR : TAKEN_COLOR);
+            texts.add(tokens);
+            signX = tokens.end();
+        }
+        if (!isDue)
+        {
+            texts.add(MenuSign.CHECK.at(signX, top + TOKENS_Y, DONE_COLOR));
+        }
+        else if (_nest.reward().tokens() > 0)
+        {
+            texts.add(MenuSign.TOKEN.at(signX, top + TOKENS_Y, NamedTextColor.WHITE));
+        }
+        return texts;
+    }
+
+    private static MenuBoard boardOf(NestMessage _availability)
+    {
+        return switch (_availability)
+        {
+            case CALENDAR_OPEN -> MenuBoard.OPEN;
+            case CALENDAR_OCCUPIED -> MenuBoard.OCCUPIED;
+            default -> MenuBoard.CLOSED;
+        };
     }
 
     private Component[] lines(Player _player, Nest _nest)
@@ -124,8 +201,16 @@ public class CalendarMenu
 
     private static Component skulls(int _rating)
     {
-        int color = (_rating - 1) / SKULLS_PER_COLOR;
-        int amount = (_rating - 1) % SKULLS_PER_COLOR + 1;
-        return Component.text("\u2620".repeat(amount), SKULL_COLORS.get(color));
+        return Component.text("\u2620".repeat(skullsOf(_rating)), colorOf(_rating));
+    }
+
+    private static int skullsOf(int _rating)
+    {
+        return (_rating - 1) % SKULLS_PER_COLOR + 1;
+    }
+
+    private static NamedTextColor colorOf(int _rating)
+    {
+        return SKULL_COLORS.get((_rating - 1) / SKULLS_PER_COLOR);
     }
 }

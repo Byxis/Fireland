@@ -12,8 +12,11 @@ import fr.byxis.fireland.faction.FactionModule;
 import fr.byxis.fireland.faction.Factions;
 import fr.byxis.fireland.progression.level.Levels;
 import java.time.Clock;
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
@@ -88,6 +91,27 @@ public class ZoneModule
     public void stop()
     {
         m_zones.save();
+    }
+
+    /**
+     * Get the zones of the file.
+     *
+     * @return the zones
+     */
+    public Collection<Zone> zones()
+    {
+        return m_file.all();
+    }
+
+    /**
+     * Get the blocks that change of color with the owner of a zone. It loads their chunks, so call it on the main thread.
+     *
+     * @param _zone the zone
+     * @return the blocks, or nothing if the zone has no mast or if its world is not loaded
+     */
+    public Set<Block> mastOf(Zone _zone)
+    {
+        return ZoneFlag.blocksOf(_zone);
     }
 
     /**

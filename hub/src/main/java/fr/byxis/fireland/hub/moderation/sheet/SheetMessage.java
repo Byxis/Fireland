@@ -65,6 +65,12 @@ public enum SheetMessage implements MessageKey
     BANK("staff.sheet.bank"),
     /** The button of the backpack. */
     BACKPACK("staff.sheet.backpack"),
+    /** The inventory of the moderator is full. */
+    FULL_MODERATOR("staff.sheet.full-moderator"),
+    /** The inventory of the player is full. */
+    FULL_PLAYER("staff.sheet.full-player"),
+    /** The player is dead. */
+    PLAYER_DEAD("staff.sheet.player-dead"),
     /** The button that goes to the player. */
     GO("staff.sheet.go"),
     /** When the player left. */
@@ -75,6 +81,10 @@ public enum SheetMessage implements MessageKey
     AWAY_HELD("staff.sheet.away-held"),
     /** An item that cannot be read. */
     UNREADABLE("staff.sheet.unreadable"),
+    /** The player builds, so their items are not the ones of the game. */
+    BUILDING("staff.sheet.building"),
+    /** The player entered or left the build mode. */
+    BUILDING_CHANGED("staff.sheet.building-changed"),
     /** The player has no file. */
     NO_FILE("staff.sheet.no-file"),
     /** The file of the player cannot be read. */

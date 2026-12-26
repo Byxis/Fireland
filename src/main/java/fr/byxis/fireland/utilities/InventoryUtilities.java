@@ -1,8 +1,6 @@
 package fr.byxis.fireland.utilities;
 
 import java.util.List;
-import java.util.UUID;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
@@ -10,7 +8,6 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.PotionMeta;
-import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.potion.PotionData;
 import org.bukkit.potion.PotionType;
 
@@ -120,42 +117,11 @@ public class InventoryUtilities
         return item;
     }
 
-    public static ItemStack getHead(UUID uuid, String displayName)
-    {
-        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
-        SkullMeta headMeta = (SkullMeta) head.getItemMeta();
-        headMeta.setOwningPlayer(Bukkit.getOfflinePlayer(uuid));
-        headMeta.setDisplayName(displayName);
-        head.setItemMeta(headMeta);
-        return head;
-    }
-
-    public static ItemStack getHead(UUID uuid, String displayName, List<String> lore)
-    {
-        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
-        SkullMeta headMeta = (SkullMeta) head.getItemMeta();
-        headMeta.setOwningPlayer(Bukkit.getOfflinePlayer(uuid));
-        headMeta.setDisplayName(displayName);
-        head.setItemMeta(headMeta);
-        head.setLore(lore);
-        return head;
-    }
-
     public static ItemStack setItemCustomModelData(ItemStack i, int cmd)
     {
         ItemMeta im = i.getItemMeta();
         im.setCustomModelData(cmd);
         i.setItemMeta(im);
-        return i;
-    }
-
-    public static ItemStack getWhiteGlassPane()
-    {
-        ItemStack i = new ItemStack(Material.WHITE_STAINED_GLASS_PANE, 1);
-        ItemMeta m = i.getItemMeta();
-
-        m.setDisplayName(" ");
-        i.setItemMeta(m);
         return i;
     }
 }

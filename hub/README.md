@@ -6,7 +6,8 @@ the others, and none of them uses it.
 
 - Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md), [RFC 0002, the staff mode](docs/rfc/0002-staff-mode.md),
   [RFC 0003, the build mode and the map updates](docs/rfc/0003-build-mode-and-map-updates.md)
-- Decision: [ADR 0001, the main menu is drawn in the title](docs/adr/0001-menu-drawn-in-the-title.md)
+- Decisions: [ADR 0001, the main menu is drawn in the title](docs/adr/0001-menu-drawn-in-the-title.md),
+  [ADR 0002, the borders of the zones are drawn with displays](docs/adr/0002-borders-drawn-with-displays.md)
 - Diagrams: [architecture](docs/architecture.md)
 
 ## First connection
@@ -104,7 +105,7 @@ The server needs a `restart-script` to start again, see [Upgrade to version 6](.
 ## Staff mode
 
 `/mod` lets a moderator watch the game without playing. They become a spectator, hidden from the players, and their inventory stays in
-place. Taking and giving items, the names and the trace follow, see [RFC 0002](docs/rfc/0002-staff-mode.md).
+place. See [RFC 0002](docs/rfc/0002-staff-mode.md).
 
 | Command | Permission | What it does |
 |---|---|---|
@@ -120,15 +121,172 @@ place. Taking and giving items, the names and the trace follow, see [RFC 0002](d
 - All the staff with the permission sees the moderators in the mode. Without the permission, the mode ends within a second.
 - A left click on a player sees through their eyes, and follows them into the other worlds. Sneaking stops it. A right click opens their
   sheet.
+- A player who loaded the resource pack sees these menus drawn, see
+  [ADR 0013](../core/docs/adr/0013-cards-drawn-over-several-slots.md) of core. In the list, a player in combat has a red screen.
 - The sheet shows the inventory and the state, read again twice a second. The buttons of the bank and of the backpack need
   `fireland.bank.see` and `fireland.backpack.see`. The money of a player who is not connected needs `fireland.money.others`.
+- The items move between the sheet and the inventory of the moderator, under it, like in a chest: cursor, right click, Shift, double
+  click, drag and keys of the hotbar. The player is not told. The end of the sheet puts the item of the cursor in the
+  inventory of the moderator. A save leaves it there, and `HeldItems` of core saves it.
+- The items of a player in the build mode are not shown, connected or not, because the ones of the creative mode must never enter the game.
+- Inside the mode, every name is visible, with the faction, and a player in combat is red with a `⚔`. Nothing changes for the others.
+- The line above the hotbar reminds of the mode, or gives the health, the item in the hand and the combat of the watched player.
 - During the mode, the damage, the clicks, the shots and the changes of game mode are refused.
 
 The sheet of a player who is not connected comes from `playerdata/<uuid>.dat`, the file that the server writes when they leave. It is
-read off the main thread and never written. An item that cannot be read shows a barrier, and the log of the server has the details.
+read off the main thread and never written. What the staff changes there waits in `hub_away_items`, saved with the world like the
+inventory of the moderator, and is applied at the next connection of the player, before any other listener. If a slot does not have the
+expected item any more, its change is not applied and the log gives the two items. An item that cannot be read shows a barrier, and the log of the server has the details.
 What the player held on the cursor or in a workstation when they left is written under their state.
 
 The return point is in the persistent data of the player, so the server saves it in the same file as the inventory and the position.
+
+## Build mode
+
+`/build` lets a builder work in creative mode in the world `build`, a copy of the real map, while the inventory of the game waits. The
+updates of the real map follow, see [RFC 0003](docs/rfc/0003-build-mode-and-map-updates.md).
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/build` | `fireland.build.use` | Enters the mode, where the builder was the last time. Inside, opens the [menu of the zones](#zones) |
+| `/build off` | `fireland.build.use` | Comes back to the place, the game mode and the inventory of before |
+| `/build note <text>` | `fireland.build.use` | Leaves a floating text for the other builders |
+| `/build note remove` | `fireland.build.use` | Removes the nearest one, within 10 blocks |
+
+- It is refused in combat, in a nest, in a bunker, during a trip, in the staff mode, or dead.
+- A disconnection, a stop or a crash does not end the mode. Losing the permission, or `/mod`, ends it.
+- The world `build` is only entered and left with the mode, so no creative item reaches the game. The ender chests stay closed, and only
+  the commands of `build.yml` work. A spectator can visit it without the mode.
+- The potion effects wait with the inventory, and their time does not pass. The ones of the creative mode are lost at the end.
+- A creature that a builder hits disappears. It does not die, so it gives neither money, nor experience, nor loot.
+- What a builder receives during the mode, such as an item given by the console, is lost at the end like the rest of the creative inventory.
+- An operation of WorldEdit has a limit of blocks while somebody plays, because the server waits for its end. It is in `build.yml`.
+
+The inventory, the return point and the last place are in the persistent data of the player, so they are always from the same save as the
+inventory that the builder holds. The potion effects are there too.
+
+## Zones
+
+A zone is a part of the world `build` that will reach the real map in one go. The line above the hotbar tells the builders in which one they
+stand. Outside any zone, building is free, and nothing reaches the players.
+
+![The borders of two zones, seen by a builder](docs/images/build-menu-borders.png)
+
+`/build` in the mode opens everything a builder needs, without any name to type:
+
+- **Inside a zone**, its sheet: go to it, send it for review with one click, change its size, copy the real map again. The reviewers have
+  "Approve", "Refuse", which asks for a reason, and "Delete".
+- **Elsewhere**, the list, in three tabs: the zones in progress with the ones to change, the ones to review, and the ones that are ready. A
+  reviewer starts on the second one when something waits there.
+- **Create a zone** gives a tool: a click on each of two opposite corners, even from far while flying, then a name. "Change the size" gives the
+  same tool.
+
+Each builder sees the borders of the zones within 64 blocks: a post in each corner, and a low wall. They are blue in progress, yellow to
+review, red to change and green when approved. A button of the list hides them, for this builder only. They are never saved, so they never reach
+the real map. See [ADR 0002](docs/adr/0002-borders-drawn-with-displays.md).
+
+The commands do the same, and a few things more:
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/build zone create <zone>` | `fireland.build.use` | Creates a zone from the selection of WorldEdit |
+| `/build zone resize <zone>` | `fireland.build.use` | Gives it the current selection. It must be submitted again |
+| `/build zone go <zone>` | `fireland.build.use` | Goes to its middle |
+| `/build zone check <zone>` | `fireland.build.use` | Counts the blocks that differ from the real map, inside and within 16 blocks around, and says [what it would break](#landmarks) |
+| `/build zone refresh <zone>` | `fireland.build.use` | Copies the real map into the zone, after a confirmation because the work there is lost. The approved version does not change |
+| `/build zone submit <zone>` | `fireland.build.use` | Asks for the review. The reviewers are told now, or at their next connection |
+| `/build zone delete <zone>` | `fireland.map.publish` | Forgets the zone and its approval, which frees its place. The blocks do not change |
+| `/map approve <zone>` | `fireland.map.publish` | Freezes the zone in a file, for the next update. It is refused if the zone [breaks something](#landmarks) |
+| `/map approve <zone> confirm` | `fireland.map.publish` | The same, and accepts to lose loot chests |
+| `/map import <zone>` | `fireland.map.publish` | Pastes the file `map/imports/<zone>.schem` in `build`, as a new zone |
+| `/map refuse <zone> <reason>` | `fireland.map.publish` | Gives it back. Its builder reads the reason now, or at their next connection |
+
+- A zone covers the whole height of the world, so only the two corners seen from above matter. Two zones never overlap, and a side has
+  `zone-limit` blocks at most.
+- The approved file is a photo: what the builders change later stays out of it, until a new approval.
+- Refusing an approved zone takes it out of the next update. If it was submitted again after an approval, refusing it keeps the version approved
+  before.
+- The file has the blocks, the biomes, the frames, the paintings, the armor stands and the displays. It never has the notes, the creatures or
+  the items on the ground.
+- New limits need a new approval, so the zone leaves the next update.
+- The copy is made one slice at each tick. A zone of 256 by 256 takes about 45 seconds and 200 MB of memory.
+
+Everything is in the folder `map` of the plugin: `zones/<zone>.yml` for the limits and the state, `approved/<zone>.schem` for the photo, and `approved/<zone>.loot` for the links of its loot chests. They are
+written at once, so a crash keeps them.
+
+### Builds made outside the game
+
+Put a schematic of WorldEdit in the folder `map/imports` of the plugin, then type `/map import` with its name. The name follows the rules of a
+zone: small letters, digits, `-` and `_`.
+
+- It is pasted where it was copied with `//copy`, so a build copied from `build` or from the real map comes back at the same place. The air of
+  the schematic also replaces blocks, but what is above and below it does not change.
+- It is refused over another zone, or if a side is longer than `zone-limit`.
+- The zone is then in progress like any other one: the builders change it, submit it, and a reviewer approves it.
+- To import a new version, delete the zone first with `/build zone delete`.
+
+### Landmarks
+
+The game puts more than blocks on the map. A zone that breaks one of these landmarks is not approved, and the list says where to look. What is
+already broken on the real map is not counted.
+
+| Landmark | Needs | During an update |
+|---|---|---|
+| Arrival of a safe zone, base, tutorial, heliport, trip to a capture zone | Room for a player, and a ground at most 3 blocks below | Does not move |
+| Mast of a capture zone | Its glass, its wool and its banners, in any color | These blocks never change |
+| Entrance of a nest | A solid block behind the frame | The frame stays |
+| Note | Its block | Its text stays |
+| Reader of a door | An iron door beside it | Copied like the other blocks |
+| Container with items | The same type of container | It keeps its items |
+| Loot chest of PhatLoots | A block that can give loot | The chests linked in `build` are linked on the map, and one that is gone is not linked any more |
+
+- Only a loot chest can disappear, with `/map approve <zone> confirm`.
+- The update checks again at the start, for example if a player filled a container since. A zone with a problem stays out of it and stays
+  approved. The reviewers read its name, and the log has the details.
+- `/map undo` does not check: items put in a container of the update are lost with it.
+- In `build`, the name of each landmark floats at its place, except for the containers. A new landmark appears when its chunk loads again.
+- To add a loot chest, a builder looks at it in `build` and types `/loot link <table>`. `/build zone refresh` copies the links of the real map.
+
+## Real map
+
+The worlds listed in `closed-worlds` of `build.yml` are closed to WorldEdit, to Axiom and to what is placed or broken by hand in creative
+mode, for everybody, operators included. The armor stands, the frames and the paintings are closed like the blocks.
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/map open` | `fireland.map.publish` | Opens them for a maintenance. It is refused while a player who is not of the staff is connected |
+| `/map close` | `fireland.map.publish` | Closes them again |
+
+The map stays open after a restart, and each reviewer who connects is reminded of it.
+
+### Updates
+
+The approved zones reach the real map together, at the next restart. `/frestart` plans it as usual.
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/map publish <name>` | `fireland.map.publish` | Prepares an update with every approved zone, as they are now |
+| `/map cancel` | `fireland.map.publish` | Forgets what the next restart had to do. The zones stay approved. Refused once the update has begun |
+| `/map undo` | `fireland.map.publish` | Prepares the return to the map before the last update. It works once |
+
+- The players wait outside while the map changes, and read why. The reviewers read the result at their connection.
+- Only the blocks that are different change. The content of a container stays when the same type of container is still there. The entities
+  created by the plugin stay too.
+- A new container arrives empty, and so do a pot, suspicious sand and a furnace: a creative item never enters the game this way. What is only
+  shown stays: the frames, the armor stands, the shelves, the campfires.
+- A zone approved or refused after `/map publish` does not change what was prepared. Use `/map cancel`, then publish again.
+- A published zone is in progress again, except if a newer version was approved or submitted.
+- A player who had disconnected where there is now a wall comes back at the first free place above, or else at their respawn point.
+
+Each update is in `map/updates/<name>`: `zones` has what it writes, and `before` what was there. The file `map/next` says what the next start
+does, and the world remembers what was done last.
+
+| Problem | What happens |
+|---|---|
+| The server is killed during the update | The next start does it again, from the same files |
+| A file is damaged | Nothing changes, and the zones stay approved |
+| An error stops the update in the middle | The map goes back to what it was, and the zones stay approved |
+| This return fails too, for example with a full disk | Nobody enters. Correct the cause given in the log, then start again |
 
 ## Statistics
 
@@ -148,3 +306,10 @@ The return point is in the persistent data of the player, so the server saves it
 | `NEST_STARTED` | The nest and its difficulty | |
 | `NEST_WON`, `NEST_LOST` | The nest and its difficulty | The duration, in seconds |
 | `STASH_DUG` | What the stash hid | |
+| `STAFF_ENTERED` | `IN_COMBAT` if the mode ended a combat | |
+| `STAFF_LEFT` | | The time in the mode, in seconds |
+| `STAFF_WATCHED`, `STAFF_READ` | The player who was watched, or whose sheet was opened | |
+| `STAFF_TOOK`, `STAFF_GAVE` | The player and the item, such as `Name: M4A4` | The quantity |
+
+The player of the `STAFF_` facts is the moderator. An item counts once the cursor is empty: one that only changes its slot is not
+kept.

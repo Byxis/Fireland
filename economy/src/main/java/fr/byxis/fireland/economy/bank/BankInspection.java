@@ -32,6 +32,7 @@ public class BankInspection
     private static final int PREVIOUS_SLOT = PAGE_SIZE + 3;
     private static final int ACCOUNT_SLOT = PAGE_SIZE + 4;
     private static final int NEXT_SLOT = PAGE_SIZE + 5;
+    private static final MenuModel ACCOUNT = new MenuModel("account");
 
     private final SessionStore<BankAccount> m_connected;
     private final BankAccountRepository m_accounts;
@@ -105,7 +106,7 @@ public class BankInspection
         menu.set(ACCOUNT_SLOT, MenuButton.decoration(MenuIcon.of(Material.GOLD_INGOT,
                 m_messages.text(_viewer, EconomyMessage.BANK_INSPECTION_ACCOUNT,
                         number("money", _content.account().money()),
-                        number("level", _content.account().level())))));
+                        number("level", _content.account().level()))), ACCOUNT));
         if (_page > 0)
         {
             menu.set(PREVIOUS_SLOT, pageButton(_viewer, EconomyMessage.PREVIOUS_PAGE, MenuModel.PREVIOUS_PAGE,

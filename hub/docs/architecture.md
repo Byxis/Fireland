@@ -31,14 +31,35 @@ flowchart TD
         sheets["<b>PlayerListMenu and PlayerSheets</b><br/>[Component: Paper]<br/>List and sheets of the players"]:::inside
         playerReader["<b>PlayerReader</b><br/>[Component: Java]<br/>Reads the state of a player from each module"]:::inside
         awayInventory["<b>AwayInventory</b><br/>[Component: adventure-nbt]<br/>Reads the file of a player who is not connected"]:::inside
+        awayChanges["<b>AwayChanges</b><br/>[Component: Java]<br/>What waits for a player who is not connected"]:::inside
+        staffNames["<b>StaffNames and WatchBar</b><br/>[Component: Paper]<br/>Names above the heads, line above the hotbar"]:::inside
+        staffTrace["<b>StaffTrace</b><br/>[Component: Java]<br/>What each moderator did"]:::inside
         hiddenStaff["<b>HiddenStaff</b><br/>[Component: Paper]<br/>Who sees whom"]:::inside
+        buildMode["<b>BuildMode, BuildCommand, BuildNotes and BuildListener</b><br/>[Component: Brigadier, Paper]<br/>/build, who builds instead of playing"]:::inside
+        aside["<b>InventoryAside</b><br/>[Component: Paper]<br/>The inventory that waits"]:::inside
+        mapLock["<b>MapLock and MapCommand</b><br/>[Component: Brigadier, Paper]<br/>/map, closes the real map"]:::inside
+        zoneEditor["<b>ZoneEditor, ZoneCommand and ZoneBar</b><br/>[Component: Brigadier, Paper]<br/>/build zone, the limits of the zones"]:::inside
+        zoneMenu["<b>ZoneMenu, ZoneSheet and ZoneSketches</b><br/>[Component: Paper]<br/>The menu, and the tool that chooses the corners"]:::inside
+        zoneBorders["<b>ZoneBorders and BorderPainter</b><br/>[Component: Paper]<br/>The borders that each builder sees"]:::inside
+        zoneReview["<b>ZoneReview</b><br/>[Component: Java]<br/>Checks, submits, approves, refuses"]:::inside
+        updates["<b>MapUpdates and UpdateFiles</b><br/>[Component: Java]<br/>/map publish, what the next start does"]:::inside
+        updater["<b>MapUpdater, UpdateListener and WallListener</b><br/>[Component: Java, Paper]<br/>Changes the map at the start, keeps the players outside"]:::inside
+        realMap["<b>RealMap and WorldCopy</b><br/>[Component: Paper, WorldEdit]<br/>Reads and writes a world, only what is different"]:::inside
+        landmarks["<b>ZoneCheck, MapLandmarks and ChunkLandmarks</b><br/>[Component: Java, Paper]<br/>What an update must not break"]:::inside
+        landmarkNames["<b>LandmarkNames</b><br/>[Component: Paper]<br/>Their names in the world of the builders"]:::inside
+        loot["<b>LootCopy and LootLinks</b><br/>[Component: PhatLoots]<br/>The links of the loot chests"]:::inside
+        zones["<b>MapZones and ZoneFiles</b><br/>[Component: Java]<br/>Every zone, in the folder map"]:::inside
+        mapImport["<b>MapImport</b><br/>[Component: Java]<br/>Builds made outside the game"]:::inside
+        zoneWorker["<b>ZoneWorker</b><br/>[Component: Paper, WorldEdit]<br/>Compares and copies, chunk by chunk"]:::inside
+        editLocks["<b>WorldEditLock, AxiomLock and MapLockListener</b><br/>[Components: WorldEdit, Axiom, Paper]<br/>Refuse the changes"]:::inside
         statistics["<b>The fact listeners</b><br/>[Components: Paper]<br/>Turn events into facts"]:::inside
     end
     analytics["<b>analytics</b><br/>[Container: Java]<br/>Keeps the facts"]:::outside
     modules["<b>economy, faction, nest, progression, survival, world</b><br/>[Containers: Java]<br/>Money, bounties, rank and level, thirst, infection, stealth, stashes, menus"]:::outside
     auctions["<b>CrazyAuctions</b><br/>[External system]<br/>The auctions"]:::outside
     languages["<b>Languages</b> in core<br/>[Component: Java]<br/>The language of each reader"]:::outside
-    database[("<b>MariaDB</b><br/>[External system]<br/>hub_players")]:::outside
+    editors["<b>WorldEdit and Axiom</b><br/>[External systems]<br/>The tools of the builders"]:::outside
+    database[("<b>MariaDB</b><br/>[External system]<br/>hub_players, hub_away_items")]:::outside
     items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::outside
 
     player -- Connects, answers --> welcomeListener
@@ -70,6 +91,47 @@ flowchart TD
     sheets -- Goes to a player --> watches
     sheets -- Connected player --> playerReader
     sheets -- Player who left --> awayInventory
+    sheets -- Item taken or given --> awayChanges
+    sheets -- Records --> staffTrace
+    staffMode -- Records --> staffTrace
+    watches -- Records --> staffTrace
+    staffTrace -- Record --> analytics
+    staffNames -- Reads the players --> playerReader
+    awayChanges -- Reads, saves with the world --> database
+    staff -- Types --> buildMode
+    buildMode -- Asks if the game needs the builder --> modules
+    buildMode -- Writes on the player, reads --> returns
+    buildMode -- Puts, gives back --> aside
+    interruption -- Ends the build mode --> buildMode
+    staff -- Opens, closes --> mapLock
+    buildMode -- Leads to --> zoneEditor
+    buildMode -- Opens --> zoneMenu
+    zoneMenu -- Creates, resizes --> zoneEditor
+    zoneMenu -- Submits, approves, refuses --> zoneReview
+    zoneMenu -- Shows, hides --> zoneBorders
+    zoneBorders -- Reads the limits --> zones
+    zoneEditor -- Keeps the limits --> zones
+    zoneEditor -- Submits --> zoneReview
+    mapLock -- Leads to --> zoneReview
+    zoneReview -- Changes the state --> zones
+    zoneReview -- Asks to compare, to freeze --> zoneWorker
+    zoneWorker -- Writes the approved zone --> zones
+    zoneWorker -- Reads, writes the zones --> realMap
+    zoneWorker -- Asks what would break --> landmarks
+    updater -- Asks again at the start --> landmarks
+    landmarks -- Reads the places --> modules
+    landmarkNames -- Shows --> landmarks
+    realMap -- Copies the links --> loot
+    mapLock -- Leads to --> updates
+    mapLock -- Leads to --> mapImport
+    mapImport -- Creates a zone --> zones
+    mapImport -- Pastes the file --> zoneWorker
+    updates -- Takes the approved zones --> zones
+    updater -- Reads what to do --> updates
+    updater -- Saves, writes each zone --> realMap
+    updater -- Takes out the published zones --> zones
+    editors -- Ask before each change --> editLocks
+    editLocks -- Ask if the map is closed --> mapLock
     statistics -- Record --> analytics
     sidebars -- Shows the lines that changed --> player
     sidebars -- Asks if it is hidden --> players

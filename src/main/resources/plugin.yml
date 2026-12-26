@@ -5,10 +5,12 @@ api-version: 1.19
 author: Byxis
 depend:
   - Vault
+  - LuckPerms
   - ProtocolLib
   - WGRegionEvents
   - WorldGuard
 softdepend:
+  - AxiomPaper
   - MythicMobs
   - PhatLoots
   - WeaponMechanics

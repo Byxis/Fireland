@@ -1,10 +1,14 @@
 package fr.byxis.fireland.faction.bunker.menu;
 
 import fr.byxis.fireland.core.menu.Menu;
+import fr.byxis.fireland.core.menu.MenuBoard;
 import fr.byxis.fireland.core.menu.MenuButton;
 import fr.byxis.fireland.core.menu.MenuClick;
+import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuIcon;
 import fr.byxis.fireland.core.menu.MenuLayout;
+import fr.byxis.fireland.core.menu.MenuSign;
+import fr.byxis.fireland.core.menu.MenuText;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.faction.FactionTexts;
 import fr.byxis.fireland.faction.bunker.Bunker;
@@ -21,7 +25,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
@@ -31,6 +37,9 @@ import org.bukkit.entity.Player;
 public class SkinMenu
 {
     private static final int ROWS = 6;
+    private static final int SIGN_Y = 5;
+    private static final TextColor EQUIPPED_COLOR = TextColor.color(0x7ED957);
+    private static final TextColor LOCKED_COLOR = TextColor.color(0xA8A08E);
 
     private final Bunkers m_bunkers;
     private final BunkerRules m_rules;
@@ -75,16 +84,33 @@ public class SkinMenu
     {
         m_visits.ownBunkerOf(_player).flatMap(faction -> m_bunkers.find(faction.id())).ifPresent(bunker ->
         {
-            Menu menu = new Menu(m_messages.text(_player, BunkerMessage.SKINS_TITLE), ROWS);
-            int slot = 0;
-            for (BunkerSkin skin : m_rules.skins())
+            List<BunkerSkin> skins = List.copyOf(m_rules.skins());
+            List<MenuText> texts = IntStream.range(0, skins.size()).boxed()
+                    .flatMap(index -> drawing(_player, bunker, skins.get(index), index).stream()).toList();
+            Menu menu = new Menu(m_messages.text(_player, BunkerMessage.SKINS_TITLE), ROWS,
+                    new MenuDrawing("bunker_skins", m_messages.languageOf(_player), texts));
+            for (int index = 0; index < skins.size(); index++)
             {
-                menu.set(slot, button(_player, bunker, skin));
-                slot++;
+                menu.set(index, MenuBoard.card(index), button(_player, bunker, skins.get(index)));
             }
             m_layout.apply(menu, _player, _back);
             menu.open(_player);
         });
+    }
+
+    private List<MenuText> drawing(Player _player, Bunker _bunker, BunkerSkin _skin, int _index)
+    {
+        int left = MenuBoard.detailsX(_index);
+        int top = MenuBoard.top(_index) + SIGN_Y;
+        if (_bunker.skin().equals(_skin.id()))
+        {
+            return List.of(MenuBoard.OPEN.at(_index), MenuSign.CHECK.at(left, top, EQUIPPED_COLOR));
+        }
+        if (!_skin.isOwnedBy(_player) || !m_sites.has(_skin.id(), _bunker.level()))
+        {
+            return List.of(MenuBoard.CLOSED.at(_index), MenuSign.LOCK.at(left, top, LOCKED_COLOR));
+        }
+        return List.of(MenuBoard.OCCUPIED.at(_index));
     }
 
     private MenuButton button(Player _player, Bunker _bunker, BunkerSkin _skin)

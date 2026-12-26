@@ -49,6 +49,16 @@ public record PlayerState(Body body, Fight fight, Fortune fortune, Optional<Fact
         {
             return remaining.isPositive();
         }
+
+        /**
+         * Get the time left as the players read it.
+         *
+         * @return the seconds, rounded up
+         */
+        public long secondsLeft()
+        {
+            return remaining.plusSeconds(1).minusNanos(1).toSeconds();
+        }
     }
 
     /**

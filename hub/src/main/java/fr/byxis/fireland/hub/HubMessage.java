@@ -105,6 +105,14 @@ public enum HubMessage implements MessageKey
     STAFF_MODE_ENTERED("staff.mode.entered"),
     /** The moderator is back in the game. */
     STAFF_MODE_LEFT("staff.mode.left"),
+    /** The line above the hotbar of a moderator who watches nobody. */
+    STAFF_BAR_MODE("staff.bar.mode"),
+    /** The line above the hotbar of a moderator who watches a player. */
+    STAFF_BAR_WATCHING("staff.bar.watching"),
+    /** The part of the line about the combat. */
+    STAFF_BAR_COMBAT("staff.bar.combat"),
+    /** The watched player holds nothing. */
+    STAFF_BAR_EMPTY_HAND("staff.bar.empty-hand"),
     /** The moderator watches a player. */
     STAFF_MODE_WATCHING("staff.mode.watching"),
     /** The watched player disconnected. */
@@ -122,7 +130,181 @@ public enum HubMessage implements MessageKey
     /** The game refuses every way back. */
     STAFF_MODE_STUCK("staff.mode.stuck"),
     /** The game mode cannot change during the staff mode. */
-    STAFF_MODE_GAME_MODE("staff.mode.game-mode");
+    STAFF_MODE_GAME_MODE("staff.mode.game-mode"),
+    /** The builder is in the build mode. */
+    BUILD_ENTERED("build.entered"),
+    /** The builder is back in the game. */
+    BUILD_LEFT("build.left"),
+    /** The builder is already in the build mode. */
+    BUILD_ALREADY("build.already"),
+    /** The builder is not in the build mode. */
+    BUILD_OUTSIDE("build.outside"),
+    /** The world of the builders does not exist. */
+    BUILD_NO_WORLD("build.no-world"),
+    /** Another plugin refuses the entrance. */
+    BUILD_REFUSED("build.refused"),
+    /** Nobody builds during a combat. */
+    BUILD_COMBAT("build.combat"),
+    /** Nobody builds from a nest or a bunker. */
+    BUILD_CLOSED_PLACE("build.closed-place"),
+    /** Nobody builds during a trip. */
+    BUILD_TRIP("build.trip"),
+    /** The staff mode must end first. */
+    BUILD_STAFF_MODE("build.staff-mode"),
+    /** The inventory put aside cannot be read. */
+    BUILD_INVENTORY_LOST("build.inventory-lost"),
+    /** The game refuses every way back. */
+    BUILD_STUCK("build.stuck"),
+    /** This needs to leave the build mode. */
+    BUILD_LEAVE_FIRST("build.leave-first"),
+    /** This world needs the build mode. */
+    BUILD_ENTER_FIRST("build.enter-first"),
+    /** A command of the game is refused in the build mode. */
+    BUILD_COMMAND("build.command"),
+    /** An ender chest stays closed in the build mode. */
+    BUILD_ENDER_CHEST("build.ender-chest"),
+    /** The real map is closed to the builders. */
+    MAP_CLOSED("map.closed"),
+    /** The maintenance starts. */
+    MAP_OPENED("map.opened"),
+    /** The maintenance ends. */
+    MAP_CLOSED_AGAIN("map.closed-again"),
+    /** The real map is already open. */
+    MAP_ALREADY_OPEN("map.already-open"),
+    /** The real map is already closed. */
+    MAP_ALREADY_CLOSED("map.already-closed"),
+    /** Somebody plays, so the map stays closed. */
+    MAP_PLAYERS("map.players"),
+    /** A reviewer connects during a maintenance. */
+    MAP_STILL_OPEN("map.still-open"),
+    /** The state of a zone that the builders work on. */
+    ZONE_BUILDING("map-zone.state.building"),
+    /** The state of a zone that waits for a reviewer. */
+    ZONE_SUBMITTED("map-zone.state.submitted"),
+    /** The state of a zone that a reviewer refused. */
+    ZONE_REFUSED("map-zone.state.refused"),
+    /** The state of a zone that waits for the next update. */
+    ZONE_APPROVED("map-zone.state.approved"),
+    /** The name of a zone is wrong. */
+    ZONE_NAME("map-zone.name"),
+    /** A zone already has this name. */
+    ZONE_EXISTS("map-zone.exists"),
+    /** No zone has this name. */
+    ZONE_UNKNOWN("map-zone.unknown"),
+    /** The builder must select two corners first. */
+    ZONE_NO_SELECTION("map-zone.no-selection"),
+    /** The selection is too large for a zone. */
+    ZONE_TOO_LARGE("map-zone.too-large"),
+    /** Another zone is already there. */
+    ZONE_OVERLAPS("map-zone.overlaps"),
+    /** A zone is created. */
+    ZONE_CREATED("map-zone.created"),
+    /** A zone has new limits. */
+    ZONE_RESIZED("map-zone.resized"),
+    /** A zone is being read. */
+    ZONE_BUSY("map-zone.busy"),
+    /** The comparison with the real map starts. */
+    ZONE_CHECKING("map-zone.checking"),
+    /** What an update of the zone changes. */
+    ZONE_CHECKED("map-zone.checked"),
+    /** Blocks near the zone are not in it. */
+    ZONE_AROUND("map-zone.around"),
+    /** A zone is submitted. */
+    ZONE_SENT("map-zone.sent"),
+    /** A zone waits for a reviewer. */
+    ZONE_TO_REVIEW("map-zone.to-review"),
+    /** Only a submitted zone is reviewed. */
+    ZONE_NOT_SUBMITTED("map-zone.not-submitted"),
+    /** The approval starts. */
+    ZONE_FREEZING("map-zone.freezing"),
+    /** A zone is approved. */
+    ZONE_FROZEN("map-zone.frozen"),
+    /** Somebody built in the zone during the copy. */
+    ZONE_USED("map-zone.used"),
+    /** A zone is refused. */
+    ZONE_GIVEN_BACK("map-zone.given-back"),
+    /** A zone is deleted. */
+    ZONE_DELETED("map-zone.deleted"),
+    /** The builder reads why their zone is refused. */
+    ZONE_TO_CHANGE("map-zone.to-change"),
+    /** A zone could not be read or written. */
+    ZONE_FAILED("map-zone.failed"),
+    /** The zone where the builder stands. */
+    ZONE_BAR("map-zone.bar"),
+    /** The builder is outside any zone. */
+    ZONE_BAR_OUTSIDE("map-zone.bar-outside"),
+    /** A note of a builder is written. */
+    NOTE_ADDED("build.note.added"),
+    /** A note of a builder is removed. */
+    NOTE_REMOVED("build.note.removed"),
+    /** No note is near the builder. */
+    NOTE_NONE("build.note.none"),
+    /** The builder must confirm the loss of the work. */
+    ZONE_REFRESH_ASK("map-zone.refresh-ask"),
+    /** The copy of the real map starts. */
+    ZONE_REFRESHING("map-zone.refreshing"),
+    /** A zone is the same as the real map. */
+    ZONE_REFRESHED("map-zone.refreshed"),
+    /** The name of an update is wrong. */
+    UPDATE_NAME("map.update.name"),
+    /** An update already has this name. */
+    UPDATE_EXISTS("map.update.exists"),
+    /** No zone is approved. */
+    UPDATE_EMPTY("map.update.empty"),
+    /** An update waits for the next start. */
+    UPDATE_PLANNED("map.update.planned"),
+    /** Something already waits for the next start. */
+    UPDATE_ALREADY("map.update.already"),
+    /** Nothing waits for the next start. */
+    UPDATE_NONE("map.update.none"),
+    /** The next start does nothing. */
+    UPDATE_CANCELED("map.update.canceled"),
+    /** The update has begun, so it must end. */
+    UPDATE_BEGUN("map.update.begun"),
+    /** There is no update to undo. */
+    UPDATE_NO_UNDO("map.update.no-undo"),
+    /** The return waits for the next start. */
+    UPDATE_UNDO_PLANNED("map.update.undo-planned"),
+    /** A player connects while the map changes. */
+    UPDATE_WAIT("map.update.wait"),
+    /** A reviewer connects after an update. */
+    UPDATE_DONE("map.update.done"),
+    /** A reviewer connects after an update that failed. */
+    UPDATE_FAILED("map.update.failed"),
+    /** There is no schematic with this name. */
+    IMPORT_MISSING("map.import.missing"),
+    /** The import starts. */
+    IMPORT_READING("map.import.reading"),
+    /** A build is in the world of the builders. */
+    IMPORT_DONE("map.import.done"),
+    /** A zone would break something of the game. */
+    ZONE_PROBLEM("map-zone.problem"),
+    /** There are too many problems for the chat. */
+    ZONE_MORE_PROBLEMS("map-zone.more-problems"),
+    /** A zone with a problem is not approved. */
+    ZONE_BLOCKED("map-zone.blocked"),
+    /** A zone loses loot chests. */
+    ZONE_CONFIRM("map-zone.confirm"),
+    /** Zones stayed out of an update. */
+    UPDATE_LEFT_OUT("map.update.left-out"),
+    /** The name of an arrival. */
+    LANDMARK_ARRIVAL("landmark.arrival"),
+    /** The name of a heliport. */
+    LANDMARK_HELIPORT("landmark.heliport"),
+    /** The name of the mast of a capture zone. */
+    LANDMARK_MAST("landmark.mast"),
+    /** The name of the arrival of a capture zone. */
+    LANDMARK_CAPTURE_ARRIVAL("landmark.capture-arrival"),
+    /** The name of a note. */
+    LANDMARK_NOTE("landmark.note"),
+    /** The name of the entrance of a nest. */
+    LANDMARK_NEST("landmark.nest"),
+    /** The name of a reader without a door. */
+    LANDMARK_DOOR("landmark.door"),
+    /** The name of a container with items. */
+    LANDMARK_CONTAINER("landmark.container"),
+    /** The name of a loot chest. */
+    LANDMARK_LOOT("landmark.loot");
 
     private final String m_path;
 

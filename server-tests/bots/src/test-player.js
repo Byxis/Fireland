@@ -83,12 +83,13 @@ export class TestPlayer {
    *
    * @param {string} command the command, with its slash
    * @param {RegExp} answer the expected message
+   * @param {number} [limit] the longest wait, in milliseconds
    * @returns {Promise<string>} the message
    */
-  async type(command, answer) {
+  async type(command, answer, limit) {
     this.#messages = []
     this.bot.chat(command)
-    return this.waitForMessage(answer)
+    return this.waitForMessage(answer, limit)
   }
 
   /**
@@ -242,15 +243,18 @@ export class TestPlayer {
    * Clicks a button of the open dialog.
    *
    * @param {string} label the text of the button
+   * @param {string} [text] what the player typed in the field called text
    */
-  clickDialog(label) {
+  clickDialog(label, text) {
     const index = buttonsOf(nbt.simplify(this.#dialog)).findIndex(button => textOf(button.label) === label)
     const { actions, yes, no, exit_action: exit } = this.#dialog.value
     const buttons = [...(actions?.value.value ?? [yes.value, no.value]), exit?.value]
     const action = buttons[index].action.value
     this.#dialog = undefined
     this.#messages = []
-    this.bot._client.writeRaw(customClickPacket(this.bot._client, action.id.value, action.additions))
+    const typed = text === undefined ? {} : { text: { type: 'string', value: text } }
+    const data = action.additions && { ...action.additions, value: { ...action.additions.value, ...typed } }
+    this.bot._client.writeRaw(customClickPacket(this.bot._client, action.id.value, data))
   }
 
   #answerWelcome() {

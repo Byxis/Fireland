@@ -1,5 +1,6 @@
 package fr.byxis.fireland.survival.backpack;
 
+import fr.byxis.fireland.core.menu.MenuStorage;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -8,14 +9,13 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 /**
  * An open backpack. There is a single one for each number, whoever looks at it, so an item inside is never copied. The slots
  * around the places hold a glass pane, because the game only shows whole rows.
  */
-final class Backpack implements InventoryHolder
+final class Backpack implements MenuStorage
 {
     private static final int ROW_SIZE = 9;
 
@@ -67,7 +67,7 @@ final class Backpack implements InventoryHolder
 
     private static ItemStack createBorder()
     {
-        ItemStack border = ItemStack.of(Material.WHITE_STAINED_GLASS_PANE);
+        ItemStack border = ItemStack.of(Material.LIGHT_GRAY_STAINED_GLASS_PANE);
         border.editMeta(meta -> meta.setHideTooltip(true));
         return border;
     }

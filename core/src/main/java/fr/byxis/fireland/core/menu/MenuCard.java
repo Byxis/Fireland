@@ -9,10 +9,24 @@ import java.util.stream.IntStream;
  * @param slot      the slot at the top left, from 0
  * @param columns   the number of slots in its width
  * @param rows      the number of slots in its height
- * @param modelSlot the slot that shows the model of the button. The others stay invisible
+ * @param modelSlot the slot that shows the button. The others stay invisible
+ * @param hasItem   true to show the icon of a button without a model, such as a head. If false, it stays invisible
  */
-public record MenuCard(int slot, int columns, int rows, int modelSlot)
+public record MenuCard(int slot, int columns, int rows, int modelSlot, boolean hasItem)
 {
+    /**
+     * Create a card that shows only the model of its button.
+     *
+     * @param _slot      the slot at the top left, from 0
+     * @param _columns   the number of slots in its width
+     * @param _rows      the number of slots in its height
+     * @param _modelSlot the slot that shows the model
+     */
+    public MenuCard(int _slot, int _columns, int _rows, int _modelSlot)
+    {
+        this(_slot, _columns, _rows, _modelSlot, false);
+    }
+
     /**
      * Create a card that shows the model of its button at the top right.
      *

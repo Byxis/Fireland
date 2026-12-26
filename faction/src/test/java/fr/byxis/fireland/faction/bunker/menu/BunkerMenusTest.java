@@ -139,6 +139,7 @@ class BunkerMenusTest
         click(m_leader, Material.DEAD_HORN_CORAL_WALL_FAN);
         EconomyServer.click(m_leader, SKINS, ClickType.LEFT);
 
+        assertEquals(Set.of(), ResourcePack.missingFor(m_leader));
         assertEquals(List.of("bunker.skins.name", "bunker.skins.equipped"), EconomyServer.icon(m_leader, 0));
         assertEquals(List.of("bunker.skins.name", "bunker.skins.locked", "bunker.skins.missing"),
                 EconomyServer.icon(m_leader, 1));
@@ -159,6 +160,7 @@ class BunkerMenusTest
         }
         click(m_leader, Material.DEAD_HORN_CORAL_WALL_FAN);
         EconomyServer.click(m_leader, INVITE, ClickType.LEFT);
+        assertEquals(Set.of(), ResourcePack.missingFor(m_leader));
         assertEquals(45, EconomyServer.countIcons(m_leader, "bunker.invite.player"));
         EconomyServer.click(m_leader, 50, ClickType.LEFT);
         assertEquals(5, EconomyServer.countIcons(m_leader, "bunker.invite.player"));

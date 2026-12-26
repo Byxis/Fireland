@@ -68,6 +68,16 @@ which version: with the old one, the titles of the menus show squares. A player 
 every line that runs `rally`, otherwise each shot sends an unknown command. In `plugins/Fireland/config.yml`, the section
 `discretion` is not read any more: the values are in `stealth.yml`.
 
+## End of the old code
+
+1. **Command:** `/fireland reload` does not exist any more. A file is read when the server starts, except those that a command reads again.
+2. **Villagers:** clicking on a villager named "Banquier", "Héliport", "Utilitaire" and so on does nothing any more. The NPCs of
+   CommandNPC do the same. Remove the villagers that are left.
+3. **Files:** `plugins/Fireland/playerdb.yml` and `playerEnderchest.yml` are not read any more. Keep `jetonsdb.yml` as long as version 5
+   may come back.
+4. **Repair kit:** check on the test server that `wm repair <player> INVENTORY` works when the console types it. The free
+   WeaponMechanics 4.2.3 does not have this command.
+
 ## Shop of the website
 
 The commands that give tokens are set on the site of the shop. `jeton add <amount> <player>` becomes
@@ -103,6 +113,36 @@ the rules and the age at their next connection, the old ones too. To change a ru
 - Turn off the locator bar in every world with `/gamerule locatorBar false`. It would show where the players are.
 - `/mod` replaces `/vanish` and `/invsee` of EssentialsX. Decide if the staff keeps `essentials.vanish` and `essentials.invsee`: the
   second one can change an inventory without a trace.
+
+## Build mode and closed map
+
+The real map is closed to the builders from the first start, also to the operators. To go on building on it before the opening, a
+reviewer types `/map open`, then `/map close` once the map is ready.
+
+Create the world of the builders when the map is ready:
+
+1. **Copy:** stop the server and copy the folder of the real map as `build`. In the copy, delete `uid.dat`, otherwise the server does not
+   load it, and the folders `playerdata`, `stats` and `advancements`.
+2. **Load:** make the plugin that manages the worlds load `build` at each start.
+3. **Quiet:** in `build`, set the gamerules `doMobSpawning`, `doFireTick`, `doDaylightCycle` and `doWeatherCycle` to `false`, and
+   `randomTickSpeed` to `0`. Then type `/time set noon` and `/weather clear` there, because the copy keeps the hour of the real map.
+4. **Permissions:** give `fireland.build.use` to the builders, and `fireland.map.publish` to Byxis and Fyrelix. Give the permissions of
+   WorldEdit and Axiom to the builders with the LuckPerms context `world=build`: `axiom.default`, `axiom.entity.*` and
+   `axiom.blueprint.*` for Axiom.
+5. **Axiom:** in its configuration, set `blueprint-sharing` to `true`. Its free access is asked on its Discord, then renewed.
+
+If the plugin that manages the worlds can be started before PhatLoots, do it. Otherwise PhatLoots does not find `build` when it starts, and
+Fireland reads the chests of this world again.
+
+Builders who add loot chests need `phatloots.link` and `phatloots.unlink`, also with the context `world=build`. Do not give them
+`phatloots.manage`: it changes the content of the tables everywhere. If `build.yml` exists already, add `PhatLoots` to `allowed-plugins`.
+
+The updates of the map are written at a restart, see [hub](../hub/README.md#updates). Each one keeps a copy of its zones in
+`plugins/Fireland/map/updates`. Put the folder `map` in the backups, with the worlds. An old update can be deleted, except the last one,
+which `/map undo` needs.
+
+The other settings are in `build.yml`, created at the first start. `map` names the world of the real map. If it is not `world`, change it, and
+`closed-worlds` too. Without the world `build`, `/build` only says that it does not exist.
 
 ## Planned restart
 

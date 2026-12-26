@@ -326,7 +326,7 @@ public class HubModule
                 new DiscordCommand(m_support.messages()), new SidebarCommand(m_support, m_choices),
                 new HubCommand(m_support, m_menu, m_nationChoice), m_moderation.command(),
                 new BuildCommand(m_support, m_buildMode, new BuildNotes(m_plugin, m_buildMode, m_support.messages()),
-                        m_publishing.editor()::list, m_publishing.zoneCommand(m_support).build()),
+                        m_publishing.menu()::open, m_publishing.zoneCommand(m_support).build()),
                 m_publishing.mapCommand(m_support, m_mapLock));
     }
 }

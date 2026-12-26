@@ -27,7 +27,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 class ResourcePackTest
 {
     private static final Path ROOT = Path.of("..", "resource-pack", "assets", "fireland");
-    private static final Map<MenuFont, Integer> HEIGHTS = Map.of(MenuFont.TILES, 18, MenuFont.BOARDS, 18, MenuFont.SIGNS, 20);
+    private static final Map<MenuFont, Integer> HEIGHTS = Map.of(MenuFont.TILES, 18, MenuFont.BOARDS, 18, MenuFont.SIGNS, 20,
+            MenuFont.LETTERS, 24, MenuFont.BLUEPRINTS, 18, MenuFont.STATES, 61);
 
     private static List<String> filesIn(String _folder) throws IOException
     {
@@ -65,7 +66,8 @@ class ResourcePackTest
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"menu_text", "menu_digits", "menu_tiles", "menu_boards", "menu_signs"})
+    @ValueSource(strings = {"menu_text", "menu_digits", "menu_tiles", "menu_boards", "menu_signs", "menu_letters", "menu_blueprints",
+        "menu_states"})
     void eachFontWritesAtTheHeightOfItsName(String _folder) throws IOException
     {
         for (String font : filesIn("font/" + _folder))
@@ -79,7 +81,7 @@ class ResourcePackTest
     }
 
     @ParameterizedTest
-    @EnumSource(names = {"TILES", "BOARDS", "SIGNS"})
+    @EnumSource(names = {"TILES", "BOARDS", "SIGNS", "LETTERS", "BLUEPRINTS", "STATES"})
     void eachSignIsAsWideAsInTheCode(MenuFont _font) throws IOException
     {
         JsonObject provider = ResourcePack.read("font/" + _font.at(HEIGHTS.get(_font)).value() + ".json")

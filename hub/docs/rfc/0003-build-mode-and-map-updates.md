@@ -43,7 +43,7 @@ Permission `fireland.build.use`.
 
 | Command | What it does |
 |---|---|
-| `/build` | Enters the mode, where the builder was the last time. Inside, opens the list of the zones |
+| `/build` | Enters the mode, where the builder was the last time. Inside, opens the menu of the zones, see [Zones](../../README.md#zones) |
 | `/build off` | Leaves the mode |
 | `/build zone create <zone>` | Creates a zone from the selection of WorldEdit |
 | `/build zone resize <zone>` | Gives it the current selection |

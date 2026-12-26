@@ -14,6 +14,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
@@ -26,6 +27,7 @@ import org.bukkit.entity.Player;
  */
 public class ZoneReview
 {
+    private static final String GO = "/build zone go ";
     private static final String REASON = "reason";
     private static final String BLOCKS = "blocks";
     /** How many problems are written in the chat. */
@@ -166,7 +168,7 @@ public class ZoneReview
                 report(_sender, problems);
                 boolean canConfirm = problems.stream().allMatch(problem -> problem.kind().canDisappear());
                 m_messages.error(_sender, canConfirm ? HubMessage.ZONE_CONFIRM : HubMessage.ZONE_BLOCKED,
-                        MapZone.placeholder(_zone.name()));
+                        MapZone.placeholder(_zone.name()), command("/map approve " + _zone.name() + " confirm"));
                 return;
             }
             m_zones.put(_zone.approve());
@@ -282,16 +284,27 @@ public class ZoneReview
         return _player.hasPermission(HubPermission.MAP_PUBLISH.path());
     }
 
+    /**
+     * Let a part of a text type a command.
+     *
+     * @param _command the command
+     * @return the tag {@code <command>}, around the part to click
+     */
+    private static TagResolver command(String _command)
+    {
+        return Placeholder.styling("command", ClickEvent.runCommand(_command));
+    }
+
     private void remind(Player _reviewer, MapZone _zone)
     {
         m_messages.info(_reviewer, HubMessage.ZONE_TO_REVIEW, MapZone.placeholder(_zone.name()),
-                Placeholder.unparsed("player", _zone.author()));
+                Placeholder.unparsed("player", _zone.author()), command(GO + _zone.name()));
     }
 
     private void explain(Player _builder, MapZone _zone)
     {
         m_messages.error(_builder, HubMessage.ZONE_TO_CHANGE, MapZone.placeholder(_zone.name()),
-                Placeholder.unparsed(REASON, _zone.reason()));
+                Placeholder.unparsed(REASON, _zone.reason()), command(GO + _zone.name()));
     }
 
     /**

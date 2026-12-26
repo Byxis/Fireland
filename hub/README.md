@@ -6,7 +6,8 @@ the others, and none of them uses it.
 
 - Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md), [RFC 0002, the staff mode](docs/rfc/0002-staff-mode.md),
   [RFC 0003, the build mode and the map updates](docs/rfc/0003-build-mode-and-map-updates.md)
-- Decision: [ADR 0001, the main menu is drawn in the title](docs/adr/0001-menu-drawn-in-the-title.md)
+- Decisions: [ADR 0001, the main menu is drawn in the title](docs/adr/0001-menu-drawn-in-the-title.md),
+  [ADR 0002, the borders of the zones are drawn with displays](docs/adr/0002-borders-drawn-with-displays.md)
 - Diagrams: [architecture](docs/architecture.md)
 
 ## First connection
@@ -147,7 +148,7 @@ updates of the real map follow, see [RFC 0003](docs/rfc/0003-build-mode-and-map-
 
 | Command | Permission | What it does |
 |---|---|---|
-| `/build` | `fireland.build.use` | Enters the mode, where the builder was the last time. Inside, shows the zones, and a click goes to one |
+| `/build` | `fireland.build.use` | Enters the mode, where the builder was the last time. Inside, opens the [menu of the zones](#zones) |
 | `/build off` | `fireland.build.use` | Comes back to the place, the game mode and the inventory of before |
 | `/build note <text>` | `fireland.build.use` | Leaves a floating text for the other builders |
 | `/build note remove` | `fireland.build.use` | Removes the nearest one, within 10 blocks |
@@ -167,7 +168,24 @@ inventory that the builder holds. The potion effects are there too.
 ## Zones
 
 A zone is a part of the world `build` that will reach the real map in one go. The line above the hotbar tells the builders in which one they
-stand. Outside any zone, nothing reaches the players.
+stand. Outside any zone, building is free, and nothing reaches the players.
+
+![The borders of two zones, seen by a builder](docs/images/build-menu-borders.png)
+
+`/build` in the mode opens everything a builder needs, without any name to type:
+
+- **Inside a zone**, its sheet: go to it, send it for review with one click, change its size, copy the real map again. The reviewers have
+  "Approve", "Refuse", which asks for a reason, and "Delete".
+- **Elsewhere**, the list, in three tabs: the zones in progress with the ones to change, the ones to review, and the ones that are ready. A
+  reviewer starts on the second one when something waits there.
+- **Create a zone** gives a tool: a click on each of two opposite corners, even from far while flying, then a name. "Change the size" gives the
+  same tool.
+
+Each builder sees the borders of the zones within 64 blocks: a post in each corner, and a low wall. They are blue in progress, yellow to
+review, red to change and green when approved. A button of the list hides them, for this builder only. They are never saved, so they never reach
+the real map. See [ADR 0002](docs/adr/0002-borders-drawn-with-displays.md).
+
+The commands do the same, and a few things more:
 
 | Command | Permission | What it does |
 |---|---|---|

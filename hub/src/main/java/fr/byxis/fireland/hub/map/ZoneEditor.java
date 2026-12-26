@@ -8,12 +8,9 @@ import fr.byxis.fireland.common.message.Placeholders;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.hub.HubMessage;
 import fr.byxis.fireland.hub.building.BuildMode;
-import java.util.Collection;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
@@ -84,22 +81,48 @@ public class ZoneEditor
      */
     public void create(Player _player, String _name)
     {
+        findSelection(_player).ifPresent(area -> create(_player, _name, area));
+    }
+
+    /**
+     * Create a zone.
+     *
+     * @param _player the builder
+     * @param _name   the name of the zone
+     * @param _area   its limits
+     */
+    public void create(Player _player, String _name, Area _area)
+    {
+        if (!isBuilding(_player))
+        {
+            return;
+        }
+        Optional<HubMessage> problem = findNameProblem(_name);
+        if (problem.isPresent())
+        {
+            m_messages.error(_player, problem.get(), MapZone.placeholder(_name));
+        }
+        else if (accepts(_player, _name, _area))
+        {
+            MapZone zone = new MapZone(_name, _area);
+            m_zones.put(zone);
+            tell(_player, zone, HubMessage.ZONE_CREATED);
+        }
+    }
+
+    /**
+     * Tell why a new zone cannot have a name.
+     *
+     * @param _name the name
+     * @return the reason, or empty if the name is free
+     */
+    public Optional<HubMessage> findNameProblem(String _name)
+    {
         if (!MapZone.isName(_name))
         {
-            m_messages.error(_player, HubMessage.ZONE_NAME);
+            return Optional.of(HubMessage.ZONE_NAME);
         }
-        else if (m_zones.find(_name).isPresent())
-        {
-            m_messages.error(_player, HubMessage.ZONE_EXISTS, MapZone.placeholder(_name));
-        }
-        else
-        {
-            findArea(_player, _name).ifPresent(area ->
-            {
-                m_zones.put(new MapZone(_name, area));
-                tell(_player, new MapZone(_name, area), HubMessage.ZONE_CREATED);
-            });
-        }
+        return m_zones.find(_name).map(zone -> HubMessage.ZONE_EXISTS);
     }
 
     /**
@@ -110,32 +133,55 @@ public class ZoneEditor
      */
     public void resize(Player _player, MapZone _zone)
     {
+        findSelection(_player).ifPresent(area -> resize(_player, _zone, area));
+    }
+
+    /**
+     * Give a zone other limits.
+     *
+     * @param _player the builder
+     * @param _zone   the zone
+     * @param _area   its new limits
+     */
+    public void resize(Player _player, MapZone _zone, Area _area)
+    {
+        if (!isBuilding(_player))
+        {
+            return;
+        }
         if (m_isBusy.test(_zone.name()))
         {
             m_messages.error(_player, HubMessage.ZONE_BUSY, MapZone.placeholder(_zone.name()));
-            return;
         }
-        findArea(_player, _zone.name()).ifPresent(area ->
+        else if (accepts(_player, _zone.name(), _area))
         {
-            m_zones.resize(_zone.resize(area));
-            tell(_player, _zone.resize(area), HubMessage.ZONE_RESIZED);
-        });
+            m_zones.resize(_zone.resize(_area));
+            tell(_player, _zone.resize(_area), HubMessage.ZONE_RESIZED);
+        }
     }
 
-    private Optional<Area> findArea(Player _player, String _name)
+    private Optional<Area> findSelection(Player _player)
     {
-        if (!m_mode.isInside(_player))
+        if (!isBuilding(_player))
         {
-            m_messages.error(_player, HubMessage.BUILD_OUTSIDE);
             return Optional.empty();
         }
         Optional<Area> selection = m_selection.apply(_player);
         if (selection.isEmpty())
         {
             m_messages.error(_player, HubMessage.ZONE_NO_SELECTION);
-            return selection;
         }
-        return accepts(_player, _name, selection.get()) ? selection : Optional.empty();
+        return selection;
+    }
+
+    private boolean isBuilding(Player _player)
+    {
+        boolean isInside = m_mode.isInside(_player);
+        if (!isInside)
+        {
+            m_messages.error(_player, HubMessage.BUILD_OUTSIDE);
+        }
+        return isInside;
     }
 
     /**
@@ -146,7 +192,7 @@ public class ZoneEditor
      * @param _area   the limits
      * @return whether they are not too large and not over another zone
      */
-    boolean accepts(CommandSender _sender, String _name, Area _area)
+    public boolean accepts(CommandSender _sender, String _name, Area _area)
     {
         if (_area.width() > m_limit || _area.length() > m_limit)
         {
@@ -177,16 +223,19 @@ public class ZoneEditor
     }
 
     /**
-     * Bring a builder to the middle of a zone.
+     * Bring a player to the middle of a zone. They enter the build mode first if they were in the game.
      *
-     * @param _player the builder
+     * @param _player the builder or the reviewer
      * @param _zone   the zone
      */
     public void go(Player _player, MapZone _zone)
     {
         if (!m_mode.isInside(_player))
         {
-            m_messages.error(_player, HubMessage.BUILD_OUTSIDE);
+            m_mode.enter(_player);
+        }
+        if (!m_mode.isInside(_player))
+        {
             return;
         }
         World world = _player.getWorld();
@@ -201,28 +250,5 @@ public class ZoneEditor
                         from.getYaw(), from.getPitch()));
             }
         });
-    }
-
-    /**
-     * Show every zone with its state. A click goes there.
-     *
-     * @param _player the builder
-     */
-    public void list(Player _player)
-    {
-        Collection<MapZone> zones = m_zones.all();
-        if (zones.isEmpty())
-        {
-            m_messages.info(_player, HubMessage.ZONE_NONE);
-            return;
-        }
-        m_messages.info(_player, HubMessage.ZONE_LIST, Placeholders.number("count", zones.size()));
-        for (MapZone zone : zones)
-        {
-            _player.sendMessage(m_messages.text(_player, HubMessage.ZONE_LINE, MapZone.placeholder(zone.name()),
-                    Placeholder.component("state", m_messages.text(_player, zone.state().title())),
-                    Placeholder.unparsed("reason", zone.reason()))
-                    .clickEvent(ClickEvent.runCommand("/build zone go " + zone.name())));
-        }
     }
 }

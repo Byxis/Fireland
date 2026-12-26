@@ -1,0 +1,13 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "fireland:font/menu_blueprints.png",
+      "height": 25,
+      "ascent": -59,
+      "chars": [
+        "\ue000\ue001\ue002\ue003\ue004"
+      ]
+    }
+  ]
+}

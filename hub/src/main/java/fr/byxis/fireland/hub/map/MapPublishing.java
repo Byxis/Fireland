@@ -14,6 +14,8 @@ import fr.byxis.fireland.hub.landmark.PhatLootLinks;
 import fr.byxis.fireland.hub.moderation.ReturnPlaces;
 import fr.byxis.fireland.nest.NestModule;
 import fr.byxis.fireland.world.WorldModule;
+import fr.byxis.fireland.hub.map.menu.ZoneMenu;
+import fr.byxis.fireland.hub.map.menu.ZoneTools;
 import java.nio.file.Path;
 import java.util.Set;
 import org.bukkit.Server;
@@ -42,6 +44,7 @@ public class MapPublishing
     private final RealMap m_map;
     private final LandmarkNames m_names;
     private final LootLinks m_links;
+    private final ZoneTools m_tools;
 
     /**
      * Read the zones and the update to do.
@@ -74,6 +77,7 @@ public class MapPublishing
         this.m_editor = new ZoneEditor(_mode, m_zones, m_review::isBusy, ZoneEditor::readSelection, _settings.zoneLimit(),
                 _messages);
         this.m_import = new MapImport(folder.resolve("imports"), m_zones, m_editor, m_review, work, _messages);
+        this.m_tools = new ZoneTools(_plugin, _mode, m_zones, m_editor, m_review, _messages);
         UpdateFiles updates = new UpdateFiles(folder, files);
         this.m_map = new RealMap(_plugin, _settings.map(), check, loot, area -> mastsAround(landmarks, area));
         this.m_updater = new MapUpdater(updates, m_zones, m_map, _plugin.getLogger());
@@ -99,6 +103,7 @@ public class MapPublishing
         register(new WallListener(m_plugin, m_settings.map(), m_map, _places));
         register(new ZoneListener(m_review));
         register(m_names);
+        m_tools.start();
         Server server = m_plugin.getServer();
         server.getScheduler().runTask(m_plugin, () ->
         {
@@ -110,8 +115,8 @@ public class MapPublishing
             }
             m_updater.run();
         });
-        server.getScheduler().runTaskTimer(m_plugin, new ZoneBar(_mode, m_zones, m_messages)::run, ZoneBar.PERIOD_TICKS,
-                ZoneBar.PERIOD_TICKS);
+        server.getScheduler().runTaskTimer(m_plugin, new ZoneBar(_mode, m_zones, m_tools.sketches()::hintFor, m_messages)::run,
+                ZoneBar.PERIOD_TICKS, ZoneBar.PERIOD_TICKS);
     }
 
     private void register(Listener _listener)
@@ -131,13 +136,13 @@ public class MapPublishing
     }
 
     /**
-     * Get the limits of the zones.
+     * Get the menu of the zones.
      *
-     * @return the editor
+     * @return the menu
      */
-    public ZoneEditor editor()
+    public ZoneMenu menu()
     {
-        return m_editor;
+        return m_tools.menu();
     }
 
     /**

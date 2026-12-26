@@ -136,6 +136,7 @@ Choices that this document left open. Each one is easy to change.
 | They leave and come back again and again | The minute is given once for each infection |
 | A player hits an infected player with bare hands | 33 % in both directions, reduced by the armor |
 | The vaccine on an infected player | The infection becomes the next one, and its time starts again |
+| A vaccinated player leaves or dies | The immunity goes on, and the state shows what is left when they come back |
 | The berserker serum on an infected player | They die, and nothing else happens |
 | The normal syringe on a friend with the Mycélienne | Refused, the same rule as on oneself |
 | An infected healer | Allowed to heal a friend, see the open questions |

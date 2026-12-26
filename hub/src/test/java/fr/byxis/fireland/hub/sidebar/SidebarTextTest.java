@@ -7,6 +7,7 @@ import fr.byxis.fireland.core.message.TestMessages;
 import fr.byxis.fireland.survival.infection.InfectionKind;
 import fr.byxis.fireland.survival.stealth.Stealth;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -23,7 +24,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 class SidebarTextTest
 {
     private static final SidebarContent.Money MONEY = new SidebarContent.Money(new BigDecimal("99.60"), Optional.of(12), 500);
-    private static final SidebarContent.Body HEALTHY = new SidebarContent.Body(Optional.empty(), false, 20);
+    private static final SidebarContent.Body HEALTHY = new SidebarContent.Body(Optional.empty(), Duration.ZERO, false, 20);
     private static final Stealth STEALTH = new Stealth(66.7, false, false, true);
 
     private static List<Component> write(SidebarContent.Money _money, SidebarContent.Body _body, boolean _isWanted)
@@ -39,6 +40,7 @@ class SidebarTextTest
         texts.set("sidebar.bank", "<money>$");
         texts.set("sidebar.state", "<state>");
         texts.set("sidebar.infected", "infection <infection>");
+        texts.set("sidebar.vaccinated", "vaccinated (<time>)");
         texts.set("sidebar.thirsty", "thirsty");
         texts.set("sidebar.hungry", "hungry");
         texts.set("sidebar.healthy", "healthy");
@@ -72,15 +74,19 @@ class SidebarTextTest
     private static Stream<Arguments> states()
     {
         return Stream.of(
-                Arguments.of("infection Primary", new SidebarContent.Body(Optional.of(InfectionKind.PRIMARY), false, 7)),
-                Arguments.of("thirsty", new SidebarContent.Body(Optional.empty(), true, 7)),
-                Arguments.of("hungry", new SidebarContent.Body(Optional.empty(), false, 6)),
-                Arguments.of("infection Primary, thirsty, hungry", new SidebarContent.Body(Optional.of(InfectionKind.PRIMARY), true, 0)));
+                Arguments.of("infection Primary", new SidebarContent.Body(Optional.of(InfectionKind.PRIMARY), Duration.ZERO, false, 7)),
+                Arguments.of("thirsty", new SidebarContent.Body(Optional.empty(), Duration.ZERO, true, 7)),
+                Arguments.of("hungry", new SidebarContent.Body(Optional.empty(), Duration.ZERO, false, 6)),
+                Arguments.of("vaccinated (9:05)", new SidebarContent.Body(Optional.empty(), Duration.ofSeconds(545), false, 7)),
+                Arguments.of("vaccinated (0:59), thirsty",
+                        new SidebarContent.Body(Optional.empty(), Duration.ofSeconds(59), true, 7)),
+                Arguments.of("infection Primary, thirsty, hungry",
+                        new SidebarContent.Body(Optional.of(InfectionKind.PRIMARY), Duration.ZERO, true, 0)));
     }
 
     @ParameterizedTest
     @MethodSource("states")
-    void joinsWhatThePlayerSuffersFrom(String _expected, SidebarContent.Body _body)
+    void joinsTheStatesOfTheBody(String _expected, SidebarContent.Body _body)
     {
         assertEquals(_expected, plain(write(MONEY, _body, false).get(4)));
     }

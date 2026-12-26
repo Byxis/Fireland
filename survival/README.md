@@ -253,7 +253,7 @@ Every value is in `stealth.yml`. The score is calculated when it is needed, neve
 
 ## States of the body
 
-The thirst, the infection and the broken leg are shown as effects of the player, with their own name and icon from the
+The thirst, the infection, the broken leg and the vaccine are shown as effects of the player, with their own name and icon from the
 [resource pack](../resource-pack/README.md).
 
 | State | Vanilla effect used | What the module stops |
@@ -261,6 +261,9 @@ The thirst, the infection and the broken leg are shown as effects of the player,
 | Thirst | Unluck | |
 | Infection | Infested | Its silverfish |
 | Broken leg | Oozing | Its slimes |
+| Vaccinated, with the time left | Luck | |
+
+The immunity of a vaccine goes on while the player is away and after a death. The time shown is corrected every five seconds.
 
 ## Use it from another module
 

@@ -216,6 +216,44 @@ class InfectionsTest
     }
 
     @Test
+    void aVaccineShowsTheTimeLeftUntilItsEnd()
+    {
+        m_server.infections().vaccinate(m_anna);
+        assertEquals(10 * 60 * 20, m_anna.getPotionEffect(PotionEffectType.LUCK).getDuration());
+
+        m_server.waitFor(Duration.ofMinutes(4));
+        run();
+        assertEquals(6 * 60 * 20, m_anna.getPotionEffect(PotionEffectType.LUCK).getDuration());
+
+        m_server.waitFor(Duration.ofMinutes(6));
+        run();
+        assertFalse(m_anna.hasPotionEffect(PotionEffectType.LUCK));
+        assertFalse(m_boris.hasPotionEffect(PotionEffectType.LUCK));
+    }
+
+    @Test
+    void theVaccinatedStateComesBackAfterARemoval()
+    {
+        m_server.infections().vaccinate(m_anna);
+        m_anna.removePotionEffect(PotionEffectType.LUCK);
+
+        run();
+
+        assertTrue(m_anna.hasPotionEffect(PotionEffectType.LUCK));
+    }
+
+    @Test
+    void aVaccineOnAnInfectedPlayerProtectsNothing()
+    {
+        m_server.infections().infect(m_anna, InfectionKind.PRIMARY);
+
+        m_server.infections().vaccinate(m_anna);
+        run();
+
+        assertFalse(m_anna.hasPotionEffect(PotionEffectType.LUCK));
+    }
+
+    @Test
     void whoComesBackTooLateDoesNotDieAtOnce()
     {
         m_server.infections().infect(m_anna, InfectionKind.PRIMARY);

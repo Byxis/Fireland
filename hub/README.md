@@ -58,8 +58,8 @@ It leads to the quests, the boosters, the auctions, the nests, the bounties, the
 
 ## Sidebar
 
-The board on the right shows the money and the tokens, the bank, the state (infected, thirsty, hungry or healthy), the stealth with
-"(Recherché)" for a player who has a bounty, and the level. It is read twice a second, and only a line that changed is sent. Money is
+The board on the right shows the money and the tokens, the bank, the state (infected, vaccinated with the time left,
+thirsty, hungry or healthy), the stealth with "(Recherché)" for a player who has a bounty, and the level. It is read twice a second, and only a line that changed is sent. Money is
 rounded down. Tokens that the database did not give yet are shown as `?`.
 
 `/sidebar`, with the permission `fireland.sidebar.toggle`, which everyone has, hides it or shows it. The choice is kept in `hub_players`, saved with the world.

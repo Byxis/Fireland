@@ -19,7 +19,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 /**
- * Make the infected players suffer every five seconds, and kill them at the end. Run it on the main thread.
+ * Make the infected players suffer every five seconds, kill them at the end, and show who is vaccinated. Run it on the main thread.
  */
 public class InfectionTask
 {
@@ -89,6 +89,7 @@ public class InfectionTask
             }
             Infection infection = m_infections.find(player.getUniqueId()).orElse(null);
             BodyEffect.INFECTION.display(player, infection != null);
+            m_infections.showImmunity(player);
             if (infection == null)
             {
                 continue;

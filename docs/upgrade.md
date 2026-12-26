@@ -308,7 +308,8 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 ## Items
 
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the
-   "Thirst", "Infection" and "Broken leg" effects: without it, the players see the vanilla "Unluck", "Infested" and "Oozing" effects.
+   "Thirst", "Infection", "Broken leg" and "Vaccinated" effects: without it, the players see the vanilla "Unluck", "Infested", "Oozing"
+   and "Luck" effects.
    Upload it **before** the plugin starts: with an older pack, purple and black squares hide the whole screen of a player who wears
    a gas mask, is wounded, or breathes spores. If the pack already has an `assets/fireland/sounds.json`, add `ear_ringing` to it
    instead of replacing the file.

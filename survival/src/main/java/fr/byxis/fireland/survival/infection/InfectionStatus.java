@@ -1,5 +1,6 @@
 package fr.byxis.fireland.survival.infection;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
@@ -45,5 +46,16 @@ public record InfectionStatus(@Nullable Infection current, @Nullable Instant imm
     public boolean isImmune(Instant _now)
     {
         return immuneUntil != null && _now.isBefore(immuneUntil);
+    }
+
+    /**
+     * Get how long a vaccine still protects the player.
+     *
+     * @param _now the current time
+     * @return the time left, or zero without any protection
+     */
+    public Duration immunityLeft(Instant _now)
+    {
+        return isImmune(_now) ? Duration.between(_now, immuneUntil) : Duration.ZERO;
     }
 }

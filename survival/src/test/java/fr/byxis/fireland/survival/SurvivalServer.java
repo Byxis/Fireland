@@ -15,6 +15,7 @@ import fr.byxis.fireland.survival.infection.InfectionRules;
 import fr.byxis.fireland.survival.infection.InfectionSettings;
 import fr.byxis.fireland.survival.infection.InfectionStatus;
 import fr.byxis.fireland.survival.infection.Infections;
+import fr.byxis.fireland.survival.thirst.Thirst;
 import java.io.InputStreamReader;
 import java.net.InetAddress;
 import java.nio.charset.StandardCharsets;
@@ -63,6 +64,7 @@ public final class SurvivalServer implements AutoCloseable
     private final InfectionRules m_rules = new InfectionRules(m_settings, () -> SurvivalServer.this.m_dice);
     private final Infections m_infections = new Infections(m_infected, m_rules,
             ArmorProtection.from(shippedFile("armor.yml")), m_events, m_messages, () -> SurvivalServer.this.m_now);
+    private final SessionStore<Thirst> m_thirst = m_sessions.add(new FullGauge());
     private double m_dice;
     private Instant m_now = Instant.parse("2027-01-01T12:00:00Z");
 
@@ -136,6 +138,16 @@ public final class SurvivalServer implements AutoCloseable
     public Infections infections()
     {
         return m_infections;
+    }
+
+    /**
+     * Get the thirst of the connected players. It starts full.
+     *
+     * @return the store
+     */
+    public SessionStore<Thirst> thirst()
+    {
+        return m_thirst;
     }
 
     /**
@@ -272,6 +284,20 @@ public final class SurvivalServer implements AutoCloseable
         public void save(UUID _uuid, InfectionStatus _data)
         {
             m_saved.put(_uuid, _data);
+        }
+    }
+
+    private static final class FullGauge implements PlayerDataRepository<Thirst>
+    {
+        @Override
+        public Thirst load(UUID _uuid)
+        {
+            return Thirst.FULL;
+        }
+
+        @Override
+        public void save(UUID _uuid, Thirst _data)
+        {
         }
     }
 }

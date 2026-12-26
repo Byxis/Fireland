@@ -82,6 +82,7 @@ import fr.byxis.fireland.survival.thirst.ThirstRepository;
 import fr.byxis.fireland.survival.thirst.ThirstRules;
 import fr.byxis.fireland.survival.thirst.ThirstSettings;
 import fr.byxis.fireland.survival.thirst.ThirstTask;
+import fr.byxis.fireland.survival.thirst.VanillaExperienceListener;
 import fr.byxis.fireland.survival.vitals.HealthListener;
 import fr.byxis.fireland.survival.vitals.LowHealthTask;
 import fr.byxis.fireland.survival.vitals.RedScreen;
@@ -219,6 +220,7 @@ public class SurvivalModule
         register(new ThirstListener(m_thirst, m_thirstRules, m_infections, m_messages, m_clock));
         repeat(ThirstTask.PERIOD_TICKS, new ThirstTask(m_thirst, m_thirstRules, m_messages, m_clock)::run);
         repeat(1, new SprintBlock(this::isThirsty)::run);
+        register(new VanillaExperienceListener());
     }
 
     private void startInfection()

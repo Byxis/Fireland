@@ -52,6 +52,24 @@ export async function enterBuildMode(player) {
 }
 
 /**
+ * Moves a builder inside the world of the builders, and waits until their game has answered the teleport. A look made
+ * before this answer is turned back by it, and a click then aims somewhere else.
+ *
+ * @param {import('./test-server.js').TestServer} server the server
+ * @param {import('./test-player.js').TestPlayer} player the builder, already in the world of the builders
+ * @param {{x: number, y: number, z: number}} place the place
+ */
+export async function teleportBuilder(server, player, place) {
+  let isThere = false
+  const remember = () => { isThere ||= Math.hypot(player.position.x - place.x, player.position.z - place.z) < 1 }
+  player.bot.on('forcedMove', remember)
+  await server.runAndWait(`execute in ${BUILD} run tp ${player.name} ${place.x} ${place.y} ${place.z}`,
+    new RegExp(`Teleported ${player.name} to`))
+  await waitUntil(() => isThere, `${player.name} at ${place.x} ${place.y} ${place.z}`)
+  player.bot.off('forcedMove', remember)
+}
+
+/**
  * Selects two corners with WorldEdit.
  *
  * @param {import('./test-player.js').TestPlayer} player the player

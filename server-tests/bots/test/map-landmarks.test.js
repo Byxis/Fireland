@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { after, before, test } from 'node:test'
 import { Vec3 } from 'vec3'
-import { BUILD, enterBuildMode, isBlock, joinBuilder, MAP, prepareBuildWorld, select, waitForBlock } from '../src/builders.js'
+import { BUILD, enterBuildMode, isBlock, joinBuilder, MAP, prepareBuildWorld, select, teleportBuilder, waitForBlock } from '../src/builders.js'
 import { FOLDER, TestServer } from '../src/test-server.js'
 import { waitUntil } from '../src/wait.js'
 
@@ -67,7 +67,7 @@ test('a zone that breaks the game is refused, and the loot chests follow the upd
   inBuild('fill 399 -61 1 405 -61 7 blue_stained_glass')
   inBuild('setblock 406 -60 -7 air')
   inBuild('setblock 404 -60 -6 chest')
-  await server.runAndWait(`execute in ${BUILD} run tp Keeper 403.5 -60 -3.5`, /Teleported Keeper/)
+  await teleportBuilder(server, builder, { x: 403.5, y: -60, z: -3.5 })
   await link(builder, 404)
   await builder.type('/map approve port', /These loot chests would disappear/, WORK_LIMIT_MS)
   await builder.type('/map approve port confirm', /is approved as it is now/, WORK_LIMIT_MS)

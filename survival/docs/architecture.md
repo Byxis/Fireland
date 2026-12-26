@@ -38,6 +38,7 @@ flowchart TD
         seasons["<b>SeasonCommand and SeasonCalendar</b><br/>[Component: Brigadier, Paper]<br/>/season, saved in the main world"]:::inside
         stealthRules["<b>StealthRules</b><br/>[Component: Java]<br/>The rules, without a server"]:::inside
         fights["<b>FightListener and WeaponFightListener</b><br/>[Component: Paper, WeaponMechanics]<br/>Hits, deaths, departures"]:::inside
+        firearms["<b>FirearmLimit</b><br/>[Component: Paper]<br/>Three firearms ready to shoot at most"]:::inside
         fightRules["<b>FightReferee and FightRules</b><br/>[Component: Java]<br/>Can two players fight?"]:::inside
         combats["<b>Combats and CombatTask</b><br/>[Component: Java, Paper]<br/>Who is in combat, in memory, and the bar"]:::inside
         armor["<b>ArmorListener</b><br/>[Component: Paper]<br/>Fire and Wither against the armor"]:::inside
@@ -106,6 +107,8 @@ flowchart TD
     player -- "Hits, dies, leaves" --> fights
     player -- Burns, withers --> armor
     fightRules -- "Describe these two players" --> legacy
+    player -- Takes a firearm --> firearms
+    firearms -- Recognizes --> items
     fights -- Asks --> fightRules
     fights -- Starts and ends --> combats
     combats -- Shows the time left --> player

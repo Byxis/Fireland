@@ -27,6 +27,8 @@ public enum SurvivalMessage implements MessageKey
     COMBAT_ATTACKER_LEVEL("combat.attacker-level"),
     /** The level of the victim is too low to fight. */
     COMBAT_VICTIM_LEVEL("combat.victim-level"),
+    /** One firearm too many goes to the rest of the inventory. */
+    TOO_MANY_FIREARMS("combat.too-many-firearms"),
     /** The battery of the lamp is empty. */
     LAMP_EMPTY("equipment.lamp-empty"),
     /** No parachute opens here. */

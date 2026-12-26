@@ -64,6 +64,10 @@ This module knows neither the levels, nor the factions, nor the safe zones. The 
 
 A refused shot of WeaponMechanics is stopped before it becomes damage, so the statistics do not count it as a hit.
 
+A player has three firearms at most in the hotbar and in the left hand together. One more goes to the rest of the inventory, with a
+message, however it came. When the inventory is full, it takes the place of another item, which comes to the hotbar. A melee weapon
+and a grenade do not count, and the staff in creative mode has no limit.
+
 The armor also protects from other damage:
 
 | Full set | Fire, lava and hot blocks | Wither effect |
@@ -141,7 +145,7 @@ other. The values are in `infections.yml` and `armor.yml`. The infection is save
 | Antifungal syringe | Heals only the mycelial infection |
 | Vaccine | Ten minutes of immunity. An infected player gets the next infection of the table instead, and the brutal one does not change |
 | Berserker serum | One chance in four of a great strength, otherwise the brutal infection. Kills an infected player |
-| Combat stimulant | Speed for twelve seconds and a short regeneration |
+| Combat stimulant | Speed for two minutes and regeneration II for ten seconds. Another one starts both again |
 
 A right click uses a remedy on oneself, or on the friend that is aimed at. A healer whom the syringe would heal comes first, unless
 they sneak. A remedy that would do nothing is kept.

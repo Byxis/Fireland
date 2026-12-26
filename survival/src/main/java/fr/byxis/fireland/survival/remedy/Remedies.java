@@ -27,8 +27,8 @@ public class Remedies
             effect(PotionEffectType.MINING_FATIGUE, 300 * SECOND, 3),
             effect(PotionEffectType.NIGHT_VISION, 300 * SECOND, 3));
     private static final List<PotionEffect> STIMULANT = List.of(
-            effect(PotionEffectType.SPEED, 12 * SECOND, 1),
-            effect(PotionEffectType.REGENERATION, 15, 2));
+            effect(PotionEffectType.SPEED, 120 * SECOND, 1),
+            effect(PotionEffectType.REGENERATION, 10 * SECOND, 2));
 
     private final Infections m_infections;
     private final InfectionRules m_rules;

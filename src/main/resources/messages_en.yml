@@ -513,6 +513,9 @@ progression:
     not-enough-money: "You do not have enough money, and nothing was taken."
     refused: "You cannot choose this nation."
     joined: "<player> joined <nation>."
+    allowed: "<player> can change their nation."
+    already-allowed: "<player> can already choose a nation."
+    offered: "You can change your nation with /nation."
   rank:
     reached: "<gray>New rank: <rank>"
     neutral-0: "Free"

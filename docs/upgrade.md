@@ -306,6 +306,10 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 2. **Time zone:** the date of a rotation is in the time of Paris, whatever the one of the machine is. Check that the first date
    proposed is tomorrow at 18:00 in Paris.
 
+## Nations
+
+1. **Permission:** give `fireland.nation.manage` to the staff who offers changes of nation with `/nation allow <player>`.
+
 ## Items
 
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the

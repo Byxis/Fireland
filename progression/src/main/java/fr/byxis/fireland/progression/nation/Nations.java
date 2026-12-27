@@ -152,12 +152,13 @@ public class Nations
     }
 
     /**
-     * Give the right to choose to a player who paid. It is saved with the world, like the payment.
+     * Give the right to choose to a player who paid, or to whom the staff offers it. It is saved with the world, like a
+     * payment.
      *
      * @param _player the player
      * @return false if the player left or already has the right
      */
-    boolean allowChoice(Player _player)
+    public boolean allowChoice(Player _player)
     {
         if (!isConnected(_player) || allegianceOf(_player).right() != ChoiceRight.NONE)
         {

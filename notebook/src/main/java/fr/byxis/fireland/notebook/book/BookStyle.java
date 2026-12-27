@@ -46,6 +46,20 @@ interface BookStyle
     Component token();
 
     /**
+     * Get the mark of a page with something new, to put after its title.
+     *
+     * @return a space, then a small red "i"
+     */
+    Component news();
+
+    /**
+     * Count the nests on one page of the summary. A name, its wait and its mark can need two lines.
+     *
+     * @return the number
+     */
+    int nestRows();
+
+    /**
      * Give its handwriting to a whole page.
      *
      * @param _text the lines of the page

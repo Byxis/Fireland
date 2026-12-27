@@ -1,5 +1,8 @@
 package fr.byxis.fireland.notebook.player;
 
+import fr.byxis.fireland.common.event.Deed;
+import java.util.Locale;
+
 /**
  * Something that happened to a player and that can fill the notebook.
  *
@@ -8,6 +11,17 @@ package fr.byxis.fireland.notebook.player;
  */
 public record Fact(Kind kind, String name)
 {
+    /**
+     * Name a deed as the files and the database do.
+     *
+     * @param _deed the deed
+     * @return the fact
+     */
+    public static Fact of(Deed _deed)
+    {
+        return new Fact(Kind.DEED, _deed.name().toLowerCase(Locale.ROOT).replace('_', '-'));
+    }
+
     /**
      * What can happen. The names are in the database, so they never change.
      */
@@ -28,6 +42,8 @@ public record Fact(Kind kind, String name)
         /** The player received an effect, which is how the game shows the thirst or an infection. */
         EFFECT,
         /** The player clicked on a kind of block. */
-        BLOCK
+        BLOCK,
+        /** The player did something that another module announces. */
+        DEED
     }
 }

@@ -39,6 +39,18 @@ public sealed interface Page permits GuidePage, CreaturePage, NestPage, PlacePag
     int written(Progress _progress);
 
     /**
+     * Tell whether one sentence of the page is written. The sentences are written in order, unless the page says otherwise.
+     *
+     * @param _progress what the player did
+     * @param _line     the place of the sentence in the page, from 0
+     * @return true if the player can read it
+     */
+    default boolean isWritten(Progress _progress, int _line)
+    {
+        return _line < written(_progress);
+    }
+
+    /**
      * Tell whether a fact can write something on this page.
      *
      * @param _fact the fact

@@ -21,7 +21,7 @@ class ProgressRepositoryTest
     private static final UUID BEN = UUID.randomUUID();
     private static final Progress FULL = new Progress(Map.of("Infecte", 126, "Hurleur", 1),
             Set.of(new Fact(Fact.Kind.REGION, "centrale"), new Fact(Fact.Kind.NOTE, "plant-1"),
-                    new Fact(Fact.Kind.NEST, "centrale")));
+                    new Fact(Fact.Kind.NEST, "centrale"))).withNews(Set.of("infected", "plant"));
 
     private Database m_database;
     private ProgressRepository m_repository;

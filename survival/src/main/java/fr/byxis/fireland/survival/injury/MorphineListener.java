@@ -1,5 +1,7 @@
 package fr.byxis.fireland.survival.injury;
 
+import fr.byxis.fireland.common.event.Deed;
+import fr.byxis.fireland.common.event.PlayerDeedEvent;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.items.ItemCatalog;
@@ -74,5 +76,6 @@ public class MorphineListener extends SyringeListener<String>
     protected void apply(String _morphine, Player _receiver)
     {
         m_injuries.heal(_receiver);
+        new PlayerDeedEvent(_receiver, Deed.USED_MORPHINE).callEvent();
     }
 }

@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Set;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.GameMode;
@@ -97,6 +98,18 @@ class NotebooksTest
         record(KILL);
 
         assertEquals(Progress.START, m_server.notebooks().progressOf(m_server.player()));
+    }
+
+    @Test
+    void marksAPageWithSomethingNewUntilTheNextOpening()
+    {
+        record(KILL);
+
+        assertEquals(Set.of("infected"), m_server.notebooks().progressOf(m_server.player()).news());
+
+        m_server.opener().open(m_server.player());
+
+        assertEquals(Set.of(), m_server.notebooks().progressOf(m_server.player()).news());
     }
 
     @Test

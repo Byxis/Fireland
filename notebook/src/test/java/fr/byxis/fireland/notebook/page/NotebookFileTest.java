@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.common.event.Deed;
 import fr.byxis.fireland.core.config.ShippedFiles;
 import fr.byxis.fireland.core.message.Language;
 import fr.byxis.fireland.nest.file.NestInstaller;
@@ -48,12 +49,13 @@ class NotebookFileTest
     @Test
     void readsEachKindOfPage() throws IOException
     {
-        Pages pages = read("{ thirst: { effects: [unluck], worlds: [bunker] } }",
+        Pages pages = read("{ thirst: { low: { effects: [unluck], worlds: [bunker] }, empty: { deeds: [parched] } } }",
                 "{ infected: { creature: Infecte, thresholds: [1, 25], sketch: infected } }",
                 "{ plant: { region: centrale, notes: [plant-1], nest: centrale-nucleaire }, dock: { region: port } }");
 
         assertEquals(List.of(
-                new GuidePage("thirst", Set.of(new Fact(Fact.Kind.EFFECT, "unluck"), new Fact(Fact.Kind.WORLD, "bunker"))),
+                new GuidePage("thirst", List.of(Set.of(new Fact(Fact.Kind.EFFECT, "unluck"), new Fact(Fact.Kind.WORLD, "bunker")),
+                        Set.of(Fact.of(Deed.PARCHED)))),
                 new CreaturePage("infected", "Infecte", List.of(1, 25), Optional.of("infected")),
                 new PlacePage("plant", "centrale", List.of("plant-1"), Optional.of("centrale-nucleaire"),
                         Optional.empty()),
@@ -80,11 +82,13 @@ class NotebookFileTest
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-        "{ a: {} } | {} | {} | notebook.yml: guide.a.",
-        "{ a: { effects: [wrong] } } | {} | {} | notebook.yml: guide.a.effects has the unknown value wrong",
-        "{ a: { blocks: [WRONG] } } | {} | {} | notebook.yml: guide.a.blocks has the unknown value WRONG",
-        "{ a: { sounds: [x] } } | {} | {} | notebook.yml: guide.a.sounds",
-        "{ Big Name: { worlds: [x] } } | {} | {} | notebook.yml: guide.Big Name",
+        "{ a: {} } | {} | {} | notebook.yml: guide.a.line",
+        "{ a: { b: {} } } | {} | {} | notebook.yml: guide.a.b.",
+        "{ a: { b: { effects: [wrong] } } } | {} | {} | notebook.yml: guide.a.b.effects has the unknown value wrong",
+        "{ a: { b: { blocks: [WRONG] } } } | {} | {} | notebook.yml: guide.a.b.blocks has the unknown value WRONG",
+        "{ a: { b: { deeds: [wrong] } } } | {} | {} | notebook.yml: guide.a.b.deeds has the unknown value wrong",
+        "{ a: { b: { sounds: [x] } } } | {} | {} | notebook.yml: guide.a.b.sounds",
+        "{ Big Name: { b: { worlds: [x] } } } | {} | {} | notebook.yml: guide.Big Name",
         "{} | { a: { creature: X, thresholds: [5, 1] } } | {} | notebook.yml: creatures.a.thresholds",
         "{} | { a: { creature: X, thresholds: [0, 1] } } | {} | notebook.yml: creatures.a.thresholds",
         "{} | { a: { creature: X, thresholds: [2, 2] } } | {} | notebook.yml: creatures.a.thresholds",
@@ -93,7 +97,7 @@ class NotebookFileTest
         "{} | {} | { a: { notes: [b] } } | notebook.yml: places.a.region",
         "{} | {} | { a: { region: b, notes: [Bad Name] } } | notebook.yml: places.a.notes",
         "{} | {} | { a: { region: b, notes: [c, c] } } | notebook.yml: places.a.notes",
-        "{ a: { worlds: [x] } } | {} | { a: { region: b } } | notebook.yml: places.a is the name of another page"
+        "{ a: { b: { worlds: [x] } } } | {} | { a: { region: b } } | notebook.yml: places.a is the name of another page"
     })
     void aMistakeNamesTheWrongValue(String _guide, String _creatures, String _places, String _error)
     {

@@ -1,5 +1,7 @@
 package fr.byxis.fireland.faction.bunker;
 
+import fr.byxis.fireland.common.event.Deed;
+import fr.byxis.fireland.common.event.PlayerDeedEvent;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.items.ItemCatalog;
 import java.util.Optional;
@@ -89,6 +91,7 @@ public class BunkerMachines
         m_bunkers.put(bunker.withStock(_product.item(), bunker.stocks().get(_product.item())
                 .take(_product, bunker.level(), m_bunkers.now(), count - left)));
         _onTaken.accept(count - left);
+        new PlayerDeedEvent(_player, Deed.TOOK_BUNKER_PRODUCT).callEvent();
         return Optional.empty();
     }
 }

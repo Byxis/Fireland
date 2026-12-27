@@ -41,6 +41,12 @@ public record PlacePage(String name, String region, List<String> notes, Optional
     }
 
     @Override
+    public boolean isWritten(Progress _progress, int _line)
+    {
+        return isKnown(_progress);
+    }
+
+    @Override
     public boolean uses(Fact _fact)
     {
         return switch (_fact.kind())

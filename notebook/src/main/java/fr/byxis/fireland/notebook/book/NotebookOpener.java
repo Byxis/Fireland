@@ -41,13 +41,14 @@ public class NotebookOpener
     }
 
     /**
-     * Open the notebook on its summary.
+     * Open the notebook on its summary. What it shows as new is not marked at the next opening.
      *
      * @param _player the reader
      */
     public void open(Player _player)
     {
         show(_player, m_book.write(_player, m_notebooks.progressOf(_player)));
+        m_notebooks.markSeen(_player);
     }
 
     /**

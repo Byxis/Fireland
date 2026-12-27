@@ -1,5 +1,7 @@
 package fr.byxis.fireland.world.door;
 
+import fr.byxis.fireland.common.event.Deed;
+import fr.byxis.fireland.common.event.PlayerDeedEvent;
 import fr.byxis.fireland.common.message.Placeholders;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.items.ItemCatalog;
@@ -66,10 +68,12 @@ public class DoorAccess
         if (missingLevel.isPresent())
         {
             m_messages.error(_player, WorldMessage.DOOR_LEVEL, Placeholders.number("level", missingLevel.getAsInt()));
+            new PlayerDeedEvent(_player, Deed.REFUSED_FOR_LEVEL).callEvent();
             return false;
         }
         if (item.filter(_pass.item()::equals).isPresent())
         {
+            new PlayerDeedEvent(_player, Deed.OPENED_WITH_PASS).callEvent();
             return true;
         }
         if (item.filter(m_settings::isPass).isPresent())

@@ -1,5 +1,7 @@
 package fr.byxis.fireland.survival.infection;
 
+import fr.byxis.fireland.common.event.Deed;
+import fr.byxis.fireland.common.event.PlayerDeedEvent;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -85,6 +87,7 @@ public class InfectionListener implements Listener
             if (m_infections.isKilling(player))
             {
                 _event.deathMessage(Component.translatable(DEATH, DEATH_IN_FRENCH, player.displayName()));
+                new PlayerDeedEvent(player, Deed.DIED_OF_INFECTION).callEvent();
             }
             m_infections.forget(player);
             m_creatures.spawn(m_settings.of(infection.kind()).creatureAtDeath(), player.getLocation());

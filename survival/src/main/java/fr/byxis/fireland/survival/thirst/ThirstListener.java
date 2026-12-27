@@ -1,5 +1,7 @@
 package fr.byxis.fireland.survival.thirst;
 
+import fr.byxis.fireland.common.event.Deed;
+import fr.byxis.fireland.common.event.PlayerDeedEvent;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.survival.SurvivalMessage;
@@ -91,6 +93,7 @@ public class ThirstListener implements Listener
         {
             BodyEffect.THIRST.display(player, false);
         }
+        new PlayerDeedEvent(player, isClean ? Deed.DRANK_CLEAN_WATER : Deed.DRANK_DIRTY_WATER).callEvent();
         if (!isClean)
         {
             sicken(player);

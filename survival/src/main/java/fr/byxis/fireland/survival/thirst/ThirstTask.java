@@ -1,5 +1,7 @@
 package fr.byxis.fireland.survival.thirst;
 
+import fr.byxis.fireland.common.event.Deed;
+import fr.byxis.fireland.common.event.PlayerDeedEvent;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.survival.SurvivalMessage;
@@ -81,6 +83,7 @@ public class ThirstTask
         BodyEffect.THIRST.display(_player, m_rules.isThirsty(_thirst));
         if (m_rules.isParched(_thirst))
         {
+            new PlayerDeedEvent(_player, Deed.PARCHED).callEvent();
             _player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, SLOWNESS_TICKS, 0, false, false));
             if (_player.getHealth() > 1)
             {

@@ -1,5 +1,7 @@
 package fr.byxis.fireland.survival.stealth;
 
+import fr.byxis.fireland.common.event.Deed;
+import fr.byxis.fireland.common.event.PlayerDeedEvent;
 import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.items.ItemCategory;
 import java.util.List;
@@ -45,7 +47,10 @@ public class ShotListener implements Listener
         ItemStack weapon = _event.getWeaponStack();
         if (_event.getShooter() instanceof Player shooter && isFirearm(weapon))
         {
-            m_noise.spread(shooter, m_rules.noise(_event.getWeaponTitle(), attachmentsOf(weapon)));
+            List<String> attachments = attachmentsOf(weapon);
+            m_noise.spread(shooter, m_rules.noise(_event.getWeaponTitle(), attachments));
+            new PlayerDeedEvent(shooter, m_rules.isSilenced(_event.getWeaponTitle(), attachments)
+                    ? Deed.FIRED_SILENCED_SHOT : Deed.FIRED_SHOT).callEvent();
         }
     }
 

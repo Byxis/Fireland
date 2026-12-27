@@ -1,5 +1,7 @@
 package fr.byxis.fireland.notebook.listener;
 
+import fr.byxis.fireland.common.event.Deed;
+import fr.byxis.fireland.common.event.PlayerDeedEvent;
 import fr.byxis.fireland.nest.expedition.ExpeditionStartedEvent;
 import fr.byxis.fireland.nest.expedition.ExpeditionWonEvent;
 import fr.byxis.fireland.notebook.Notebooks;
@@ -49,6 +51,17 @@ public class FactListener implements Listener
     }
 
     /**
+     * Keep what another module says that a player did.
+     *
+     * @param _event the deed
+     */
+    @EventHandler
+    public void onDeed(PlayerDeedEvent _event)
+    {
+        m_notebooks.record(_event.getPlayer(), Fact.of(_event.getDeed()));
+    }
+
+    /**
      * Keep a nest for each member of the group that starts an expedition.
      *
      * @param _event the start
@@ -57,6 +70,7 @@ public class FactListener implements Listener
     public void onNestStart(ExpeditionStartedEvent _event)
     {
         record(_event.getPlayers(), new Fact(Fact.Kind.NEST_STARTED, _event.getNest().id()));
+        record(_event.getPlayers(), Fact.of(Deed.STARTED_EXPEDITION));
     }
 
     /**

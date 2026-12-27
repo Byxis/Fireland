@@ -405,6 +405,15 @@
       ]
     },
     {
+      "type": "bitmap",
+      "file": "fireland:font/notebook/news.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue306"
+      ]
+    },
+    {
       "type": "reference",
       "id": "minecraft:default"
     }

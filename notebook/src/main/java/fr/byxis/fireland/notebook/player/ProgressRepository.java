@@ -43,7 +43,9 @@ public class ProgressRepository implements PlayerDataRepository<Progress>
             Set<Fact> discoveries = new HashSet<>(Sql.query(connection,
                     result -> new Fact(Fact.Kind.valueOf(result.getString("kind")), result.getString("name")),
                     "SELECT kind, name FROM notebook_discoveries WHERE player = ?", player));
-            return new Progress(kills, discoveries);
+            Set<String> news = new HashSet<>(Sql.query(connection, result -> result.getString("page"),
+                    "SELECT page FROM notebook_news WHERE player = ?", player));
+            return new Progress(kills, discoveries, news);
         });
     }
 
@@ -55,10 +57,13 @@ public class ProgressRepository implements PlayerDataRepository<Progress>
         {
             Sql.update(connection, "DELETE FROM notebook_kills WHERE player = ?", player);
             Sql.update(connection, "DELETE FROM notebook_discoveries WHERE player = ?", player);
+            Sql.update(connection, "DELETE FROM notebook_news WHERE player = ?", player);
             insert(connection, "notebook_kills (player, creature, number)", _data.kills().entrySet().stream()
                     .map(kill -> List.<Object>of(player, kill.getKey(), kill.getValue())).toList());
             insert(connection, "notebook_discoveries (player, kind, name)", _data.discoveries().stream()
                     .map(fact -> List.<Object>of(player, fact.kind().name(), fact.name())).toList());
+            insert(connection, "notebook_news (player, page)", _data.news().stream()
+                    .map(page -> List.<Object>of(player, page)).toList());
             return null;
         });
     }
@@ -68,7 +73,8 @@ public class ProgressRepository implements PlayerDataRepository<Progress>
         if (!_rows.isEmpty())
         {
             Sql.update(_connection, "INSERT INTO " + _table + " VALUES "
-                    + String.join(", ", Collections.nCopies(_rows.size(), "(?, ?, ?)")),
+                    + String.join(", ", Collections.nCopies(_rows.size(),
+                            "(" + String.join(", ", Collections.nCopies(_rows.getFirst().size(), "?")) + ")")),
                     _rows.stream().flatMap(List::stream).toArray());
         }
     }

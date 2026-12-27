@@ -1,5 +1,7 @@
 package fr.byxis.fireland.survival.injury;
 
+import fr.byxis.fireland.common.event.Deed;
+import fr.byxis.fireland.common.event.PlayerDeedEvent;
 import java.util.function.Predicate;
 import org.bukkit.Material;
 import org.bukkit.Tag;
@@ -50,15 +52,22 @@ public class FallListener implements Listener
     }
 
     /**
-     * Break the leg of a player who survives a fall, once its damage is final.
+     * Break the leg of a player who survives a fall, once its damage is final, and tell if the landing was soft.
      *
      * @param _event the damage
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onLanding(EntityDamageEvent _event)
     {
-        if (isDangerousFall(_event) && _event.getEntity() instanceof Player player
-                && _event.getFinalDamage() < player.getHealth() && m_rules.isLegBroken(_event.getDamage()))
+        if (!isDangerousFall(_event) || !(_event.getEntity() instanceof Player player))
+        {
+            return;
+        }
+        if (isSoft(player.getLocation().getBlock()))
+        {
+            new PlayerDeedEvent(player, Deed.SOFTENED_FALL).callEvent();
+        }
+        if (_event.getFinalDamage() < player.getHealth() && m_rules.isLegBroken(_event.getDamage()))
         {
             m_injuries.breakLeg(player);
         }

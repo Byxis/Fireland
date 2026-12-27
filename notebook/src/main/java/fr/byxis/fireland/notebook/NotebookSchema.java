@@ -9,7 +9,7 @@ import java.util.List;
 public final class NotebookSchema
 {
     private static final String MODULE = "notebook";
-    private static final List<String> SCRIPTS = List.of("001_create_notebook.sql");
+    private static final List<String> SCRIPTS = List.of("001_create_notebook.sql", "002_create_news.sql");
 
     private NotebookSchema()
     {

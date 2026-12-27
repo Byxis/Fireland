@@ -12,6 +12,7 @@ import fr.byxis.fireland.notebook.page.CreaturePage;
 import fr.byxis.fireland.notebook.page.GuidePage;
 import fr.byxis.fireland.notebook.page.NestPage;
 import fr.byxis.fireland.notebook.page.NotebookFile;
+import fr.byxis.fireland.notebook.page.Page;
 import fr.byxis.fireland.notebook.page.PageTexts;
 import fr.byxis.fireland.notebook.page.Pages;
 import fr.byxis.fireland.notebook.player.Fact;
@@ -128,10 +129,11 @@ class ShippedNotebookTest
     {
         Map<String, Integer> kills = new HashMap<>();
         _pages.of(CreaturePage.class).forEach(page -> kills.put(page.creature(), page.thresholds().getLast()));
-        Set<Fact> facts = _pages.of(GuidePage.class).stream().flatMap(page -> page.triggers().stream())
+        Set<Fact> facts = _pages.of(GuidePage.class).stream().flatMap(page -> page.lines().stream())
+                .flatMap(Set::stream)
                 .collect(Collectors.toSet());
         _pages.of(NestPage.class).forEach(page -> facts.add(new Fact(Fact.Kind.NEST, page.nest())));
-        return new Progress(kills, facts);
+        return new Progress(kills, facts).withNews(_pages.all().stream().map(Page::name).toList());
     }
 
     private static int countLines(String _page, IntUnaryOperator _widths)

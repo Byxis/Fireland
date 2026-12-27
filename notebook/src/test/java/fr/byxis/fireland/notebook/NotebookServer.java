@@ -44,7 +44,7 @@ import org.jetbrains.annotations.Nullable;
 public final class NotebookServer implements AutoCloseable
 {
     private static final String PAGES = """
-            guide: { infection: { effects: [infested] } }
+            guide: { infection: { caught: { effects: [infested], deeds: [used-antidote] } } }
             creatures: { infected: { creature: Infecte, thresholds: [1, 3] } }
             nests: { power-plant: { nest: centrale } }
             places: { plant: { region: centrale, notes: [plant-1], nest: centrale } }

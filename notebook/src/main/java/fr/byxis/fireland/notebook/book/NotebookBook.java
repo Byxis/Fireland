@@ -38,8 +38,6 @@ public class NotebookBook
 {
     /** The lines of a page of the summary, without its title and the name of the part. */
     static final int ROWS = 11;
-    /** Fewer nests on a page, because a name and its wait can need two lines without the resource pack. */
-    private static final int NEST_ROWS = 7;
     private static final int PAPER_TITLE_LENGTH = 16;
     private static final Component DONE = Component.text("\u2714 ", TextColor.color(0xA32D24));
     private static final Component TO_FILL = Component.text("\u25a1 ");
@@ -89,7 +87,7 @@ public class NotebookBook
         List<Component> papers = papers(_player, _progress);
         int summary = countSummaryPages(m_pages.of(GuidePage.class).size())
                 + countSummaryPages(m_pages.of(CreaturePage.class).size())
-                + Math.ceilDiv(m_pages.of(NestPage.class).size(), NEST_ROWS)
+                + Math.ceilDiv(m_pages.of(NestPage.class).size(), styleOf(_player).nestRows())
                 + countSummaryPages(m_pages.of(PlacePage.class).size()) + countSummaryPages(papers.size());
         Map<Page, Integer> numbers = new HashMap<>();
         List<Component> pages = new ArrayList<>();
@@ -106,7 +104,7 @@ public class NotebookBook
         List<Component> book = new ArrayList<>();
         addSummary(book, _player, NotebookMessage.GUIDE, rows(_player, _progress, GuidePage.class, numbers), ROWS);
         addSummary(book, _player, NotebookMessage.CREATURES, rows(_player, _progress, CreaturePage.class, numbers), ROWS);
-        addSummary(book, _player, NotebookMessage.NESTS, rows(_player, _progress, NestPage.class, numbers), NEST_ROWS);
+        addSummary(book, _player, NotebookMessage.NESTS, rows(_player, _progress, NestPage.class, numbers), styleOf(_player).nestRows());
         addSummary(book, _player, NotebookMessage.PLACES, rows(_player, _progress, PlacePage.class, numbers), ROWS);
         addSummary(book, _player, NotebookMessage.PAPERS, papers, ROWS);
         book.addAll(pages);
@@ -148,7 +146,8 @@ public class NotebookBook
         Language language = m_messages.languageOf(_player);
         return m_pages.of(_kind).stream().map(page -> page.isKnown(_progress)
                 ? Component.textOfChildren(page.isComplete(_progress) ? DONE : TO_FILL,
-                        writeTitle(_player, page, m_texts.of(page, language).title()))
+                        writeTitle(_player, page, m_texts.of(page, language).title()),
+                        _progress.news().contains(page.name()) ? styleOf(_player).news() : Component.empty())
                         .clickEvent(ClickEvent.changePage(_numbers.get(page)))
                 : m_messages.text(_player, NotebookMessage.UNKNOWN)).toList();
     }
@@ -189,10 +188,9 @@ public class NotebookBook
             {
             }
         }
-        int known = _page instanceof CreaturePage ? _page.written(_progress) : text.lines().size();
         for (int line = 0; line < text.lines().size(); line++)
         {
-            lines.add(line < known ? Component.text(text.lines().get(line))
+            lines.add(_page.isWritten(_progress, line) ? Component.text(text.lines().get(line))
                     : style.missing(m_messages.text(_player, NotebookMessage.UNKNOWN), line));
         }
 

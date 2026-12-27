@@ -74,8 +74,19 @@ public class StealthRules
      */
     public double noise(String _weapon, Collection<String> _attachments)
     {
+        return isSilenced(_weapon, _attachments) ? m_settings.shot().silencedNoise() : m_settings.shot().noise();
+    }
+
+    /**
+     * Tell if a shot is silenced.
+     *
+     * @param _weapon      the title of the weapon in WeaponMechanics
+     * @param _attachments the titles of the attachments on it
+     * @return true if the weapon is silent or has a silencer
+     */
+    public boolean isSilenced(String _weapon, Collection<String> _attachments)
+    {
         Set<String> silencers = m_settings.shot().silencers();
-        boolean isSilenced = silencers.contains(_weapon) || _attachments.stream().anyMatch(silencers::contains);
-        return isSilenced ? m_settings.shot().silencedNoise() : m_settings.shot().noise();
+        return silencers.contains(_weapon) || _attachments.stream().anyMatch(silencers::contains);
     }
 }

@@ -1,9 +1,11 @@
 package fr.byxis.fireland.notebook.page;
 
 import fr.byxis.fireland.common.config.FileSection;
+import fr.byxis.fireland.common.event.Deed;
 import fr.byxis.fireland.notebook.player.Fact;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +35,9 @@ public final class NotebookFile
     private static final String SKETCH = "sketch";
     private static final String NAME = "[a-z0-9-]+";
     private static final Map<String, Fact.Kind> TRIGGERS = Map.of("effects", Fact.Kind.EFFECT, "blocks", Fact.Kind.BLOCK,
-            CREATURES, Fact.Kind.CREATURE, "regions", Fact.Kind.REGION, "worlds", Fact.Kind.WORLD);
+            CREATURES, Fact.Kind.CREATURE, "regions", Fact.Kind.REGION, "worlds", Fact.Kind.WORLD, "deeds", Fact.Kind.DEED);
+    private static final Set<String> DEEDS = Arrays.stream(Deed.values()).map(deed -> Fact.of(deed).name())
+            .collect(Collectors.toSet());
 
     private NotebookFile()
     {
@@ -73,16 +77,22 @@ public final class NotebookFile
     private static GuidePage readGuide(Named _page)
     {
         FileSection values = _page.values();
-        values.allowOnly(TRIGGERS.keySet().toArray(String[]::new));
-        Set<Fact> facts = values.keys().stream()
-                .flatMap(key -> values.texts(key).stream().map(name -> readTrigger(values, key, name)))
+        values.check(!values.keys().isEmpty(), "line", "must be there, a page has one line at least");
+        return new GuidePage(_page.name(), values.keys().stream().map(line -> readLine(values.section(line))).toList());
+    }
+
+    private static Set<Fact> readLine(FileSection _line)
+    {
+        _line.allowOnly(TRIGGERS.keySet().toArray(String[]::new));
+        Set<Fact> facts = _line.keys().stream()
+                .flatMap(key -> _line.texts(key).stream().map(name -> readTrigger(_line, key, name)))
                 .collect(Collectors.toSet());
         if (facts.isEmpty())
         {
-            throw values.error(String.join(" or ", TRIGGERS.keySet().stream().sorted().toList()),
-                    "must say what writes the page");
+            throw _line.error(String.join(" or ", TRIGGERS.keySet().stream().sorted().toList()),
+                    "must say what writes the line");
         }
-        return new GuidePage(_page.name(), facts);
+        return facts;
     }
 
     private static Fact readTrigger(FileSection _values, String _key, String _name)
@@ -91,6 +101,7 @@ public final class NotebookFile
         boolean exists = switch (kind)
         {
             case EFFECT -> Registry.MOB_EFFECT.get(NamespacedKey.minecraft(_name)) != null;
+            case DEED -> DEEDS.contains(_name);
             case BLOCK -> Optional.ofNullable(Material.getMaterial(_name)).filter(Material::isBlock).isPresent();
             default -> true;
         };

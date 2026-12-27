@@ -2,21 +2,44 @@
 # The texts are in notebook_fr.yml and notebook_en.yml, under the name of the page. The name is written in lower case with dashes.
 # Change a value at any time: what a page shows is calculated again from what each player did.
 
-# The rules of the game. A page appears the first time that one of its facts happens to the player:
+# The rules of the game. Each part of a page is one sentence, written the first time that one of its facts happens to the player.
+# A page appears with its first sentence. The sentences are in the texts, in the same order.
 #   effects    an effect of the game: unluck is the thirst, infested an infection, oozing a broken leg
+#   deeds      something that the plugin announces, see the list in the README of the notebook
 #   creatures  a kill, with the name in MythicMobs
 #   blocks     a right click on a kind of block
 #   worlds     the entrance in a world
 #   regions    the entrance in a region of WorldGuard
 guide:
-  thirst: { effects: [unluck] }
-  infection: { effects: [infested] }
-  broken-leg: { effects: [oozing] }
-  stealth: { creatures: [Infecte, Hurleur, Chieninfecte, Exploseur, Blinde, Vautour, Malabar, Chimere] }
+  thirst:
+    thirsty: { effects: [unluck] }
+    parched: { deeds: [parched] }
+    clean-water: { deeds: [drank-clean-water] }
+    dirty-water: { deeds: [drank-dirty-water] }
+  infection:
+    caught: { effects: [infested] }
+    death: { deeds: [died-of-infection] }
+    antidote: { deeds: [used-antidote] }
+  broken-leg:
+    broken: { effects: [oozing] }
+    morphine: { deeds: [used-morphine] }
+    soft-fall: { deeds: [softened-fall] }
+  stealth:
+    running: { deeds: [ran-near-infected] }
+    walking: { deeds: [walked-near-infected] }
+    sneaking: { deeds: [sneaked-near-infected] }
+    shot: { deeds: [fired-shot] }
+    silenced-shot: { deeds: [fired-silenced-shot] }
   passes:
-    blocks: [DEAD_TUBE_CORAL_WALL_FAN, DEAD_BRAIN_CORAL_WALL_FAN, DEAD_BUBBLE_CORAL_WALL_FAN, DEAD_FIRE_CORAL_WALL_FAN]
-  bunker: { worlds: [bunker] }
-  nests: { worlds: [essaim] }
+    color: { blocks: [DEAD_TUBE_CORAL_WALL_FAN, DEAD_BRAIN_CORAL_WALL_FAN, DEAD_BUBBLE_CORAL_WALL_FAN, DEAD_FIRE_CORAL_WALL_FAN] }
+    level: { deeds: [refused-for-level] }
+    wear: { deeds: [opened-with-pass] }
+  bunker:
+    faction: { worlds: [bunker] }
+    production: { deeds: [took-bunker-product] }
+  nests:
+    group: { worlds: [essaim] }
+    waves: { deeds: [started-expedition] }
 
 # The creatures, with their name in MythicMobs. Each number of kills writes one sentence, and the last one completes the page.
 # The optional value "sketch" is the name of a drawing of the resource pack. A page with a drawing has room for 4 lines of text.

@@ -40,21 +40,15 @@ The notebook is not an item. It takes no slot, and it cannot be lost, sold, stol
 | Page | Appears | Fills with | Complete when |
 |---|---|---|---|
 | Summary | Always | One line for each page, with a tick when it is complete. A click goes to the page | Never |
-| Guide | The first time that the player meets it | A rule of the game in a few lines: thirst, infection, broken legs, stealth, passes, bunkers, nests | At once |
+| Guide | With its first sentence | A rule of the game, one sentence for each thing lived: thirst, infection, broken legs, stealth, passes, bunkers, nests | Every sentence is written |
 | Creature | At the first kill | A sketch, the number of kills, then a remark at each threshold | The last threshold is reached |
 | Nest | At the start of the first expedition | A photo, the boss, the tokens and the entrance, as they are now | The nest is won |
 | Place | When the player enters its region | A sketch, a remark, the papers found there, the nest if there is one | Every paper is read, and the nest is won |
 | Letter | When its page is complete | The text of Fyrelix | Never |
 | Papers found | At the first named note | Every named note already read, to read it again | Never |
 
-A rule is learned by living it:
-
-| Guide | Appears with |
-|---|---|
-| Thirst, infection, broken leg | The first time that the effect is shown |
-| Stealth | The first kill of an infected |
-| Passes | The first click on a reader |
-| Bunker, nests | The first entrance |
+A rule is learned by living it, sentence by sentence, see [ADR 0002](../adr/0002-each-sentence-of-a-guide-is-lived.md). The list of
+sentences is in the [README](../../README.md#the-sentences-of-the-guide).
 
 - An unknown page is a line `? ? ?` in the summary. It says that something is missing, never what.
 - A remark still missing is an unreadable scribble. The player sees that there is more to learn, but not the number of kills needed.
@@ -99,6 +93,7 @@ A new module `notebook`. It listens to facts and never asks the other modules fo
 | A note is read | `NoteReadEvent`, new, published by `world` |
 | An expedition starts, or is won | `ExpeditionStartedEvent` and `ExpeditionWonEvent` of `nest` |
 | A state of the body, a click on a block, a new world | The events of Paper |
+| What the player does, such as a silenced shot or a drink | `PlayerDeedEvent` of `common` |
 
 So `notebook` uses `core`, `common`, `world` and `nest`, and only the class that starts the modules uses `notebook`.
 The rules of the pages do not depend on Bukkit.
@@ -158,7 +153,8 @@ The name of a page is stored for the players, so it never changes.
 | Table | Content |
 |---|---|
 | `notebook_kills` | Player, creature, number |
-| `notebook_discoveries` | Player, kind of fact (region, note, nest, effect, block, world), name |
+| `notebook_discoveries` | Player, kind of fact (region, note, nest, effect, block, world, deed), name |
+| `notebook_news` | Player, page with something new since the last opening |
 
 They are a session of `core`, saved with the world, so a crash brings the notebook back to the same moment as the rest. Whether a page is
 complete is never stored: it comes from these facts.

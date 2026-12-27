@@ -53,6 +53,7 @@ public class Notebooks
             List<PageChange> changes = m_pages.changes(before, after);
             if (!changes.isEmpty())
             {
+                m_players.update(id, progress -> progress.withNews(changes.stream().map(change -> change.page().name()).toList()));
                 m_announcer.announce(_player, changes);
             }
             else if (_fact.kind() == Fact.Kind.NOTE)
@@ -60,6 +61,18 @@ public class Notebooks
                 m_announcer.announcePaper(_player);
             }
         });
+    }
+
+    /**
+     * Forget what was new for a player, who has just seen it.
+     *
+     * @param _player the player
+     */
+    public void markSeen(Player _player)
+    {
+        UUID id = _player.getUniqueId();
+        m_players.find(id).filter(progress -> !progress.news().isEmpty())
+                .ifPresent(progress -> m_players.update(id, Progress::withoutNews));
     }
 
     /**

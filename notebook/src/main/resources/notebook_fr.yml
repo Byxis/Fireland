@@ -6,7 +6,8 @@ thirst:
   text:
     - "À 30, je ne cours plus et mes blessures ne guérissent plus."
     - "À 0, elle me ronge."
-    - "Eau claire : +35. Eau sale : +10, et je peux tomber malade."
+    - "Eau claire : +35."
+    - "Eau sale : +10, et je peux tomber malade."
 infection:
   title: "L'infection"
   text:
@@ -22,8 +23,11 @@ broken-leg:
 stealth:
   title: "Rester discret"
   text:
-    - "Courir : ils me voient à 51 blocs. Marcher : à 7. Accroupi : à 1."
-    - "Un tir les attire à 100 blocs. Avec un silencieux, à 20."
+    - "Courir : ils me voient à 51 blocs."
+    - "Marcher : à 7 blocs."
+    - "Accroupi : à 1 bloc."
+    - "Un tir les attire à 100 blocs."
+    - "Silencieux : 20 blocs."
 passes:
   title: "Les badges"
   text:

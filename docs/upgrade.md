@@ -245,6 +245,9 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 6. **Nests:** each shipped nest has its page in `nests` of `notebook.yml`. Add a line there, and a title in both files, for a new nest.
 7. **Old files:** a test server that already has the three files of the notebook does not start without the part `nests`. Delete them, so
    that they are created again.
+   The pages of the guide changed too: a server that already has these files does not start with the new version. Delete
+   `notebook.yml`, `notebook_fr.yml` and `notebook_en.yml`, after copying your changes. Upload the resource pack again, which
+   draws the mark of a new page.
 8. **Symbol of the tokens:** the notebook shows the character `⛁` of the game font, like the sidebar, so it has the drawing of the
    pack of the server.
 

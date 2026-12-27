@@ -1,5 +1,8 @@
 package fr.byxis.fireland.survival.stealth;
 
+import fr.byxis.fireland.common.event.Deed;
+import fr.byxis.fireland.common.event.PlayerDeedEvent;
+import java.util.Optional;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -72,7 +75,8 @@ public class StealthListener implements Listener
     }
 
     /**
-     * Stop a monster that does not notice the player. A monster always answers the player who hits it.
+     * Stop a monster that does not notice the player, and tell how the player moved near it. A monster always answers the player who
+     * hits it.
      *
      * @param _event the choice of a target
      */
@@ -80,10 +84,25 @@ public class StealthListener implements Listener
     public void onTarget(EntityTargetEvent _event)
     {
         if (_event.getTarget() instanceof Player player && m_monsters.contains(_event.getEntity())
-                && _event.getReason() != EntityTargetEvent.TargetReason.TARGET_ATTACKED_ENTITY
-                && !m_rules.isNoticed(m_reader.read(player), player.getLocation().distance(_event.getEntity().getLocation())))
+                && _event.getReason() != EntityTargetEvent.TargetReason.TARGET_ATTACKED_ENTITY)
         {
-            _event.setCancelled(true);
+            boolean isNoticed = m_rules.isNoticed(m_reader.read(player),
+                    player.getLocation().distance(_event.getEntity().getLocation()));
+            _event.setCancelled(!isNoticed);
+            movementNear(player, isNoticed).ifPresent(deed -> new PlayerDeedEvent(player, deed).callEvent());
         }
+    }
+
+    private Optional<Deed> movementNear(Player _player, boolean _isNoticed)
+    {
+        if (_player.isSneaking())
+        {
+            return Optional.of(Deed.SNEAKED_NEAR_INFECTED);
+        }
+        if (_player.isSprinting())
+        {
+            return _isNoticed ? Optional.of(Deed.RAN_NEAR_INFECTED) : Optional.empty();
+        }
+        return m_traces.isFresh(_player.getUniqueId(), Trace.MOVE) ? Optional.of(Deed.WALKED_NEAR_INFECTED) : Optional.empty();
     }
 }

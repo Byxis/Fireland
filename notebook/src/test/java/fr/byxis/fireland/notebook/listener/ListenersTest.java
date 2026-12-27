@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.common.event.Deed;
+import fr.byxis.fireland.common.event.PlayerDeedEvent;
 import fr.byxis.fireland.nest.definition.Difficulty;
 import fr.byxis.fireland.nest.definition.Entrance;
 import fr.byxis.fireland.nest.definition.Nest;
@@ -88,6 +90,18 @@ class ListenersTest
         m_player.addPotionEffect(new PotionEffect(PotionEffectType.INFESTED, 20, 0));
 
         assertTrue(knows(Fact.Kind.EFFECT, "infested"));
+    }
+
+    @Test
+    void keepsADeedThatAGuideWaitsFor()
+    {
+        new PlayerDeedEvent(m_player, Deed.FIRED_SILENCED_SHOT).callEvent();
+
+        assertFalse(knows(Fact.Kind.DEED, "fired-silenced-shot"));
+
+        new PlayerDeedEvent(m_player, Deed.USED_ANTIDOTE).callEvent();
+
+        assertTrue(knows(Fact.Kind.DEED, "used-antidote"));
     }
 
     @Test

@@ -1,5 +1,6 @@
 package fr.byxis.fireland.notebook.player;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -11,11 +12,23 @@ import java.util.Set;
  *
  * @param kills       the number of creatures killed, by their name in MythicMobs
  * @param discoveries the other facts
+ * @param news        the names of the pages that got something new since the notebook was last opened
  */
-public record Progress(Map<String, Integer> kills, Set<Fact> discoveries)
+public record Progress(Map<String, Integer> kills, Set<Fact> discoveries, Set<String> news)
 {
     /** The notebook of a new player. */
     public static final Progress START = new Progress(Map.of(), Set.of());
+
+    /**
+     * Create a progress with nothing new to show.
+     *
+     * @param _kills       the number of creatures killed
+     * @param _discoveries the other facts
+     */
+    public Progress(Map<String, Integer> _kills, Set<Fact> _discoveries)
+    {
+        this(_kills, _discoveries, Set.of());
+    }
 
     /**
      * Copy the values, so nothing can change them.
@@ -24,6 +37,30 @@ public record Progress(Map<String, Integer> kills, Set<Fact> discoveries)
     {
         kills = Map.copyOf(kills);
         discoveries = Set.copyOf(discoveries);
+        news = Set.copyOf(news);
+    }
+
+    /**
+     * Mark pages as having something new.
+     *
+     * @param _pages their names
+     * @return the new progress
+     */
+    public Progress withNews(Collection<String> _pages)
+    {
+        Set<String> moreNews = new HashSet<>(news);
+        moreNews.addAll(_pages);
+        return new Progress(kills, discoveries, moreNews);
+    }
+
+    /**
+     * Forget what was new, once the player has seen it.
+     *
+     * @return the new progress
+     */
+    public Progress withoutNews()
+    {
+        return new Progress(kills, discoveries, Set.of());
     }
 
     /**
@@ -38,11 +75,11 @@ public record Progress(Map<String, Integer> kills, Set<Fact> discoveries)
         {
             Map<String, Integer> moreKills = new HashMap<>(kills);
             moreKills.merge(_fact.name(), 1, Integer::sum);
-            return new Progress(moreKills, discoveries);
+            return new Progress(moreKills, discoveries, news);
         }
         Set<Fact> moreDiscoveries = new HashSet<>(discoveries);
         moreDiscoveries.add(_fact);
-        return new Progress(kills, moreDiscoveries);
+        return new Progress(kills, moreDiscoveries, news);
     }
 
     /**

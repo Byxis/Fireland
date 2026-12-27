@@ -2,23 +2,25 @@ package fr.byxis.fireland.notebook.page;
 
 import fr.byxis.fireland.notebook.player.Fact;
 import fr.byxis.fireland.notebook.player.Progress;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 /**
- * A rule of the game. The player learns it the first time that one of the facts happens.
+ * A rule of the game. The player learns each sentence when they live what it says, in any order.
  *
- * @param name     the name in the files
- * @param triggers the facts that write it, one is enough
+ * @param name  the name in the files
+ * @param lines for each sentence, the facts that write it, one is enough
  */
-public record GuidePage(String name, Set<Fact> triggers) implements Page
+public record GuidePage(String name, List<Set<Fact>> lines) implements Page
 {
     /**
      * Copy the facts, so nothing can change them.
      */
     public GuidePage
     {
-        triggers = Set.copyOf(triggers);
+        lines = lines.stream().map(Set::copyOf).toList();
     }
 
     @Override
@@ -30,18 +32,24 @@ public record GuidePage(String name, Set<Fact> triggers) implements Page
     @Override
     public int total()
     {
-        return 1;
+        return lines.size();
     }
 
     @Override
     public int written(Progress _progress)
     {
-        return triggers.stream().anyMatch(_progress::knows) ? 1 : 0;
+        return (int) IntStream.range(0, lines.size()).filter(line -> isWritten(_progress, line)).count();
+    }
+
+    @Override
+    public boolean isWritten(Progress _progress, int _line)
+    {
+        return lines.get(_line).stream().anyMatch(_progress::knows);
     }
 
     @Override
     public boolean uses(Fact _fact)
     {
-        return triggers.contains(_fact);
+        return lines.stream().anyMatch(line -> line.contains(_fact));
     }
 }

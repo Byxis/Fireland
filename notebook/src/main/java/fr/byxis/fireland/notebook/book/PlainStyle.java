@@ -36,6 +36,18 @@ final class PlainStyle implements BookStyle
     }
 
     @Override
+    public Component news()
+    {
+        return Component.text(" (i)", NamedTextColor.DARK_RED);
+    }
+
+    @Override
+    public int nestRows()
+    {
+        return 5;
+    }
+
+    @Override
     public Component page(Component _text)
     {
         return _text;

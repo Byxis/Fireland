@@ -35,6 +35,7 @@ final class DrawnStyle implements BookStyle
     private static final int SHORT_TITLE = 12;
     /** This letter goes back over the photo, then draws the tick on it. */
     private static final String TICK = "\uE165\uE304";
+    private static final String NEWS = "\uE306";
     private static final List<String> SCRIBBLES = List.of("\uE302", "\uE303");
 
     @Override
@@ -69,6 +70,18 @@ final class DrawnStyle implements BookStyle
     public Component token()
     {
         return Component.text(TOKEN, NamedTextColor.WHITE).font(Style.DEFAULT_FONT);
+    }
+
+    @Override
+    public Component news()
+    {
+        return Component.textOfChildren(Component.text(" "), Component.text(NEWS, NamedTextColor.WHITE));
+    }
+
+    @Override
+    public int nestRows()
+    {
+        return 7;
     }
 
     @Override

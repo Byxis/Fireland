@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.common.event.Deed;
 import fr.byxis.fireland.notebook.player.Fact;
 import fr.byxis.fireland.notebook.player.Progress;
 import java.util.List;
@@ -21,7 +22,7 @@ class PagesTest
     private static final Fact FIRST_NOTE = new Fact(Fact.Kind.NOTE, "plant-1");
     private static final Fact SECOND_NOTE = new Fact(Fact.Kind.NOTE, "plant-2");
     private static final Fact NEST = new Fact(Fact.Kind.NEST, "centrale-nucleaire");
-    private static final GuidePage GUIDE = new GuidePage("infection", Set.of(INFECTION));
+    private static final GuidePage GUIDE = new GuidePage("infection", List.of(Set.of(INFECTION)));
     private static final CreaturePage CREATURE = new CreaturePage("infected", "Infecte", List.of(1, 25, 100),
             Optional.empty());
     private static final PlacePage PLACE = new PlacePage("power-plant", "centrale", List.of("plant-1", "plant-2"),
@@ -55,6 +56,24 @@ class PagesTest
     {
         assertEquals(_written, CREATURE.written(kills(_kills)));
         assertEquals(_written == 3, CREATURE.isComplete(kills(_kills)));
+    }
+
+    @Test
+    void aGuideWritesEachSentenceAloneInAnyOrder()
+    {
+        Fact silenced = Fact.of(Deed.FIRED_SILENCED_SHOT);
+        GuidePage stealth = new GuidePage("stealth", List.of(Set.of(Fact.of(Deed.FIRED_SHOT)), Set.of(silenced)));
+
+        assertFalse(stealth.isWritten(progress(silenced), 0));
+        assertTrue(stealth.isWritten(progress(silenced), 1));
+        assertEquals(1, stealth.written(progress(silenced)));
+        assertFalse(stealth.isComplete(progress(silenced)));
+    }
+
+    @Test
+    void namesADeedAsTheFilesDo()
+    {
+        assertEquals(new Fact(Fact.Kind.DEED, "fired-silenced-shot"), Fact.of(Deed.FIRED_SILENCED_SHOT));
     }
 
     @Test

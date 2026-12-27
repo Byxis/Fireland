@@ -1,5 +1,7 @@
 package fr.byxis.fireland.survival.remedy;
 
+import fr.byxis.fireland.common.event.Deed;
+import fr.byxis.fireland.common.event.PlayerDeedEvent;
 import fr.byxis.fireland.core.message.MessageKey;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.items.ItemCatalog;
@@ -74,5 +76,9 @@ public class RemedyListener extends SyringeListener<Remedy>
     protected void apply(Remedy _remedy, Player _receiver)
     {
         m_remedies.apply(_remedy, _receiver);
+        if (_remedy == Remedy.ANTIDOTE)
+        {
+            new PlayerDeedEvent(_receiver, Deed.USED_ANTIDOTE).callEvent();
+        }
     }
 }

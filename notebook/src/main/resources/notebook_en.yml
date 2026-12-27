@@ -6,7 +6,8 @@ thirst:
   text:
     - "At 30, I cannot run and my wounds stop healing."
     - "At 0, it eats me away."
-    - "Clean water: +35. Dirty water: +10, and it can make me sick."
+    - "Clean water: +35."
+    - "Dirty water: +10, and it can make me sick."
 infection:
   title: "Infection"
   text:
@@ -22,8 +23,11 @@ broken-leg:
 stealth:
   title: "Staying quiet"
   text:
-    - "Running: they see me from 51 blocks. Walking: 7. Sneaking: 1."
-    - "A shot calls them from 100 blocks. With a silencer, 20."
+    - "Running: they see me from 51 blocks."
+    - "Walking: from 7 blocks."
+    - "Sneaking: from 1 block."
+    - "A shot calls them from 100 blocks."
+    - "Silencer: 20 blocks."
 passes:
   title: "The passes"
   text:

@@ -76,7 +76,7 @@ class NotebookBookTest
 
         List<String> pages = open();
 
-        assertEquals("notebook.title\n\nnotebook.guide\n\u2714 Infection", pages.getFirst());
+        assertEquals("notebook.title\n\nnotebook.guide\n\u2714 Infection (i)", pages.getFirst());
         assertEquals("Infection\n\nSoigne-toi\nnotebook.back", pages.getLast());
     }
 
@@ -87,7 +87,7 @@ class NotebookBookTest
 
         List<String> pages = open();
 
-        assertEquals("notebook.title\n\nnotebook.creatures\n\u25a1 Infecté", pages.get(1));
+        assertEquals("notebook.title\n\nnotebook.creatures\n\u25a1 Infecté (i)", pages.get(1));
         assertEquals("Infecté\n\nnotebook.killed\nIl mord\nnotebook.unknown\nnotebook.back", pages.get(4));
     }
 
@@ -117,7 +117,7 @@ class NotebookBookTest
         record(Fact.Kind.NEST_STARTED, "centrale");
 
         List<String> pages = open();
-        assertEquals("notebook.title\n\nnotebook.nests\n\u25a1 La centrale", pages.get(2));
+        assertEquals("notebook.title\n\nnotebook.nests\n\u25a1 La centrale (i)", pages.get(2));
         assertEquals("La centrale\n\nnotebook.nest.boss-unknown\nnotebook.nest.tokens-to-win\nnotebook.nest.free\nnotebook.back",
                 pages.get(4));
 
@@ -141,7 +141,7 @@ class NotebookBookTest
         m_server.setNest(new NestStatus(NestStatus.Access.WAITING, Duration.ofHours(1), 8, Duration.ofDays(7)));
 
         List<String> pages = open();
-        assertEquals("notebook.title\n\nnotebook.nests\n\u2714 La centrale notebook.nest.summary-wait", pages.get(2));
+        assertEquals("notebook.title\n\nnotebook.nests\n\u2714 La centrale notebook.nest.summary-wait (i)", pages.get(2));
         assertEquals("La centrale\n\nnotebook.nest.boss-beaten\nnotebook.nest.tokens-later\nnotebook.nest.waiting\n"
                 + "notebook.back   notebook.read-letter", pages.get(4));
 

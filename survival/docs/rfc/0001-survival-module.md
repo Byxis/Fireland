@@ -51,7 +51,7 @@ without waiting and without luck. See [ADR 0001](../adr/0001-rules-apart-from-th
 A state of the body is shown as an effect of the player, with a name and an icon from the resource pack, see
 [ADR 0002](../adr/0002-states-shown-as-vanilla-effects.md).
 
-At 30 of thirst or less, the player cannot sprint and the health no longer comes back, as with the hunger.
+At 30 of thirst or less, sprinting is no faster than walking and the health no longer comes back, as with the hunger.
 
 ### Time
 

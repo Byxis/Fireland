@@ -21,7 +21,7 @@ loses 0.05 when walking, 0.2 when running, swimming or climbing, and 0.4 when do
 
 | Level | Effect |
 |---|---|
-| 30 or less | No sprint, the health no longer comes back, and the "Thirst" effect is shown |
+| 30 or less | No faster than a walk when sprinting, the health no longer comes back, and the "Thirst" effect is shown |
 | 0 | Slowness and one damage every two seconds, never the last one, and a reminder every twenty seconds |
 
 | Water | Thirst | Effects |
@@ -38,8 +38,8 @@ Every value is in `thirst.yml`. The thirst is saved with the world, in `survival
 |---|---|---|
 | `/thirst <player> <amount>` | `fireland.thirst.set` | Changes the thirst of a connected player |
 
-While a player cannot sprint, their hunger bar shows three drumsticks at most. Their real hunger does not change: this is how
-the game of the player is told to refuse the sprint, see [ADR 0002](docs/adr/0002-states-shown-as-vanilla-effects.md).
+A thirsty player who sprints moves at the speed of a walk, and their hunger bar keeps showing their real hunger. A sprinting jump
+still carries them a little further, see [ADR 0002](docs/adr/0002-states-shown-as-vanilla-effects.md).
 
 ## Combat
 

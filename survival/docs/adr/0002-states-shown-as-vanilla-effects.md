@@ -14,14 +14,15 @@ Each state uses a vanilla effect that the server does not need: Unluck for the t
 the broken leg, and Luck for the vaccine, with the time left. The resource pack gives it its name and its icon. The plugin stops the silverfish and the slimes that the last two
 spawn.
 
-The game of the player decides alone when to sprint, and refuses with a food level of 6 or less. The server therefore sends such
-a level to a thirsty player at every tick, without changing their real hunger.
+The game of the player decides alone when to sprint. While a thirsty player sprints, the plugin takes the speed bonus of the
+sprint away, so they move at the speed of a walk. Their hunger bar keeps showing their real hunger.
 
 ## Other options
 
 - **Icons in the action bar or the boss bar:** no vanilla effect to borrow, but they are not where players look for a state.
 - **Stop the sprint from the server:** the game of the player starts it again at once.
-- **Cancel the speed of the sprint:** the hunger bar stays right, but the screen still shows a sprint at walking speed.
+- **Show a food level of 6 or less:** the game of the player then refuses to sprint by itself, but the hunger bar no longer shows
+  the real hunger. It was tried first, and players read it as their food being tied to their water.
 - **Lower the real hunger:** the thirst would starve the player.
 
 ## Consequences
@@ -30,4 +31,5 @@ a level to a thirsty player at every tick, without changing their real hunger.
 - Unluck also lowers the luck by one level, and Luck raises it by one, for fishing and random loot.
 - Every Infested or Oozing effect stops spawning its creatures, wherever it comes from.
 - The game stops an effect while its player is away, but the immunity goes on: the plugin corrects the time shown every five seconds.
-- While thirsty, the hunger bar does not show the real hunger.
+- While thirsty, the game of the player still believes it sprints: the particles stay, and a sprinting jump goes a little
+  further than a walking one.

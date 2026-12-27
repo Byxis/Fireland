@@ -10,7 +10,7 @@ flowchart TD
     subgraph survival ["survival [Container]"]
         listener["<b>ThirstListener and ThirstTask</b><br/>[Component: Paper]<br/>Bottles, drinks, health, gauge"]:::inside
         rules["<b>ThirstRules</b><br/>[Component: Java]<br/>The rules, without Paper"]:::inside
-        sprint["<b>SprintBlock</b><br/>[Component: Paper]<br/>No sprint when thirsty"]:::inside
+        sprint["<b>SprintBlock</b><br/>[Component: Paper]<br/>No sprint speed when thirsty"]:::inside
         effects["<b>BodyEffect and BodyEffectListener</b><br/>[Component: Paper]<br/>Vanilla effects used as states"]:::inside
         equipment["<b>LampListener, LampTask, LampLights, Parachutes, CompassListener and RepairKitListener</b><br/>[Component: Paper]<br/>The special objects"]:::inside
         durability["<b>Durability</b><br/>[Component: Paper]<br/>What remains of an object"]:::inside
@@ -68,7 +68,7 @@ flowchart TD
     listener -- Asks --> rules
     listener -- Shows the state --> effects
     sprint -- "Who is thirsty" --> repository
-    sprint -- Shows a low hunger --> player
+    sprint -- Takes the sprint speed --> player
     listener -- Dirty water infects --> infections
     player -- Hits, dies --> infected
     player -- Injects --> remedies

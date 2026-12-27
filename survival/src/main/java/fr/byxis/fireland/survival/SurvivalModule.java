@@ -93,6 +93,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
+import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
@@ -218,7 +219,7 @@ public class SurvivalModule
     {
         register(new ThirstListener(m_thirst, m_thirstRules, m_infections, m_messages, m_clock));
         repeat(ThirstTask.PERIOD_TICKS, new ThirstTask(m_thirst, m_thirstRules, m_messages, m_clock)::run);
-        repeat(1, new SprintBlock(this::isThirsty)::run);
+        repeat(1, new SprintBlock(this::isThirsty, new NamespacedKey(m_plugin, "thirst_sprint"))::run);
     }
 
     private void startInfection()

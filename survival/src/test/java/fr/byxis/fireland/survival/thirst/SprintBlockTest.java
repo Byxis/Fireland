@@ -1,14 +1,17 @@
 package fr.byxis.fireland.survival.thirst;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.bukkit.GameMode;
+import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,16 +21,19 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class SprintBlockTest
 {
+    private static final double SPRINT_SPEED = 1.3;
+    private static final double PRECISION = 0.000_001;
+
+    private final NamespacedKey m_key = new NamespacedKey("fireland", "thirst_sprint");
     private final Map<UUID, Boolean> m_thirsty = new HashMap<>();
-    private final SprintBlock m_block = new SprintBlock(player -> m_thirsty.getOrDefault(player, false));
-    private RecordingPlayer m_player;
+    private final SprintBlock m_block = new SprintBlock(player -> m_thirsty.getOrDefault(player, false), m_key);
+    private PlayerMock m_player;
 
     @BeforeEach
     void setUp()
     {
         ServerMock server = MockBukkit.mock();
-        m_player = new RecordingPlayer(server);
-        server.addPlayer(m_player);
+        m_player = server.addPlayer("Anna");
         m_player.setGameMode(GameMode.SURVIVAL);
     }
 
@@ -42,72 +48,77 @@ class SprintBlockTest
         m_block.run(List.of(m_player));
     }
 
-    @Test
-    void showsAHungerTooHighToSprintToAThirstyPlayer()
+    private void thirsty(boolean _isThirsty)
     {
-        m_thirsty.put(m_player.getUniqueId(), true);
+        m_thirsty.put(m_player.getUniqueId(), _isThirsty);
+    }
+
+    private AttributeModifier slowdown()
+    {
+        return m_player.getAttribute(Attribute.MOVEMENT_SPEED).getModifier(m_key);
+    }
+
+    @Test
+    void bringsTheSprintOfAThirstyPlayerBackToTheSpeedOfAWalk()
+    {
+        thirsty(true);
         m_player.setSprinting(true);
 
         run();
+        run();
 
-        assertEquals(List.of("food 6"), m_player.m_updates);
-        assertFalse(m_player.isSprinting());
+        assertEquals(AttributeModifier.Operation.MULTIPLY_SCALAR_1, slowdown().getOperation());
+        assertEquals(1, SPRINT_SPEED * (1 + slowdown().getAmount()), PRECISION);
     }
 
     @Test
-    void neverShowsMoreFoodThanThePlayerHas()
+    void keepsTheRealHungerOfAThirstyPlayer()
     {
-        m_thirsty.put(m_player.getUniqueId(), true);
-        m_player.setFoodLevel(2);
+        thirsty(true);
+        m_player.setSprinting(true);
+        m_player.setFoodLevel(17);
 
         run();
 
-        assertEquals(List.of("food 2"), m_player.m_updates);
+        assertEquals(17, m_player.getFoodLevel());
     }
 
     @Test
-    void givesTheRealHungerBackOnce()
+    void doesNotSlowTheWalk()
     {
-        m_thirsty.put(m_player.getUniqueId(), true);
+        thirsty(true);
+        m_player.setSprinting(true);
         run();
-        m_thirsty.put(m_player.getUniqueId(), false);
+        m_player.setSprinting(false);
 
         run();
+
+        assertNull(slowdown());
+    }
+
+    @Test
+    void letsAPlayerSprintAgainOnceTheyDrank()
+    {
+        thirsty(true);
+        m_player.setSprinting(true);
+        run();
+        assertNotNull(slowdown());
+        thirsty(false);
+
         run();
 
-        assertEquals(List.of("food 6", "real"), m_player.m_updates);
+        assertNull(slowdown());
     }
 
     @Test
     void leavesTheStaffInCreative()
     {
-        m_thirsty.put(m_player.getUniqueId(), true);
+        thirsty(true);
+        m_player.setSprinting(true);
         m_player.setGameMode(GameMode.CREATIVE);
 
         run();
 
-        assertEquals(List.of(), m_player.m_updates);
-    }
-
-    private static final class RecordingPlayer extends PlayerMock
-    {
-        private final List<String> m_updates = new ArrayList<>();
-
-        private RecordingPlayer(ServerMock _server)
-        {
-            super(_server, "Anna");
-        }
-
-        @Override
-        public void sendHealthUpdate(double _health, int _food, float _saturation)
-        {
-            m_updates.add("food " + _food);
-        }
-
-        @Override
-        public void sendHealthUpdate()
-        {
-            m_updates.add("real");
-        }
+        assertNull(slowdown());
     }
 }

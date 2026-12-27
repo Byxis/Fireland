@@ -33,7 +33,7 @@ The plugin is one jar. It is built from modules, and the arrows are the only dep
 ```mermaid
 flowchart TD
     subgraph jar ["Fireland.jar [System]"]
-        plugin["<b>src</b><br/>[Container: Java]<br/>Starts and links the modules. Still holds the shops and the workshop"]:::inside
+        plugin["<b>src</b><br/>[Container: Java]<br/>Starts and links the modules"]:::inside
         analytics["<b>analytics</b><br/>[Container: Java]<br/>Statistics, maps and heatmaps"]:::inside
         items["<b>items</b><br/>[Container: Java]<br/>Every item, by its identifier"]:::inside
         economy["<b>economy</b><br/>[Container: Java]<br/>Money, tokens, bank and boosters"]:::inside
@@ -42,7 +42,7 @@ flowchart TD
         survival["<b>survival</b><br/>[Container: Java]<br/>Thirst, infection, broken legs, stealth, combat, equipment and backpacks"]:::inside
         nest["<b>nest</b><br/>[Container: Java]<br/>The group expeditions"]:::inside
         notebook["<b>notebook</b><br/>[Container: Java]<br/>The notebook that each player fills"]:::inside
-        trade["<b>trade</b><br/>[Container: Java]<br/>Rotation of the skins, then shops, workshop and recycling"]:::inside
+        trade["<b>trade</b><br/>[Container: Java]<br/>Shops, skins on sale, workshop and recycling"]:::inside
         world["<b>world</b><br/>[Container: Java]<br/>Safe zones, respawn, pass doors, heliport, notes, buried stashes, ambience and protected blocks"]:::inside
         common["<b>common</b><br/>[Container: Java]<br/>Helpers shared by the modules"]:::inside
         core["<b>core</b><br/>[Container: Java]<br/>Database, messages, commands, known players"]:::inside
@@ -81,6 +81,8 @@ flowchart TD
     survival -- Uses --> items
     trade -- Uses --> common
     trade -- Uses --> core
+    trade -- Uses --> economy
+    trade -- Uses --> items
     world -- Uses --> common
     world -- Uses --> core
     world -- Uses --> economy

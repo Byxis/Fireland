@@ -79,9 +79,9 @@ class WorkshopTest
         };
         InstantSource clock = () -> m_now;
         return new Workshop(m_recipes, catalog, benches, new BreakRisk(m_breakPercent, new Random(1)), clock,
-                (player, price, detail, deliver) ->
+                (player, purchase, deliver) ->
                 {
-                    m_tokenCharges.add(price);
+                    m_tokenCharges.add(purchase.price());
                     deliver.run();
                 }, m_events);
     }
@@ -249,7 +249,9 @@ class WorkshopTest
     {
         Craft craft = started();
 
-        assertEquals(CraftResult.SPED_UP, workshop().speedUp(m_anna, craft.id()));
+        List<String> paid = new ArrayList<>();
+        assertEquals(CraftResult.SPED_UP, workshop().speedUp(m_anna, craft.id(), () -> paid.add("paid")));
+        assertEquals(List.of("paid"), paid);
 
         Craft faster = bench().crafts().getFirst();
         assertEquals(craft.readyAt().minus(Workshop.SPEED_UP), faster.readyAt());

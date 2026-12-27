@@ -1,24 +1,64 @@
 # trade
 
-The shops, the workshop and the recycling. The design uses `progression`, `economy` and `core`.
+The shops, the skins on sale, the workshop and the recycling. The module uses `economy` for the money and the tokens, `items`
+for the items, `common` and `core`. It does not know `progression`: the plugin gives it the levels and the nations of the
+players, and turns its events into quests and experience.
 
-The parts move here one pull request at a time. The rotation of the skins is done. The rest is still in `src`, in the packages
-`player.shop` and `player.workshop`.
-
-- Design: [RFC 0001, the trade module](docs/rfc/0001-trade-module.md), a draft
+- Design: [RFC 0001, the trade module](docs/rfc/0001-trade-module.md)
 - Diagrams: [architecture](docs/architecture.md)
-- Decisions: [ADR 0001, shops and recipes in files](docs/adr/0001-shops-and-recipes-in-files.md), proposed, and
+- Decisions: [ADR 0001, shops and recipes in files](docs/adr/0001-shops-and-recipes-in-files.md) and
   [ADR 0002, the rotation of the skins is prepared in the game](docs/adr/0002-rotation-of-the-skins-in-the-game.md)
 
-## Rotation of the skins
+## Commands
 
 | Command | Permission | What it does |
 |---|---|---|
+| `/shop` | `fireland.command.shop` | Lists the shops |
+| `/shop <shop> [player]` | `fireland.command.shop` | Opens a shop, for the NPCs and the staff |
+| `/workshop`, `/ws` | `fireland.command.workshop` | Opens the workshop |
+| `/workshop open <player>` | `fireland.command.workshop` | Opens the workshop of a player, for the NPCs |
+| `/workshop learn <player> <recipe\|all>` | `fireland.command.workshop.admin` | Teaches a recipe, or all of them |
+| `/workshop forget <player> <recipe\|all>` | `fireland.command.workshop.admin` | Forgets a recipe and the items made with it |
 | `/skins` | `fireland.skins.manage` | Opens the menu of the staff |
+
+`fireland.shop.free` lets the staff take the items of a shop for free in creative mode.
+
+## Files
+
+The module writes them in the folder of the plugin when they are missing, and reads them at the start.
+
+| File | Content |
+|---|---|
+| `shops.yml` | Each shop: its names in French and English, side, and its articles with their prices |
+| `recipes.yml` | Each recipe: category, materials, duration |
+| `recycling.yml` | What each category of item gives, with a small bonus for the better armors |
+
+## Shops
+
+A shop shows ten articles a page. A left click buys, a right click sells one, and Shift with a right click sells up to 64.
+The prices are whole numbers. A shop of a nation changes them with the nation of the player. A shop whose level the player
+has not reached does not open.
+
+A purchase with money is saved with the world, like the item it gives. A permission bought with tokens, such as a skin or a
+familiar, is written before the payment and given once it is paid, so a crash between the two only delays it.
+
+## Workshop
+
+The bench shows the items in progress, as many as the rank of the player allows. A recipe is made with its plan in the
+inventory, or without once it is learned. A player learns a plan after making enough items of its category, broken ones
+included. An item breaks with a chance of 10 % when it is taken, unless a token sped it up. Only the items that do not break
+count for the quests. The crafts are saved with the world.
+
+## Recycling
+
+The player puts items in the chest of the recycler and closes it. A weapon asks for a confirmation. What gives nothing, and
+everything when the inventory is full, goes back to the player.
+
+## Rotation of the skins
 
 The menu has two views. Under each skin, a green or a gray pane tells whether it is chosen:
 
-- **Skins on sale:** every skin of the shop `skin`. A click puts it on sale or withdraws it, at once.
+- **Skins on sale:** every skin of the shop `skin` in `shops.yml`. A click puts it on sale or withdraws it, at once.
 - **Next rotation:** a click adds a skin or takes it out. The clock chooses the date, first tomorrow at 18:00. A left click adds a day, a
   right click removes one, and with Shift it is an hour. The dates are in the time of Paris.
 

@@ -36,20 +36,20 @@ class PriceCalculatorTest
     }
 
     @Test
-    void keepsTheCentsWithoutRounding()
+    void roundsAHalfToTheNearestEvenNumber()
     {
         ItemArticle bolt = new ItemArticle("crossbow_bolt", 1, 13, 2, false);
+        ItemArticle ammo = new ItemArticle("ammo", 1, 30, 2, false);
 
-        Quote quote = PriceCalculator.quote(Side.OUTCASTS, bolt, 95);
-
-        assertEquals(new BigDecimal("12.35"), quote.buy());
+        assertEquals(new BigDecimal("12"), PriceCalculator.quote(Side.OUTCASTS, bolt, 95).buy());
+        assertEquals(new BigDecimal("34"), PriceCalculator.quote(Side.OUTCASTS, ammo, 115).buy());
     }
 
     @ParameterizedTest
     @CsvSource({
         "100, 1000, 900, 800",
         "80, 1000, 900, 640",
-        "95, 13, 13, 9.88",
+        "95, 13, 13, 10",
         "100, 10, 2, 2"
     })
     void neverBuysBackAboveEightyPercentOfThePricePaid(int _percent, int _price, int _sell, String _expected)

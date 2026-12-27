@@ -306,6 +306,22 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 2. **Time zone:** the date of a rotation is in the time of Paris, whatever the one of the machine is. Check that the first date
    proposed is tomorrow at 18:00 in Paris.
 
+## Shops and workshop
+
+1. **NPCs:** the shops open with `/shop <shop> <player>` and the workshop with `/workshop open <player>`, typed by the console
+   of CommandNPC. Replace the old commands of the NPCs. `/shop` alone lists the names of the shops, which are the keys of
+   `shops.yml`.
+2. **Permissions:** `fireland.command.shop` and `fireland.command.workshop` stay for the console and the staff. Give
+   `fireland.command.workshop.admin` to the staff who teaches or forgets recipes, and `fireland.shop.free` to the builders who
+   take items for free in creative mode. `fireland.workshop.craftlimit.<n>` and `fireland.workshop.reduction.<n>` keep their
+   meaning.
+3. **Files:** `shops.yml`, `recipes.yml` and `recycling.yml` are written in `plugins/Fireland` at the first start. Check the
+   prices and the names of the shops in them. The prices are whole numbers.
+4. **Skins:** the skins are articles of the shop `skin` in `shops.yml`. The old tables `item_shop` and `items` are not read
+   any more. The skins on sale at the update are written by the script `003_create_the_skins_on_sale.sql`.
+5. **Workshop:** the learned plans and the crafts in progress start from zero, in the tables `trade_crafts` and
+   `trade_recipes`. The old tables `player_workshop` and `player_crafting` are not read any more.
+
 ## Items
 
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the

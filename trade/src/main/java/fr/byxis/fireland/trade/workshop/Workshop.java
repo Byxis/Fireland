@@ -1,6 +1,8 @@
 package fr.byxis.fireland.trade.workshop;
 
 import fr.byxis.fireland.core.event.EventPublisher;
+import fr.byxis.fireland.economy.Reason;
+import fr.byxis.fireland.economy.token.Purchase;
 import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.items.ItemGiver;
 import fr.byxis.fireland.trade.InventoryItems;
@@ -131,6 +133,18 @@ public class Workshop
     }
 
     /**
+     * Get how long an item takes for a player, with the bonus of their rank.
+     *
+     * @param _player the player
+     * @param _recipe the recipe
+     * @return the duration
+     */
+    public Duration durationFor(Player _player, Recipe _recipe)
+    {
+        return _recipe.durationWithBonus(Math.min(MOST_REDUCTION, highest(_player, REDUCTION)));
+    }
+
+    /**
      * Start an item. The materials are taken now.
      *
      * @param _player the player
@@ -157,8 +171,7 @@ public class Workshop
         _recipe.materials().forEach((material, amount) -> m_items.take(slots, material, amount));
         inventory.setStorageContents(slots);
         Instant now = m_clock.instant();
-        int bonus = Math.min(MOST_REDUCTION, highest(_player, REDUCTION));
-        Craft craft = Craft.start(_recipe, now, now.plus(_recipe.durationWithBonus(bonus)));
+        Craft craft = Craft.start(_recipe, now, now.plus(durationFor(_player, _recipe)));
         m_benches.update(_player.getUniqueId(), current -> current.start(craft));
         return CraftResult.STARTED;
     }
@@ -206,17 +219,22 @@ public class Workshop
      *
      * @param _player the player
      * @param _craft  the number of the item in progress
-     * @return {@link CraftResult#SPED_UP} once paid, or {@link CraftResult#NOT_READY} if the item does not exist
+     * @param _onPaid what to do once the token is taken and the item changed, on the main thread
+     * @return {@link CraftResult#SPED_UP} if the payment is asked, or {@link CraftResult#NOT_READY} if the item does not exist
      */
-    public CraftResult speedUp(Player _player, UUID _craft)
+    public CraftResult speedUp(Player _player, UUID _craft, Runnable _onPaid)
     {
         Optional<Craft> craft = benchOf(_player).crafts().stream().filter(item -> item.id().equals(_craft)).findFirst();
         if (craft.isEmpty())
         {
             return CraftResult.NOT_READY;
         }
-        m_tokens.charge(_player, SPEED_UP_PRICE, craft.get().recipe(),
-                () -> m_benches.update(_player.getUniqueId(), current -> current.protect(_craft, SPEED_UP)));
+        m_tokens.charge(_player, Purchase.of(SPEED_UP_PRICE, Reason.WORKSHOP, craft.get().recipe()).savedWithWorld(),
+                () ->
+                {
+                    m_benches.update(_player.getUniqueId(), current -> current.protect(_craft, SPEED_UP));
+                    _onPaid.run();
+                });
         return CraftResult.SPED_UP;
     }
 
@@ -244,6 +262,38 @@ public class Workshop
         m_benches.update(_player.getUniqueId(), current -> current.learn(_recipe.item()));
         m_events.publish(new RecipeLearnedEvent(_player, _recipe.item(), _recipe.category().experience()));
         return CraftResult.LEARNED;
+    }
+
+    /**
+     * Teach a recipe to a player, without plan nor item made. For the staff.
+     *
+     * @param _player the player
+     * @param _recipe the recipe
+     */
+    public void teach(Player _player, Recipe _recipe)
+    {
+        m_benches.update(_player.getUniqueId(), current -> current.learn(_recipe.item()));
+    }
+
+    /**
+     * Make a player forget a recipe and the items made with it. For the staff.
+     *
+     * @param _player the player
+     * @param _recipe the recipe
+     */
+    public void forget(Player _player, Recipe _recipe)
+    {
+        m_benches.update(_player.getUniqueId(), current -> current.forget(_recipe.item()));
+    }
+
+    /**
+     * Get every recipe.
+     *
+     * @return the recipes, by item
+     */
+    public Map<String, Recipe> recipes()
+    {
+        return m_recipes;
     }
 
     private CraftResult refund(Player _player, Craft _craft)

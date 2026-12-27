@@ -36,9 +36,9 @@ Commands and their permissions are declared in [plugin.yml](src/main/resources/p
   main menu, the sidebar, the mentions of the chat, the planned restart and the commands of the staff.
 - [items](items): every item of the game, by its identifier.
 - [survival](survival): what acts on the body of a player: thirst, infection, broken legs, stealth, combat, equipment and backpacks.
-- [trade](trade): the shops, the workshop and the recycling. For now, the rotation of the skins.
+- [trade](trade): the shops, the skins on sale, the workshop and the recycling.
 - [world](world): the notes, the ambience and the protected blocks of the map.
-- [src](src): the plugin, which starts and links the modules, and the shops and the workshop until they move to [trade](trade).
+- [src](src): the plugin, which starts and links the modules.
 
 The [documentation](docs/README.md) explains the architecture, the designs and the decisions.
 

@@ -5,11 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.core.event.RecordingEventPublisher;
+import fr.byxis.fireland.economy.token.Purchase;
 import fr.byxis.fireland.economy.wallet.MemoryWallet;
 import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.items.ItemCategory;
 import fr.byxis.fireland.trade.NamedItems;
-import fr.byxis.fireland.trade.TokenPayment;
 import fr.byxis.fireland.trade.TradePermission;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -39,8 +39,8 @@ class ShopsTest
             Currency.TOKENS, 300, false);
     private static final PermissionArticle DOG = new PermissionArticle("pet.dog", Material.WOLF_SPAWN_EGG, 0, "Dog",
             Currency.MONEY, 15000, false);
-    private static final Shop SMG = new Shop("smg_nation", Side.STATE, false, List.of(MP5, BOLTS, SECRET));
-    private static final Shop PETS = new Shop("pets", Side.NEUTRAL, false, List.of(SKIN, DOG));
+    private static final Shop SMG = new Shop("smg_nation", Side.STATE, false, List.of(MP5, BOLTS, SECRET), Map.of());
+    private static final Shop PETS = new Shop("pets", Side.NEUTRAL, false, List.of(SKIN, DOG), Map.of());
 
     private ServerMock m_server;
     private PlayerMock m_anna;
@@ -91,17 +91,19 @@ class ShopsTest
             {
                 m_granted.add(_permission);
             }
-        };
-        TokenPayment tokens = (player, price, detail, deliver) ->
-        {
-            m_tokenCharges.add(price);
-            if (m_isTokenPaymentAccepted)
+
+            @Override
+            public void sell(Player _player, Purchase _purchase, String _permission, Runnable _onGiven)
             {
-                deliver.run();
+                m_tokenCharges.add(_purchase.price());
+                if (m_isTokenPaymentAccepted)
+                {
+                    m_granted.add(_permission);
+                    _onGiven.run();
+                }
             }
         };
-        m_shops = new Shops(Map.of(SMG.name(), SMG, PETS.name(), PETS), catalog, m_wallet, tokens, customers, grants,
-                m_events);
+        m_shops = new Shops(Map.of(SMG.name(), SMG, PETS.name(), PETS), catalog, m_wallet, customers, grants, m_events);
     }
 
     @AfterEach
@@ -292,7 +294,7 @@ class ShopsTest
     void buysBackAtEightyPercentOfTheDiscountedPrice()
     {
         ItemArticle pass = new ItemArticle("hk_mp5", 1, 1000, 900, false);
-        Shop shop = new Shop("passr", Side.STATE, false, List.of(pass));
+        Shop shop = new Shop("passr", Side.STATE, false, List.of(pass), Map.of());
         give("hk_mp5", 1);
         m_percent = 80;
 
@@ -329,7 +331,7 @@ class ShopsTest
     @Test
     void sellsASkinOfARotatingShopOnlyWhileItIsOnSale()
     {
-        Shop skins = new Shop("skin", Side.NEUTRAL, true, List.of(SKIN));
+        Shop skins = new Shop("skin", Side.NEUTRAL, true, List.of(SKIN), Map.of());
         List<PurchaseResult> results = new ArrayList<>();
 
         m_shops.buy(m_anna, skins, SKIN, results::add);

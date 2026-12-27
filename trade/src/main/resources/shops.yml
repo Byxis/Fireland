@@ -1,11 +1,14 @@
 # The shops. The name of a shop is used by /shop, by the NPCs and by the levels of the progression, so never rename one.
+# name: the title of the menu in each language.
 # side: state or outcasts. The players of that nation pay less there, and the others pay more. Without a side, nobody does.
 # An article is either an item of items.yml, or a permission (a skin or a familiar).
 #   item: the identifier in items.yml. amount: how many, 1 when absent. price and sell: in money.
-#   permission: given for good. icon and name: what the menu shows. price in money, or tokens.
+#   permission: given for good. icon and name: what the menu shows. price in money, or tokens. model: the custom model of the icon.
 #   hidden: true keeps an article out of the menu, without losing its prices.
+# rotation: true lets the staff choose with /skins the permissions on sale, instead of hidden.
 # An item is never bought back above 80 % of the price that the player pays for it.
 ameliorations:
+  name: {fr: "Améliorations", en: "Upgrades"}
   articles:
   - {item: crossbow_adapter, price: 2000, sell: 500}
   - {item: extended_magazine_assault_rifle, price: 1500, sell: 375}
@@ -28,6 +31,7 @@ ameliorations:
   - {item: silencer_revolver, price: 1200, sell: 300}
   - {item: silencer_smg, price: 1600, sell: 400}
 anticaire:
+  name: {fr: "Équipement spécial", en: "Special gear"}
   articles:
   - {item: night_vision_goggles, price: 8000, sell: 2000}
   - {item: gas_mask, price: 5000, sell: 1250}
@@ -37,6 +41,7 @@ anticaire:
   - {item: hiking_backpack, price: 10000, sell: 2500}
   - {item: sports_bag, price: 8000, sell: 2000}
 armurier:
+  name: {fr: "Armurier", en: "Gunsmith"}
   articles:
   - {item: baseball_bat, price: 350, sell: 87}
   - {item: commando_boots, price: 1400, sell: 350}
@@ -74,6 +79,7 @@ armurier:
   - {item: ghillie_chestplate, price: 700, sell: 175}
   - {item: snow_ghillie_chestplate, price: 700, sell: 187, hidden: true}
 assaut_bannis:
+  name: {fr: "Fusils d'assaut des Bannis", en: "Assault rifles of the Outcasts"}
   side: outcasts
   articles:
   - {item: ak12, price: 2900, sell: 580}
@@ -91,6 +97,7 @@ assaut_bannis:
   - {item: steyr_aug, price: 3800, sell: 700}
   - {item: tar21, price: 3200, sell: 620}
 assaut_nation:
+  name: {fr: "Fusils d'assaut de la Nation", en: "Assault rifles of the State"}
   side: state
   articles:
   - {item: acr, price: 3300, sell: 650}
@@ -108,6 +115,7 @@ assaut_nation:
   - {item: iwi_ace_53, price: 3800, sell: 700}
   - {item: m16a4, price: 3500, sell: 670}
 fusil_bannis:
+  name: {fr: "Fusils des Bannis", en: "Rifles of the Outcasts"}
   side: outcasts
   articles:
   - {item: benelli_nova, price: 4400, sell: 1100}
@@ -120,6 +128,7 @@ fusil_bannis:
   - {item: svd_dragunov, price: 5200, sell: 1300}
   - {item: svt40, price: 4200, sell: 1050}
 fusil_nation:
+  name: {fr: "Fusils de la Nation", en: "Rifles of the State"}
   side: state
   articles:
   - {item: benelli_m4, price: 4600, sell: 1150}
@@ -134,6 +143,7 @@ fusil_nation:
   - {item: ammo_762x54_clip, price: 100, sell: 25}
   - {item: vss_vintorez, price: 5000, sell: 1250}
 lourd_bannis:
+  name: {fr: "Armes lourdes des Bannis", en: "Heavy weapons of the Outcasts"}
   side: outcasts
   articles:
   - {item: magazine_fn_scar_h, price: 120, sell: 20}
@@ -143,6 +153,7 @@ lourd_bannis:
   - {item: m79, price: 6700, sell: 750}
   - {item: rocket, price: 100, sell: 25}
 lourd_nation:
+  name: {fr: "Armes lourdes de la Nation", en: "Heavy weapons of the State"}
   side: state
   articles:
   - {item: aa12, price: 9000, sell: 900, hidden: true}
@@ -158,18 +169,23 @@ lourd_nation:
   - {item: m249, price: 8500, sell: 800}
   - {item: mk48, price: 8900, sell: 830}
 passb:
+  name: {fr: "Pass bleu", en: "Blue pass"}
   articles:
   - {item: blue_pass, price: 4000, sell: 1000}
 passj:
+  name: {fr: "Pass jaune", en: "Yellow pass"}
   articles:
   - {item: yellow_pass, price: 10000, sell: 2500}
 passr:
+  name: {fr: "Pass rouge", en: "Red pass"}
   articles:
   - {item: red_pass, price: 20000, sell: 4500}
 passv:
+  name: {fr: "Pass vert", en: "Green pass"}
   articles:
   - {item: green_pass, price: 1200, sell: 600}
 pets:
+  name: {fr: "Familiers", en: "Pets"}
   articles:
   - {permission: mcpets.putrifieur-alpha, icon: ZOMBIE_VILLAGER_SPAWN_EGG, name: <dark_green>Putrifieur <green>Alpha, tokens: 200}
   - {permission: mcpets.sujet-delta, icon: ZOMBIE_SPAWN_EGG, name: <dark_green>Sujet Delta, tokens: 200}
@@ -186,6 +202,7 @@ pets:
   - {permission: mcpets.mycoris-alpha, icon: MOOSHROOM_SPAWN_EGG, name: <red>Mycoris <dark_red>Alpha, tokens: 400}
   - {permission: mcpets.pondeuse, icon: CHICKEN_SPAWN_EGG, name: <white>Pondeuse, tokens: 300}
 revolver_bannis:
+  name: {fr: "Armes de poing des Bannis", en: "Handguns of the Outcasts"}
   side: outcasts
   articles:
   - {item: beretta_93r, price: 1550, sell: 388}
@@ -202,6 +219,7 @@ revolver_bannis:
   - {item: sw_r8, price: 470, sell: 118}
   - {item: taurus_raging_bull, price: 1100, sell: 275}
 revolver_nation:
+  name: {fr: "Armes de poing de la Nation", en: "Handguns of the State"}
   side: state
   articles:
   - {item: ammo_357_magnum, amount: 6, price: 50, sell: 2}
@@ -219,6 +237,7 @@ revolver_nation:
   - {item: sw_model_686, price: 430, sell: 108}
   - {item: walther_ppk, price: 400, sell: 100}
 skin:
+  name: {fr: "Skins", en: "Skins"}
   rotation: true
   articles:
   - {permission: weaponmechanics.skin.AK12.Cristal, icon: NETHERITE_HOE, model: 4004, name: <gray>AK12 Cristal, tokens: 300}
@@ -252,6 +271,7 @@ skin:
   - {permission: weaponmechanics.skin.MP40.aquarius, icon: NETHERITE_HOE, model: 50003, name: <aqua>MP40 Aquarius, tokens: 150}
   - {permission: weaponmechanics.skin.VSSVintorez.aquarius, icon: NETHERITE_HOE, model: 70003, name: <aqua>VSS Vintorez Aquarius, tokens: 150}
 smg_bannis:
+  name: {fr: "Mitraillettes des Bannis", en: "SMGs of the Outcasts"}
   side: outcasts
   articles:
   - {item: magazine_fn_p90, price: 90, sell: 23}
@@ -269,6 +289,7 @@ smg_bannis:
   - {item: ump45, price: 1700, sell: 425}
   - {item: vityaz_sn, price: 1900, sell: 475}
 smg_nation:
+  name: {fr: "Mitraillettes de la Nation", en: "SMGs of the State"}
   side: state
   articles:
   - {item: magazine_hk_mp5, price: 80, sell: 20}
@@ -286,6 +307,7 @@ smg_nation:
   - {item: mp9, price: 1800, sell: 450}
   - {item: uzi, price: 1500, sell: 375}
 utilitaire:
+  name: {fr: "Utilitaire", en: "Supplies"}
   articles:
   - {item: canned_carrots, price: 55, sell: 14}
   - {item: flashlight, price: 200, sell: 50}

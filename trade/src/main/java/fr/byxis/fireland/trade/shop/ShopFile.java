@@ -1,14 +1,18 @@
 package fr.byxis.fireland.trade.shop;
 
 import fr.byxis.fireland.core.config.ConfigurationFile;
+import fr.byxis.fireland.core.message.Language;
 import fr.byxis.fireland.trade.file.FileValues;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -32,8 +36,9 @@ public final class ShopFile
     private static final String NAME_KEY = "name";
     private static final String HIDDEN = "hidden";
     private static final String ROTATION = "rotation";
+    private static final String TITLE = "name";
     private static final String MODEL = "model";
-    private static final Set<String> SHOP_KEYS = Set.of(SIDE, ROTATION, ARTICLES);
+    private static final Set<String> SHOP_KEYS = Set.of(TITLE, SIDE, ROTATION, ARTICLES);
     private static final Set<String> ITEM_KEYS = Set.of(ITEM, AMOUNT, PRICE, SELL, HIDDEN);
     private static final Set<String> PERMISSION_KEYS = Set.of(PERMISSION, ICON, MODEL, NAME_KEY, PRICE, TOKENS, HIDDEN);
 
@@ -69,9 +74,22 @@ public final class ShopFile
             FileValues shop = FileValues.of(NAME, name, _file.getConfigurationSection(name), SHOP_KEYS);
             Side side = shop.has(SIDE) ? shop.choice(Side.class, SIDE) : Side.NEUTRAL;
             List<Article> articles = readArticles(shop, _file.getConfigurationSection(name).getMapList(ARTICLES));
-            shops.put(name, new Shop(name, side, shop.flag(ROTATION), articles));
+            shops.put(name, new Shop(name, side, shop.flag(ROTATION), articles, readTitles(name, shop)));
         }
         return shops;
+    }
+
+    private static Map<Language, String> readTitles(String _shop, FileValues _values)
+    {
+        ConfigurationSection section = _values.section(TITLE);
+        Set<String> codes = Arrays.stream(Language.values()).map(Language::code).collect(Collectors.toSet());
+        FileValues titles = FileValues.of(NAME, _shop + "." + TITLE, section, codes);
+        Map<Language, String> result = new EnumMap<>(Language.class);
+        for (Language language : Language.values())
+        {
+            result.put(language, titles.text(language.code()));
+        }
+        return result;
     }
 
     private static List<Article> readArticles(FileValues _shop, List<Map<?, ?>> _articles)

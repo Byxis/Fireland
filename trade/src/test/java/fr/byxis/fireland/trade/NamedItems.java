@@ -16,11 +16,19 @@ public final class NamedItems implements ItemProvider
     private final Set<String> m_ids;
     private boolean m_isBroken;
 
+    /**
+     * Create the items.
+     *
+     * @param _ids the identifiers that exist
+     */
     public NamedItems(Set<String> _ids)
     {
         this.m_ids = Set.copyOf(_ids);
     }
 
+    /**
+     * Make every creation fail, like a broken plugin of items.
+     */
     public void breakDown()
     {
         m_isBroken = true;

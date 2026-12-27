@@ -1,28 +1,45 @@
 # Architecture of trade
 
 The C4 component diagram. The context and the other modules are in the [general architecture](../../docs/architecture.md).
-Only the parts already moved here are drawn.
 
 ```mermaid
 flowchart TD
+    player(["<b>Player</b><br/>[Person]"]):::person
     staff(["<b>Staff</b><br/>[Person]"]):::person
-    shop["<b>player.shop</b><br/>[Component: Java]<br/>The shops, still in src"]:::outside
-    database[("<b>MariaDB</b><br/>[External system]<br/>Skins on sale and next rotation")]:::outside
+    plugin["<b>Plugin</b><br/>[Container: Java]<br/>Levels, nations, permissions, quests"]:::outside
+    economy["<b>economy</b><br/>[Container: Java]<br/>Money, tokens, unlocks"]:::outside
+    items["<b>items</b><br/>[Container: Java]<br/>ItemCatalog"]:::outside
+    database[("<b>MariaDB</b><br/>[External system]<br/>Crafts, recipes, skins on sale")]:::outside
     subgraph trade ["trade [Container]"]
-        command["<b>SkinCommand</b><br/>[Component: Brigadier]<br/>/skins"]:::inside
-        menu["<b>SkinMenu</b><br/>[Component: Paper]<br/>Skins on sale and next rotation"]:::inside
-        date["<b>RotationDate</b><br/>[Component: Java]<br/>Which dates are allowed, without Paper"]:::inside
-        module["<b>TradeModule</b><br/>[Component: Paper]<br/>Starts the rotation at its date"]:::inside
-        repository["<b>SkinRepository</b><br/>[Component: JDBC]<br/>Each change in one transaction"]:::inside
+        module["<b>TradeModule</b><br/>[Component: Paper]<br/>Reads the files, links the parts"]:::inside
+        shopMenu["<b>ShopCommand, ShopMenu</b><br/>[Component: Paper]<br/>/shop and its drawn menu"]:::inside
+        shops["<b>Shops</b><br/>[Component: Java]<br/>Prices, purchases, sales"]:::inside
+        workshopMenu["<b>WorkshopCommand, WorkshopMenu</b><br/>[Component: Paper]<br/>/workshop, the bench and the recipes"]:::inside
+        workshop["<b>Workshop</b><br/>[Component: Java]<br/>Crafts, learning, break"]:::inside
+        recycling["<b>RecyclingMenu, Recycler</b><br/>[Component: Paper]<br/>Turns items into materials"]:::inside
+        skins["<b>SkinCommand, SkinMenu, SkinRepository</b><br/>[Component: JDBC]<br/>Skins on sale and next rotation"]:::inside
+        benches["<b>WorkbenchRepository</b><br/>[Component: JDBC]<br/>Saved with the world"]:::inside
     end
 
-    staff -- Types --> command
-    command -- Opens --> menu
-    menu -- Asks for a date --> date
-    menu -- Reads and changes --> repository
-    module -- Asks every 10 seconds --> repository
-    repository -- JDBC --> database
-    shop -- Reads the skins on sale --> database
+    player -- Clicks --> shopMenu
+    player -- Clicks --> workshopMenu
+    staff -- Types --> skins
+    shopMenu -- Buys and sells --> shops
+    workshopMenu -- Starts and takes --> workshop
+    workshopMenu -- Opens --> recycling
+    shops -- Pays, unlocks --> economy
+    workshop -- Speeds up with tokens --> economy
+    shops -- Creates and recognizes --> items
+    workshop -- Creates and recognizes --> items
+    recycling -- Creates and recognizes --> items
+    shops -- Asks levels and nations --> plugin
+    shops -- Publishes ItemBoughtEvent, ItemSoldEvent --> plugin
+    workshop -- Publishes ItemCraftedEvent, RecipeLearnedEvent --> plugin
+    module -- Puts the skins on sale every 10 seconds --> shops
+    module -- Starts the rotation --> skins
+    workshop -- Session --> benches
+    benches -- JDBC --> database
+    skins -- JDBC --> database
 
     classDef person fill:#08427b,stroke:#052e56,color:#fff
     classDef inside fill:#1168bd,stroke:#0b4884,color:#fff

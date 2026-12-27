@@ -2,11 +2,11 @@ package fr.byxis.fireland.trade.shop;
 
 import fr.byxis.fireland.core.event.EventPublisher;
 import fr.byxis.fireland.economy.Reason;
+import fr.byxis.fireland.economy.token.Purchase;
 import fr.byxis.fireland.economy.wallet.Wallet;
 import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.items.ItemGiver;
 import fr.byxis.fireland.trade.InventoryItems;
-import fr.byxis.fireland.trade.TokenPayment;
 import fr.byxis.fireland.trade.TradePermission;
 import java.math.BigDecimal;
 import java.util.Collection;
@@ -32,7 +32,6 @@ public class Shops
     private final ItemCatalog m_catalog;
     private final InventoryItems m_items;
     private final Wallet m_wallet;
-    private final TokenPayment m_tokens;
     private final Customers m_customers;
     private final Grants m_grants;
     private final EventPublisher m_events;
@@ -44,19 +43,17 @@ public class Shops
      * @param _shops     the shops, by name
      * @param _catalog   the catalog that creates and recognizes the items
      * @param _wallet    the pocket money
-     * @param _tokens    the payment in tokens
      * @param _customers the levels and the nations of the players
      * @param _grants    the permissions kept for good
      * @param _events    where the purchases and the sales are announced
      */
-    public Shops(Map<String, Shop> _shops, ItemCatalog _catalog, Wallet _wallet, TokenPayment _tokens, Customers _customers,
-            Grants _grants, EventPublisher _events)
+    public Shops(Map<String, Shop> _shops, ItemCatalog _catalog, Wallet _wallet, Customers _customers, Grants _grants,
+            EventPublisher _events)
     {
         this.m_shops = Map.copyOf(_shops);
         this.m_catalog = _catalog;
         this.m_items = new InventoryItems(_catalog);
         this.m_wallet = _wallet;
-        this.m_tokens = _tokens;
         this.m_customers = _customers;
         this.m_grants = _grants;
         this.m_events = _events;
@@ -102,6 +99,29 @@ public class Shops
     public List<Article> visibleArticles(Shop _shop)
     {
         return _shop.visibleArticles(m_onSale);
+    }
+
+    /**
+     * Create the item of an article, to show it.
+     *
+     * @param _article the article
+     * @return the item, empty if the catalog cannot create it
+     */
+    public Optional<ItemStack> iconOf(ItemArticle _article)
+    {
+        return m_catalog.create(_article.item(), _article.amount());
+    }
+
+    /**
+     * Tell if a player already has a permission of a shop.
+     *
+     * @param _player  the player
+     * @param _article the permission
+     * @return whether the player owns it
+     */
+    public boolean owns(Player _player, PermissionArticle _article)
+    {
+        return m_grants.owns(_player, _article.permission());
     }
 
     /**
@@ -218,8 +238,8 @@ public class Shops
         }
         if (_article.currency() == Currency.TOKENS)
         {
-            m_tokens.charge(_player, _article.price(), _article.permission(),
-                    () -> deliver(_player, _shop, _article, _result));
+            m_grants.sell(_player, Purchase.of(_article.price(), Reason.SKIN, _article.permission()), _article.permission(),
+                    () -> announce(_player, _shop, _article, BigDecimal.valueOf(_article.price()), _result));
             return;
         }
         BigDecimal price = priceFor(_player, _shop, _article);
@@ -228,7 +248,8 @@ public class Shops
             _result.accept(PurchaseResult.NOT_ENOUGH_MONEY);
             return;
         }
-        deliver(_player, _shop, _article, _result);
+        m_grants.grant(_player, _article.permission());
+        announce(_player, _shop, _article, isFree(_player) ? BigDecimal.ZERO : price, _result);
     }
 
     /**
@@ -279,11 +300,10 @@ public class Shops
         return Optional.empty();
     }
 
-    private void deliver(Player _player, Shop _shop, PermissionArticle _article, Consumer<PurchaseResult> _result)
+    private void announce(Player _player, Shop _shop, PermissionArticle _article, BigDecimal _price,
+            Consumer<PurchaseResult> _result)
     {
-        m_grants.grant(_player, _article.permission());
-        m_events.publish(new ItemBoughtEvent(_player, _shop.name(), _article.permission(), 1,
-                BigDecimal.valueOf(_article.price()), _article.currency()));
+        m_events.publish(new ItemBoughtEvent(_player, _shop.name(), _article.permission(), 1, _price, _article.currency()));
         _result.accept(PurchaseResult.BOUGHT);
     }
 

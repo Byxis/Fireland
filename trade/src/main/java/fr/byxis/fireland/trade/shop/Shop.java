@@ -1,6 +1,8 @@
 package fr.byxis.fireland.trade.shop;
 
+import fr.byxis.fireland.core.message.Language;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -11,8 +13,10 @@ import java.util.Set;
  * @param side       the nation of the shop
  * @param isRotating whether the staff chooses the articles on sale with /skins, instead of the hidden flag
  * @param articles   every article, the hidden ones included
+ * @param titles     the title of the menu in each language
  */
-public record Shop(String name, Side side, boolean isRotating, List<Article> articles)
+public record Shop(String name, Side side, boolean isRotating, List<Article> articles,
+                   Map<Language, String> titles)
 {
     /**
      * Create a shop.
@@ -20,6 +24,7 @@ public record Shop(String name, Side side, boolean isRotating, List<Article> art
     public Shop
     {
         articles = List.copyOf(articles);
+        titles = Map.copyOf(titles);
     }
 
     /**
@@ -47,6 +52,17 @@ public record Shop(String name, Side side, boolean isRotating, List<Article> art
             return _onSale.contains(permission.permission());
         }
         return !_article.isHidden();
+    }
+
+    /**
+     * Get the title of the menu.
+     *
+     * @param _language the language of the player
+     * @return the title, or the name of the shop if the file has none in this language
+     */
+    public String titleIn(Language _language)
+    {
+        return titles.getOrDefault(_language, name);
     }
 
     /**

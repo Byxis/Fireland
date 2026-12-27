@@ -10,7 +10,9 @@ import org.bukkit.permissions.PermissionDefault;
 public enum TradePermission implements PermissionNode
 {
     /** Choose the skins on sale. */
-    SKINS_MANAGE("fireland.skins.manage", PermissionDefault.OP, "Choose the skins on sale with /skins");
+    SKINS_MANAGE("fireland.skins.manage", PermissionDefault.OP, "Choose the skins on sale with /skins"),
+    /** Take the articles of a shop for free, in creative mode. */
+    FREE("fireland.shop.free", PermissionDefault.OP, "Take the articles of a shop for free in creative mode");
 
     private final String m_path;
     private final PermissionDefault m_default;

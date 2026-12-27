@@ -19,17 +19,15 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.Damageable;
 
 /**
  * The menu where the staff chooses the skins on sale, and prepares the next rotation with its date. Under each skin, a green
@@ -153,23 +151,15 @@ public class SkinMenu
 
     private ItemStack skinIcon(Player _player, View _view, Skin _skin)
     {
-        ItemStack icon = MenuIcon.of(Objects.requireNonNullElse(_skin.material(), Material.BARRIER),
-                LegacyComponentSerializer.legacySection().deserialize(_skin.name()),
+        ItemStack icon = MenuIcon.of(_skin.material(), MiniMessage.miniMessage().deserialize(_skin.name()),
                 text(_player, TradeMessage.SKINS_PRICE, number("price", _skin.price())),
                 text(_player, _skin.isOnSale() ? TradeMessage.SKINS_SALE_YES : TradeMessage.SKINS_SALE_NO),
                 text(_player, _skin.isNext() ? TradeMessage.SKINS_NEXT_YES : TradeMessage.SKINS_NEXT_NO),
                 text(_player, _view.isChosen(_skin) ? _view.m_remove : _view.m_add));
-        icon.editMeta(meta ->
+        if (_skin.model() != 0)
         {
-            if (_skin.model() != 0)
-            {
-                meta.setCustomModelData(_skin.model());
-            }
-            if (_skin.damage() > 0 && icon.getType().getMaxDurability() > 0 && meta instanceof Damageable damageable)
-            {
-                damageable.setDamage(_skin.damage());
-            }
-        });
+            icon.editMeta(meta -> meta.setCustomModelData(_skin.model()));
+        }
         return icon;
     }
 
@@ -186,7 +176,7 @@ public class SkinMenu
         boolean isChosen = _view.isChosen(_skin);
         if (_view == View.SALE)
         {
-            change(_menu, _click, _view, _page, () -> m_repository.setOnSale(_skin.name(), !isChosen));
+            change(_menu, _click, _view, _page, () -> m_repository.setOnSale(_skin.permission(), !isChosen));
         }
         else if (isChosen && _rotation.startsAt() != null && _rotation.countNext() == 1)
         {
@@ -194,7 +184,7 @@ public class SkinMenu
         }
         else
         {
-            change(_menu, _click, _view, _page, () -> m_repository.setNext(_skin.name(), !isChosen));
+            change(_menu, _click, _view, _page, () -> m_repository.setNext(_skin.permission(), !isChosen));
         }
     }
 

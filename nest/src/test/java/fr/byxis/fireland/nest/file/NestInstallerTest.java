@@ -178,7 +178,7 @@ class NestInstallerTest
     @Test
     void theAbyssesAskTheLeaderForAnAmethystShard() throws IOException
     {
-        Files.writeString(m_legacy, "abysses: { day: 7 }\n" + OLD_NEST);
+        Files.writeString(m_legacy, OLD_NEST.replace("crypte:", "abysses:").replaceAll("(?s)  conditions:.*?(?=  rewards:)", ""));
 
         m_installer.install();
 

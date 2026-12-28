@@ -106,7 +106,7 @@ public class TradeModule
                 _messages, task -> _plugin.getServer().getScheduler().runTask(_plugin, task));
         WorkshopMenu workshopMenu = new WorkshopMenu(workshop, _catalog, m_clock, _messages, m_recycling::open);
         SkinMenu skinMenu = new SkinMenu(m_skins, m_worker.background(), _messages,
-                new RotationDate(m_clock, PlayerTime.ZONE), PlayerTime.ZONE);
+                new RotationDate(m_clock, PlayerTime.ZONE), PlayerTime.ZONE, this::putOnSale);
         CommandSupport support = new CommandSupport(_messages, _players);
         this.m_commands = List.of(new SkinCommand(support, skinMenu),
                 new ShopCommand(support, m_shops, new ShopMenu(m_shops, _messages)),
@@ -201,11 +201,16 @@ public class TradeModule
         }, refresh ->
         {
             log(refresh.started());
-            m_shops.putOnSale(refresh.rotation().skins().stream().filter(Skin::isOnSale).map(Skin::permission)
-                    .collect(Collectors.toUnmodifiableSet()));
+            putOnSale(refresh.rotation());
         }, () ->
         {
         });
+    }
+
+    private void putOnSale(SkinRotation _rotation)
+    {
+        m_shops.putOnSale(_rotation.skins().stream().filter(Skin::isOnSale).map(Skin::permission)
+                .collect(Collectors.toUnmodifiableSet()));
     }
 
     private void log(OptionalInt _count)

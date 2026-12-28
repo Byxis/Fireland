@@ -62,7 +62,7 @@ The menu has two views. Under each skin, a green or a gray pane tells whether it
 - **Next rotation:** a click adds a skin or takes it out. The clock chooses the date, first tomorrow at 18:00. A left click adds a day, a
   right click removes one, and with Shift it is an hour. The dates are in the time of Paris.
 
-At the date, the skins of the next rotation replace all the ones on sale, within 10 seconds. If the server was off, this happens at
+At the date, the skins of the next rotation replace all the ones on sale, within 10 seconds. A change made in the menu reaches the shop at once. If the server was off, this happens at
 the start. Then a new rotation can be prepared. A rotation with a date has at least one skin.
 
 A player who paid receives the skin, even if the staff withdraws it at the same moment. A click on a skin that is not on sale any

@@ -15,6 +15,7 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import org.bukkit.Material;
@@ -40,6 +41,7 @@ class SkinMenuTest
     private EconomyServer m_server;
     private SkinRepository m_skins;
     private PlayerMock m_anna;
+    private final List<SkinRotation> m_changes = new ArrayList<>();
 
     @BeforeEach
     void setUp() throws SQLException
@@ -53,7 +55,7 @@ class SkinMenuTest
         SkinTables.create(m_server.database());
         m_skins = new SkinRepository(m_server.database().get(), _skins);
         m_server.register(new SkinCommand(m_server.commandSupport(), new SkinMenu(m_skins, m_server.background(),
-                m_server.messages(), new RotationDate(InstantSource.fixed(NOW), ZoneOffset.UTC), ZoneOffset.UTC)));
+                m_server.messages(), new RotationDate(InstantSource.fixed(NOW), ZoneOffset.UTC), ZoneOffset.UTC, m_changes::add)));
         m_anna = m_server.join("Anna");
         m_server.allow(m_anna, TradePermission.SKINS_MANAGE);
     }
@@ -108,6 +110,7 @@ class SkinMenuTest
         click(WINTER, ClickType.LEFT);
         assertEquals("skins.sale.left-out", EconomyServer.icon(m_anna, WINTER).get(2));
         assertFalse(m_skins.find().skins().getFirst().isOnSale());
+        assertFalse(m_changes.getLast().skins().getFirst().isOnSale());
 
         click(WINTER + Menu.ROW_SIZE, ClickType.LEFT);
         assertTrue(m_skins.find().skins().getFirst().isOnSale());

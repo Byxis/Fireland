@@ -59,6 +59,7 @@ public class SkinMenu
     private final MenuPages m_pages;
     private final RotationDate m_dates;
     private final ZoneId m_zone;
+    private final Consumer<SkinRotation> m_onChange;
 
     /**
      * Create the menu.
@@ -68,8 +69,10 @@ public class SkinMenu
      * @param _messages   the texts
      * @param _dates      chooses the date of the next rotation
      * @param _zone       the time zone of the dates
+     * @param _onChange   receives the rotation after each change, on the main thread, so the shop sells the new skins at once
      */
-    public SkinMenu(SkinRepository _repository, Background _background, Messages _messages, RotationDate _dates, ZoneId _zone)
+    public SkinMenu(SkinRepository _repository, Background _background, Messages _messages, RotationDate _dates, ZoneId _zone,
+            Consumer<SkinRotation> _onChange)
     {
         this.m_repository = _repository;
         this.m_background = _background;
@@ -78,6 +81,7 @@ public class SkinMenu
         this.m_pages = new MenuPages(_messages, PAGE_SIZE, PREVIOUS_COLUMN, NEXT_COLUMN);
         this.m_dates = _dates;
         this.m_zone = _zone;
+        this.m_onChange = _onChange;
     }
 
     /**
@@ -229,7 +233,11 @@ public class SkinMenu
         Player player = _click.player();
         if (TradePermission.SKINS_MANAGE.isGivenTo(player))
         {
-            m_background.run(_change, rotation -> fill(_menu, player, _view, _page, rotation),
+            m_background.run(_change, rotation ->
+            {
+                m_onChange.accept(rotation);
+                fill(_menu, player, _view, _page, rotation);
+            },
                     () -> m_messages.error(player, TradeMessage.SKINS_UNAVAILABLE));
         }
     }

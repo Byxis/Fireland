@@ -248,7 +248,8 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
    The pages of the guide changed too: a server that already has these files does not start with the new version. Delete
    `notebook.yml`, `notebook_fr.yml` and `notebook_en.yml`, after copying your changes. Upload the resource pack again, which
    draws the mark of a new page.
-8. **Symbol of the tokens:** the notebook shows the character `⛁` of the game font, like the sidebar, so it has the drawing of the
+8. **VSS Vintorez:** a server that already has `stealth.yml` adds `VSSVintorez` to `shot.silencers`.
+9. **Symbol of the tokens:** the notebook shows the character `⛁` of the game font, like the sidebar, so it has the drawing of the
    pack of the server.
 
 ## Factions

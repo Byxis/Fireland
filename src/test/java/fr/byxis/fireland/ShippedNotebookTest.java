@@ -3,6 +3,7 @@ package fr.byxis.fireland;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.core.config.ConfigurationFile;
 import fr.byxis.fireland.core.message.Languages;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.message.Translations;
@@ -17,6 +18,7 @@ import fr.byxis.fireland.notebook.page.PageTexts;
 import fr.byxis.fireland.notebook.page.Pages;
 import fr.byxis.fireland.notebook.player.Fact;
 import fr.byxis.fireland.notebook.player.Progress;
+import fr.byxis.fireland.survival.infection.InfectionSettings;
 import fr.byxis.fireland.world.note.Notes;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -96,6 +98,20 @@ class ShippedNotebookTest
         List<String> missing = NotebookFile.load(m_folder, getClass().getClassLoader()).all().stream()
                 .flatMap(page -> page.sketch().stream())
                 .filter(sketch -> Files.notExists(SKETCHES.resolve(sketch + ".json"))).toList();
+
+        assertEquals(List.of(), missing);
+    }
+
+    @Test
+    void everyCreatureThatInfectsHasADrawnPage()
+    {
+        ClassLoader resources = getClass().getClassLoader();
+        InfectionSettings infections = InfectionSettings.from(ConfigurationFile.load(m_folder, "infections.yml", resources));
+        Set<String> drawn = NotebookFile.load(m_folder, resources).of(CreaturePage.class).stream()
+                .filter(page -> page.sketch().isPresent()).map(CreaturePage::creature).collect(Collectors.toSet());
+
+        List<String> missing = infections.kinds().values().stream().flatMap(kind -> kind.creatures().stream())
+                .filter(creature -> !drawn.contains(creature)).toList();
 
         assertEquals(List.of(), missing);
     }

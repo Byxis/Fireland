@@ -244,7 +244,8 @@ the player: 51 blocks when they sprint, 7 when they walk, 1 when they sneak, nev
 - **Seasons:** the ghillie suit hides in spring, summer and autumn, and the snow one in winter. Out of season, a suit hides nothing.
   The staff chooses the season with `/season`, and `stealth.yml` holds the seasons of each suit. The season is saved with the main
   world, and is summer at first.
-- **Shots:** a firearm brings the monsters from 100 blocks. With a silencer, with the AS VAL and with the crossbow, from 20. For
+- **Shots:** a firearm brings the monsters from 100 blocks. With a silencer, with the AS VAL, with the VSS Vintorez and with
+  the crossbow, from 20. For
   10 seconds, every monster notices the shooter, whatever they do. A monster that hunts a closer player keeps its prey.
 
 | Command | Permission | What it does |

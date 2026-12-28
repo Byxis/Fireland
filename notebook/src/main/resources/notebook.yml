@@ -45,13 +45,16 @@ guide:
 # The optional value "sketch" is the name of a drawing of the resource pack. A page with a drawing has room for 4 lines of text.
 creatures:
   infected: { creature: Infecte, thresholds: [1, 25, 100], sketch: infected }
-  screamer: { creature: Hurleur, thresholds: [1, 15, 60] }
-  infected-dog: { creature: Chieninfecte, thresholds: [1, 15] }
-  exploder: { creature: Exploseur, thresholds: [1, 10, 40] }
-  armored: { creature: Blinde, thresholds: [1, 10, 40] }
-  vulture: { creature: Vautour, thresholds: [1, 5, 20] }
-  malabar: { creature: Malabar, thresholds: [1, 3, 5] }
-  chimera: { creature: Chimere, thresholds: [1, 3] }
+  screamer: { creature: Hurleur, thresholds: [1, 15, 60], sketch: screamer }
+  infected-dog: { creature: Chieninfecte, thresholds: [1, 15], sketch: infected-dog }
+  exploder: { creature: Exploseur, thresholds: [1, 10, 40], sketch: exploder }
+  armored: { creature: Blinde, thresholds: [1, 10, 40], sketch: armored }
+  vulture: { creature: Vautour, thresholds: [1, 5, 20], sketch: vulture }
+  malabar: { creature: Malabar, thresholds: [1, 3, 5], sketch: malabar }
+  chimera: { creature: Chimere, thresholds: [1, 3], sketch: chimera }
+  putrifier: { creature: Putrifieur, thresholds: [1, 15, 60], sketch: putrifier }
+  mycoris: { creature: Mycoris, thresholds: [1, 10, 40], sketch: mycoris }
+  spawnling: { creature: Rejeton, thresholds: [1, 25, 100], sketch: spawnling }
 
 # The nests, with the name of their file. A nest appears at the start of the first expedition, and it is complete with the first victory.
 # Its sentences are in messages_fr.yml and messages_en.yml, because they say where the player stands now.

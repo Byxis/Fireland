@@ -72,14 +72,14 @@ armored:
   title: "The armored"
   text:
     - "It gives the keratinic."
-    - "I slow down, then die in 4 minutes."
-    - "Antidote, quickly."
+    - "It slows me."
+    - "4 min. Antidote."
 vulture:
   title: "The vulture"
   text:
     - "It gives the necrophagic."
-    - "I grow weak and hungry."
-    - "3 minutes. Near the end, I cannot see."
+    - "Then hunger."
+    - "3 min, then blind."
 malabar:
   title: "The Malabar"
   text:
@@ -91,6 +91,24 @@ chimera:
   text:
     - "It does not infect."
     - "Nothing teaches more than killing it."
+putrifier:
+  title: "The putrifier"
+  text:
+    - "It gives the bubonic."
+    - "Cloud on death."
+    - "Antidote."
+mycoris:
+  title: "The mycoris"
+  text:
+    - "It gives the mycelium."
+    - "Fire breaks its toughness."
+    - "4 minutes. Antifungal."
+spawnling:
+  title: "The spawnling"
+  text:
+    - "It gives the mycelium."
+    - "It comes out of the sculk."
+    - "4 minutes. Antifungal."
 
 # The nests have only a title, and the optional letter.
 abyss: { title: "The abyss" }

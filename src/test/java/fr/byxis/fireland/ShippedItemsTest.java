@@ -108,6 +108,15 @@ class ShippedItemsTest
     }
 
     @Test
+    void theWeaponsBuiltSilentAreHeardFromClose()
+    {
+        StealthSettings stealth = StealthSettings.from(
+                ConfigurationFile.load(m_folder, "stealth.yml", getClass().getClassLoader()));
+
+        assertTrue(stealth.shot().silencers().containsAll(Set.of("ASVAL", "TACCrossbow", "VSSVintorez")));
+    }
+
+    @Test
     void theMachinesOfTheBunkersMakeItemsThatExist()
     {
         ClassLoader resources = getClass().getClassLoader();

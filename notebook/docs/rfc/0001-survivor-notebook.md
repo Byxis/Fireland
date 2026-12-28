@@ -59,7 +59,7 @@ sentences is in the [README](../../README.md#the-sentences-of-the-guide).
 
 | Kind | Pages |
 |---|---|
-| Creatures | The eight of `experience.yml`: infected, screamer, infected dog, exploder, armored, vulture, Malabar, Chimera |
+| Creatures | The eight of `experience.yml`: infected, screamer, infected dog, exploder, armored, vulture, Malabar, Chimera. Then the three other ones that infect: Putrifier, Mycoris and Rejeton |
 | Places | About eight, once the new map is final |
 
 A rare creature asks for less: 100 kills for an infected, 3 for a Chimera. Each value is in the file.

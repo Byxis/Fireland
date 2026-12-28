@@ -237,6 +237,7 @@ the player: 51 blocks when they sprint, 7 when they walk, 1 when they sneak, nev
 | Not on the ground, also in water | −20 |
 | Eating or drinking | −15 for 1.5 seconds |
 | Holding a lamp that is on | −20 |
+| Carrying an eye of the abysses in the inventory | Always 0. A backpack that holds one does not count |
 | Camouflage in season | Helmet +10, chestplate +20, leggings +15, boots +5. Half of it when a piece is missing or out of season |
 
 - **Monsters:** the hostile creatures of vanilla, the iron golems and the wild wolves. A creature of MythicMobs follows the vanilla

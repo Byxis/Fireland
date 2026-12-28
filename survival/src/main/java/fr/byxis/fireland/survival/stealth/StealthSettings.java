@@ -19,9 +19,10 @@ import org.bukkit.inventory.EquipmentSlot;
  * @param noticeFactor  multiplied by the square of the missing score, the distance at which a monster notices a player
  * @param otherMonsters the monsters that are not hostile in vanilla
  * @param shot          what a shot does
+ * @param revealingItem the identifier of the item that reveals whoever carries it, in the catalog of the items
  */
 public record StealthSettings(Costs costs, double sneaking, Camouflage camouflage, double noticeFactor,
-                              Set<EntityType> otherMonsters, Shot shot)
+                              Set<EntityType> otherMonsters, Shot shot, String revealingItem)
 {
     private static final Duration MOVE = Duration.ofMillis(500);
     private static final Duration MEAL = Duration.ofMillis(1500);
@@ -56,7 +57,8 @@ public record StealthSettings(Costs costs, double sneaking, Camouflage camouflag
                 _file.getDouble("notice-factor"),
                 _file.getStringList("other-monsters").stream().map(EntityType::valueOf).collect(Collectors.toSet()),
                 new Shot(Duration.ofSeconds(_file.getLong("shot.noticed-seconds")), _file.getDouble("shot.noise"),
-                        _file.getDouble("shot.silenced-noise"), Set.copyOf(_file.getStringList("shot.silencers"))));
+                        _file.getDouble("shot.silenced-noise"), Set.copyOf(_file.getStringList("shot.silencers"))),
+                _file.getString("revealing-item"));
     }
 
     private static Map<Season, Set<String>> itemsBySeason(ConfigurationSection _suits)

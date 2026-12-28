@@ -37,6 +37,10 @@ camouflage:
 # sneaking.
 notice-factor: 0.008
 
+# Whoever has this item in their inventory is never hidden: their stealth is 0, whatever they do and wear. It comes from
+# items.yml.
+revealing-item: abyss_eye
+
 # The monsters of the server that are not hostile in vanilla. The tamed ones are never monsters.
 other-monsters:
   - IRON_GOLEM

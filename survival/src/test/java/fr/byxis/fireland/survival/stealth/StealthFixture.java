@@ -15,7 +15,7 @@ import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 /**
- * The shipped settings, and a catalog with the two suits and a lamp that is on.
+ * The shipped settings, and a catalog with the two suits, a lamp that is on and the eye of the abysses.
  */
 final class StealthFixture
 {
@@ -31,7 +31,8 @@ final class StealthFixture
             "snow_ghillie_chestplate", Material.GOLDEN_CHESTPLATE,
             "snow_ghillie_leggings", Material.GOLDEN_LEGGINGS,
             "snow_ghillie_boots", Material.GOLDEN_BOOTS,
-            "flashlight", Material.END_ROD);
+            "flashlight", Material.END_ROD,
+            "abyss_eye", Material.PRISMARINE_CRYSTALS);
 
     private StealthFixture()
     {

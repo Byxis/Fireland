@@ -45,7 +45,7 @@ class StealthListenerTest
         m_items = StealthFixture.catalog();
         StealthRules rules = new StealthRules(StealthFixture.SETTINGS);
         m_traces = new Traces(StealthFixture.SETTINGS.traceDurations(), () -> m_now);
-        m_reader = new StealthReader(rules, StealthFixture.SETTINGS.camouflage(), m_traces, m_items,
+        m_reader = new StealthReader(rules, StealthFixture.SETTINGS, m_traces, m_items,
                 () -> m_season);
         m_listener = new StealthListener(m_traces, m_reader, rules, new Monsters(StealthFixture.SETTINGS.otherMonsters()));
     }
@@ -212,6 +212,21 @@ class StealthListenerTest
 
         assertEquals(50, score());
         assertFalse(m_reader.read(m_player).isCamouflaged());
+    }
+
+    @Test
+    void theEyeOfTheAbyssesRevealsWhoCarriesIt()
+    {
+        wear("ghillie");
+        m_player.getInventory().setItem(20, item("abyss_eye"));
+        assertEquals(0, score());
+
+        m_player.getInventory().setItem(20, null);
+        m_player.getInventory().setItemInOffHand(item("abyss_eye"));
+        assertEquals(0, score());
+
+        m_player.getInventory().setItemInOffHand(ItemStack.of(Material.PRISMARINE_CRYSTALS));
+        assertEquals(100, score());
     }
 
     @Test

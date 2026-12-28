@@ -25,10 +25,14 @@ public class StealthRules
      * Tell how well a player is hidden.
      *
      * @param _posture what they do and wear
-     * @return a score from 0 to {@link Stealth#MAXIMUM}
+     * @return a score from 0 to {@link Stealth#MAXIMUM}, always 0 for a revealed player
      */
     public double score(Posture _posture)
     {
+        if (_posture.isRevealed())
+        {
+            return 0;
+        }
         StealthSettings.Costs costs = m_settings.costs();
         double cost = costIf(_posture.isMoving(), costs.moving())
                 - costIf(_posture.isMoving() && _posture.isSneaking(), m_settings.sneaking())

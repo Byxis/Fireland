@@ -181,7 +181,7 @@ public class SurvivalModule
         this.m_seasons = new SeasonCalendar(_plugin.getServer().getWorlds().getFirst());
         this.m_monsters = new Monsters(m_stealthSettings.otherMonsters());
         this.m_noise = new Noise(m_traces, m_monsters, RandomGenerator.getDefault()::nextDouble);
-        this.m_stealth = new StealthReader(m_stealthRules, m_stealthSettings.camouflage(), m_traces, _items,
+        this.m_stealth = new StealthReader(m_stealthRules, m_stealthSettings, m_traces, _items,
                 m_seasons::current);
         this.m_combatSettings = CombatSettings.from(load(COMBAT_FILE));
         this.m_combats = new Combats(m_combatSettings.length(), m_clock);

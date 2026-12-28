@@ -110,7 +110,7 @@ public class BunkerMenu
                 click.player().closeInventory();
                 m_actions.leave(click.player());
             }));
-            menu.set(UPGRADE_SLOT, UPGRADE_CARD, upgradeButton(_player, faction, bunker));
+            menu.set(UPGRADE_SLOT, UPGRADE_CARD, upgradeButton(_player, faction, bunker, reopen));
             menu.set(SKINS_SLOT, SKINS_CARD, forRole(_player, faction, Role.LEADER, Material.RABBIT_HIDE, BunkerMessage.MENU_SKINS,
                     BunkerMessage.MENU_LEADER, player -> m_skins.open(player, reopen)));
             menu.set(INVITE_SLOT, INVITE_CARD, forRole(_player, faction, Role.MODERATOR, Material.MAP, BunkerMessage.MENU_INVITE,
@@ -128,7 +128,7 @@ public class BunkerMenu
                 : MenuButton.decoration(MenuIcon.of(_icon, name, m_messages.text(_player, _condition)), MenuModel.LOCK);
     }
 
-    private MenuButton upgradeButton(Player _player, Faction _faction, Bunker _bunker)
+    private MenuButton upgradeButton(Player _player, Faction _faction, Bunker _bunker, Consumer<MenuClick> _reopen)
     {
         Optional<BunkerLevel> next = m_rules.nextLevelOf(_bunker);
         if (next.isEmpty())
@@ -149,7 +149,7 @@ public class BunkerMenu
                 ? new MenuButton(icon, click ->
                 {
                     click.player().closeInventory();
-                    m_actions.upgrade(click.player());
+                    m_actions.upgrade(click.player(), () -> _reopen.accept(click));
                 })
                 : MenuButton.decoration(icon, MenuModel.LOCK);
     }

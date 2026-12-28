@@ -106,7 +106,8 @@ class ZoneSheet
             menu.set(middleOf(APPROVE), APPROVE, reviewButton(_player, _name, Material.LIME_CONCRETE,
                     (reviewer, reviewed) -> m_review.approve(reviewer, reviewed, false),
                     MapZoneMessage.APPROVE, MapZoneMessage.APPROVE_HELP));
-            menu.set(middleOf(REFUSE), REFUSE, reviewButton(_player, _name, Material.RED_CONCRETE, this::askReason,
+            menu.set(middleOf(REFUSE), REFUSE, reviewButton(_player, _name, Material.RED_CONCRETE,
+                    (reviewer, reviewed) -> askReason(reviewer, reviewed, _back),
                     MapZoneMessage.GIVE_BACK, MapZoneMessage.GIVE_BACK_HELP));
         }
         if (canSend)
@@ -114,24 +115,26 @@ class ZoneSheet
             menu.set(middleOf(SEND), SEND, button(_player, _name, Material.WRITABLE_BOOK, m_review::submit,
                     MapZoneMessage.SEND, MapZoneMessage.SEND_HELP));
         }
-        addRareButtons(menu, _player, _name);
+        addRareButtons(menu, _player, _name, _back);
         menu.open(_player);
     }
 
-    private void addRareButtons(Menu _menu, Player _player, String _name)
+    private void addRareButtons(Menu _menu, Player _player, String _name, Consumer<MenuClick> _back)
     {
         _menu.set(middleOf(RESIZE), RESIZE, button(_player, _name, Material.DEBUG_STICK,
                 (builder, zone) -> m_sketches.start(builder, zone.name()), MapZoneMessage.RESIZE, MapZoneMessage.RESIZE_HELP));
         _menu.set(middleOf(REFRESH), REFRESH, button(_player, _name, Material.GRASS_BLOCK, (builder, zone) ->
                         m_questions.confirm(builder, zone.name(), MapZoneMessage.ASK_REFRESH, MapZoneMessage.ASK_REFRESH_HELP,
-                                () -> find(builder, zone.name()).ifPresent(current -> m_review.refresh(builder, current))),
+                                () -> find(builder, zone.name()).ifPresent(current -> m_review.refresh(builder, current)),
+                                () -> open(builder, zone.name(), _back)),
                 MapZoneMessage.REFRESH, MapZoneMessage.ASK_REFRESH_HELP));
         if (isReviewer(_player))
         {
             _menu.set(middleOf(DELETE), DELETE, reviewButton(_player, _name, Material.BARRIER, (reviewer, zone) ->
                             m_questions.confirm(reviewer, zone.name(), MapZoneMessage.ASK_DELETE, MapZoneMessage.ASK_DELETE_HELP,
                                     () -> find(reviewer, zone.name())
-                                            .ifPresent(current -> m_review.delete(reviewer, current))),
+                                            .ifPresent(current -> m_review.delete(reviewer, current)),
+                                    () -> open(reviewer, zone.name(), _back)),
                     MapZoneMessage.DELETE, MapZoneMessage.ASK_DELETE_HELP));
         }
     }
@@ -174,17 +177,17 @@ class ZoneSheet
         return lines.toArray(Component[]::new);
     }
 
-    private void askReason(Player _reviewer, MapZone _zone)
+    private void askReason(Player _reviewer, MapZone _zone, Consumer<MenuClick> _back)
     {
         m_questions.askReason(_reviewer, _zone.name(), reason ->
         {
             if (reason.isEmpty())
             {
-                askReason(_reviewer, _zone);
+                askReason(_reviewer, _zone, _back);
                 return;
             }
             find(_reviewer, _zone.name()).ifPresent(current -> m_review.refuse(_reviewer, current, reason));
-        });
+        }, () -> open(_reviewer, _zone.name(), _back));
     }
 
     private MenuButton reviewButton(Player _player, String _zone, Material _icon, BiConsumer<Player, MapZone> _action,

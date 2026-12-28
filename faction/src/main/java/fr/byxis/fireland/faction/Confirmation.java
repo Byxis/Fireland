@@ -16,6 +16,7 @@ public interface Confirmation
      * @param _question the question
      * @param _warning  what will change
      * @param _action   runs on the main thread if the player accepts
+     * @param _refusal  runs on the main thread if the player refuses, to show what they came from
      */
-    void ask(Player _player, Component _question, Component _warning, Runnable _action);
+    void ask(Player _player, Component _question, Component _warning, Runnable _action, Runnable _refusal);
 }

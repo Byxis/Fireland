@@ -27,8 +27,9 @@ interface ZoneQuestions
      * @param _player the reviewer
      * @param _zone   the name of the zone
      * @param _answer receives the reason
+     * @param _cancel runs if the player cancels, to show what they came from
      */
-    void askReason(Player _player, String _zone, Consumer<String> _answer);
+    void askReason(Player _player, String _zone, Consumer<String> _answer, Runnable _cancel);
 
     /**
      * Ask to confirm what cannot be undone.
@@ -38,6 +39,8 @@ interface ZoneQuestions
      * @param _question the question
      * @param _warning  what is lost
      * @param _action   what to do if they accept
+     * @param _cancel   runs if the player cancels, to show what they came from
      */
-    void confirm(Player _player, String _zone, MapZoneMessage _question, MapZoneMessage _warning, Runnable _action);
+    void confirm(Player _player, String _zone, MapZoneMessage _question, MapZoneMessage _warning, Runnable _action,
+                 Runnable _cancel);
 }

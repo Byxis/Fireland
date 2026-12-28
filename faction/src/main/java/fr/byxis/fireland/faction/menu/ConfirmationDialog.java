@@ -33,12 +33,12 @@ public class ConfirmationDialog implements Confirmation
     }
 
     @Override
-    public void ask(Player _player, Component _question, Component _warning, Runnable _action)
+    public void ask(Player _player, Component _question, Component _warning, Runnable _action, Runnable _refusal)
     {
         ActionButton accept = ActionButton.create(m_messages.text(_player, FactionMessage.CONFIRM_ACCEPT), null, WIDTH,
                 DialogClick.once(_action));
         ActionButton cancel = ActionButton.create(m_messages.text(_player, FactionMessage.CONFIRM_CANCEL), null, WIDTH,
-                null);
+                DialogClick.once(_refusal));
         _player.showDialog(Dialog.create(factory -> factory.empty()
                 .base(DialogBase.builder(_question).body(List.of(DialogBody.plainMessage(_warning))).build())
                 .type(DialogType.confirmation(accept, cancel))));

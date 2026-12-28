@@ -126,7 +126,9 @@ public class FactionActions
                     m_messages.text(_player, FactionMessage.CONFIRM_LEADER, FactionTexts.faction(faction.get()),
                             m_texts.player(_target)),
                     m_messages.text(_player, FactionMessage.CONFIRM_LEADER_LOSS, m_texts.player(_target)),
-                    () -> changeRole(_player, _target, Role.LEADER));
+                    () -> changeRole(_player, _target, Role.LEADER), () ->
+                    {
+                    });
             return;
         }
         changeRole(_player, _target, Role.MODERATOR);
@@ -150,12 +152,25 @@ public class FactionActions
      */
     public void disband(Player _player)
     {
+        disband(_player, () ->
+        {
+        });
+    }
+
+    /**
+     * End the faction from a menu, after a confirmation that lists what is lost.
+     *
+     * @param _player the leader
+     * @param _back   opens the menu again if they refuse
+     */
+    public void disband(Player _player, Runnable _back)
+    {
         if (!answer(_player, m_memberships.refuseDisband(_player)))
         {
             return;
         }
         confirmDisband(_player, m_factions.factionOf(_player.getUniqueId()).orElseThrow(),
-                () -> answer(_player, m_memberships.disband(_player)));
+                () -> answer(_player, m_memberships.disband(_player)), _back);
     }
 
     /**
@@ -164,13 +179,14 @@ public class FactionActions
      * @param _player  who ends it, the leader or the staff
      * @param _faction the faction
      * @param _action  runs if the player accepts
+     * @param _refusal runs if the player refuses
      */
-    public void confirmDisband(Player _player, Faction _faction, Runnable _action)
+    public void confirmDisband(Player _player, Faction _faction, Runnable _action, Runnable _refusal)
     {
         m_confirmation.ask(_player,
                 m_messages.text(_player, FactionMessage.CONFIRM_DISBAND, FactionTexts.faction(_faction)),
                 m_messages.text(_player, FactionMessage.CONFIRM_DISBAND_LOSS,
-                        number("members", _faction.members().size()), number("money", _faction.money())), _action);
+                        number("members", _faction.members().size()), number("money", _faction.money())), _action, _refusal);
     }
 
     /**

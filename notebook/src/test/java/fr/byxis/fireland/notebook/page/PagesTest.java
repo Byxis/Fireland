@@ -24,6 +24,8 @@ class PagesTest
     private static final Fact NEST = new Fact(Fact.Kind.NEST, "centrale-nucleaire");
     private static final GuidePage GUIDE = new GuidePage("infection", List.of(Set.of(INFECTION)));
     private static final CreaturePage CREATURE = new CreaturePage("infected", "Infecte", List.of(1, 25, 100),
+            Optional.empty(), Optional.empty());
+    private static final CreaturePage BOSS = new CreaturePage("martyr", "Martyr", List.of(1), Optional.of("crypte"),
             Optional.empty());
     private static final PlacePage PLACE = new PlacePage("power-plant", "centrale", List.of("plant-1", "plant-2"),
             Optional.of("centrale-nucleaire"), Optional.empty());
@@ -42,6 +44,25 @@ class PagesTest
     private static List<PageChange> changes(Progress _before, Fact _fact)
     {
         return PAGES.changes(_before, _before.with(_fact));
+    }
+
+    @Test
+    void aVictoryCountsTheNestAndItsBoss()
+    {
+        Pages pages = new Pages(List.of(CREATURE, BOSS));
+
+        assertEquals(List.of(new Fact(Fact.Kind.NEST, "crypte"), new Fact(Fact.Kind.CREATURE, "Martyr")),
+                pages.victoryFacts("crypte"));
+        assertEquals(List.of(NEST), pages.victoryFacts("centrale-nucleaire"));
+    }
+
+    @Test
+    void theLastHitOnABossCountsNothingMore()
+    {
+        Pages pages = new Pages(List.of(CREATURE, BOSS));
+
+        assertEquals(Optional.empty(), pages.killFact("Martyr"));
+        assertEquals(Optional.of(new Fact(Fact.Kind.CREATURE, "Infecte")), pages.killFact("Infecte"));
     }
 
     @Test

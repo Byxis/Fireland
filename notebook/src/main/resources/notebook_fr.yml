@@ -109,6 +109,84 @@ spawnling:
     - "Il donne la mycélienne."
     - "Il sort du sculk."
     - "4 minutes. Antifongique."
+receptacle:
+  title: "Le réceptacle"
+  text:
+    - "Sa cape flétrit."
+    - "Des pointes montent."
+    - "À mi-vie, il saisit."
+egg-layer:
+  title: "La Pondeuse"
+  text:
+    - "Des bras, des bouches."
+    - "Sa tête appelle des bras."
+    - "Frapper le cœur."
+aberration:
+  title: "L'Aberration"
+  text:
+    - "Une pluie d'acide."
+    - "À mi-vie, le noir."
+    - "Puis des renforts."
+alpha-mycoris:
+  title: "Mycoris Alpha"
+  text:
+    - "Il tombe du plafond."
+    - "Il esquive."
+    - "À mi-vie, il enrage."
+martyr:
+  title: "Le Martyr"
+  text:
+    - "Il jette du métal."
+    - "À mi-vie, il tombe."
+    - "Les infectés accourent."
+alpha-exploder:
+  title: "Exploseur Alpha"
+  text:
+    - "Pas de feu : il explose."
+    - "À mi-vie, un gaz."
+    - "On n'y voit plus."
+alpha-vulture:
+  title: "Vautour Alpha"
+  text:
+    - "D'abord, il dort."
+    - "À mi-vie, le noir."
+    - "Puis il frappe fort."
+effigy:
+  title: "L'Effigie"
+  text:
+    - "D'abord immobile."
+    - "Sa pluie ronge."
+    - "Puis elle marche."
+charybdis:
+  title: "Charybde"
+  text:
+    - "Elle dort, puis frappe."
+    - "Ses rejetons viennent."
+    - "À la fin, elle se libère."
+alpha-putrifier:
+  title: "Putrifieur Alpha"
+  text:
+    - "Il crache de loin."
+    - "À mi-vie, il vomit."
+    - "Et il saisit."
+alpha-chimera:
+  title: "Chimère Alpha"
+  text:
+    - "Elle plonge sous terre."
+    - "Sa mâchoire saisit."
+    - "Elle s'épuise parfois."
+vilerin:
+  title: "Yokai Vilerin"
+  text:
+    - "Vaincu, il se relève."
+    - "Il crache des flammes."
+    - "Puis des vagues de feu."
+subject-delta:
+  title: "Sujet Delta"
+  text:
+    - "Il saisit et jette."
+    - "À mi-vie, des renforts."
+    - "Il frappe lourd."
 
 # The nests have only a title, and the optional letter.
 abyss: { title: "Les abysses" }

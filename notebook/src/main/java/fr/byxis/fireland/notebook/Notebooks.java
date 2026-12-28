@@ -34,6 +34,28 @@ public class Notebooks
     }
 
     /**
+     * Keep a creature for the player who killed it.
+     *
+     * @param _player   the killer
+     * @param _creature the name in MythicMobs
+     */
+    public void recordKill(Player _player, String _creature)
+    {
+        m_pages.killFact(_creature).ifPresent(fact -> record(_player, fact));
+    }
+
+    /**
+     * Keep a won nest, and its boss, for a member of the group.
+     *
+     * @param _player the member
+     * @param _nest   the name of the file of the nest
+     */
+    public void recordVictory(Player _player, String _nest)
+    {
+        m_pages.victoryFacts(_nest).forEach(fact -> record(_player, fact));
+    }
+
+    /**
      * Keep a fact, and tell the player what it writes in the notebook. Nothing is kept in creative and spectator mode.
      *
      * @param _player the player

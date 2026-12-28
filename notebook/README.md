@@ -23,6 +23,7 @@ The button of the recipes in the inventory opens the notebook, in place of the r
 |---|---|---|
 | Guide | With its first sentence, such as the first infection | When every sentence is written |
 | Creature | At the first threshold of kills | At the last threshold |
+| Boss | At the first victory in its nest, for each member of the group | At the last threshold of victories |
 | Nest | At the start of the first expedition there | At the first victory |
 | Place | At the entrance in its region | When every note is read and its nest is won |
 
@@ -55,7 +56,8 @@ In `notebook.yml`, `deeds` takes the names of `Deed` of `common` in small letter
 
 1. Add it to `guide`, `creatures`, `nests` or `places` in `notebook.yml`. Its name is only used by the files.
 2. Write its title and its text under the same name in `notebook_fr.yml` and `notebook_en.yml`. A creature has one sentence for each
-   threshold, and a guide one for each of its lines, in the same order. A nest has only a title, of 16 letters at most: its sentences are in the messages of the plugin. A test
+   threshold, and a guide one for each of its lines, in the same order. A boss is a creature with the `nest` that it guards, see
+   [ADR 0003](docs/adr/0003-a-boss-counts-at-the-victory-of-its-nest.md). A nest has only a title, of 16 letters at most: its sentences are in the messages of the plugin. A test
    checks that every shipped page fits in the book.
 3. Optional: draw a sketch, see the [resource pack](../resource-pack/README.md), and give its name in `sketch`. The page then has room for
    four lines of text.

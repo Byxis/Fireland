@@ -1,7 +1,6 @@
 package fr.byxis.fireland.notebook.listener;
 
 import fr.byxis.fireland.notebook.Notebooks;
-import fr.byxis.fireland.notebook.player.Fact;
 import io.lumine.mythic.bukkit.events.MythicMobDeathEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -34,7 +33,7 @@ public class CreatureKillListener implements Listener
     {
         if (_event.getKiller() instanceof Player player)
         {
-            m_notebooks.record(player, new Fact(Fact.Kind.CREATURE, _event.getMobType().getInternalName()));
+            m_notebooks.recordKill(player, _event.getMobType().getInternalName());
         }
     }
 }

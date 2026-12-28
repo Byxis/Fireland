@@ -42,6 +42,8 @@ guide:
     waves: { deeds: [started-expedition] }
 
 # The creatures, with their name in MythicMobs. Each number of kills writes one sentence, and the last one completes the page.
+# A boss has a "nest", with the name of its file: it counts one for each member of the group at each victory. Without "nest", it
+# counts for the player who hits last.
 # The optional value "sketch" is the name of a drawing of the resource pack. A page with a drawing has room for 4 lines of text.
 creatures:
   infected: { creature: Infecte, thresholds: [1, 25, 100], sketch: infected }
@@ -55,6 +57,19 @@ creatures:
   putrifier: { creature: Putrifieur, thresholds: [1, 15, 60], sketch: putrifier }
   mycoris: { creature: Mycoris, thresholds: [1, 10, 40], sketch: mycoris }
   spawnling: { creature: Rejeton, thresholds: [1, 25, 100], sketch: spawnling }
+  receptacle: { creature: Vessel, thresholds: [1, 3, 5], nest: abysses, sketch: receptacle }
+  egg-layer: { creature: PondeuseCoeur, thresholds: [1, 3, 5], nest: antre-de-la-pondeuse, sketch: egg-layer }
+  aberration: { creature: Aberration, thresholds: [1, 3, 5], nest: bunker-de-latus, sketch: aberration }
+  alpha-mycoris: { creature: MycorisAlpha, thresholds: [1, 3, 5], nest: centrale-nucleaire, sketch: alpha-mycoris }
+  martyr: { creature: Martyr, thresholds: [1, 3, 5], nest: crypte, sketch: martyr }
+  alpha-exploder: { creature: Sujet-Beta, thresholds: [1, 3, 5], nest: entrepot-militaire, sketch: alpha-exploder }
+  alpha-vulture: { creature: VautourAlpha, thresholds: [1, 3, 5], nest: hangar-silencieux, sketch: alpha-vulture }
+  effigy: { creature: effigiebipede, thresholds: [1, 3, 5], nest: laboratoire, sketch: effigy }
+  charybdis: { creature: Charybde_Phase1, thresholds: [1, 3, 5], nest: soute-du-porte-avion, sketch: charybdis }
+  alpha-putrifier: { creature: Sujet-Alpha, thresholds: [1, 3, 5], nest: station-de-traitement-des-eaux, sketch: alpha-putrifier }
+  alpha-chimera: { creature: ChimereAlpha, thresholds: [1, 3, 5], nest: station-petroliere, sketch: alpha-chimera }
+  vilerin: { creature: VilerinAwaken, thresholds: [1, 3, 5], nest: territoire-du-yokai, sketch: vilerin }
+  subject-delta: { creature: Sujet-Delta, thresholds: [1, 3, 5], nest: usine-portuaire, sketch: subject-delta }
 
 # The nests, with the name of their file. A nest appears at the start of the first expedition, and it is complete with the first victory.
 # Its sentences are in messages_fr.yml and messages_en.yml, because they say where the player stands now.

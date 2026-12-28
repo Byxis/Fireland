@@ -3,6 +3,7 @@ package fr.byxis.fireland.notebook.page;
 import fr.byxis.fireland.notebook.player.Fact;
 import fr.byxis.fireland.notebook.player.Progress;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
@@ -40,6 +41,33 @@ public record Pages(List<Page> all)
     public List<String> notes()
     {
         return of(PlacePage.class).stream().flatMap(page -> page.notes().stream()).distinct().toList();
+    }
+
+    /**
+     * Get what a player who kills a creature has to remember.
+     *
+     * @param _creature the name in MythicMobs
+     * @return the kill, or empty for a boss, which only counts at the victory in its nest
+     */
+    public Optional<Fact> killFact(String _creature)
+    {
+        boolean isBoss = of(CreaturePage.class).stream()
+                .anyMatch(page -> page.nest().isPresent() && page.creature().equals(_creature));
+        return isBoss ? Optional.empty() : Optional.of(new Fact(Fact.Kind.CREATURE, _creature));
+    }
+
+    /**
+     * Get what a member of a group that wins a nest has to remember.
+     *
+     * @param _nest the name of the file of the nest
+     * @return the victory, then a kill of each boss of the nest
+     */
+    public List<Fact> victoryFacts(String _nest)
+    {
+        Stream<Fact> bosses = of(CreaturePage.class).stream()
+                .filter(page -> page.nest().filter(_nest::equals).isPresent())
+                .map(page -> new Fact(Fact.Kind.CREATURE, page.creature()));
+        return Stream.concat(Stream.of(new Fact(Fact.Kind.NEST, _nest)), bosses).toList();
     }
 
     /**

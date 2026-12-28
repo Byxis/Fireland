@@ -112,11 +112,11 @@ public final class NotebookFile
     private static CreaturePage readCreature(Named _page)
     {
         FileSection values = _page.values();
-        values.allowOnly(CREATURE, THRESHOLDS, SKETCH);
+        values.allowOnly(CREATURE, THRESHOLDS, NEST, SKETCH);
         List<Integer> thresholds = values.numbers(THRESHOLDS);
         values.check(thresholds.getFirst() >= 1 && thresholds.stream().sorted().distinct().toList().equals(thresholds),
                 THRESHOLDS, "must go up, from 1 at least");
-        return new CreaturePage(_page.name(), values.requiredText(CREATURE), thresholds, readSketch(values));
+        return new CreaturePage(_page.name(), values.requiredText(CREATURE), thresholds, values.text(NEST), readSketch(values));
     }
 
     private static NestPage readNest(Named _page)

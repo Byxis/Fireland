@@ -56,7 +56,7 @@ class NotebookFileTest
         assertEquals(List.of(
                 new GuidePage("thirst", List.of(Set.of(new Fact(Fact.Kind.EFFECT, "unluck"), new Fact(Fact.Kind.WORLD, "bunker")),
                         Set.of(Fact.of(Deed.PARCHED)))),
-                new CreaturePage("infected", "Infecte", List.of(1, 25), Optional.of("infected")),
+                new CreaturePage("infected", "Infecte", List.of(1, 25), Optional.empty(), Optional.of("infected")),
                 new PlacePage("plant", "centrale", List.of("plant-1"), Optional.of("centrale-nucleaire"),
                         Optional.empty()),
                 new PlacePage("dock", "port", List.of(), Optional.empty(), Optional.empty())), pages.all());

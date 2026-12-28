@@ -74,14 +74,15 @@ public class FactListener implements Listener
     }
 
     /**
-     * Keep a nest for each member who was still inside at the victory.
+     * Keep a nest and its boss for each member who was still inside at the victory.
      *
      * @param _event the victory
      */
     @EventHandler
     public void onNest(ExpeditionWonEvent _event)
     {
-        record(_event.getRewards().keySet(), new Fact(Fact.Kind.NEST, _event.getNest().id()));
+        _event.getRewards().keySet().stream().map(Bukkit::getPlayer).filter(Objects::nonNull)
+                .forEach(player -> m_notebooks.recordVictory(player, _event.getNest().id()));
     }
 
     private void record(Set<UUID> _players, Fact _fact)

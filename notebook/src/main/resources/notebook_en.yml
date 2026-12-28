@@ -109,6 +109,84 @@ spawnling:
     - "It gives the mycelium."
     - "It comes out of the sculk."
     - "4 minutes. Antifungal."
+receptacle:
+  title: "The vessel"
+  text:
+    - "Its cape withers."
+    - "Spikes rise."
+    - "At half, it grabs."
+egg-layer:
+  title: "The egg layer"
+  text:
+    - "Arms and mouths."
+    - "Its head calls arms."
+    - "Strike the heart."
+aberration:
+  title: "The aberration"
+  text:
+    - "It rains acid."
+    - "At half, darkness."
+    - "Then others come."
+alpha-mycoris:
+  title: "Alpha mycoris"
+  text:
+    - "It drops from above."
+    - "It dodges."
+    - "At half, it rages."
+martyr:
+  title: "The Martyr"
+  text:
+    - "It throws metal."
+    - "At half, it falls."
+    - "The infected rush in."
+alpha-exploder:
+  title: "Alpha exploder"
+  text:
+    - "No fire: it blows up."
+    - "At half, a gas."
+    - "It blinds."
+alpha-vulture:
+  title: "Alpha vulture"
+  text:
+    - "At first, it sleeps."
+    - "At half, darkness."
+    - "Then it hits hard."
+effigy:
+  title: "The effigy"
+  text:
+    - "Still, at first."
+    - "Its rain burns."
+    - "Then it walks."
+charybdis:
+  title: "Charybdis"
+  text:
+    - "It sleeps, until hit."
+    - "Its spawn come."
+    - "At the end, it breaks free."
+alpha-putrifier:
+  title: "Alpha putrifier"
+  text:
+    - "It spits from afar."
+    - "At half, it vomits."
+    - "And it grabs."
+alpha-chimera:
+  title: "Alpha chimera"
+  text:
+    - "It dives underground."
+    - "Its jaws grab."
+    - "Sometimes it tires."
+vilerin:
+  title: "Vilerin yokai"
+  text:
+    - "Beaten, it rises."
+    - "It breathes fire."
+    - "Then waves of fire."
+subject-delta:
+  title: "Subject Delta"
+  text:
+    - "It grabs and throws."
+    - "At half, others come."
+    - "It hits heavily."
 
 # The nests have only a title, and the optional letter.
 abyss: { title: "The abyss" }

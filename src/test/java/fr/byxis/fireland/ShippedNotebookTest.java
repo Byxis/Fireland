@@ -116,6 +116,18 @@ class ShippedNotebookTest
         assertEquals(List.of(), missing);
     }
 
+    @Test
+    void everyBossGuardsANestOfTheNotebook()
+    {
+        Pages pages = NotebookFile.load(m_folder, getClass().getClassLoader());
+        Set<String> nests = pages.of(NestPage.class).stream().map(NestPage::nest).collect(Collectors.toSet());
+
+        List<String> bosses = pages.of(CreaturePage.class).stream().flatMap(page -> page.nest().stream()).toList();
+
+        assertEquals(13, bosses.size());
+        assertTrue(nests.containsAll(bosses));
+    }
+
     private void assertFits(String _language, boolean _hasDrawings, IntUnaryOperator _widths)
     {
         for (NestStatus.Access access : NestStatus.Access.values())

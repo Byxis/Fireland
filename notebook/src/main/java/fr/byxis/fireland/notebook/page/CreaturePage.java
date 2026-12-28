@@ -7,13 +7,17 @@ import java.util.Optional;
 
 /**
  * A creature. Each threshold writes a remark.
+ * <p>
+ * A boss has a nest: it counts for each member of the group at the victory, not for the one who hits last.
  *
  * @param name       the name in the files
  * @param creature   the name in MythicMobs
  * @param thresholds the numbers of kills, from the smallest
+ * @param nest       the nest that a boss guards, by the name of its file
  * @param sketch     the name of its drawing, if it has one
  */
-public record CreaturePage(String name, String creature, List<Integer> thresholds, Optional<String> sketch) implements Page
+public record CreaturePage(String name, String creature, List<Integer> thresholds, Optional<String> nest,
+        Optional<String> sketch) implements Page
 {
     /**
      * Copy the thresholds, so nothing can change them.

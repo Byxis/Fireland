@@ -287,7 +287,9 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 3. **Frames:** look at each frame that opens a nest and run `/essaim frame <nest>`, in front of the nests and in their halls. The
    name of the item inside does nothing any more.
 4. **Nests under construction:** `abysses` and `territoire-du-yokai` are closed by the copy. Run `/essaim open <nest>` when they are
-   ready. `/essaim info <nest>` lists what is missing.
+   ready. `/essaim info <nest>` lists what is missing. The leader of an expedition to `abysses` needs an amethyst shard: a server
+   that already has `plugins/Fireland/nests/abysses.yml` adds there a condition of `type: item`, `item: AMETHYST_SHARD`,
+   `who: leader`.
 5. **ReviveMe:** `nest.revival-permission` of `config.yml` must be the permission that lets a player revive another one. Check its
    name in the plugin.
 6. **Pets:** the reset before the opening clears the pets won in the nests, and keeps those that were bought. For each of

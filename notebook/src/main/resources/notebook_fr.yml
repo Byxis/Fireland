@@ -85,7 +85,7 @@ malabar:
 chimera:
   title: "La Chimère"
   text:
-    - "Elle n'infecte pas."
+    - "Elle donne la mycélienne."
     - "Rien n'apprend autant que la tuer."
 
 # The nests have only a title, and the optional letter.

@@ -13,7 +13,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 /**
  * Copies one nest of the {@code essaim.yml} of version 5 over the file that the plugin ships. The name, the icon and the
- * rating were not in the old file, so they stay as shipped.
+ * rating were not in the old file, so they stay as shipped, and so does the level when the old file asks for none.
  */
 final class LegacyNest
 {
@@ -75,7 +75,7 @@ final class LegacyNest
 
     private void copyConditions()
     {
-        List<Map<String, Object>> conditions = new ArrayList<>();
+        List<Map<?, ?>> conditions = new ArrayList<>();
         for (Map<?, ?> old : m_old.getMapList("conditions"))
         {
             Map<String, Object> condition = new LinkedHashMap<>();
@@ -93,7 +93,16 @@ final class LegacyNest
             condition.put("who", old.get("scope"));
             conditions.add(condition);
         }
+        if (conditions.stream().noneMatch(LegacyNest::isLevel))
+        {
+            conditions.addAll(0, m_file.getMapList("conditions").stream().filter(LegacyNest::isLevel).toList());
+        }
         m_file.set("conditions", conditions.isEmpty() ? null : conditions);
+    }
+
+    private static boolean isLevel(Map<?, ?> _condition)
+    {
+        return "level".equals(_condition.get("type"));
     }
 
     private void copyRewards()

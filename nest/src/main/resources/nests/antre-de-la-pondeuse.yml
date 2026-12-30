@@ -4,6 +4,10 @@ name:
 icon: SCULK
 rating: 12
 open: true
+conditions:
+- type: level
+  minimum: 90
+  who: leader
 rewards:
   tokens: 18
   experience: 0

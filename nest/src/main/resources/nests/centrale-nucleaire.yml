@@ -7,6 +7,10 @@ open: false
 key:
   item: power_plant_key
   door: 421 -10 -10
+conditions:
+- type: level
+  minimum: 50
+  who: leader
 rewards:
   tokens: 8
   experience: 0

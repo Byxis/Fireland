@@ -4,5 +4,9 @@ name:
 icon: PRISMARINE_BRICKS
 rating: 8
 open: false
+conditions:
+- type: level
+  minimum: 60
+  who: leader
 key:
   item: ship_hold_key

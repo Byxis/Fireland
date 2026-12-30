@@ -7,6 +7,10 @@ open: false
 key:
   item: factory_key
   door: -261 -20 28
+conditions:
+- type: level
+  minimum: 15
+  who: leader
 rewards:
   tokens: 5
   experience: 0

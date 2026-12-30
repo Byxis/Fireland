@@ -133,7 +133,8 @@ Choices that this document left open. Each one is easy to change.
 A player who stood still was never noticed, even in front of a monster.
 
 - **Sight:** a monster notices a player in its field of view, and any player very close to it, when no block is between them. The
-  stealth and the camouflage change nothing to it. Proposed: 16 blocks in a field of view of 120 degrees, 8 when the player sneaks.
+  stealth and the camouflage change nothing to it. Decided: up to 16 blocks in front, 8 when the player sneaks. Proposed: a field of
+  view of 120 degrees.
 - **All around:** 6 blocks, 3 when the player sneaks.
 - **Noise:** the distance calculated from the stealth, and the shots, work as before, also behind a wall.
 

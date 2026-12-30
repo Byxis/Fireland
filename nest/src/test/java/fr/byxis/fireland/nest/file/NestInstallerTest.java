@@ -122,17 +122,17 @@ class NestInstallerTest
     @CsvSource({"immeuble-infeste, 10", "station-de-traitement-des-eaux, 10", "usine-portuaire, 15", "crypte, 20",
         "entrepot-militaire, 20", "hangar-silencieux, 40", "centrale-nucleaire, 50", "station-petroliere, 60",
         "bunker-de-latus, 80", "laboratoire, 80", "antre-de-la-pondeuse, 90", "abysses, 100"})
-    void asksTheLeaderForTheLevelOfTheNest(String _id, int _level)
+    void asksEveryoneForTheLevelOfTheNest(String _id, int _level)
     {
         m_installer.install();
 
-        assertTrue(read(_id).nest().orElseThrow().conditions().contains(new EntryCondition.Level(_level, Audience.LEADER)));
+        assertTrue(read(_id).nest().orElseThrow().conditions().contains(new EntryCondition.Level(_level, Audience.ALL)));
     }
 
     @Test
     void asksForALevelInTheShipHoldToo() throws IOException
     {
-        assertTrue(shipped(UNFINISHED).contains("- type: level\n  minimum: 60\n  who: leader\n"));
+        assertTrue(shipped(UNFINISHED).contains("- type: level\n  minimum: 60\n  who: all\n"));
     }
 
     @Test
@@ -142,7 +142,7 @@ class NestInstallerTest
 
         m_installer.install();
 
-        assertEquals(List.of(new EntryCondition.Level(20, Audience.LEADER), new EntryCondition.Item("COMPASS", Audience.ALL)),
+        assertEquals(List.of(new EntryCondition.Level(20, Audience.ALL), new EntryCondition.Item("COMPASS", Audience.ALL)),
                 read("crypte").nest().orElseThrow().conditions());
     }
 

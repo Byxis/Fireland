@@ -10,7 +10,7 @@ key:
 conditions:
 - type: level
   minimum: 20
-  who: leader
+  who: all
 rewards:
   tokens: 18
   experience: 0

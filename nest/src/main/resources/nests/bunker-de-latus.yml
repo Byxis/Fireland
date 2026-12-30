@@ -10,7 +10,7 @@ key:
 conditions:
 - type: level
   minimum: 80
-  who: leader
+  who: all
 - type: item
   item: DIAMOND_SWORD
   who: all

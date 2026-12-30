@@ -7,7 +7,7 @@ open: false
 conditions:
 - type: level
   minimum: 10
-  who: leader
+  who: all
 rewards:
   tokens: 4
   experience: 0

@@ -81,7 +81,7 @@ The treasury pays them, once for the life of the faction.
 | Friendly fire | 5,000 $ | 2 | Members cannot hurt each other. The leader can turn it off and on again |
 | Zone capture | 4,000 $ | 2 | The members can capture zones |
 | Chat prefix | 2,000 $ | 3 | The name of the faction, in its color, before the name of the player |
-| Faction chat | 3,000 $ | 3 | `/faction chat <message>` writes to the connected members only. The console keeps it |
+| Faction chat | 3,000 $ | 3 | `/faction chat <message>`, or `!<message>` in the chat, writes to the connected members only. The console keeps it |
 | Skins | 12,000 $ | 4 | Gives the permission of the faction skins, `csp.skin.Faction`, to every member |
 | Names | 6,000 $ | 5 | The members see each other's name above the head at any distance. Everyone else reads a name only within 4 blocks, see the hub |
 | Zone teleport | 20,000 $ | 6 | Teleport to an owned zone |

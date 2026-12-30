@@ -30,7 +30,7 @@ faction:
     enabled: "Les membres de la faction peuvent se blesser entre eux."
     disabled: "Les membres de la faction ne peuvent plus se blesser entre eux."
   unknown: "La faction <name> n'existe pas."
-  chat: "<dark_gray>[<faction><dark_gray>] <white><player><gray> : <message>"
+  chat: "<dark_gray>[<faction><dark_gray>] <white><player><gray>: <message>"
   unknown-perk: "L'amélioration <name> n'existe pas."
   staff:
     done: "C'est fait pour la faction <faction>."
@@ -106,7 +106,7 @@ faction:
     faction-chat:
       name: "Chat de faction"
       about: "<gray>Les membres ont leur propre chat."
-      details: "<gray>Écrivez avec /f chat <message>."
+      details: "<gray>Écrivez avec !message ou /f chat <message>."
     skins:
       name: "Skins de faction"
       about: "<gray>Tous les membres ont accès aux skins de faction."

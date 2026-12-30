@@ -106,7 +106,7 @@ faction:
     faction-chat:
       name: "Faction chat"
       about: "<gray>The members have their own chat."
-      details: "<gray>Write with /f chat <message>."
+      details: "<gray>Write with !message or /f chat <message>."
     skins:
       name: "Faction skins"
       about: "<gray>Every member can use the faction skins."

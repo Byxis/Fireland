@@ -160,6 +160,44 @@ class FactionListenersTest
     }
 
     @Test
+    void anExclamationMarkWritesToTheFactionOnly()
+    {
+        m_server.set(m_leader, 3, 0, Perk.FACTION_CHAT);
+
+        assertTrue(shortcut("! hello").isCancelled());
+
+        assertEquals(List.of("faction.chat"), EconomyServer.read(m_member));
+    }
+
+    @Test
+    void aMessageWithoutTheShortcutStaysPublic()
+    {
+        m_server.set(m_leader, 3, 0, Perk.FACTION_CHAT);
+
+        assertFalse(shortcut("hello!").isCancelled());
+        assertFalse(shortcut("!").isCancelled());
+
+        assertEquals(List.of(), EconomyServer.read(m_member));
+    }
+
+    @Test
+    void theShortcutNeverLeaksWhenTheFactionHasNoChat()
+    {
+        assertTrue(shortcut("!attack").isCancelled());
+
+        assertEquals(List.of("faction.refused.perk-missing"), EconomyServer.read(m_leader));
+    }
+
+    private AsyncChatEvent shortcut(String _text)
+    {
+        Component message = Component.text(_text);
+        AsyncChatEvent event = new AsyncChatEvent(true, m_leader, Set.of(), ChatRenderer.defaultRenderer(), message,
+                message, SignedMessage.system(_text, message));
+        new FactionChatShortcut(m_server.actions(), Runnable::run).onChat(event);
+        return event;
+    }
+
+    @Test
     void everyoneLearnsTheEndButOnlyTheMembersLearnTheRest()
     {
         PlayerMock stranger = m_server.join("Carl");

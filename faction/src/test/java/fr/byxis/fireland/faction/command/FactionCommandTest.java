@@ -179,6 +179,12 @@ class FactionCommandTest
         assertEquals(List.of("faction.refused.leader-stays"), m_economy.run(staff, "faction admin kick Anna"));
         assertEquals(List.of("faction.staff.done"), m_economy.run(staff, "faction admin promote Ben"));
         assertEquals(Role.LEADER, role(m_member));
+        assertEquals(List.of("faction.refused.leader-stays"), m_economy.run(staff, "faction admin demote Ben"));
+        m_economy.run(staff, "faction admin promote Anna");
+        m_economy.run(staff, "faction admin promote Ben");
+        assertEquals(Role.MODERATOR, role(m_leader));
+        assertEquals(List.of("faction.staff.done"), m_economy.run(staff, "faction admin demote Anna"));
+        assertEquals(Role.MEMBER, role(m_leader));
         assertEquals(List.of("faction.staff.done"), m_economy.run(staff, "faction admin kick Anna"));
 
         m_economy.run(staff, "faction admin disband Loups");

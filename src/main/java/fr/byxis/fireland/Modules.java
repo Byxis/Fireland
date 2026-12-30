@@ -49,6 +49,7 @@ import fr.byxis.fireland.items.ItemsPermission;
 import fr.byxis.fireland.link.NestLinkFactory;
 import fr.byxis.fireland.link.PlayerFights;
 import fr.byxis.fireland.link.StoredPermissions;
+import fr.byxis.fireland.link.TradeProgress;
 import fr.byxis.fireland.link.WorldLinkFactory;
 import fr.byxis.fireland.nest.NestModule;
 import fr.byxis.fireland.nest.NestPermission;
@@ -58,13 +59,17 @@ import fr.byxis.fireland.notebook.NotebookSchema;
 import fr.byxis.fireland.progression.ProgressionModule;
 import fr.byxis.fireland.progression.ProgressionPermission;
 import fr.byxis.fireland.progression.ProgressionSchema;
+import fr.byxis.fireland.progression.nation.Nation;
 import fr.byxis.fireland.survival.SurvivalLinks;
 import fr.byxis.fireland.survival.SurvivalModule;
 import fr.byxis.fireland.survival.SurvivalPermission;
 import fr.byxis.fireland.survival.SurvivalSchema;
+import fr.byxis.fireland.trade.TradeLinks;
 import fr.byxis.fireland.trade.TradeModule;
 import fr.byxis.fireland.trade.TradePermission;
 import fr.byxis.fireland.trade.TradeSchema;
+import fr.byxis.fireland.trade.shop.Customers;
+import fr.byxis.fireland.trade.shop.Side;
 import fr.byxis.fireland.world.WorldModule;
 import fr.byxis.fireland.world.WorldPermission;
 import fr.byxis.fireland.world.WorldSchema;
@@ -85,6 +90,7 @@ final class Modules
 {
     private static final String OLD_TOKENS = "jetonsdb.yml";
     private static final String ESSENTIALS_PLAYERS = "Essentials/userdata";
+    private static final double FULL_PRICE = 100;
 
     private final JavaPlugin m_plugin;
     private final Server m_server;
@@ -172,8 +178,7 @@ final class Modules
         startSurvival();
         Travels travels = new Travels(m_plugin, m_messages);
         startPlaces(travels);
-        m_trade = new TradeModule(m_plugin, m_database, m_messages, m_players);
-        m_trade.start();
+        startTrade();
         m_notebook = new NotebookModule(m_plugin, m_database, m_messages, m_players, m_sessions, m_world.notes(),
                 m_nests.statuses());
         m_notebook.start();
@@ -200,6 +205,29 @@ final class Modules
         m_progression = new ProgressionModule(m_plugin, m_database, m_messages, m_players, m_sessions, m_economy,
                 m_items.catalog(), permissions::give, player -> m_survival.infections().isKilling(player));
         m_progression.start();
+    }
+
+    private void startTrade()
+    {
+        Customers customers = new Customers()
+        {
+            @Override
+            public boolean canUse(Player _player, String _shop)
+            {
+                return m_progression.levels().opens(_player, _shop);
+            }
+
+            @Override
+            public int pricePercent(Player _player, Side _side)
+            {
+                return (int) Math.round(m_progression.nations().priceFor(_player, Nation.valueOf(_side.name()), FULL_PRICE));
+            }
+        };
+        StoredPermissions permissions = new StoredPermissions(m_plugin.getLogger());
+        m_trade = new TradeModule(m_plugin, m_database, m_messages, m_players, m_sessions, m_items.catalog(), m_economy,
+                new TradeLinks(customers, permissions::give));
+        m_trade.start();
+        register(new TradeProgress(m_progression));
     }
 
     private void startSurvival()
@@ -335,25 +363,5 @@ final class Modules
     {
         m_server.getWorlds().forEach(World::save);
         m_heldItems.saveWith(m_server::savePlayers);
-    }
-
-    Database database()
-    {
-        return m_database;
-    }
-
-    Messages messages()
-    {
-        return m_messages;
-    }
-
-    EconomyModule economy()
-    {
-        return m_economy;
-    }
-
-    ProgressionModule progression()
-    {
-        return m_progression;
     }
 }

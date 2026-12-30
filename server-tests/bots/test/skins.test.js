@@ -9,24 +9,22 @@ const FIRST_SKIN = 0
 const SECOND_SKIN = 1
 const OTHER_VIEW_SLOT = 49
 const DATE_SLOT = 50
-const FIRST_ARTICLE_SLOT = 19
-const PRICE = 200
+const FIRST_ARTICLE_SLOT = 9
+const FIRST_PRICE = 300
+const SECOND_PRICE = 450
+const FIRST_PERMISSION = 'weaponmechanics.skin.AK12.Cristal'
 
 let server
 
 before(async () => {
   server = await TestServer.start()
-  runSql(`CREATE TABLE item_shop (item_name VARCHAR(100), shop VARCHAR(100), price INT, sell INT,
-      do_show BOOLEAN NOT NULL DEFAULT TRUE, currency VARCHAR(1), PRIMARY KEY (item_name, shop));
-    INSERT INTO items (item_name, item, durability, command)
-      VALUES ('Desert', 'FEATHER', 0, 'csp.skin.Desert'), ('Winter', 'PAPER', 0, 'csp.skin.Winter');
-    INSERT INTO item_shop VALUES ('Desert', 'skin', ${PRICE}, 0, TRUE, 'J'), ('Winter', 'skin', ${PRICE}, 0, FALSE, 'J')`)
+  runSql(`DELETE FROM trade_skins_on_sale; INSERT INTO trade_skins_on_sale VALUES ('${FIRST_PERMISSION}')`)
 })
 after(async () => { await server.close() })
 
 test('a skin that the staff withdraws cannot be bought from a shop that is already open', async () => {
   const staff = await joinStaff('SkinStaff')
-  const buyer = await joinBuyer('LateBuyer')
+  const buyer = await joinBuyer('LateBuyer', FIRST_PRICE)
   await openShop(buyer)
 
   await openRotation(staff)
@@ -36,13 +34,13 @@ test('a skin that the staff withdraws cannot be bought from a shop that is alrea
 
   await buyer.waitForMessage(/no longer on sale/)
   await waitUntil(() => buyer.bot.currentWindow?.slots[FIRST_ARTICLE_SLOT] === null, 'the shop without the skin')
-  assert.equal(await buyer.tokens(), PRICE)
+  assert.equal(await buyer.tokens(), FIRST_PRICE)
 
   await staff.click(FIRST_SKIN)
   await waitUntil(() => stateOf(staff, FIRST_SKIN) === 'lime_stained_glass_pane', 'the skin on sale again')
   await openShop(buyer)
   await buyer.click(FIRST_ARTICLE_SLOT)
-  await buyer.waitForMessage(/Desert is yours/)
+  await buyer.waitForMessage(/AK12 Cristal is yours/)
   assert.equal(await buyer.tokens(), 0)
 })
 
@@ -56,16 +54,19 @@ test('the prepared rotation survives a crash and starts at its date', async () =
   await waitUntil(() => staff.slotOf('barrier') !== -1, 'the button that cancels the date')
 
   await server.crashAndRestart()
-  const buyer = await joinBuyer('Patient')
-  assert.equal((await openShop(buyer)).slots[FIRST_ARTICLE_SLOT].name, 'feather')
+  const buyer = await joinBuyer('Patient', SECOND_PRICE)
+  await openShop(buyer)
 
   runSql("UPDATE trade_skin_rotation SET starts_at = '2026-01-01 00:00:00'")
   await server.waitForLog(/The shop of the skins changed, 1 skins are on sale/)
 
   await buyer.click(FIRST_ARTICLE_SLOT)
   await buyer.waitForMessage(/no longer on sale/)
-  await waitUntil(() => buyer.bot.currentWindow?.slots[FIRST_ARTICLE_SLOT]?.name === 'paper', 'the new skin in the shop')
-  assert.equal(await buyer.tokens(), PRICE)
+  assert.equal(await buyer.tokens(), SECOND_PRICE)
+  await waitUntil(() => buyer.bot.currentWindow?.slots[FIRST_ARTICLE_SLOT], 'the new skin in the shop')
+  await buyer.click(FIRST_ARTICLE_SLOT)
+  await buyer.waitForMessage(/Barrett M107 Snow is yours/)
+  assert.equal(await buyer.tokens(), 0)
 })
 
 async function joinStaff(name) {
@@ -74,10 +75,10 @@ async function joinStaff(name) {
   return player
 }
 
-async function joinBuyer(name) {
+async function joinBuyer(name, tokens) {
   const player = await server.join(name)
   await allow(player, 'fireland.command.shop')
-  await server.runAndWait(`tokens give ${name} ${PRICE}`, new RegExp(`${name} a maintenant`))
+  await server.runAndWait(`tokens give ${name} ${tokens}`, new RegExp(`${name} a maintenant`))
   return player
 }
 

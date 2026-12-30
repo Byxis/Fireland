@@ -402,13 +402,27 @@ bank:
   changed: "Banque de <player> : <gold><money>$</gold>, niveau <level>."
 
 shop:
+  title: "Boutique : <shop>"
+  list: "Boutiques : <white><shops>"
+  unknown: "La boutique <white><shop></white> n'existe pas."
+  locked: "Vous n'avez pas encore accès à cette boutique. Pour y avoir accès, augmentez votre niveau."
+  price:
+    buy: "<gray>Achat : <green><price>$"
+    sell: "<gray>Vente : <red><price>$"
+    tokens: "<gray>Prix : <aqua><price></aqua><white>⛁"
+  click:
+    buy: "<yellow>Clic gauche : acheter"
+    sell: "<yellow>Clic droit : vendre un, avec Maj : jusqu'à <most>"
+  owned-line: "<green>Possédé"
   bought: "Vous avez acheté <white><item></white> pour <gold><price>$</gold>."
-  bought-skin: "Le skin <white><item></white> est à vous, merci pour votre achat !"
-  owned: "Vous avez déjà ce skin."
+  bought-skin: "<white><item></white> est à vous, merci pour votre achat !"
+  owned: "Vous l'avez déjà."
   no-longer-sold: "Cet article n'est plus en vente."
   sold: "Vous avez vendu <white><count> × <item></white> pour <gold><price>$</gold>."
   not-enough: "Vous n'avez pas assez d'argent."
   nothing-to-sell: "Vous n'avez pas cet objet sur vous."
+  no-space: "Votre inventaire est plein."
+  price-changed: "Le prix vient de changer : regardez le nouveau prix avant d'acheter."
 
 skins:
   sale:
@@ -442,10 +456,58 @@ skins:
   unavailable: "Les skins ne sont pas disponibles. Réessayez dans quelques minutes."
 
 workshop:
-  faster: "Grâce à votre grade, vous fabriquez <percent> % plus vite. Merci de soutenir Fireland !"
+  title: "Atelier"
+  recipes-button: "<gold>Fabriquer un objet"
+  recipes-about: "<gray>Les plans appris et ceux que vous portez"
+  recycling-button: "<green>Recycler des objets"
+  recycling-about: "<gray>Les transformer en matériaux"
+  tray:
+    locked: "<red>Emplacement verrouillé"
+    locked-about: "<gray>Certains grades fabriquent plus d'objets à la fois"
+    empty: "<gray>Emplacement libre"
+  craft:
+    ready: "<green>Prêt ! Clic : récupérer"
+    wait: "<gray>Prêt dans <white><time>"
+    protected: "<green>Accéléré : ne peut plus casser"
+    started: "<white><item></white> est en fabrication, prêt dans <white><time></white>."
+    no-room: "Tous vos emplacements de l'atelier sont pris."
+    missing-materials: "Il vous manque des matériaux."
+    unknown-recipe: "Vous ne connaissez pas ce plan et ne l'avez pas sur vous."
+    taken: "Vous récupérez <white><item></white>."
+    broken: "<white><item></white> s'est cassé pendant la fabrication. Les matériaux sont perdus, mais il compte pour apprendre le plan."
+    refunded: "Ce plan n'existe plus : vos matériaux vous sont rendus."
+    no-space: "Votre inventaire est plein : l'objet vous attend à l'atelier."
+    not-ready: "Cet objet n'est pas encore prêt."
   speed-up: "<gray>Clic : <green>-<minutes> min</green> pour <aqua><price></aqua><white>⛁"
-  sped-up: "<white><item></white> : <green>-<minutes> min</green> pour <aqua><price></aqua><white>⛁</white>, encore <white><remaining> min</white>."
-  ready: "<white><item></white> est prêt, pour <aqua><price></aqua><white>⛁</white>."
+  sped-up: "<white><item></white> : <green>-<minutes> min</green> pour <aqua><price></aqua><white>⛁</white>, et il ne peut plus casser."
+  taught: "<white><player></white> connaît maintenant <white><recipe></white>."
+  forgotten: "<white><player></white> a oublié <white><recipe></white>."
+  unknown-recipe: "Le plan <white><recipe></white> n'existe pas."
+  recipes:
+    title: "Plans de fabrication"
+    none: "<red>Aucun plan appris ni porté"
+    material:
+      enough: "<gray><material> : <green><owned></green>/<needed>"
+      missing: "<gray><material> : <red><owned></red>/<needed>"
+    duration: "<gray>Durée : <white><time>"
+    known: "<green>Plan appris"
+    progress: "<gray>Fabriqués : <white><made>/<needed></white> pour apprendre le plan"
+    click:
+      learn: "<yellow>Clic droit : apprendre le plan"
+      start: "<yellow>Clic gauche : fabriquer"
+    learned: "Vous connaissez maintenant le plan de <white><item></white> : plus besoin de le porter !"
+    already-known: "Vous connaissez déjà ce plan."
+    plan-missing: "Gardez le plan de <white><item></white> sur vous pour l'apprendre."
+    not-yet-learned: "Fabriquez encore <white><count></white> <white><item></white> pour apprendre ce plan."
+  recycling:
+    title: "Recycleur : fermez pour recycler"
+    done: "Vos objets sont recyclés en matériaux."
+    no-space: "Pas assez de place pour les matériaux : vos objets vous sont rendus."
+    given-back: "Rien n'est recyclé : vos objets vous sont rendus."
+    confirm:
+      title: "Recycler une arme ?"
+      recycle: "<green>Oui, tout recycler"
+      keep: "<red>Non, me rendre mes objets"
 
 booster:
   title: "<dark_gray>Boosters"

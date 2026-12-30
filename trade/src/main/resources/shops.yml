@@ -1,0 +1,326 @@
+# The shops. The name of a shop is used by /shop, by the NPCs and by the levels of the progression, so never rename one.
+# name: the title of the menu in each language.
+# side: state or outcasts. The players of that nation pay less there, and the others pay more. Without a side, nobody does.
+# An article is either an item of items.yml, or a permission (a skin or a familiar).
+#   item: the identifier in items.yml. amount: how many, 1 when absent. price and sell: in money.
+#   permission: given for good. icon and name: what the menu shows. price in money, or tokens. model: the custom model of the icon.
+#   hidden: true keeps an article out of the menu, without losing its prices.
+# rotation: true lets the staff choose with /skins the permissions on sale, instead of hidden.
+# An item is never bought back above 80 % of the price that the player pays for it.
+ameliorations:
+  name: {fr: "Améliorations", en: "Upgrades"}
+  articles:
+  - {item: crossbow_adapter, price: 2000, sell: 500}
+  - {item: extended_magazine_assault_rifle, price: 1500, sell: 375}
+  - {item: extended_magazine_machine_gun, price: 5000, sell: 750}
+  - {item: extended_magazine_revolver, price: 800, sell: 200}
+  - {item: scope, price: 1000, sell: 250}
+  - {item: magwell_assault_rifle, price: 1400, sell: 350}
+  - {item: magwell_sniper_rifle, price: 800, sell: 200}
+  - {item: magwell_machine_gun, price: 1800, sell: 450}
+  - {item: magwell_pistol, price: 600, sell: 150}
+  - {item: magwell_smg, price: 1000, sell: 250}
+  - {item: crossbow_pulley, price: 600, sell: 150}
+  - {item: fire_regulator, price: 3000, sell: 750}
+  - {item: recoil_spring_assault_rifle, price: 2500, sell: 500}
+  - {item: recoil_spring_smg, price: 2000, sell: 500}
+  - {item: silencer_shotgun, price: 1600, sell: 400}
+  - {item: silencer_assault_rifle, price: 1600, sell: 400}
+  - {item: silencer_sniper_rifle, price: 1600, sell: 400}
+  - {item: silencer_machine_gun, price: 1600, sell: 400}
+  - {item: silencer_revolver, price: 1200, sell: 300}
+  - {item: silencer_smg, price: 1600, sell: 400}
+anticaire:
+  name: {fr: "Équipement spécial", en: "Special gear"}
+  articles:
+  - {item: night_vision_goggles, price: 8000, sell: 2000}
+  - {item: gas_mask, price: 5000, sell: 1250}
+  - {item: diving_mask, price: 3000, sell: 750}
+  - {item: parachute, price: 4500, sell: 1125}
+  - {item: military_backpack, price: 12000, sell: 2500}
+  - {item: hiking_backpack, price: 10000, sell: 2500}
+  - {item: sports_bag, price: 8000, sell: 2000}
+armurier:
+  name: {fr: "Armurier", en: "Gunsmith"}
+  articles:
+  - {item: baseball_bat, price: 350, sell: 87}
+  - {item: commando_boots, price: 1400, sell: 350}
+  - {item: riot_boots, price: 900, sell: 225}
+  - {item: ghillie_boots, price: 500, sell: 125}
+  - {item: snow_ghillie_boots, price: 500, sell: 125, hidden: true}
+  - {item: crossbow_bolt, price: 10, sell: 2}
+  - {item: commando_helmet, price: 1400, sell: 350}
+  - {item: riot_helmet, price: 900, sell: 225}
+  - {item: ghillie_helmet, price: 500, sell: 125}
+  - {item: snow_ghillie_helmet, price: 500, sell: 125, hidden: true}
+  - {item: molotov, price: 70, sell: 15}
+  - {item: butcher_knife, price: 700, sell: 175}
+  - {item: commando_leggings, price: 1700, sell: 425}
+  - {item: riot_leggings, price: 1200, sell: 300}
+  - {item: grenade, price: 150, sell: 30}
+  - {item: flashbang, price: 90, sell: 22}
+  - {item: grenade_40mm_corrosive, price: 80, sell: 20}
+  - {item: grenade_40mm_explosive, price: 150, sell: 35}
+  - {item: grenade_40mm_incendiary, price: 80, sell: 20}
+  - {item: fire_axe, price: 1000, sell: 250}
+  - {item: hatchet, price: 700, sell: 175}
+  - {item: ghillie_leggings, price: 700, sell: 175}
+  - {item: snow_ghillie_leggings, price: 700, sell: 187, hidden: true}
+  - {item: m79_mini, price: 4300, sell: 700}
+  - {item: machete, price: 950, sell: 237}
+  - {item: hammer, price: 350, sell: 87}
+  - {item: crowbar, price: 200, sell: 50}
+  - {item: pickaxe, price: 400, sell: 100}
+  - {item: ice_axe, price: 500, sell: 125}
+  - {item: commando_chestplate, price: 1700, sell: 425}
+  - {item: riot_chestplate, price: 1000, sell: 250}
+  - {item: saw, price: 550, sell: 137}
+  - {item: tac_crossbow, price: 2500, sell: 450}
+  - {item: ghillie_chestplate, price: 700, sell: 175}
+  - {item: snow_ghillie_chestplate, price: 700, sell: 187, hidden: true}
+assaut_bannis:
+  name: {fr: "Fusils d'assaut des Bannis", en: "Assault rifles of the Outcasts"}
+  side: outcasts
+  articles:
+  - {item: ak12, price: 2900, sell: 580}
+  - {item: ak74, price: 2800, sell: 570}
+  - {item: akm, price: 2900, sell: 580}
+  - {item: magazine_ak, price: 100, sell: 25}
+  - {item: magazine_ak74, price: 100, sell: 25}
+  - {item: magazine_l86a2, price: 110, sell: 28}
+  - {item: magazine_m14, price: 90, sell: 23}
+  - {item: magazine_steyr_aug, price: 110, sell: 28}
+  - {item: magazine_tar21, price: 110, sell: 28}
+  - {item: l86a2, price: 3600, sell: 670}
+  - {item: m14, price: 2900, sell: 590}
+  - {item: rpk, price: 2800, sell: 580}
+  - {item: steyr_aug, price: 3800, sell: 700}
+  - {item: tar21, price: 3200, sell: 620}
+assaut_nation:
+  name: {fr: "Fusils d'assaut de la Nation", en: "Assault rifles of the State"}
+  side: state
+  articles:
+  - {item: acr, price: 3300, sell: 650}
+  - {item: asval, price: 3500, sell: 670}
+  - {item: magazine_asval, price: 110, sell: 20}
+  - {item: magazine_famas, price: 100, sell: 25}
+  - {item: magazine_fn_fal, price: 90, sell: 23}
+  - {item: magazine_g36c, price: 110, sell: 28}
+  - {item: magazine_hk416, price: 110, sell: 28}
+  - {item: magazine_iwi_ace_53, price: 110, sell: 28}
+  - {item: famas, price: 3400, sell: 670}
+  - {item: fn_fal, price: 3000, sell: 580}
+  - {item: g36c, price: 3200, sell: 630}
+  - {item: hk416, price: 3300, sell: 630}
+  - {item: iwi_ace_53, price: 3800, sell: 700}
+  - {item: m16a4, price: 3500, sell: 670}
+fusil_bannis:
+  name: {fr: "Fusils des Bannis", en: "Rifles of the Outcasts"}
+  side: outcasts
+  articles:
+  - {item: benelli_nova, price: 4400, sell: 1100}
+  - {item: ammo_792x57, amount: 6, price: 120, sell: 3}
+  - {item: ammo_12_gauge, amount: 5, price: 120, sell: 3}
+  - {item: magazine_svd_dragunov, price: 120, sell: 30}
+  - {item: karabiner_98k, price: 4350, sell: 1087}
+  - {item: spas12, price: 5200, sell: 1300}
+  - {item: ammo_762x54_clip, price: 100, sell: 25}
+  - {item: svd_dragunov, price: 5200, sell: 1300}
+  - {item: svt40, price: 4200, sell: 1050}
+fusil_nation:
+  name: {fr: "Fusils de la Nation", en: "Rifles of the State"}
+  side: state
+  articles:
+  - {item: benelli_m4, price: 4600, sell: 1150}
+  - {item: ammo_762x51_nato, amount: 6, price: 120, sell: 3}
+  - {item: ammo_12_gauge, amount: 5, price: 120, sell: 3}
+  - {item: magazine_asval, price: 110, sell: 20}
+  - {item: magazine_l96a1, price: 120, sell: 30}
+  - {item: l96a1, price: 4600, sell: 1150}
+  - {item: m40a1, price: 4400, sell: 1100}
+  - {item: mosin_nagant, price: 4200, sell: 1050}
+  - {item: remington_887, price: 4200, sell: 1050}
+  - {item: ammo_762x54_clip, price: 100, sell: 25}
+  - {item: vss_vintorez, price: 5000, sell: 1250}
+lourd_bannis:
+  name: {fr: "Armes lourdes des Bannis", en: "Heavy weapons of the Outcasts"}
+  side: outcasts
+  articles:
+  - {item: magazine_fn_scar_h, price: 120, sell: 20}
+  - {item: magazine_m60, price: 200, sell: 50}
+  - {item: fn_scar_h, price: 5500, sell: 700}
+  - {item: m60, price: 8800, sell: 820}
+  - {item: m79, price: 6700, sell: 750}
+  - {item: rocket, price: 100, sell: 25}
+lourd_nation:
+  name: {fr: "Armes lourdes de la Nation", en: "Heavy weapons of the State"}
+  side: state
+  articles:
+  - {item: aa12, price: 9000, sell: 900, hidden: true}
+  - {item: gas_bottle, price: 300, sell: 75}
+  - {item: magazine_aa12, price: 240, sell: 60}
+  - {item: magazine_barrett_m107, price: 120, sell: 30}
+  - {item: magazine_cheytac_m200, price: 120, sell: 30}
+  - {item: magazine_m134_minigun, price: 400, sell: 100}
+  - {item: magazine_m249, price: 200, sell: 50}
+  - {item: magazine_mk48, price: 200, sell: 50}
+  - {item: cheytac_m200, price: 4400, sell: 700}
+  - {item: m2_flamethrower, price: 5000, sell: 800}
+  - {item: m249, price: 8500, sell: 800}
+  - {item: mk48, price: 8900, sell: 830}
+passb:
+  name: {fr: "Pass bleu", en: "Blue pass"}
+  articles:
+  - {item: blue_pass, price: 4000, sell: 1000}
+passj:
+  name: {fr: "Pass jaune", en: "Yellow pass"}
+  articles:
+  - {item: yellow_pass, price: 10000, sell: 2500}
+passr:
+  name: {fr: "Pass rouge", en: "Red pass"}
+  articles:
+  - {item: red_pass, price: 20000, sell: 4500}
+passv:
+  name: {fr: "Pass vert", en: "Green pass"}
+  articles:
+  - {item: green_pass, price: 1200, sell: 600}
+pets:
+  name: {fr: "Familiers", en: "Pets"}
+  articles:
+  - {permission: mcpets.putrifieur-alpha, icon: ZOMBIE_VILLAGER_SPAWN_EGG, name: <dark_green>Putrifieur <green>Alpha, tokens: 200}
+  - {permission: mcpets.sujet-delta, icon: ZOMBIE_SPAWN_EGG, name: <dark_green>Sujet Delta, tokens: 200}
+  - {permission: mcpets.charybde, icon: GUARDIAN_SPAWN_EGG, name: <dark_aqua>Charybde, tokens: 200}
+  - {permission: mcpets.aberration, icon: ENDERMAN_SPAWN_EGG, name: <dark_purple>Aberration, tokens: 400}
+  - {permission: mcpets.vautour-alpha, icon: PHANTOM_SPAWN_EGG, name: <dark_purple>Vautour <light_purple>Alpha, tokens: 400}
+  - {permission: mcpets.chimere-alpha, icon: BLAZE_SPAWN_EGG, name: <gold>Chimère <yellow>Alpha, tokens: 200}
+  - {permission: mcpets.chien-tactique, icon: WOLF_SPAWN_EGG, name: <gray>Chien Tactique, price: 15000}
+  - {permission: mcpets.drone, icon: BAT_SPAWN_EGG, name: <gray>Drone, price: 20000}
+  - {permission: mcpets.martyr, icon: SKELETON_SPAWN_EGG, name: <gray>Martyr, tokens: 200}
+  - {permission: mcpets.dogbot, icon: IRON_GOLEM_SPAWN_EGG, name: <dark_gray>Dog<gray>bot, price: 20000}
+  - {permission: mcpets.effigie, icon: WITHER_SKELETON_SPAWN_EGG, name: <dark_gray>Effigie, tokens: 500}
+  - {permission: mcpets.exploseur-alpha, icon: CREEPER_SPAWN_EGG, name: <green>Exploseur <dark_green>Alpha, tokens: 200}
+  - {permission: mcpets.mycoris-alpha, icon: MOOSHROOM_SPAWN_EGG, name: <red>Mycoris <dark_red>Alpha, tokens: 400}
+  - {permission: mcpets.pondeuse, icon: CHICKEN_SPAWN_EGG, name: <white>Pondeuse, tokens: 300}
+revolver_bannis:
+  name: {fr: "Armes de poing des Bannis", en: "Handguns of the Outcasts"}
+  side: outcasts
+  articles:
+  - {item: beretta_93r, price: 1550, sell: 388}
+  - {item: beretta_m9, price: 700, sell: 175}
+  - {item: ammo_357_magnum, amount: 6, price: 50, sell: 2}
+  - {item: ammo_44_magnum, amount: 6, price: 52, sell: 2}
+  - {item: magazine_beretta, price: 50, sell: 13}
+  - {item: magazine_hk_usp, price: 50, sell: 13}
+  - {item: magazine_desert_eagle, price: 70, sell: 18}
+  - {item: magazine_makarov, price: 40, sell: 10}
+  - {item: hk_usp, price: 860, sell: 215}
+  - {item: desert_eagle, price: 2000, sell: 500}
+  - {item: makarov, price: 400, sell: 100}
+  - {item: sw_r8, price: 470, sell: 118}
+  - {item: taurus_raging_bull, price: 1100, sell: 275}
+revolver_nation:
+  name: {fr: "Armes de poing de la Nation", en: "Handguns of the State"}
+  side: state
+  articles:
+  - {item: ammo_357_magnum, amount: 6, price: 50, sell: 2}
+  - {item: magazine_colt_1911, price: 40, sell: 10}
+  - {item: magazine_cz52, price: 40, sell: 10}
+  - {item: magazine_cz75a, price: 50, sell: 13}
+  - {item: magazine_fn_five_seven, price: 55, sell: 14}
+  - {item: magazine_glock_17, price: 50, sell: 13}
+  - {item: magazine_walther_ppk, price: 45, sell: 12}
+  - {item: colt_1911, price: 460, sell: 115}
+  - {item: cz52, price: 440, sell: 110}
+  - {item: cz75a, price: 1400, sell: 350}
+  - {item: fn_five_seven, price: 1000, sell: 200}
+  - {item: glock_17, price: 740, sell: 185}
+  - {item: sw_model_686, price: 430, sell: 108}
+  - {item: walther_ppk, price: 400, sell: 100}
+skin:
+  name: {fr: "Skins", en: "Skins"}
+  rotation: true
+  articles:
+  - {permission: weaponmechanics.skin.AK12.Cristal, icon: NETHERITE_HOE, model: 4004, name: <gray>AK12 Cristal, tokens: 300}
+  - {permission: weaponmechanics.skin.BarrettM107.Snow, icon: NETHERITE_HOE, model: 9004, name: <gray>Barrett M107 Snow, tokens: 450}
+  - {permission: weaponmechanics.skin.BerettaM9.Snow, icon: NETHERITE_HOE, model: 33003, name: <gray>Beretta M9 Snow, tokens: 150}
+  - {permission: weaponmechanics.skin.HKUSP.Cristal, icon: NETHERITE_HOE, model: 26003, name: <gray>Hk Usp Cristal, tokens: 300}
+  - {permission: weaponmechanics.skin.L96A1.Cristal, icon: NETHERITE_HOE, model: 30003, name: <gray>L96A1 Cristal, tokens: 450}
+  - {permission: weaponmechanics.skin.M4A1.Snow, icon: NETHERITE_HOE, model: 32003, name: <gray>M4A1 Snow, tokens: 450}
+  - {permission: weaponmechanics.skin.M134Minigun.Snow, icon: NETHERITE_HOE, model: 44003, name: <gray>Minigun Snow, tokens: 300}
+  - {permission: weaponmechanics.skin.STEYRAUG.Cristal, icon: NETHERITE_HOE, model: 8006, name: <gray>Steyr AUG Cristal, tokens: 450}
+  - {permission: weaponmechanics.skin.SVT40.Cristal, icon: NETHERITE_HOE, model: 62004, name: <gray>SVT 40 Cristal, tokens: 300}
+  - {permission: weaponmechanics.skin.TACCrossbow.Cristal, icon: NETHERITE_HOE, model: 14003, name: <gray>TAC Crossbow Cristal, tokens: 300}
+  - {permission: weaponmechanics.skin.UMP45.Snow, icon: NETHERITE_HOE, model: 67003, name: <gray>UMP45 Snow, tokens: 150}
+  - {permission: weaponmechanics.skin.remington887.Snow, icon: NETHERITE_HOE, model: 55003, name: <gray>Remington 887 Snow, tokens: 150}
+  - {permission: weaponmechanics.skin.benellinova.Halloween, icon: NETHERITE_HOE, model: 51008, name: <gold>Benelli Nova Halloween, tokens: 0}
+  - {permission: weaponmechanics.skin.CheytacM200.Halloween, icon: NETHERITE_HOE, model: 12004, name: <gold>CheyTac M200 Halloween, tokens: 0}
+  - {permission: weaponmechanics.skin.Colt1911.gold, icon: NETHERITE_HOE, model: 13003, name: <gold>Colt 1911 Gold, tokens: 150}
+  - {permission: weaponmechanics.skin.CZ52.Halloween, icon: NETHERITE_HOE, model: 15003, name: <gold>CZ52 Halloween, tokens: 0}
+  - {permission: weaponmechanics.skin.HK416.gold, icon: NETHERITE_HOE, model: 25003, name: <gold>HK416 Gold, tokens: 300}
+  - {permission: weaponmechanics.skin.IMIDesertEagle.gold, icon: NETHERITE_HOE, model: 17003, name: <gold>IMI Desert-Eagle Gold, tokens: 450}
+  - {permission: weaponmechanics.skin.L86A2.Halloween, icon: NETHERITE_HOE, model: 29004, name: <gold>L86A2 Halloween, tokens: 0}
+  - {permission: weaponmechanics.skin.M40A1.gold, icon: NETHERITE_HOE, model: 37004, name: <gold>M40A1 Gold, tokens: 300}
+  - {permission: weaponmechanics.skin.MAC10.gold, icon: NETHERITE_HOE, model: 41003, name: <gold>MAC 10 Gold, tokens: 150}
+  - {permission: weaponmechanics.skin.MK48.gold, icon: NETHERITE_HOE, model: 60004, name: <gold>MK48 Gold, tokens: 300}
+  - {permission: weaponmechanics.skin.Uzi.Halloween, icon: NETHERITE_HOE, model: 68004, name: <gold>Uzi Halloween, tokens: 0}
+  - {permission: weaponmechanics.skin.Noel, icon: CHEST, name: <gold><bold>Collection intégrale de Noël, tokens: 0}
+  - {permission: weaponmechanics.skin.famas.aquarius, icon: NETHERITE_HOE, model: 20004, name: <aqua>Famas Aquarius, tokens: 450}
+  - {permission: weaponmechanics.skin.FNSCARH.aquarius, icon: NETHERITE_HOE, model: 58004, name: <aqua>FN Scar-H Aquarius, tokens: 450}
+  - {permission: weaponmechanics.skin.M249.aquarius, icon: NETHERITE_HOE, model: 40006, name: <aqua>M249 Aquarius, tokens: 300}
+  - {permission: weaponmechanics.skin.Makarov.aquarius, icon: NETHERITE_HOE, model: 43003, name: <aqua>Makarov Aquarius, tokens: 150}
+  - {permission: weaponmechanics.skin.MP40.aquarius, icon: NETHERITE_HOE, model: 50003, name: <aqua>MP40 Aquarius, tokens: 150}
+  - {permission: weaponmechanics.skin.VSSVintorez.aquarius, icon: NETHERITE_HOE, model: 70003, name: <aqua>VSS Vintorez Aquarius, tokens: 150}
+smg_bannis:
+  name: {fr: "Mitraillettes des Bannis", en: "SMGs of the Outcasts"}
+  side: outcasts
+  articles:
+  - {item: magazine_fn_p90, price: 90, sell: 23}
+  - {item: magazine_mp40, price: 80, sell: 20}
+  - {item: magazine_pp2000, price: 80, sell: 20}
+  - {item: magazine_tec9, price: 60, sell: 15}
+  - {item: magazine_thompson, price: 90, sell: 23}
+  - {item: magazine_ump45, price: 80, sell: 20}
+  - {item: magazine_vityaz_sn, price: 80, sell: 20}
+  - {item: fn_p90, price: 2600, sell: 590}
+  - {item: mp40, price: 1800, sell: 450}
+  - {item: pp2000, price: 1560, sell: 390}
+  - {item: tec9, price: 1760, sell: 440}
+  - {item: thompson, price: 3000, sell: 500}
+  - {item: ump45, price: 1700, sell: 425}
+  - {item: vityaz_sn, price: 1900, sell: 475}
+smg_nation:
+  name: {fr: "Mitraillettes de la Nation", en: "SMGs of the State"}
+  side: state
+  articles:
+  - {item: magazine_hk_mp5, price: 80, sell: 20}
+  - {item: magazine_hk_mp7, price: 80, sell: 20}
+  - {item: magazine_kp31_suomi, price: 80, sell: 20}
+  - {item: magazine_kriss_vector, price: 80, sell: 20}
+  - {item: magazine_mac10, price: 80, sell: 20}
+  - {item: magazine_mp9, price: 80, sell: 20}
+  - {item: magazine_uzi, price: 80, sell: 20}
+  - {item: hk_mp5, price: 1600, sell: 400}
+  - {item: hk_mp7, price: 1560, sell: 390}
+  - {item: kp31_suomi, price: 2900, sell: 590}
+  - {item: kriss_vector, price: 2000, sell: 500}
+  - {item: mac10, price: 1500, sell: 375}
+  - {item: mp9, price: 1800, sell: 450}
+  - {item: uzi, price: 1500, sell: 375}
+utilitaire:
+  name: {fr: "Utilitaire", en: "Supplies"}
+  articles:
+  - {item: canned_carrots, price: 55, sell: 14}
+  - {item: flashlight, price: 200, sell: 50}
+  - {item: canned_apple, price: 10, sell: 2}
+  - {item: canned_salmon, price: 50, sell: 12}
+  - {item: water_bottle, price: 160, sell: 40}
+  - {item: painkillers, price: 60, sell: 15}
+  - {item: first_aid_kit, price: 120, sell: 20}
+  - {item: prototype_vaccine, price: 500, sell: 125}
+  - {item: antifungal_syringe, price: 160, sell: 0}
+  - {item: antidote_syringe, price: 120, sell: 0}
+  - {item: compass, price: 10, sell: 0}
+  - {item: battery, price: 70, sell: 17}
+  - {item: pouch, price: 800, sell: 200}
+  - {item: light_backpack, price: 3000, sell: 500}
+  - {item: satchel, price: 1200, sell: 300}

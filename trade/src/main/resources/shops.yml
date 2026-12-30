@@ -313,6 +313,7 @@ utilitaire:
   - {item: flashlight, price: 200, sell: 50}
   - {item: canned_apple, price: 10, sell: 2}
   - {item: canned_salmon, price: 50, sell: 12}
+  - {item: water_bottle, price: 160, sell: 40}
   - {item: painkillers, price: 60, sell: 15}
   - {item: first_aid_kit, price: 120, sell: 20}
   - {item: prototype_vaccine, price: 500, sell: 125}

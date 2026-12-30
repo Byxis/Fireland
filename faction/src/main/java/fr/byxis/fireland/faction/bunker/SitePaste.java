@@ -32,6 +32,7 @@ import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.stream.Stream;
 import org.bukkit.Bukkit;
+import org.bukkit.DyeColor;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
@@ -48,6 +49,7 @@ class SitePaste implements Supplier<Progress>
     private final Plugin m_plugin;
     private final Path m_file;
     private final Location m_corner;
+    private final DyeColor m_color;
     private final BiConsumer<World, BoundingBox> m_cleaner;
     private final Consumer<Boolean> m_onEnd;
     private SiteGround m_mark;
@@ -63,15 +65,17 @@ class SitePaste implements Supplier<Progress>
      * @param _plugin  the plugin that keeps the chunks loaded
      * @param _file    the schematic
      * @param _corner  the place
+     * @param _color   the color of the faction
      * @param _cleaner removes the entities before the paste
      * @param _onEnd   receives whether the schematic stands at the place
      */
-    SitePaste(Plugin _plugin, Path _file, Location _corner, BiConsumer<World, BoundingBox> _cleaner,
+    SitePaste(Plugin _plugin, Path _file, Location _corner, DyeColor _color, BiConsumer<World, BoundingBox> _cleaner,
             Consumer<Boolean> _onEnd)
     {
         this.m_plugin = _plugin;
         this.m_file = _file;
         this.m_corner = _corner;
+        this.m_color = _color;
         this.m_cleaner = _cleaner;
         this.m_onEnd = _onEnd;
     }
@@ -102,7 +106,7 @@ class SitePaste implements Supplier<Progress>
         }
         if (m_reading == null)
         {
-            if (SiteMark.isBuilt(m_corner, m_file))
+            if (SiteMark.isBuilt(m_corner, m_file, m_color))
             {
                 return end(true);
             }
@@ -137,7 +141,7 @@ class SitePaste implements Supplier<Progress>
         else
         {
             pasteEntities();
-            SiteMark.write(m_corner, m_file);
+            SiteMark.write(m_corner, m_file, m_color);
             return end(true);
         }
         return Progress.MORE;
@@ -176,7 +180,7 @@ class SitePaste implements Supplier<Progress>
         try (EditSession session = open())
         {
             ForwardExtentCopy copy = new ForwardExtentCopy(m_clipboard, new CuboidRegion(first, last),
-                    m_clipboard.getOrigin(), session, BukkitAdapter.asBlockVector(m_corner));
+                    m_clipboard.getOrigin(), new PaintedExtent(session, m_color), BukkitAdapter.asBlockVector(m_corner));
             copy.setCopyingEntities(false);
             Operations.complete(copy);
         }

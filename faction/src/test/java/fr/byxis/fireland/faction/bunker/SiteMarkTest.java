@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import org.bukkit.DyeColor;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.junit.jupiter.api.AfterEach;
@@ -44,32 +45,40 @@ class SiteMarkTest
     @Test
     void tellsWhatStandsAtEachPlace() throws IOException
     {
-        assertFalse(SiteMark.isBuilt(corner(0), m_first));
+        assertFalse(SiteMark.isBuilt(corner(0), m_first, DyeColor.RED));
 
-        SiteMark.write(corner(0), m_first);
+        SiteMark.write(corner(0), m_first, DyeColor.RED);
 
-        assertTrue(SiteMark.isBuilt(corner(0), m_first));
-        assertFalse(SiteMark.isBuilt(corner(0), m_second));
-        assertFalse(SiteMark.isBuilt(corner(500), m_first));
+        assertTrue(SiteMark.isBuilt(corner(0), m_first, DyeColor.RED));
+        assertFalse(SiteMark.isBuilt(corner(0), m_second, DyeColor.RED));
+        assertFalse(SiteMark.isBuilt(corner(500), m_first, DyeColor.RED));
     }
 
     @Test
     void aReplacedFileIsPastedAgain() throws IOException
     {
-        SiteMark.write(corner(0), m_first);
+        SiteMark.write(corner(0), m_first, DyeColor.RED);
 
         Files.writeString(m_first, "another look");
 
-        assertFalse(SiteMark.isBuilt(corner(0), m_first));
+        assertFalse(SiteMark.isBuilt(corner(0), m_first, DyeColor.RED));
+    }
+
+    @Test
+    void aNewColorOfTheFactionIsPastedAgain() throws IOException
+    {
+        SiteMark.write(corner(0), m_first, DyeColor.RED);
+
+        assertFalse(SiteMark.isBuilt(corner(0), m_first, DyeColor.BLUE));
     }
 
     @Test
     void forgetsAPlaceThatChanges() throws IOException
     {
-        SiteMark.write(corner(0), m_first);
+        SiteMark.write(corner(0), m_first, DyeColor.RED);
 
         SiteMark.remove(corner(0));
 
-        assertFalse(SiteMark.isBuilt(corner(0), m_first));
+        assertFalse(SiteMark.isBuilt(corner(0), m_first, DyeColor.RED));
     }
 }

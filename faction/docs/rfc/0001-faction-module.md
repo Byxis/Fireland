@@ -187,6 +187,11 @@ leader needs the permission of the skin, `fireland.bunker.skin.<skin>`. These pe
 were bought and are kept by the reset. A skin can be changed once a day.
 The delay is `skin-days` in `bunkers.yml`.
 
+### Color
+
+The wool, the carpets and the banners that are light gray or red in a schematic take the color of the faction. A new color
+is pasted at the next visit of the bunker.
+
 ### Edge cases
 
 | Case | What happens |

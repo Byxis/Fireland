@@ -61,6 +61,9 @@ Add it to `ZoneValue` with its minimum, and to `new-zone` and each zone of `zone
 - The plugin gives a `BunkerAccess`, which tells whether a player is in a safe zone or in a fight.
 - `Stock` counts what a machine made, from a date, without any task.
 
+The wool, the carpets and the banners that are light gray or red in a schematic take the color of the faction. A new color
+is pasted at the next visit.
+
 To add a look, add it under `skins` in `bunkers.yml`, and put one schematic for each level in `plugins/Fireland/bunker`. To add a product,
 add it under `production`, with an identifier of `items.yml`.
 

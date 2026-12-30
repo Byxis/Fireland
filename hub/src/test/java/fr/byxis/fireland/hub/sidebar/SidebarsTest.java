@@ -17,6 +17,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import net.kyori.adventure.text.Component;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -58,7 +59,7 @@ class SidebarsTest
                 m_screens.add(new RecordingScoreboard(new ScoreboardMock()));
                 return m_screens.getLast().get();
             }
-        }, player -> m_main, player -> content(), TestMessages.create(), m_players.store());
+        }, player -> m_main, player -> Set.of(), player -> content(), TestMessages.create(), m_players.store());
     }
 
     @AfterEach

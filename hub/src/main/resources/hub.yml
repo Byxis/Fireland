@@ -1,3 +1,7 @@
+names:
+  # Everyone reads the name above the head of a player who is at most this far, in blocks.
+  visible-within-blocks: 4
+
 welcome:
   # Raise this number after a change of rules_fr.yml and rules_en.yml: everyone reads the rules again at their next connection.
   rules-version: 1

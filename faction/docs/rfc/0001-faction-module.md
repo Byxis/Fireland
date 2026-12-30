@@ -83,7 +83,7 @@ The treasury pays them, once for the life of the faction.
 | Chat prefix | 2,000 $ | 3 | The name of the faction, in its color, before the name of the player |
 | Faction chat | 3,000 $ | 3 | `/faction chat <message>` writes to the connected members only. The console keeps it |
 | Skins | 12,000 $ | 4 | Gives the permission of the faction skins, `csp.skin.Faction`, to every member |
-| Names | 6,000 $ | 5 | The members see each other's name above the head. The other players still see nothing |
+| Names | 6,000 $ | 5 | The members see each other's name above the head at any distance. Everyone else reads a name only within 4 blocks, see the hub |
 | Zone teleport | 20,000 $ | 6 | Teleport to an owned zone |
 
 The leader can choose the color if they have the permission `fireland.faction.color`, given today to the Veteran and Strategist

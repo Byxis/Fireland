@@ -255,6 +255,9 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
    so remove what is left: `lp bulkupdate users delete "permission ~~ csp.skin.Faction"`, then the confirmation that LuckPerms asks for.
 3. **Prices and limits:** they are in `factions.yml`, created at the first start.
 4. **File:** delete `plugins/Fireland/factiondb.yml`, which is not used any more.
+5. **Files of an earlier build of version 6:** if `factions.yml` or `hub.yml` already exists in `plugins/Fireland`, delete it, or copy
+   into it the new values: `skin-permission`, `perks.faction-chat`, the maximum money of the levels 10 and 11, and `names` in
+   `hub.yml`. The server does not start without them.
 
 ## Bunkers
 

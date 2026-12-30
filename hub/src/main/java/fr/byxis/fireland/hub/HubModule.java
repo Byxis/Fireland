@@ -45,6 +45,7 @@ import fr.byxis.fireland.hub.moderation.ReturnPlaces;
 import fr.byxis.fireland.hub.moderation.ReturnPoints;
 import fr.byxis.fireland.hub.moderation.StaffFactType;
 import fr.byxis.fireland.hub.moderation.WorldTerrain;
+import fr.byxis.fireland.hub.nametag.NameRange;
 import fr.byxis.fireland.hub.player.HubPlayer;
 import fr.byxis.fireland.hub.player.HubPlayerRepository;
 import fr.byxis.fireland.hub.player.HubPlayers;
@@ -119,6 +120,7 @@ public class HubModule
     private final WelcomeDialogs m_dialogs;
     private final PendingAnswers m_answers = new PendingAnswers();
     private final PlannedRestart m_restart;
+    private final NameRange m_nameRange;
     private final InstantSource m_clock = InstantSource.system();
     private ModerationPart m_moderation;
     private BuildMode m_buildMode;
@@ -153,6 +155,7 @@ public class HubModule
         ClassLoader resources = HubModule.class.getClassLoader();
         YamlConfiguration file = ConfigurationFile.load(_plugin.getDataPath(), FILE, resources);
         this.m_welcomeSettings = WelcomeSettings.from(file);
+        this.m_nameRange = NameRange.from(file);
         this.m_dialogs = new WelcomeDialogs(_messages, Rules.load(_plugin.getDataPath(), resources),
                 m_welcomeSettings.minimumAge());
         this.m_restart = new PlannedRestart(_plugin.getServer(), _plugin.getServer()::restart, _messages,
@@ -280,7 +283,7 @@ public class HubModule
         Server server = m_plugin.getServer();
         Sidebars sidebars = new Sidebars(server.getScoreboardManager(),
                 player -> m_moderation.namesFor(player).orElseGet(server.getScoreboardManager()::getMainScoreboard),
-                _reader::read, m_support.messages(), m_choices);
+                m_nameRange::around, _reader::read, m_support.messages(), m_choices);
         server.getPluginManager().registerEvents(sidebars, m_plugin);
         server.getScheduler().runTaskTimer(m_plugin, () -> sidebars.run(server.getOnlinePlayers()),
                 Sidebars.PERIOD_TICKS, Sidebars.PERIOD_TICKS);

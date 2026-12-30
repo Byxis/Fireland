@@ -113,8 +113,8 @@ faction:
       details: "<gray>Un membre qui part ne peut plus les utiliser."
     names:
       name: "Pseudos des membres"
-      about: "<gray>Les membres voient leurs pseudos au-dessus des têtes."
-      details: "<gray>Les autres joueurs ne voient toujours rien."
+      about: "<gray>Les membres voient leurs pseudos de loin."
+      details: "<gray>Les autres joueurs ne les voient que de tout près."
     zone-teleport:
       name: "Téléportation aux zones"
       about: "<gray>Les membres peuvent se téléporter à vos zones."

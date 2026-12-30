@@ -113,8 +113,8 @@ faction:
       details: "<gray>A member who leaves can no longer use them."
     names:
       name: "Names of the members"
-      about: "<gray>The members see each other's name above the head."
-      details: "<gray>The other players still see nothing."
+      about: "<gray>The members see each other's names from afar."
+      details: "<gray>The other players only see them up close."
     zone-teleport:
       name: "Zone teleport"
       about: "<gray>The members can teleport to your zones."

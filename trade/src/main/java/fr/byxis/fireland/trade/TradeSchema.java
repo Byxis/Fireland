@@ -9,7 +9,8 @@ import java.util.List;
 public final class TradeSchema
 {
     private static final String MODULE = "trade";
-    private static final List<String> SCRIPTS = List.of("001_create_the_rotation_of_the_skins.sql");
+    private static final List<String> SCRIPTS = List.of("001_create_the_rotation_of_the_skins.sql",
+            "002_create_crafts_and_recipes.sql", "003_create_the_skins_on_sale.sql");
 
     private TradeSchema()
     {

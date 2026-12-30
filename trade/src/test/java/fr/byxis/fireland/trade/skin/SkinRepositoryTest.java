@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import fr.byxis.fireland.core.persistence.RepositoryException;
-import fr.byxis.fireland.core.persistence.Sql;
 import fr.byxis.fireland.economy.EconomyDatabase;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -28,7 +27,7 @@ class SkinRepositoryTest
     {
         m_database = new EconomyDatabase();
         SkinTables.create(m_database);
-        m_skins = new SkinRepository(m_database.get());
+        m_skins = new SkinRepository(m_database.get(), SkinTables.SKINS);
     }
 
     @AfterEach
@@ -43,25 +42,25 @@ class SkinRepositoryTest
     }
 
     @Test
-    void readsOnlyTheSkins()
+    void readsTheSkinsOfTheShopFile()
     {
         SkinRotation rotation = m_skins.find();
-        assertEquals(List.of("AK Winter", "M4 Desert", "SCAR Été"), rotation.skins().stream().map(Skin::name).toList());
-        assertEquals(new Skin("AK Winter", Material.FEATHER, 12, 0, 200, true, false), rotation.skins().getFirst());
+        assertEquals(List.of("AK Winter", "M4 Desert", "<gold>SCAR Été"), rotation.skins().stream().map(Skin::name).toList());
+        assertEquals(new Skin(SkinTables.WINTER, "AK Winter", Material.FEATHER, 12, 200, true, false), rotation.skins().getFirst());
         assertNull(rotation.startsAt());
     }
 
     @Test
     void changesTheSaleOfOneSkin()
     {
-        assertEquals(List.of("M4 Desert"), onSale(m_skins.setOnSale("AK Winter", false)));
-        assertEquals(List.of("AK Winter", "M4 Desert"), onSale(m_skins.setOnSale("AK Winter", true)));
+        assertEquals(List.of("M4 Desert"), onSale(m_skins.setOnSale(SkinTables.WINTER, false)));
+        assertEquals(List.of("AK Winter", "M4 Desert"), onSale(m_skins.setOnSale(SkinTables.WINTER, true)));
     }
 
     @Test
     void waitsForTheDateOfTheRotation()
     {
-        m_skins.setNext("SCAR Été", true);
+        m_skins.setNext(SkinTables.SUMMER, true);
         assertEquals(OptionalInt.empty(), m_skins.startIfDue(DATE));
 
         assertEquals(DATE, m_skins.plan(DATE).startsAt());
@@ -70,30 +69,29 @@ class SkinRepositoryTest
     }
 
     @Test
-    void replacesTheSkinsOnSaleOnce() throws SQLException
+    void replacesTheSkinsOnSaleOnce()
     {
-        m_skins.setNext("SCAR Été", true);
-        m_skins.setNext("SCAR Été", true);
-        m_skins.setNext("M4 Desert", true);
-        m_skins.setNext("AK Winter", true);
-        m_skins.setNext("AK Winter", false);
+        m_skins.setNext(SkinTables.SUMMER, true);
+        m_skins.setNext(SkinTables.SUMMER, true);
+        m_skins.setNext(SkinTables.DESERT, true);
+        m_skins.setNext(SkinTables.WINTER, true);
+        m_skins.setNext(SkinTables.WINTER, false);
         m_skins.plan(DATE.plusSeconds(60));
         m_skins.plan(DATE);
 
         assertEquals(OptionalInt.of(2), m_skins.startIfDue(DATE));
 
         SkinRotation rotation = m_skins.find();
-        assertEquals(List.of("M4 Desert", "SCAR Été"), onSale(rotation));
+        assertEquals(List.of("M4 Desert", "<gold>SCAR Été"), onSale(rotation));
         assertEquals(0, rotation.countNext());
         assertNull(rotation.startsAt());
         assertEquals(OptionalInt.empty(), m_skins.startIfDue(DATE));
-        assertEquals(2L, othersOnSale());
     }
 
     @Test
     void keepsTheSelectionWithoutItsDate()
     {
-        m_skins.setNext("SCAR Été", true);
+        m_skins.setNext(SkinTables.SUMMER, true);
         m_skins.plan(DATE);
         SkinRotation rotation = m_skins.cancelDate();
         assertNull(rotation.startsAt());
@@ -101,11 +99,11 @@ class SkinRepositoryTest
     }
 
     @Test
-    void keepsTheShopWhenTheNextSkinsDoNotExistAnyMore() throws SQLException
+    void keepsTheShopWhenTheNextSkinsDoNotExistAnyMore()
     {
-        m_skins.setNext("SCAR Été", true);
+        m_skins.setNext(SkinTables.SUMMER, true);
         m_skins.plan(DATE);
-        m_database.execute("DELETE FROM item_shop WHERE item_name = 'SCAR Été'");
+        m_skins = new SkinRepository(m_database.get(), SkinTables.SKINS.subList(0, 2));
 
         assertEquals(OptionalInt.of(0), m_skins.startIfDue(DATE));
         assertEquals(List.of("AK Winter", "M4 Desert"), onSale(m_skins.find()));
@@ -115,7 +113,7 @@ class SkinRepositoryTest
     @Test
     void undoesARotationThatFailsHalfway() throws SQLException
     {
-        m_skins.setNext("SCAR Été", true);
+        m_skins.setNext(SkinTables.SUMMER, true);
         m_skins.plan(DATE);
         m_database.execute("CREATE TRIGGER refuse BEFORE DELETE ON trade_next_skins FOR EACH ROW"
                 + " SIGNAL SQLSTATE '45000'");
@@ -125,12 +123,6 @@ class SkinRepositoryTest
 
         m_database.execute("DROP TRIGGER refuse");
         assertEquals(OptionalInt.of(1), m_skins.startIfDue(DATE));
-        assertEquals(List.of("SCAR Été"), onSale(m_skins.find()));
-    }
-
-    private long othersOnSale()
-    {
-        return Sql.inTransaction(m_database.get(), "", connection -> Sql.query(connection, result -> result.getLong(1),
-                "SELECT COUNT(*) FROM item_shop WHERE shop <> 'skin' AND do_show")).getFirst();
+        assertEquals(List.of("<gold>SCAR Été"), onSale(m_skins.find()));
     }
 }

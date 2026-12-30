@@ -65,7 +65,7 @@ public class ZoneModule
         this.m_task = new ZoneTask(m_file, m_zones, factions,
                 new ZoneGains(m_zones, factions, _factions.treasury(), _tokens, _factions.texts()),
                 new ZoneRadar(factions, _levels::levelOf, settings),
-                List.of(new ZoneBars(messages), new ZoneEntrances(messages, settings.playerLevel()),
+                List.of(new ZoneBars(messages), new ZoneEntrances(messages, settings.playerLevel(), clock),
                         new CaptureNews(messages), new ZoneFlag()),
                 _levels::addExperience, clock);
         this.m_menu = new ZoneMenu(m_file, m_zones, factions,

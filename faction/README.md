@@ -32,6 +32,8 @@ boolean areAllies = module.factions().areAllies(victimId, attackerId);
 The zones are in the package `faction.zone`. The bounties are in `faction.bounty`. The plugin only creates `ZoneModule` and
 `BountyModule`, after the factions.
 
+A player is told that they come close to a zone, or go away from it, at most once a minute for each zone.
+
 Every action answers with a `Refusal`, or with nothing when it is done. The caller shows the refusal.
 
 The factions, their zones and the bounties are saved with the event `PlayerDataSaveEvent`, at the same moment as the inventory and the

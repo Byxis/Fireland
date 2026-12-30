@@ -42,8 +42,6 @@ import fr.byxis.fireland.survival.infection.InfectionWarning;
 import fr.byxis.fireland.survival.stealth.Season;
 import fr.byxis.fireland.trade.TradeMessage;
 import fr.byxis.fireland.world.WorldMessage;
-import fr.byxis.player.shop.ShopMessage;
-import fr.byxis.player.workshop.WorkshopMessage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -115,8 +113,8 @@ class MessageFilesTest
         YamlConfiguration texts = read(Language.FRENCH);
 
         Stream.<MessageKey[]>of(CoreMessage.values(), AnalyticsMessage.values(),
-                        CommonMessage.values(), EconomyMessage.values(), Reason.values(), ShopMessage.values(),
-                        WorkshopMessage.values(), HubMessage.values(), MapZoneMessage.values(), SheetMessage.values(), Area.values(), ItemsMessage.values(), NestMessage.values(),
+                        CommonMessage.values(), EconomyMessage.values(), Reason.values(),
+                        HubMessage.values(), MapZoneMessage.values(), SheetMessage.values(), Area.values(), ItemsMessage.values(), NestMessage.values(),
                         fr.byxis.fireland.nest.entry.Refusal.Reason.values(), Difficulty.values(),
                         NestCommandMessage.values(), Expedition.State.values(),
                         ProgressionMessage.values(), LevelRewards.Result.values(), rankNames(), SurvivalMessage.values(),

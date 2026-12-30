@@ -53,7 +53,23 @@ public class StealthRules
     }
 
     /**
-     * Tell if a monster notices a player.
+     * Tell if a monster sees a player, when nothing is between them.
+     *
+     * @param _distance   the distance between them, in blocks
+     * @param _angle      the angle between where the monster looks and where the player is, in degrees
+     * @param _isSneaking whether the player sneaks
+     * @return true if the player is in the field of view, or close enough to be noticed from every side
+     */
+    public boolean isSeen(double _distance, double _angle, boolean _isSneaking)
+    {
+        StealthSettings.Sight sight = m_settings.sight();
+        double close = _isSneaking ? sight.sneakingCloseDistance() : sight.closeDistance();
+        double far = _isSneaking ? sight.sneakingDistance() : sight.distance();
+        return _distance <= close || _distance <= far && _angle <= sight.angle() / 2;
+    }
+
+    /**
+     * Tell if the noise of a player gives them away to a monster.
      *
      * @param _stealth  how well the player is hidden
      * @param _distance the distance between them, in blocks

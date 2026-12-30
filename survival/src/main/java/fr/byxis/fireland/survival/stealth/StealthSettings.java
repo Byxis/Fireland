@@ -17,10 +17,11 @@ import org.bukkit.inventory.EquipmentSlot;
  * @param sneaking      what sneaking gives back to a player who moves
  * @param camouflage    what hides
  * @param noticeFactor  multiplied by the square of the missing score, the distance at which a monster notices a player
+ * @param sight         what a monster sees, whatever the score
  * @param otherMonsters the monsters that are not hostile in vanilla
  * @param shot          what a shot does
  */
-public record StealthSettings(Costs costs, double sneaking, Camouflage camouflage, double noticeFactor,
+public record StealthSettings(Costs costs, double sneaking, Camouflage camouflage, double noticeFactor, Sight sight,
                               Set<EntityType> otherMonsters, Shot shot)
 {
     private static final Duration MOVE = Duration.ofMillis(500);
@@ -54,6 +55,9 @@ public record StealthSettings(Costs costs, double sneaking, Camouflage camouflag
                                 EquipmentSlot.FEET, _file.getDouble("camouflage.boots")),
                         _file.getDouble("camouflage.incomplete-set")),
                 _file.getDouble("notice-factor"),
+                new Sight(_file.getDouble("sight.distance"), _file.getDouble("sight.sneaking-distance"),
+                        _file.getDouble("sight.angle"), _file.getDouble("sight.close-distance"),
+                        _file.getDouble("sight.sneaking-close-distance")),
                 _file.getStringList("other-monsters").stream().map(EntityType::valueOf).collect(Collectors.toSet()),
                 new Shot(Duration.ofSeconds(_file.getLong("shot.noticed-seconds")), _file.getDouble("shot.noise"),
                         _file.getDouble("shot.silenced-noise"), Set.copyOf(_file.getStringList("shot.silencers"))));
@@ -125,6 +129,20 @@ public record StealthSettings(Costs costs, double sneaking, Camouflage camouflag
         {
             return items.getOrDefault(_season, Set.of()).contains(_item);
         }
+    }
+
+    /**
+     * What a monster sees, when nothing is between it and the player.
+     *
+     * @param distance              how far it sees a player in front of it, in blocks
+     * @param sneakingDistance      how far it sees a player who sneaks in front of it, in blocks
+     * @param angle                 the width of its field of view, in degrees
+     * @param closeDistance         how close it notices a player from every side, in blocks
+     * @param sneakingCloseDistance how close it notices a player who sneaks from every side, in blocks
+     */
+    public record Sight(double distance, double sneakingDistance, double angle, double closeDistance,
+                        double sneakingCloseDistance)
+    {
     }
 
     /**

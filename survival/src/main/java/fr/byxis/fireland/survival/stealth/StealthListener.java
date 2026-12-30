@@ -1,5 +1,7 @@
 package fr.byxis.fireland.survival.stealth;
 
+import org.bukkit.Location;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -8,9 +10,10 @@ import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.util.Vector;
 
 /**
- * Remember what makes a player visible, and stop the monsters that do not notice them.
+ * Remember what makes a player visible, and stop the monsters that neither see nor notice them.
  */
 public class StealthListener implements Listener
 {
@@ -72,18 +75,29 @@ public class StealthListener implements Listener
     }
 
     /**
-     * Stop a monster that does not notice the player. A monster always answers the player who hits it.
+     * Stop a monster that neither sees nor notices the player. A monster always answers the player who hits it.
      *
      * @param _event the choice of a target
      */
     @EventHandler(ignoreCancelled = true)
     public void onTarget(EntityTargetEvent _event)
     {
-        if (_event.getTarget() instanceof Player player && m_monsters.contains(_event.getEntity())
+        if (_event.getTarget() instanceof Player player && _event.getEntity() instanceof Mob monster
+                && m_monsters.contains(monster)
                 && _event.getReason() != EntityTargetEvent.TargetReason.TARGET_ATTACKED_ENTITY
-                && !m_rules.isNoticed(m_reader.read(player), player.getLocation().distance(_event.getEntity().getLocation())))
+                && !m_rules.isNoticed(m_reader.read(player), player.getLocation().distance(monster.getLocation()))
+                && !sees(monster, player))
         {
             _event.setCancelled(true);
         }
+    }
+
+    private boolean sees(Mob _monster, Player _player)
+    {
+        Location eyes = _monster.getEyeLocation();
+        Vector toPlayer = _player.getEyeLocation().toVector().subtract(eyes.toVector());
+        double angle = Math.toDegrees(eyes.getDirection().angle(toPlayer));
+        double distance = _player.getLocation().distance(_monster.getLocation());
+        return m_rules.isSeen(distance, angle, _player.isSneaking()) && _monster.hasLineOfSight(_player);
     }
 }

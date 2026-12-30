@@ -1,4 +1,4 @@
-# The stealth of the players, from 0 to 100. The higher it is, the closer a monster must be to notice them.
+# The stealth of the players, from 0 to 100. The higher it is, the closer a monster must be to notice them without seeing them.
 
 # What each situation takes from 100. They add up.
 costs:
@@ -36,6 +36,17 @@ camouflage:
 # A monster notices a player closer than this number × (100 − stealth)², in blocks: 51 when sprinting, 7 when walking, 1 when
 # sneaking.
 notice-factor: 0.008
+
+# What a monster sees when nothing is between it and the player, whatever the stealth and the camouflage.
+sight:
+  # How far it sees a player in front of it, in blocks.
+  distance: 16
+  sneaking-distance: 8
+  # The width of its field of view, in degrees.
+  angle: 120
+  # How close it notices a player from every side, in blocks.
+  close-distance: 6
+  sneaking-close-distance: 3
 
 # The monsters of the server that are not hostile in vanilla. The tamed ones are never monsters.
 other-monsters:

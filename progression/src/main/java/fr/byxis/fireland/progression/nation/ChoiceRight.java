@@ -9,6 +9,6 @@ public enum ChoiceRight
     NONE,
     /** The first choice of a new player, who can stay neutral. */
     FIRST,
-    /** A paid change. It is kept until the player chooses, and it cannot be spent on the same nation. */
+    /** A paid or offered change. It is kept until the player chooses, and it cannot be spent on the same nation. */
     BOUGHT
 }

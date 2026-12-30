@@ -56,7 +56,7 @@ public record Allegiance(Nation nation, int kills, ChoiceRight right)
     }
 
     /**
-     * Give the right to choose to a player who paid.
+     * Give the right to choose to a player who paid, or to whom the staff offers it.
      *
      * @return the new allegiance
      * @throws IllegalStateException if the player already has the right

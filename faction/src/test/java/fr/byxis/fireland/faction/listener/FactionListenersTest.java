@@ -58,7 +58,7 @@ class FactionListenersTest
         NameTags names = new NameTags(m_factions, m_scoreboard);
         names.clear();
         List.of(new FactionAnnouncer(m_factions, m_server.texts()), new FactionSaveListener(m_factions),
-                new FactionSkins(m_server.economy().plugin(), m_factions), names)
+                new FactionSkins(m_server.economy().plugin(), m_factions, SKINS), names)
                 .forEach(listener -> m_server.economy().get().getPluginManager()
                         .registerEvents(listener, m_server.economy().plugin()));
         replay();

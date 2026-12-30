@@ -39,6 +39,7 @@ public class FactionCommand implements CommandProvider
     private static final String AMOUNT = "amount";
     private static final String PAGE = "page";
     private static final String PERK = "perk";
+    private static final String MESSAGE = "message";
 
     private final CommandSupport m_support;
     private final Factions m_factions;
@@ -94,6 +95,9 @@ public class FactionCommand implements CommandProvider
                 .then(Commands.literal("join").then(m_arguments.faction(this::invitations)
                         .executes(context -> run(context, player -> m_arguments.find(context)
                                 .ifPresent(faction -> m_actions.join(player, faction))))))
+                .then(Commands.literal("chat").then(Commands.argument(MESSAGE, StringArgumentType.greedyString())
+                        .executes(context -> run(context, player ->
+                                m_actions.chat(player, StringArgumentType.getString(context, MESSAGE))))))
                 .then(Commands.literal("leave").executes(context -> run(context, m_actions::leave)))
                 .then(member("kick", m_actions::kick))
                 .then(member("promote", m_actions::promote))

@@ -79,6 +79,7 @@ add it under `production`, with an identifier of `items.yml`.
 | `/faction info <faction>` and `/faction list [page]` | Everyone |
 | `/faction create <name>` and `/faction join <faction>` | A player without faction |
 | `/faction deposit <amount>` and `/faction leave` | A member |
+| `/faction chat <message>` | A member of a faction that owns the faction chat. The console reads it too |
 | `/faction invite <player>` and `/faction kick <player>` | A moderator |
 | `/faction promote, demote <player>` | The leader. Promoting a moderator gives them the faction |
 | `/faction withdraw <amount>`, `upgrade`, `perk <perk>`, `rename <name>` and `disband` | The leader |

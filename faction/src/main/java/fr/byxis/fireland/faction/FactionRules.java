@@ -29,18 +29,21 @@ public final class FactionRules
     private static final String PERKS = "perks";
     private static final String PRICE = "price";
     private static final String LEVEL = "level";
+    private static final String SKIN_PERMISSION = "skin-permission";
 
     private final int m_creationPrice;
     private final int m_playerLevel;
     private final Duration m_invitation;
     private final Duration m_bounty;
     private final Duration m_formerAlly;
+    private final String m_skinPermission;
     private final List<FactionLevel> m_levels;
     private final Map<Perk, PerkOffer> m_perks;
 
     private FactionRules(FileSection _file)
     {
-        _file.allowOnly(CREATION_PRICE, PLAYER_LEVEL, INVITATION, BOUNTY, LEVELS, PERKS);
+        _file.allowOnly(CREATION_PRICE, PLAYER_LEVEL, INVITATION, BOUNTY, SKIN_PERMISSION, LEVELS,
+                PERKS);
         this.m_creationPrice = _file.number(CREATION_PRICE, 1);
         this.m_playerLevel = _file.number(PLAYER_LEVEL, 0);
         this.m_invitation = Duration.ofMinutes(_file.number(INVITATION, 1));
@@ -48,6 +51,7 @@ public final class FactionRules
         bounty.allowOnly(DAYS, FORMER_ALLY_DAYS);
         this.m_bounty = Duration.ofDays(bounty.number(DAYS, 1));
         this.m_formerAlly = Duration.ofDays(bounty.number(FORMER_ALLY_DAYS, 0));
+        this.m_skinPermission = _file.requiredText(SKIN_PERMISSION);
         this.m_levels = readLevels(_file.section(LEVELS));
         this.m_perks = readPerks(_file.section(PERKS));
     }
@@ -113,6 +117,16 @@ public final class FactionRules
     public Duration formerAlly()
     {
         return m_formerAlly;
+    }
+
+    /**
+     * Get the permission of the faction skins.
+     *
+     * @return the permission that the perk of the skins gives
+     */
+    public String skinPermission()
+    {
+        return m_skinPermission;
     }
 
     /**

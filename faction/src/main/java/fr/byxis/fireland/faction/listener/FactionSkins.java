@@ -24,22 +24,23 @@ import org.bukkit.plugin.Plugin;
  */
 public class FactionSkins implements Listener
 {
-    private static final String PERMISSION = "csp.skin.Faction";
-
     private final Plugin m_plugin;
     private final Factions m_factions;
+    private final String m_permission;
     private final Map<UUID, PermissionAttachment> m_given = new HashMap<>();
 
     /**
      * Create the listener.
      *
-     * @param _plugin   the plugin that gives the permission
-     * @param _factions the factions
+     * @param _plugin     the plugin that gives the permission
+     * @param _factions   the factions
+     * @param _permission the permission of the faction skins
      */
-    public FactionSkins(Plugin _plugin, Factions _factions)
+    public FactionSkins(Plugin _plugin, Factions _factions, String _permission)
     {
         this.m_plugin = _plugin;
         this.m_factions = _factions;
+        this.m_permission = _permission;
     }
 
     /**
@@ -110,7 +111,7 @@ public class FactionSkins implements Listener
         Optional.ofNullable(m_given.remove(_player.getUniqueId())).ifPresent(PermissionAttachment::remove);
         if (m_factions.factionOf(_player.getUniqueId()).filter(faction -> faction.owns(Perk.SKINS)).isPresent())
         {
-            m_given.put(_player.getUniqueId(), _player.addAttachment(m_plugin, PERMISSION, true));
+            m_given.put(_player.getUniqueId(), _player.addAttachment(m_plugin, m_permission, true));
         }
     }
 }

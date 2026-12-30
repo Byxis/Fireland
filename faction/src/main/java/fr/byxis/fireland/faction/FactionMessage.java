@@ -51,6 +51,8 @@ public enum FactionMessage implements MessageKey
     STAFF_DONE("staff.done"),
     /** The staff added money to a faction. */
     STAFF_DEPOSITED("staff.deposited"),
+    /** A message of the private chat of a faction. */
+    CHAT_LINE("chat"),
     /** The first line about a faction. */
     INFO_TITLE("info.title"),
     /** When a faction was created. */

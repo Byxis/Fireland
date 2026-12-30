@@ -7,12 +7,15 @@ import fr.byxis.fireland.core.player.KnownPlayer;
 import fr.byxis.fireland.core.player.PlayerDirectory;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
@@ -101,6 +104,25 @@ public class FactionTexts
     public String nameOf(UUID _player)
     {
         return m_players.find(_player).map(KnownPlayer::name).orElseGet(_player::toString);
+    }
+
+    /**
+     * Send a message of a member to the private chat of the faction. The console keeps it too.
+     *
+     * @param _faction the faction
+     * @param _author  the name of the member who writes
+     * @param _message what the member wrote, shown as it is
+     */
+    public void chat(Faction _faction, String _author, String _message)
+    {
+        List<CommandSender> readers = new ArrayList<>();
+        readers.add(Bukkit.getConsoleSender());
+        Bukkit.getOnlinePlayers().stream()
+                .filter(player -> _faction.members().containsKey(player.getUniqueId()))
+                .forEach(readers::add);
+        readers.forEach(reader -> reader.sendMessage(m_messages.text(reader, FactionMessage.CHAT_LINE,
+                faction(_faction), Placeholder.unparsed("player", _author),
+                Placeholder.unparsed("message", _message))));
     }
 
     /**

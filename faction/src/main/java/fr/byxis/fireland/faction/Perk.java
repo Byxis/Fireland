@@ -14,6 +14,8 @@ public enum Perk
     ZONE_CAPTURE("zone-capture"),
     /** The name of the faction is shown in the chat. */
     CHAT_PREFIX("chat-prefix"),
+    /** The members can write to each other in a private chat. */
+    FACTION_CHAT("faction-chat"),
     /** The members can wear the skins of the factions. */
     SKINS("skins"),
     /** The members see each other's name above the head. */

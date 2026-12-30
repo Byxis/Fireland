@@ -151,6 +151,27 @@ class FactionCommandTest
     }
 
     @Test
+    void theFactionChatIsBoughtAndStaysBetweenMembers() throws CommandSyntaxException
+    {
+        assertEquals(List.of("faction.refused.no-faction"), m_economy.run(m_member, "faction chat hello"));
+        m_server.found(m_leader, "Loups");
+        m_economy.run(m_leader, "faction invite Ben");
+        m_economy.run(m_member, "faction join Loups");
+        assertEquals(List.of("faction.refused.perk-missing"), m_economy.run(m_leader, "faction chat hello"));
+
+        m_server.set(m_leader, 3, 3000);
+        m_economy.run(m_leader, "faction perk faction-chat");
+        PlayerMock stranger = join("Carl");
+        EconomyServer.read(m_leader);
+        EconomyServer.read(m_member);
+        EconomyServer.read(stranger);
+
+        assertEquals(List.of("faction.chat"), m_economy.run(m_leader, "faction chat <red>hello"));
+        assertEquals(List.of("faction.chat"), EconomyServer.read(m_member));
+        assertTrue(EconomyServer.read(stranger).isEmpty());
+    }
+
+    @Test
     void theListHasPages() throws CommandSyntaxException
     {
         assertEquals(List.of("faction.list.empty"), m_economy.run(m_leader, "faction list"));

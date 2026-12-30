@@ -1,5 +1,6 @@
 # What the recycler gives back. Each item gives a number drawn between the minimum and the maximum, for each material.
 # categories: by category of items.yml. An item of a category that is not written here cannot be recycled.
+# A material that the recycler gives, such as medicine, is never recycled itself.
 categories:
   firearm: { scrap: 2-10 }
   melee: { scrap: 1-6 }

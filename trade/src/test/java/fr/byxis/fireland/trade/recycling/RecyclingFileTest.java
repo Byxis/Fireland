@@ -65,6 +65,16 @@ class RecyclingFileTest
     }
 
     @Test
+    void givesNothingForAMaterialThatTheRecyclerGives() throws InvalidConfigurationException
+    {
+        RecyclingRules rules = read("categories: { medicine: { medicine: 1-3 } }");
+
+        assertTrue(rules.yieldsOf("medicine", ItemCategory.MEDICINE, EquipmentSlot.HAND).isEmpty());
+        assertEquals(List.of(new Yield("medicine", 1, 3)),
+                rules.yieldsOf("painkillers", ItemCategory.MEDICINE, EquipmentSlot.HAND));
+    }
+
+    @Test
     void givesNothingForACategoryThatIsNotWritten()
     {
         assertTrue(m_rules.yieldsOf("bread", ItemCategory.FOOD, EquipmentSlot.HAND).isEmpty());

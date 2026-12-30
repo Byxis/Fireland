@@ -52,7 +52,8 @@ count for the quests. The crafts are saved with the world.
 ## Recycling
 
 The player puts items in the chest of the recycler and closes it. A weapon asks for a confirmation. What gives nothing, and
-everything when the inventory is full, goes back to the player.
+everything when the inventory is full, goes back to the player. A material that the recycler gives, such as medicine, gives
+nothing itself, so it cannot be recycled into more of itself.
 
 ## Rotation of the skins
 

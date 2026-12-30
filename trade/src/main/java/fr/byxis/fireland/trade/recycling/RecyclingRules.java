@@ -9,7 +9,8 @@ import java.util.stream.Stream;
 import org.bukkit.inventory.EquipmentSlot;
 
 /**
- * What each item gives when it is recycled. The yield of an item wins over the one of its place, for an armor, which wins
+ * What each item gives when it is recycled. A material that the recycler gives is never recycled, so that nothing can be
+ * recycled into itself for ever. The yield of an item wins over the one of its place, for an armor, which wins
  * over the one of its category.
  *
  * @param categories the yields of each category
@@ -35,10 +36,14 @@ public record RecyclingRules(Map<ItemCategory, List<Yield>> categories, Map<Equi
      * @param _item     the identifier of the item
      * @param _category its category
      * @param _slot     where it is worn, which only matters for an armor
-     * @return the yields, empty if the item cannot be recycled
+     * @return the yields, empty if the item cannot be recycled or is a material that the recycler gives
      */
     public List<Yield> yieldsOf(String _item, ItemCategory _category, EquipmentSlot _slot)
     {
+        if (materials().contains(_item))
+        {
+            return List.of();
+        }
         if (overrides.containsKey(_item))
         {
             return overrides.get(_item);

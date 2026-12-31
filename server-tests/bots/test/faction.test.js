@@ -264,7 +264,7 @@ test('a name is read up close, and from afar only between members who bought it'
   await server.teleport(member, { ...PLACE, x: PLACE.x + 30 })
   await fillTreasury(server, leader, 6000)
   await leader.type('/faction perk names', /The faction unlocked/)
-  await waitUntil(() => nameTag(leader, 'Tagged').nameTagVisibility === 'hideForOtherTeams', 'a name between members')
+  await waitUntil(() => nameTag(leader, 'Tagged').nameTagVisibility === 'hide_for_other_teams', 'a name between members')
 })
 
 function nameTag(viewer, name) {

@@ -7,6 +7,10 @@ open: true
 key:
   item: warehouse_key
   door: 263 1 -258
+conditions:
+- type: level
+  minimum: 20
+  who: all
 rewards:
   tokens: 8
   experience: 0

@@ -5,6 +5,9 @@ icon: SEA_LANTERN
 rating: 12
 open: false
 conditions:
+- type: level
+  minimum: 100
+  who: all
 - type: item
   item: AMETHYST_SHARD
   who: leader

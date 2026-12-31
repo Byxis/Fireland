@@ -4,6 +4,10 @@ name:
 icon: CYAN_TERRACOTTA
 rating: 1
 open: false
+conditions:
+- type: level
+  minimum: 10
+  who: all
 rewards:
   tokens: 4
   experience: 0

@@ -140,7 +140,8 @@ class InfectionRulesTest
     }
 
     @ParameterizedTest
-    @CsvSource({"Infecte, PRIMARY", "Hurleur, BUBONIC", "Malabar, KERATINIC", "Vautour, NECROPHAGIC", "Rejeton, MYCELIAL"})
+    @CsvSource({"Infecte, PRIMARY", "Hurleur, BUBONIC", "Malabar, KERATINIC", "Vautour, NECROPHAGIC", "Rejeton, MYCELIAL",
+        "Chimere, MYCELIAL"})
     void eachCreatureGivesItsInfection(String _creature, InfectionKind _kind)
     {
         assertEquals(Optional.of(_kind), SETTINGS.givenBy(_creature));

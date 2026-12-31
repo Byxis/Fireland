@@ -7,6 +7,10 @@ open: false
 key:
   item: crypt_key
   door: 152 171 -228
+conditions:
+- type: level
+  minimum: 20
+  who: all
 rewards:
   tokens: 18
   experience: 0

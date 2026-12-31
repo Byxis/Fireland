@@ -54,7 +54,7 @@ kinds:
   mycelial:
     minutes: 4
     damage: 3
-    creatures: [Mycoris, Rejeton]
+    creatures: [Mycoris, Rejeton, Chimere]
     creature-at-death: Mycoris
     effects:
       poison: { 0: 1, 1: 2 }

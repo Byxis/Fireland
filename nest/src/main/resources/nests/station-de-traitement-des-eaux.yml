@@ -7,6 +7,10 @@ open: true
 key:
   item: water_plant_key
   door: 73 -32 133
+conditions:
+- type: level
+  minimum: 10
+  who: all
 rewards:
   tokens: 8
   experience: 0

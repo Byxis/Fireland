@@ -137,7 +137,7 @@ comes back too late still has one minute, once for each infection.
 | Bubonic | 5 min | 1 | Weakness, poison | Exploseur, Hurleur, Putrifieur | Putrifieur |
 | Keratinic | 4 min | 2 | Slowness, mining fatigue | Blinde, Malabar | Blinde |
 | Necrophagic | 3 min | 2 | Weakness, hunger, blindness | Vautour | Vautour |
-| Mycelial | 4 min | 3 | Poison, blindness, nausea | Mycoris, Rejeton, spores | Mycoris |
+| Mycelial | 4 min | 3 | Poison, blindness, nausea | Mycoris, Rejeton, Chimere, spores | Mycoris |
 | Brutal | 2 min | 4 | Wither, slowness, blindness | Failed serum, vaccine on a mycelial infection | Malabar |
 
 Each hit has 33 % of chances to infect, reduced by the armor. A hit with bare hands exposes both players to the infection of the

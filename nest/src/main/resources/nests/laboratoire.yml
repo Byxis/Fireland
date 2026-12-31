@@ -7,6 +7,10 @@ open: true
 key:
   item: laboratory_key
   door: 430 140 -416
+conditions:
+- type: level
+  minimum: 80
+  who: all
 rewards:
   tokens: 26
   experience: 0

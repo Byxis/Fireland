@@ -7,6 +7,10 @@ open: true
 key:
   item: hangar_key
   door: 338 -32 378
+conditions:
+- type: level
+  minimum: 40
+  who: all
 rewards:
   tokens: 8
   experience: 0

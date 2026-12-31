@@ -9,8 +9,8 @@ key:
   door: -35 -6 -291
 conditions:
 - type: level
-  minimum: 10
-  who: leader
+  minimum: 80
+  who: all
 - type: item
   item: DIAMOND_SWORD
   who: all

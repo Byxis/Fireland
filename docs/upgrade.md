@@ -284,7 +284,9 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 ## Nests
 
 1. **Files:** `essaim.yml` is copied to `plugins/Fireland/nests` at the first start, one file for each nest. Nothing is deleted there.
-   The console lists what to check by hand, and `/essaim reload` reads the files again.
+   The console lists what to check by hand, and `/essaim reload` reads the files again. The level of a nest comes from the
+   shipped file when `essaim.yml` asks for none. A test server that already has the folder `nests` or `infections.yml` keeps
+   its own values: delete them to get the new ones.
 2. **Map:** the nest `territoire-du-yōkai` is now `territoire-du-yokai`, because a name has no accent. Change its command blocks. The
    other command blocks do not change.
 3. **Frames:** look at each frame that opens a nest and run `/essaim frame <nest>`, in front of the nests and in their halls. The

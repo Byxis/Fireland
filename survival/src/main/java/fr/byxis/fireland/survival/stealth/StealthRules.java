@@ -29,6 +29,10 @@ public class StealthRules
      */
     public double score(Posture _posture)
     {
+        if (_posture.isRevealed())
+        {
+            return 0;
+        }
         StealthSettings.Costs costs = m_settings.costs();
         double cost = costIf(_posture.isMoving(), costs.moving())
                 - costIf(_posture.isMoving() && _posture.isSneaking(), m_settings.sneaking())

@@ -33,6 +33,9 @@ camouflage:
   # The part of these values that remains when a piece is missing or out of season.
   incomplete-set: 0.5
 
+# Anywhere in the inventory, it brings the stealth down to 0, whatever the player does and wears.
+revealing-material: PRISMARINE_CRYSTALS
+
 # A monster notices a player closer than this number × (100 − stealth)², in blocks: 51 when sprinting, 7 when walking, 1 when
 # sneaking.
 notice-factor: 0.008

@@ -249,6 +249,7 @@ A monster also sees the player, whatever their stealth and their camouflage, whe
 | Eating or drinking | −15 for 1.5 seconds |
 | Holding a lamp that is on | −20 |
 | Camouflage in season | Helmet +10, chestplate +20, leggings +15, boots +5. Half of it when a piece is missing or out of season |
+| Prismarine crystals in the inventory | The stealth is 0, whatever the player does and wears |
 
 - **Monsters:** the hostile creatures of vanilla, the iron golems and the wild wolves. A creature of MythicMobs follows the vanilla
   creature that it is made from. A monster always answers the player who hits it.

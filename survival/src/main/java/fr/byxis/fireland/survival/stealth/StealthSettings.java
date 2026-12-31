@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.EquipmentSlot;
@@ -13,16 +14,18 @@ import org.bukkit.inventory.EquipmentSlot;
 /**
  * The values of {@code stealth.yml}.
  *
- * @param costs         what each situation takes from the score
- * @param sneaking      what sneaking gives back to a player who moves
- * @param camouflage    what hides
- * @param noticeFactor  multiplied by the square of the missing score, the distance at which a monster notices a player
- * @param sight         what a monster sees, whatever the score
- * @param otherMonsters the monsters that are not hostile in vanilla
- * @param shot          what a shot does
+ * @param costs             what each situation takes from the score
+ * @param sneaking          what sneaking gives back to a player who moves
+ * @param camouflage        what hides
+ * @param noticeFactor      multiplied by the square of the missing score, the distance at which a monster notices a player
+ * @param sight             what a monster sees, whatever the score
+ * @param otherMonsters     the monsters that are not hostile in vanilla
+ * @param shot              what a shot does
+ * @param revealingMaterial the material that cancels the stealth of the player who carries it
  */
 public record StealthSettings(Costs costs, double sneaking, Camouflage camouflage, double noticeFactor, Sight sight,
-                              Set<EntityType> otherMonsters, Shot shot)
+                              Set<EntityType> otherMonsters, Shot shot,
+                              Material revealingMaterial)
 {
     private static final Duration MOVE = Duration.ofMillis(500);
     private static final Duration MEAL = Duration.ofMillis(1500);
@@ -40,7 +43,7 @@ public record StealthSettings(Costs costs, double sneaking, Camouflage camouflag
      *
      * @param _file the content of the file
      * @return the settings
-     * @throws IllegalArgumentException if a monster or a season does not exist
+     * @throws IllegalArgumentException if a monster, a season or the revealing material does not exist
      */
     public static StealthSettings from(ConfigurationSection _file)
     {
@@ -60,7 +63,8 @@ public record StealthSettings(Costs costs, double sneaking, Camouflage camouflag
                         _file.getDouble("sight.sneaking-close-distance")),
                 _file.getStringList("other-monsters").stream().map(EntityType::valueOf).collect(Collectors.toSet()),
                 new Shot(Duration.ofSeconds(_file.getLong("shot.noticed-seconds")), _file.getDouble("shot.noise"),
-                        _file.getDouble("shot.silenced-noise"), Set.copyOf(_file.getStringList("shot.silencers"))));
+                        _file.getDouble("shot.silenced-noise"), Set.copyOf(_file.getStringList("shot.silencers"))),
+                Material.valueOf(_file.getString("revealing-material")));
     }
 
     private static Map<Season, Set<String>> itemsBySeason(ConfigurationSection _suits)

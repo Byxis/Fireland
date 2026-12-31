@@ -52,7 +52,7 @@ class StealthListenerTest
         m_items = StealthFixture.catalog();
         StealthRules rules = new StealthRules(StealthFixture.SETTINGS);
         m_traces = new Traces(StealthFixture.SETTINGS.traceDurations(), () -> m_now);
-        m_reader = new StealthReader(rules, StealthFixture.SETTINGS.camouflage(), m_traces, m_items,
+        m_reader = new StealthReader(rules, StealthFixture.SETTINGS, m_traces, m_items,
                 () -> m_season);
         m_listener = new StealthListener(m_traces, m_reader, rules, new Monsters(StealthFixture.SETTINGS.otherMonsters()));
     }
@@ -206,6 +206,23 @@ class StealthListenerTest
     private ItemStack item(String _id)
     {
         return m_items.create(_id, 1).orElseThrow();
+    }
+
+    @Test
+    void aPrismarineCrystalInTheInventoryRevealsAPlayerInAFullSuit()
+    {
+        wear("ghillie");
+        m_player.getInventory().setItem(20, ItemStack.of(Material.PRISMARINE_CRYSTALS));
+
+        assertEquals(0, score());
+    }
+
+    @Test
+    void aPrismarineCrystalInTheLeftHandRevealsThePlayer()
+    {
+        m_player.getInventory().setItemInOffHand(ItemStack.of(Material.PRISMARINE_CRYSTALS));
+
+        assertEquals(0, score());
     }
 
     @Test

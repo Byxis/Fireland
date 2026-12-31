@@ -136,6 +136,8 @@ A player who stood still was never noticed, even in front of a monster.
   stealth and the camouflage change nothing to it. Decided: 16 blocks in a field of view of 120 degrees, 8 when the player sneaks.
 - **All around:** 6 blocks, 3 when the player sneaks.
 - **Noise:** the distance calculated from the stealth, and the shots, work as before, also behind a wall.
+- **Revealing item:** prismarine crystals anywhere in the inventory bring the stealth down to 0, whatever the armor. The sight of
+  the monsters and the shots do not change.
 
 ## Edge cases
 

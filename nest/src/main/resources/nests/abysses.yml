@@ -4,6 +4,10 @@ name:
 icon: SEA_LANTERN
 rating: 12
 open: false
+conditions:
+- type: item
+  item: AMETHYST_SHARD
+  who: leader
 rewards:
   tokens: 18
   experience: 0

@@ -10,10 +10,12 @@ import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.ResourcePack;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.trade.TradePermission;
+import fr.byxis.fireland.trade.shop.PermissionArticle;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import org.bukkit.Material;
@@ -39,15 +41,21 @@ class SkinMenuTest
     private EconomyServer m_server;
     private SkinRepository m_skins;
     private PlayerMock m_anna;
+    private final List<SkinRotation> m_changes = new ArrayList<>();
 
     @BeforeEach
     void setUp() throws SQLException
     {
+        start(SkinTables.SKINS);
+    }
+
+    private void start(List<PermissionArticle> _skins) throws SQLException
+    {
         m_server = new EconomyServer();
         SkinTables.create(m_server.database());
-        m_skins = new SkinRepository(m_server.database().get());
+        m_skins = new SkinRepository(m_server.database().get(), _skins);
         m_server.register(new SkinCommand(m_server.commandSupport(), new SkinMenu(m_skins, m_server.background(),
-                m_server.messages(), new RotationDate(InstantSource.fixed(NOW), ZoneOffset.UTC), ZoneOffset.UTC)));
+                m_server.messages(), new RotationDate(InstantSource.fixed(NOW), ZoneOffset.UTC), ZoneOffset.UTC, m_changes::add)));
         m_anna = m_server.join("Anna");
         m_server.allow(m_anna, TradePermission.SKINS_MANAGE);
     }
@@ -102,6 +110,7 @@ class SkinMenuTest
         click(WINTER, ClickType.LEFT);
         assertEquals("skins.sale.left-out", EconomyServer.icon(m_anna, WINTER).get(2));
         assertFalse(m_skins.find().skins().getFirst().isOnSale());
+        assertFalse(m_changes.getLast().skins().getFirst().isOnSale());
 
         click(WINTER + Menu.ROW_SIZE, ClickType.LEFT);
         assertTrue(m_skins.find().skins().getFirst().isOnSale());
@@ -171,17 +180,15 @@ class SkinMenuTest
     @Test
     void sharesTheSkinsBetweenPages() throws CommandSyntaxException, SQLException
     {
-        for (int i = 10; i < 26; i++)
-        {
-            SkinTables.add(m_server.database(), "Z" + i, "skin", "J", true);
-        }
+        m_server.close();
+        start(SkinTables.withMore(16));
         m_server.run(m_anna, "skins");
         click(FOLLOWING, ClickType.LEFT);
-        assertEquals("Z25", EconomyServer.icon(m_anna, WINTER).getFirst());
+        assertEquals("Z15", EconomyServer.icon(m_anna, WINTER).getFirst());
         assertEquals(List.of(), EconomyServer.icon(m_anna, DESERT));
 
         click(WINTER, ClickType.LEFT);
-        assertFalse(m_skins.find().skins().getLast().isOnSale());
+        assertTrue(m_skins.find().skins().getLast().isOnSale());
         click(PREVIOUS, ClickType.LEFT);
         assertEquals("AK Winter", EconomyServer.icon(m_anna, WINTER).getFirst());
     }
@@ -189,11 +196,12 @@ class SkinMenuTest
     @Test
     void tellsWhenThereIsNoSkinOrNoDatabase() throws CommandSyntaxException, SQLException
     {
-        m_server.database().execute("DELETE FROM item_shop");
+        m_server.close();
+        start(List.of());
         m_server.run(m_anna, "skins");
         assertEquals(Material.BARRIER, item(22).getType());
 
-        m_server.database().hide("item_shop");
+        m_server.database().hide("trade_skins_on_sale");
         assertEquals(List.of("skins.unavailable"), m_server.run(m_anna, "skins"));
     }
 }

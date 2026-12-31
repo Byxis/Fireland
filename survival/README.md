@@ -32,6 +32,10 @@ loses 0.05 when walking, 0.2 when running, swimming or climbing, and 0.4 when do
 The permissions `fireland.thirst.1`, `.2` and `.3` purify a bottle for free every 45, 30 or 15 minutes. The date of the next
 one is saved, so a restart keeps it. A death fills the gauge.
 
+The bar belongs to the thirst, so the experience of the game is off: deaths and blocks give none, an orb from anywhere else
+disappears when a player touches it, and the level stays at 0. The anvil and the enchanting table, which cost levels, cannot be
+used in survival. The levels of Fireland are not concerned.
+
 Every value is in `thirst.yml`. The thirst is saved with the world, in `survival_players`.
 
 | Command | Permission | What it does |
@@ -228,7 +232,14 @@ Every value is in `injuries.yml`. The module does not know the nests: the plugin
 ## Stealth
 
 The stealth goes from 0 to 100 and is shown on the right of the screen. The higher it is, the closer a monster must be to notice
-the player: 51 blocks when they sprint, 7 when they walk, 1 when they sneak, never when they do nothing.
+the player by their noise: 51 blocks when they sprint, 7 when they walk, 1 when they sneak, never when they do nothing.
+
+A monster also sees the player, whatever their stealth and their camouflage, when no block is between them:
+
+| Where the player is | Standing | Sneaking |
+|---|---|---|
+| In front of the monster, in a field of view of 120 degrees | 16 blocks | 8 blocks |
+| Anywhere around it | 6 blocks | 3 blocks |
 
 | Situation | Effect on the stealth |
 |---|---|

@@ -51,13 +51,29 @@ public class NationDialog
      */
     public void open(Player _player)
     {
+        open(_player, exit(_player, ProgressionMessage.NATION_CANCEL, null));
+    }
+
+    /**
+     * Show the choice or its price from a menu.
+     *
+     * @param _player the player
+     * @param _back   opens the menu again if they cancel
+     */
+    public void open(Player _player, Runnable _back)
+    {
+        open(_player, exit(_player, ProgressionMessage.NATION_CANCEL, DialogClick.once(_back)));
+    }
+
+    private void open(Player _player, ActionButton _cancel)
+    {
         if (m_nations.allegianceOf(_player).right() == ChoiceRight.NONE)
         {
-            openPayment(_player);
+            openPayment(_player, _cancel);
         }
         else
         {
-            openChoice(_player, exit(_player, ProgressionMessage.NATION_CANCEL, null));
+            openChoice(_player, _cancel);
         }
     }
 
@@ -78,15 +94,14 @@ public class NationDialog
         return canChoose;
     }
 
-    private void openPayment(Player _player)
+    private void openPayment(Player _player, ActionButton _cancel)
     {
         ChangePrice price = m_nations.changePrice(_player);
-        ActionButton cancel = exit(_player, ProgressionMessage.NATION_CANCEL, null);
         show(_player, ProgressionMessage.NATION_BUY_TITLE,
                 List.of(text(_player, ProgressionMessage.NATION_PRICE, number("tokens", price.tokens()),
                         number("money", price.money())), text(_player, ProgressionMessage.NATION_WARNING)),
                 List.of(button(text(_player, ProgressionMessage.NATION_BUY), Component.empty(),
-                        () -> m_shop.buyChoice(_player, () -> openChoice(_player, cancel)))), cancel);
+                        () -> m_shop.buyChoice(_player, () -> openChoice(_player, _cancel)))), _cancel);
     }
 
     private void openChoice(Player _player, ActionButton _exit)

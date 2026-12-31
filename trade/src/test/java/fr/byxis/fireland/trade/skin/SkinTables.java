@@ -5,13 +5,24 @@ import fr.byxis.fireland.core.persistence.MigrationRunner;
 import fr.byxis.fireland.economy.EconomyDatabase;
 import fr.byxis.fireland.economy.EconomyServer;
 import fr.byxis.fireland.trade.TradeSchema;
+import fr.byxis.fireland.trade.shop.Currency;
+import fr.byxis.fireland.trade.shop.PermissionArticle;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import org.bukkit.Material;
 
 /**
- * Give the tests the old table of the shops, with a few skins. This class contains no test.
+ * Give the tests the tables of the module and a few skins, two of them on sale. This class contains no test.
  */
 final class SkinTables
 {
+    static final String WINTER = "skin.winter";
+    static final String DESERT = "skin.desert";
+    static final String SUMMER = "skin.summer";
+    static final List<PermissionArticle> SKINS = List.of(skin(WINTER, "AK Winter"), skin(DESERT, "M4 Desert"),
+            skin(SUMMER, "<gold>SCAR Été"));
+
     private SkinTables()
     {
     }
@@ -21,22 +32,27 @@ final class SkinTables
         MigrationRunner migrations = new MigrationRunner(_database.get(), EconomyServer.logger());
         CoreSchema.migrate(migrations);
         TradeSchema.migrate(migrations);
-        _database.execute("CREATE TABLE item_shop (item_name VARCHAR(100), shop VARCHAR(100), price INT, sell INT,"
-                + " do_show BOOLEAN NOT NULL DEFAULT TRUE, currency VARCHAR(1), PRIMARY KEY (item_name, shop))"
-                + " CHARACTER SET utf8mb3");
-        add(_database, "AK Winter", "skin", "J", true);
-        add(_database, "M4 Desert", "skin", "J", true);
-        add(_database, "SCAR Été", "skin", "J", false);
-        add(_database, "Bread", "food", "$", true);
-        add(_database, "Wolf", "pets", "J", true);
+        putOnSale(_database, WINTER);
+        putOnSale(_database, DESERT);
     }
 
-    static void add(EconomyDatabase _database, String _name, String _shop, String _currency, boolean _isOnSale)
-            throws SQLException
+    static void putOnSale(EconomyDatabase _database, String _skin) throws SQLException
     {
-        _database.execute("INSERT INTO items (item_name, item, durability, custom_model_data, command) VALUES ('"
-                + _name + "', 'FEATHER', 0, 12, 'csp.skin')");
-        _database.execute("INSERT INTO item_shop VALUES ('" + _name + "', '" + _shop + "', 200, 0, " + _isOnSale + ", '"
-                + _currency + "')");
+        _database.execute("INSERT INTO trade_skins_on_sale (skin) VALUES ('" + _skin + "')");
+    }
+
+    static List<PermissionArticle> withMore(int _count)
+    {
+        List<PermissionArticle> skins = new ArrayList<>(SKINS);
+        for (int i = 0; i < _count; i++)
+        {
+            skins.add(skin("skin.z" + i, "Z" + i));
+        }
+        return skins;
+    }
+
+    private static PermissionArticle skin(String _permission, String _name)
+    {
+        return new PermissionArticle(_permission, Material.FEATHER, 12, _name, Currency.TOKENS, 200, false);
     }
 }

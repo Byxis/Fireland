@@ -122,7 +122,7 @@ public class ProgressionModule
 
         CommandSupport support = new CommandSupport(_messages, _players);
         this.m_commands = List.of(new LevelCommand(support, m_levels, m_levelMenu),
-                new NationCommand(support, m_nationDialog), new QuestsCommand(support, m_quests, m_questMenu),
+                new NationCommand(support, m_nationDialog, m_nations), new QuestsCommand(support, m_quests, m_questMenu),
                 new RankCommand(support, m_grades));
     }
 

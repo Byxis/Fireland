@@ -176,6 +176,17 @@ class NestInstallerTest
     }
 
     @Test
+    void theAbyssesAskTheLeaderForAnAmethystShard() throws IOException
+    {
+        Files.writeString(m_legacy, OLD_NEST.replace("crypte:", "abysses:").replaceAll("(?s)  conditions:.*?(?=  rewards:)", ""));
+
+        m_installer.install();
+
+        assertEquals(List.of(new EntryCondition.Item("AMETHYST_SHARD", Audience.LEADER)),
+                read("abysses").nest().orElseThrow().conditions());
+    }
+
+    @Test
     void tellsWhatItCannotCopy() throws IOException
     {
         Files.writeString(m_legacy, OLD_NEST.replace("crypte:", "Crypte Étrange:")

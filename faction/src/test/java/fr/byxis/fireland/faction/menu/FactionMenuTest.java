@@ -101,6 +101,18 @@ class FactionMenuTest
     }
 
     @Test
+    void aRefusedDisbandComesBackToTheMenu()
+    {
+        m_menu.open(m_leader);
+        EconomyServer.click(m_leader, LEAVE, ClickType.LEFT);
+        assertFalse(EconomyServer.hasMenu(m_leader));
+
+        m_server.refuse();
+
+        assertEquals(List.of("faction.menu.disband"), EconomyServer.icon(m_leader, LEAVE));
+    }
+
+    @Test
     void theMembersAreListedFromTheLeader()
     {
         m_member.disconnect();

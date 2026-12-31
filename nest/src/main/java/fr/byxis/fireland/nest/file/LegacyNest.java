@@ -93,7 +93,14 @@ final class LegacyNest
             condition.put("who", old.get("scope"));
             conditions.add(condition);
         }
-        m_file.set("conditions", conditions.isEmpty() ? null : conditions);
+        if (!conditions.isEmpty())
+        {
+            m_file.set("conditions", conditions);
+        }
+        else if (!UNDER_CONSTRUCTION.contains(m_id))
+        {
+            m_file.set("conditions", null);
+        }
     }
 
     private void copyRewards()

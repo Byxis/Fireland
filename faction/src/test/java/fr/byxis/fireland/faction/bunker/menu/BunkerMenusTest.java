@@ -105,6 +105,18 @@ class BunkerMenusTest
     }
 
     @Test
+    void aRefusedUpgradeComesBackToThePanel()
+    {
+        click(m_leader, Material.DEAD_HORN_CORAL_WALL_FAN);
+        EconomyServer.click(m_leader, UPGRADE, ClickType.LEFT);
+
+        m_server.factions().refuse();
+
+        assertEquals("bunker.upgrade.next", EconomyServer.icon(m_leader, UPGRADE).getFirst());
+        assertEquals(1, m_server.bunkerOf(m_leader).level());
+    }
+
+    @Test
     void aMemberReadsWithoutUpgrading()
     {
         click(m_member, Material.DEAD_HORN_CORAL_WALL_FAN);

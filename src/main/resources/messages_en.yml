@@ -407,13 +407,27 @@ bank:
   changed: "Bank of <player>: <gold><money>$</gold>, level <level>."
 
 shop:
+  title: "Shop: <shop>"
+  list: "Shops: <white><shops>"
+  unknown: "The shop <white><shop></white> does not exist."
+  locked: "You cannot use this shop yet. Raise your level to open it."
+  price:
+    buy: "<gray>Buy: <green><price>$"
+    sell: "<gray>Sell: <red><price>$"
+    tokens: "<gray>Price: <aqua><price></aqua><white>⛁"
+  click:
+    buy: "<yellow>Left click: buy"
+    sell: "<yellow>Right click: sell one, with Shift: up to <most>"
+  owned-line: "<green>Owned"
   bought: "You bought <white><item></white> for <gold><price>$</gold>."
-  bought-skin: "The skin <white><item></white> is yours, thank you!"
-  owned: "You already have this skin."
+  bought-skin: "<white><item></white> is yours, thank you!"
+  owned: "You already have it."
   no-longer-sold: "This item is no longer on sale."
   sold: "You sold <white><count> × <item></white> for <gold><price>$</gold>."
   not-enough: "You do not have enough money."
   nothing-to-sell: "You do not carry this item."
+  no-space: "Your inventory is full."
+  price-changed: "The price just changed: check the new price before buying."
 
 skins:
   sale:
@@ -447,10 +461,58 @@ skins:
   unavailable: "The skins are not available. Try again in a few minutes."
 
 workshop:
-  faster: "Your rank makes your crafts <percent>% faster. Thank you for supporting Fireland!"
+  title: "Workshop"
+  recipes-button: "<gold>Make an item"
+  recipes-about: "<gray>The plans you learned and the ones you carry"
+  recycling-button: "<green>Recycle items"
+  recycling-about: "<gray>Turn them into materials"
+  tray:
+    locked: "<red>Locked place"
+    locked-about: "<gray>Some ranks make more items at once"
+    empty: "<gray>Free place"
+  craft:
+    ready: "<green>Ready! Click: take it"
+    wait: "<gray>Ready in <white><time>"
+    protected: "<green>Sped up: cannot break any more"
+    started: "<white><item></white> is being made, ready in <white><time></white>."
+    no-room: "All your places in the workshop are taken."
+    missing-materials: "Some materials are missing."
+    unknown-recipe: "You do not know this plan and do not carry it."
+    taken: "You take <white><item></white>."
+    broken: "<white><item></white> broke while being made. The materials are lost, but it counts to learn the plan."
+    refunded: "This plan no longer exists: your materials are given back."
+    no-space: "Your inventory is full: the item waits for you in the workshop."
+    not-ready: "This item is not ready yet."
   speed-up: "<gray>Click: <green>-<minutes> min</green> for <aqua><price></aqua><white>⛁"
-  sped-up: "<white><item></white>: <green>-<minutes> min</green> for <aqua><price></aqua><white>⛁</white>, <white><remaining> min</white> left."
-  ready: "<white><item></white> is ready, for <aqua><price></aqua><white>⛁</white>."
+  sped-up: "<white><item></white>: <green>-<minutes> min</green> for <aqua><price></aqua><white>⛁</white>, and it cannot break any more."
+  taught: "<white><player></white> now knows <white><recipe></white>."
+  forgotten: "<white><player></white> forgot <white><recipe></white>."
+  unknown-recipe: "The plan <white><recipe></white> does not exist."
+  recipes:
+    title: "Crafting plans"
+    none: "<red>No plan learned or carried"
+    material:
+      enough: "<gray><material>: <green><owned></green>/<needed>"
+      missing: "<gray><material>: <red><owned></red>/<needed>"
+    duration: "<gray>Time: <white><time>"
+    known: "<green>Plan learned"
+    progress: "<gray>Made: <white><made>/<needed></white> to learn the plan"
+    click:
+      learn: "<yellow>Right click: learn the plan"
+      start: "<yellow>Left click: make it"
+    learned: "You now know the plan of <white><item></white>: no need to carry it any more!"
+    already-known: "You already know this plan."
+    plan-missing: "Carry the plan of <white><item></white> to learn it."
+    not-yet-learned: "Make <white><count></white> more <white><item></white> to learn this plan."
+  recycling:
+    title: "Recycler: close to recycle"
+    done: "Your items are recycled into materials."
+    no-space: "Not enough space for the materials: your items are given back."
+    given-back: "Nothing is recycled: your items are given back."
+    confirm:
+      title: "Recycle a weapon?"
+      recycle: "<green>Yes, recycle everything"
+      keep: "<red>No, give my items back"
 
 booster:
   title: "<dark_gray>Boosters"
@@ -518,6 +580,9 @@ progression:
     not-enough-money: "You do not have enough money, and nothing was taken."
     refused: "You cannot choose this nation."
     joined: "<player> joined <nation>."
+    allowed: "<player> can change their nation."
+    already-allowed: "<player> can already choose a nation."
+    offered: "You can change your nation with /nation."
   rank:
     reached: "<gray>New rank: <rank>"
     neutral-0: "Free"

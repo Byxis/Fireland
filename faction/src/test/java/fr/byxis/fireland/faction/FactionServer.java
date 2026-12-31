@@ -35,6 +35,7 @@ public final class FactionServer implements AutoCloseable
     private final FactionTexts m_texts;
     private final FactionActions m_actions;
     private Runnable m_question;
+    private Runnable m_refusal;
 
     /**
      * Start the server.
@@ -133,7 +134,11 @@ public final class FactionServer implements AutoCloseable
      */
     public Confirmation confirmation()
     {
-        return (player, question, warning, action) -> m_question = action;
+        return (player, question, warning, action, refusal) ->
+        {
+            m_question = action;
+            m_refusal = refusal;
+        };
     }
 
     /**
@@ -164,6 +169,15 @@ public final class FactionServer implements AutoCloseable
         Runnable action = m_question;
         m_question = null;
         action.run();
+    }
+
+    /**
+     * Refuse the last question.
+     */
+    public void refuse()
+    {
+        m_question = null;
+        m_refusal.run();
     }
 
     /**

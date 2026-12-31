@@ -7,11 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import fr.byxis.fireland.items.ItemCatalog;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Wolf;
 import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
@@ -25,11 +27,16 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.mockbukkit.mockbukkit.entity.ZombieMock;
 
 class StealthListenerTest
 {
+    private static final float TOWARDS_THE_PLAYER = 90;
+    private static final float AWAY_FROM_THE_PLAYER = -90;
+
     private Instant m_now = Instant.parse("2027-01-01T12:00:00Z");
     private Season m_season = Season.SUMMER;
+    private ServerMock m_server;
     private PlayerMock m_player;
     private ItemCatalog m_items;
     private Traces m_traces;
@@ -39,8 +46,8 @@ class StealthListenerTest
     @BeforeEach
     void setUp()
     {
-        ServerMock server = MockBukkit.mock();
-        m_player = server.addPlayer();
+        m_server = MockBukkit.mock();
+        m_player = m_server.addPlayer();
         m_player.setOnGround(true);
         m_items = StealthFixture.catalog();
         StealthRules rules = new StealthRules(StealthFixture.SETTINGS);
@@ -82,6 +89,28 @@ class StealthListenerTest
     private boolean notices(EntityType _type, double _distance)
     {
         return notices(spawn(_type, _distance), EntityTargetEvent.TargetReason.CLOSEST_PLAYER);
+    }
+
+    private Mob zombie(double _distance, float _yaw, boolean _hasLineOfSight)
+    {
+        ZombieMock zombie = new ZombieMock(m_server, UUID.randomUUID())
+        {
+            @Override
+            public boolean hasLineOfSight(Entity _other)
+            {
+                return _hasLineOfSight;
+            }
+        };
+        Location location = m_player.getLocation().add(_distance, 0, 0);
+        location.setYaw(_yaw);
+        zombie.setLocation(location);
+        m_server.registerEntity(zombie);
+        return zombie;
+    }
+
+    private boolean notices(Mob _monster)
+    {
+        return notices(_monster, EntityTargetEvent.TargetReason.CLOSEST_PLAYER);
     }
 
     @Test
@@ -224,6 +253,46 @@ class StealthListenerTest
         assertFalse(notices(EntityType.SKELETON, 8));
         assertFalse(notices(EntityType.IRON_GOLEM, 8));
         assertFalse(notices(EntityType.WOLF, 8));
+    }
+
+    @Test
+    void aMonsterSeesAPlayerWhoStandsStillInFrontOfIt()
+    {
+        assertTrue(notices(zombie(16, TOWARDS_THE_PLAYER, true)));
+        assertFalse(notices(zombie(17, TOWARDS_THE_PLAYER, true)));
+        assertFalse(notices(zombie(10, AWAY_FROM_THE_PLAYER, true)));
+    }
+
+    @Test
+    void aMonsterNoticesAPlayerBehindItWhenClose()
+    {
+        assertTrue(notices(zombie(6, AWAY_FROM_THE_PLAYER, true)));
+        assertFalse(notices(zombie(7, AWAY_FROM_THE_PLAYER, true)));
+    }
+
+    @Test
+    void sneakingHalvesWhatAMonsterSees()
+    {
+        m_player.setSneaking(true);
+
+        assertTrue(notices(zombie(8, TOWARDS_THE_PLAYER, true)));
+        assertFalse(notices(zombie(9, TOWARDS_THE_PLAYER, true)));
+        assertTrue(notices(zombie(3, AWAY_FROM_THE_PLAYER, true)));
+        assertFalse(notices(zombie(4, AWAY_FROM_THE_PLAYER, true)));
+    }
+
+    @Test
+    void aMonsterDoesNotSeeThroughWalls()
+    {
+        assertFalse(notices(zombie(2, TOWARDS_THE_PLAYER, false)));
+    }
+
+    @Test
+    void camouflageDoesNotHideFromSight()
+    {
+        wear("ghillie");
+
+        assertTrue(notices(zombie(10, TOWARDS_THE_PLAYER, true)));
     }
 
     @Test

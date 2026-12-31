@@ -11,6 +11,8 @@ public enum ProgressionPermission implements PermissionNode
 {
     /** Change the level of a player. */
     LEVEL_MANAGE("fireland.level.manage", PermissionDefault.OP, "Change the level and the experience of a player"),
+    /** Offer a change of nation to a player. */
+    NATION_MANAGE("fireland.nation.manage", PermissionDefault.OP, "Offer a change of nation to a player"),
     /** Give new quests to a player. */
     QUESTS_MANAGE("fireland.quests.manage", PermissionDefault.OP, "Give new quests to a player"),
     /** Change the messages of the paid ranks. */

@@ -170,7 +170,9 @@ class FactionStaffCommand
         {
             if (sender instanceof Player player)
             {
-                m_actions.confirmDisband(player, faction, () -> disband(sender, faction.id()));
+                m_actions.confirmDisband(player, faction, () -> disband(sender, faction.id()), () ->
+                {
+                });
             }
             else
             {

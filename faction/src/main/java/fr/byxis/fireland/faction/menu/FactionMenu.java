@@ -141,7 +141,7 @@ public class FactionMenu
             m_layout.apply(menu, _player, _back);
         }
         Consumer<MenuClick> reopen = click -> open(click.player(), _back);
-        menu.set(LEAVE_SLOT, LEAVE_CARD, leaveButton(_player, faction));
+        menu.set(LEAVE_SLOT, LEAVE_CARD, leaveButton(_player, faction, reopen));
         menu.set(ROLE_SLOT, ROLE_CARD, roleButton(_player, faction));
         menu.set(MEMBERS_SLOT, MEMBERS_CARD, new MenuButton(membersIcon(_player, faction),
                 click -> m_members.open(click.player(), reopen)));
@@ -165,7 +165,7 @@ public class FactionMenu
                 MenuText.centered(MenuFont.TEXT, MONEY_CENTER_X, MONEY_Y, _faction.money() + "$", MONEY_COLOR)));
     }
 
-    private MenuButton leaveButton(Player _player, Faction _faction)
+    private MenuButton leaveButton(Player _player, Faction _faction, Consumer<MenuClick> _reopen)
     {
         boolean isLeader = _faction.leader().equals(_player.getUniqueId());
         ItemStack icon = MenuIcon.of(Material.BARRIER, m_messages.text(_player,
@@ -175,7 +175,7 @@ public class FactionMenu
             click.player().closeInventory();
             if (isLeader)
             {
-                m_actions.disband(click.player());
+                m_actions.disband(click.player(), () -> _reopen.accept(click));
             }
             else
             {

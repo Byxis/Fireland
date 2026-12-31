@@ -93,8 +93,9 @@ test('a zone held until the end pays the faction and the participants, even thos
   const back = await server.join('Holder')
   assert.equal(await back.tokens(), 20)
   assert.equal(await treasury(back, 'Pumas') > 2000, true)
-  await leaveAndReturn(back, HARBOR)
-  await back.waitForMessage(/You enter the zone Harbor\./)
+  const witness = await server.join('Witness')
+  await server.teleport(witness, HARBOR)
+  await witness.waitForMessage(/You enter the zone Harbor\./)
 })
 
 test('two factions in the circle stop the capture', async () => {

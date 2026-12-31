@@ -2,6 +2,7 @@ package fr.byxis.fireland.trade.skin;
 
 import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.core.persistence.Sql;
+import fr.byxis.fireland.trade.shop.PermissionArticle;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -9,24 +10,19 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.Set;
-import org.bukkit.Material;
 
 /**
- * Read and write the skins on sale and the next rotation. The skins are the articles of the shop {@code skin} in the old
- * tables of the shops, which are not created here. Every method blocks, so call it off the main thread.
+ * Read and write the skins on sale and the next rotation. The skins are the articles of the rotating shop of
+ * {@code shops.yml}. Every method blocks, so call it off the main thread.
  *
  * <p>Each change gives back what is stored after it, so two members of the staff who work together see the same thing.
  */
 public class SkinRepository
 {
-    private static final String SKINS_OF_THE_SHOP = " WHERE shop = 'skin' AND currency = 'J'";
-    private static final String FIND_SKINS = "SELECT items.item_name, items.item, items.durability,"
-            + " items.custom_model_data, item_shop.price, item_shop.do_show"
-            + " FROM item_shop INNER JOIN items ON item_shop.item_name = items.item_name" + SKINS_OF_THE_SHOP
-            + " ORDER BY items.item_name";
-    private static final String SET_ON_SALE = "UPDATE item_shop SET do_show = ?" + SKINS_OF_THE_SHOP
-            + " AND item_name = ?";
-    private static final String CLOSE_SALE = "UPDATE item_shop SET do_show = FALSE" + SKINS_OF_THE_SHOP;
+    private static final String FIND_ON_SALE = "SELECT skin FROM trade_skins_on_sale";
+    private static final String ADD_ON_SALE = "INSERT IGNORE INTO trade_skins_on_sale (skin) VALUES (?)";
+    private static final String REMOVE_ON_SALE = "DELETE FROM trade_skins_on_sale WHERE skin = ?";
+    private static final String CLOSE_SALE = "DELETE FROM trade_skins_on_sale";
     private static final String FIND_NEXT = "SELECT skin FROM trade_next_skins";
     private static final String ADD_NEXT = "INSERT IGNORE INTO trade_next_skins (skin) VALUES (?)";
     private static final String REMOVE_NEXT = "DELETE FROM trade_next_skins WHERE skin = ?";
@@ -37,15 +33,18 @@ public class SkinRepository
     private static final String NOT_CHANGED = "Could not change the skins on sale";
 
     private final Database m_database;
+    private final List<PermissionArticle> m_skins;
 
     /**
      * Create the repository.
      *
      * @param _database the database, with the tables of this module
+     * @param _skins    the articles of the rotating shop, in the order of the menu
      */
-    public SkinRepository(Database _database)
+    public SkinRepository(Database _database, List<PermissionArticle> _skins)
     {
         this.m_database = _database;
+        this.m_skins = List.copyOf(_skins);
     }
 
     /**
@@ -55,25 +54,25 @@ public class SkinRepository
      */
     public SkinRotation find()
     {
-        return Sql.inTransaction(m_database, "Could not read the skins", SkinRepository::read);
+        return Sql.inTransaction(m_database, "Could not read the skins", this::read);
     }
 
     /**
      * Start or stop the sale of a skin, at once.
      *
-     * @param _skin     the name of the skin
+     * @param _skin     the permission of the skin
      * @param _isOnSale whether the players can buy it
      * @return the rotation after the change
      */
     public SkinRotation setOnSale(String _skin, boolean _isOnSale)
     {
-        return change(SET_ON_SALE, _isOnSale, _skin);
+        return change(_isOnSale ? ADD_ON_SALE : REMOVE_ON_SALE, _skin);
     }
 
     /**
      * Add a skin to the next rotation, or take it out.
      *
-     * @param _skin   the name of the skin
+     * @param _skin   the permission of the skin
      * @param _isNext whether the next rotation sells it
      * @return the rotation after the change
      */
@@ -123,7 +122,7 @@ public class SkinRepository
             if (!next.isEmpty())
             {
                 Sql.update(connection, CLOSE_SALE);
-                Sql.updateAll(connection, SET_ON_SALE, next, skin -> new Object[] {true, skin.name()});
+                Sql.updateAll(connection, ADD_ON_SALE, next, skin -> new Object[] {skin.permission()});
             }
             Sql.update(connection, CLEAR_NEXT);
             Sql.update(connection, CLEAR_DATE);
@@ -140,15 +139,14 @@ public class SkinRepository
         });
     }
 
-    private static SkinRotation read(Connection _connection) throws SQLException
+    private SkinRotation read(Connection _connection) throws SQLException
     {
+        Set<String> onSale = new HashSet<>(Sql.query(_connection, result -> result.getString("skin"), FIND_ON_SALE));
         Set<String> next = new HashSet<>(Sql.query(_connection, result -> result.getString("skin"), FIND_NEXT));
-        List<Skin> skins = Sql.query(_connection, result ->
-        {
-            String name = result.getString("item_name");
-            return new Skin(name, Material.getMaterial(result.getString("item")), result.getInt("custom_model_data"),
-                    result.getInt("durability"), result.getInt("price"), result.getBoolean("do_show"), next.contains(name));
-        }, FIND_SKINS);
+        List<Skin> skins = m_skins.stream()
+                .map(article -> new Skin(article.permission(), article.name(), article.icon(), article.model(),
+                        article.price(), onSale.contains(article.permission()), next.contains(article.permission())))
+                .toList();
         return new SkinRotation(skins, readDate(_connection));
     }
 

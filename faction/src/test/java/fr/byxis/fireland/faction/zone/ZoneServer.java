@@ -53,8 +53,8 @@ final class ZoneServer implements AutoCloseable
         ZoneSettings settings = m_file.settings();
         this.m_task = new ZoneTask(m_file, m_zones, m_factions.factions(), gains(),
                 new ZoneRadar(m_factions.factions(), m_factions::levelOf, settings),
-                List.of(m_bars, new ZoneEntrances(messages(), settings.playerLevel()), new CaptureNews(messages()),
-                        new ZoneFlag()),
+                List.of(m_bars, new ZoneEntrances(messages(), settings.playerLevel(), m_factions.clock()),
+                        new CaptureNews(messages()), new ZoneFlag()),
                 (player, action) -> m_rewarded.add(player), m_factions.clock());
         m_factions.wait(UNTIL_OPEN);
     }

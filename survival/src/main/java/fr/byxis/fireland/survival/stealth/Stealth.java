@@ -10,6 +10,6 @@ package fr.byxis.fireland.survival.stealth;
  */
 public record Stealth(double score, boolean hasFired, boolean isCamouflaged, boolean hasLamp)
 {
-    /** The score of a player whom no monster notices. */
+    /** The score of a player whom no monster notices without seeing them. */
     public static final double MAXIMUM = 100;
 }

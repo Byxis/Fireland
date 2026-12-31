@@ -80,6 +80,8 @@ class FactionStaffCommand
                         .executes(context -> change(context, m_memberships::kick))))
                 .then(Commands.literal("promote").then(CommandSupport.playerArgument()
                         .executes(context -> change(context, this::appoint))))
+                .then(Commands.literal("demote").then(CommandSupport.playerArgument()
+                        .executes(context -> change(context, this::demote))))
                 .then(change("deposit", 1, this::deposit))
                 .then(change("withdraw", 1, (sender, faction, amount) ->
                         answer(sender, faction, m_treasury.spend(faction.id(), amount))))
@@ -144,6 +146,16 @@ class FactionStaffCommand
     private Optional<Refusal> appoint(UUID _player)
     {
         Optional<Refusal> refusal = m_memberships.appoint(_player);
+        if (refusal.isEmpty())
+        {
+            m_actions.tellRole(_player);
+        }
+        return refusal;
+    }
+
+    private Optional<Refusal> demote(UUID _player)
+    {
+        Optional<Refusal> refusal = m_memberships.demote(_player);
         if (refusal.isEmpty())
         {
             m_actions.tellRole(_player);

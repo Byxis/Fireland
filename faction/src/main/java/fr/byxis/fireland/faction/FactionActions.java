@@ -241,6 +241,25 @@ public class FactionActions
     }
 
     /**
+     * Write to the private chat of the faction, if it owns it.
+     *
+     * @param _player  the member
+     * @param _message what they write
+     */
+    public void chat(Player _player, String _message)
+    {
+        Optional<Faction> faction = m_factions.factionOf(_player.getUniqueId());
+        if (faction.filter(found -> found.owns(Perk.FACTION_CHAT)).isPresent())
+        {
+            m_texts.chat(faction.get(), _player.getName(), _message);
+        }
+        else
+        {
+            answer(_player, Optional.of(faction.isEmpty() ? Refusal.NO_FACTION : Refusal.PERK_MISSING));
+        }
+    }
+
+    /**
      * Turn the friendly fire on or off.
      *
      * @param _player the leader

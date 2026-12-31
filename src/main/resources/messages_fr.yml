@@ -30,6 +30,7 @@ faction:
     enabled: "Les membres de la faction peuvent se blesser entre eux."
     disabled: "Les membres de la faction ne peuvent plus se blesser entre eux."
   unknown: "La faction <name> n'existe pas."
+  chat: "<dark_gray>[<faction><dark_gray>] <white><player><gray>: <message>"
   unknown-perk: "L'amélioration <name> n'existe pas."
   staff:
     done: "C'est fait pour la faction <faction>."
@@ -102,14 +103,18 @@ faction:
       name: "Préfixe de faction"
       about: "<gray>Le nom de la faction s'affiche devant votre pseudo."
       details: "<gray>Il s'écrit dans le chat, à la couleur de la faction."
+    faction-chat:
+      name: "Chat de faction"
+      about: "<gray>Les membres ont leur propre chat."
+      details: "<gray>Écrivez avec !message ou /f chat <message>."
     skins:
       name: "Skins de faction"
       about: "<gray>Tous les membres ont accès aux skins de faction."
       details: "<gray>Un membre qui part ne peut plus les utiliser."
     names:
       name: "Pseudos des membres"
-      about: "<gray>Les membres voient leurs pseudos au-dessus des têtes."
-      details: "<gray>Les autres joueurs ne voient toujours rien."
+      about: "<gray>Les membres voient leurs pseudos de loin."
+      details: "<gray>Les autres joueurs ne les voient que de tout près."
     zone-teleport:
       name: "Téléportation aux zones"
       about: "<gray>Les membres peuvent se téléporter à vos zones."

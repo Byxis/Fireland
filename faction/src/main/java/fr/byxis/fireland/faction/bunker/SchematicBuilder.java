@@ -5,8 +5,10 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.IntFunction;
 import java.util.logging.Level;
 import org.bukkit.Bukkit;
+import org.bukkit.DyeColor;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
@@ -28,6 +30,7 @@ class SchematicBuilder implements BunkerBuilder
     private final String m_world;
     private final Plugin m_plugin;
     private final BuildQueue m_queue;
+    private final IntFunction<DyeColor> m_colors;
 
     /**
      * Create the builder.
@@ -35,13 +38,15 @@ class SchematicBuilder implements BunkerBuilder
      * @param _plugin the plugin, whose folder holds the schematics
      * @param _world  the name of the world of the bunkers
      * @param _queue  spreads the works over the ticks
+     * @param _colors gives the color of a faction from its number
      */
-    SchematicBuilder(Plugin _plugin, String _world, BuildQueue _queue)
+    SchematicBuilder(Plugin _plugin, String _world, BuildQueue _queue, IntFunction<DyeColor> _colors)
     {
         this.m_plugin = _plugin;
         this.m_folder = _plugin.getDataPath().resolve("bunker");
         this.m_world = _world;
         this.m_queue = _queue;
+        this.m_colors = _colors;
     }
 
     @Override
@@ -91,7 +96,8 @@ class SchematicBuilder implements BunkerBuilder
         Location corner = new Location(world, place.x(), 0, place.z());
         Location entrance = corner.clone().add(ENTRANCE_X, ENTRANCE_Y, ENTRANCE_Z);
         entrance.setYaw(ENTRANCE_YAW);
-        m_queue.add(_bunker.place(), new SitePaste(m_plugin, _file, corner, _cleaner,
+        m_queue.add(_bunker.place(), new SitePaste(m_plugin, _file, corner,
+                m_colors.apply(_bunker.faction()), _cleaner,
                 isBuilt -> _onEnd.accept(isBuilt ? Optional.of(entrance) : Optional.empty())));
     }
 }

@@ -52,7 +52,8 @@ class UpgradesMenu
             new PerkPlace(Perk.CHAT_PREFIX, 16, new MenuCard(6, 3, 2), Material.FLOWER_BANNER_PATTERN),
             new PerkPlace(Perk.SKINS, 28, new MenuCard(27, 3, 2), Material.LEATHER),
             new PerkPlace(Perk.NAMES, 31, new MenuCard(30, 3, 2), Material.NAME_TAG),
-            new PerkPlace(Perk.ZONE_TELEPORT, 34, new MenuCard(33, 3, 2), Material.BEACON));
+            new PerkPlace(Perk.ZONE_TELEPORT, 34, new MenuCard(33, 3, 2), Material.BEACON),
+            new PerkPlace(Perk.FACTION_CHAT, 49, new MenuCard(46, 7, 1), Material.WRITABLE_BOOK));
 
     private final Factions m_factions;
     private final FactionRules m_rules;

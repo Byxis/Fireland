@@ -12,6 +12,7 @@ import fr.byxis.fireland.economy.wallet.Wallet;
 import fr.byxis.fireland.faction.command.FactionCommand;
 import fr.byxis.fireland.faction.listener.FactionAnnouncer;
 import fr.byxis.fireland.faction.listener.FactionChatListener;
+import fr.byxis.fireland.faction.listener.FactionChatShortcut;
 import fr.byxis.fireland.faction.listener.FactionSaveListener;
 import fr.byxis.fireland.faction.listener.FactionSkins;
 import fr.byxis.fireland.faction.listener.NameTags;
@@ -39,6 +40,7 @@ public class FactionModule
     private final FactionRules m_rules;
     private final CommandSupport m_support;
     private final FactionMenu m_menu;
+    private final FactionActions m_actions;
     private final List<CommandProvider> m_commands;
 
     /**
@@ -64,12 +66,12 @@ public class FactionModule
                 Clock.systemUTC());
         this.m_treasury = new Treasury(m_factions, m_rules, _wallet, events);
         this.m_texts = new FactionTexts(_messages, _players);
-        FactionActions actions = new FactionActions(m_factions, memberships, m_treasury, m_rules, m_texts,
+        this.m_actions = new FactionActions(m_factions, memberships, m_treasury, m_rules, m_texts,
                 new ConfirmationDialog(_messages));
-        this.m_menu = new FactionMenu(m_factions, m_rules, actions, m_texts);
+        this.m_menu = new FactionMenu(m_factions, m_rules, m_actions, m_texts);
         this.m_support = new CommandSupport(_messages, _players);
         this.m_commands = List.of(new FactionCommand(m_support, m_factions, memberships, m_treasury, m_rules,
-                actions, m_menu, m_texts));
+                m_actions, m_menu, m_texts));
     }
 
     /**
@@ -81,7 +83,9 @@ public class FactionModule
         NameTags names = new NameTags(m_factions, m_plugin.getServer().getScoreboardManager().getMainScoreboard());
         names.clear();
         register(new FactionSaveListener(m_factions), new FactionAnnouncer(m_factions, m_texts),
-                new FactionChatListener(m_factions), new FactionSkins(m_plugin, m_factions), names);
+                new FactionChatListener(m_factions),
+                new FactionChatShortcut(m_actions, task -> m_plugin.getServer().getScheduler().runTask(m_plugin, task)),
+                new FactionSkins(m_plugin, m_factions, m_rules.skinPermission()), names);
         m_plugin.getServer().getScheduler().runTaskTimer(m_plugin, m_worker::runAnswers, 1, 1);
     }
 

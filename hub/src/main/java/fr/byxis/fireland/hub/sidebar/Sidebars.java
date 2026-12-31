@@ -8,6 +8,7 @@ import fr.byxis.fireland.hub.player.HubPlayer;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import org.bukkit.entity.Player;
@@ -29,6 +30,7 @@ public class Sidebars implements Listener
 
     private final ScoreboardManager m_scoreboards;
     private final Function<Player, Scoreboard> m_teams;
+    private final Function<Player, Set<String>> m_nearby;
     private final Function<Player, SidebarContent> m_reader;
     private final SidebarText m_text;
     private final Messages m_messages;
@@ -40,15 +42,17 @@ public class Sidebars implements Listener
      *
      * @param _scoreboards creates the boards
      * @param _teams       gives the board whose teams a player sees, for the names above the heads
+     * @param _nearby      gives the players whose name a player must see
      * @param _reader      reads the values of a player
      * @param _messages    the texts
      * @param _players     the choices of the connected players
      */
     public Sidebars(ScoreboardManager _scoreboards, Function<Player, Scoreboard> _teams,
-                    Function<Player, SidebarContent> _reader, Messages _messages, SessionStore<HubPlayer> _players)
+                    Function<Player, Set<String>> _nearby, Function<Player, SidebarContent> _reader, Messages _messages, SessionStore<HubPlayer> _players)
     {
         this.m_scoreboards = _scoreboards;
         this.m_teams = _teams;
+        this.m_nearby = _nearby;
         this.m_reader = _reader;
         this.m_text = new SidebarText(_messages);
         this.m_messages = _messages;
@@ -90,7 +94,7 @@ public class Sidebars implements Listener
     private void update(Player _player)
     {
         Board board = m_boards.computeIfAbsent(_player.getUniqueId(), player -> create(_player));
-        TeamMirror.copy(m_teams.apply(_player), board.scoreboard());
+        TeamMirror.copy(m_teams.apply(_player), board.scoreboard(), m_nearby.apply(_player));
         if (m_players.find(_player.getUniqueId()).filter(HubPlayer::isSidebarHidden).isPresent())
         {
             board.hide();

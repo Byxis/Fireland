@@ -58,7 +58,7 @@ class FactionListenersTest
         NameTags names = new NameTags(m_factions, m_scoreboard);
         names.clear();
         List.of(new FactionAnnouncer(m_factions, m_server.texts()), new FactionSaveListener(m_factions),
-                new FactionSkins(m_server.economy().plugin(), m_factions), names)
+                new FactionSkins(m_server.economy().plugin(), m_factions, SKINS), names)
                 .forEach(listener -> m_server.economy().get().getPluginManager()
                         .registerEvents(listener, m_server.economy().plugin()));
         replay();
@@ -157,6 +157,44 @@ class FactionListenersTest
         new FactionChatListener(m_factions).onChat(event);
         return PlainTextComponentSerializer.plainText().serialize(event.renderer()
                 .render(m_leader, Component.text("Anna"), message, m_member));
+    }
+
+    @Test
+    void anExclamationMarkWritesToTheFactionOnly()
+    {
+        m_server.set(m_leader, 3, 0, Perk.FACTION_CHAT);
+
+        assertTrue(shortcut("! hello").isCancelled());
+
+        assertEquals(List.of("faction.chat"), EconomyServer.read(m_member));
+    }
+
+    @Test
+    void aMessageWithoutTheShortcutStaysPublic()
+    {
+        m_server.set(m_leader, 3, 0, Perk.FACTION_CHAT);
+
+        assertFalse(shortcut("hello!").isCancelled());
+        assertFalse(shortcut("!").isCancelled());
+
+        assertEquals(List.of(), EconomyServer.read(m_member));
+    }
+
+    @Test
+    void theShortcutNeverLeaksWhenTheFactionHasNoChat()
+    {
+        assertTrue(shortcut("!attack").isCancelled());
+
+        assertEquals(List.of("faction.refused.perk-missing"), EconomyServer.read(m_leader));
+    }
+
+    private AsyncChatEvent shortcut(String _text)
+    {
+        Component message = Component.text(_text);
+        AsyncChatEvent event = new AsyncChatEvent(true, m_leader, Set.of(), ChatRenderer.defaultRenderer(), message,
+                message, SignedMessage.system(_text, message));
+        new FactionChatShortcut(m_server.actions(), Runnable::run).onChat(event);
+        return event;
     }
 
     @Test

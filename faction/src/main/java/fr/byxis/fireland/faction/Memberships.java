@@ -257,6 +257,22 @@ public class Memberships
     }
 
     /**
+     * Make a moderator a simple member again, for the staff. A leader stays until someone else is the leader.
+     *
+     * @param _player the moderator, connected or not
+     * @return why it is refused, or empty if it is done
+     */
+    public Optional<Refusal> demote(UUID _player)
+    {
+        return m_factions.factionOf(_player)
+                .map(faction -> faction.leader().equals(_player)
+                        ? Optional.of(Refusal.LEADER_STAYS)
+                        : changeRole(faction, _player, Role.MEMBER, found -> found.withMember(_player,
+                                found.members().get(_player).withRole(Role.MEMBER))))
+                .orElse(Optional.of(Refusal.NOT_A_MEMBER));
+    }
+
+    /**
      * Tell whether a player can end their faction.
      *
      * @param _player the player

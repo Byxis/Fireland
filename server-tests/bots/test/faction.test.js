@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { reachLevelTen, createFaction, fillTreasury, giveMoney, joinFaction } from '../src/factions.js'
+import { PLACE } from '../src/spectator.js'
 import { TestServer } from '../src/test-server.js'
+import { waitUntil } from '../src/wait.js'
 
 const MONEY_SLOT = 30
 const UPGRADES_SLOT = 35
@@ -206,8 +208,12 @@ test('the staff manages a faction from the console', async () => {
   await player.waitForMessage(/Placed joined the faction Loutres/)
   server.run('faction admin promote Placed')
   await player.waitForMessage(/Placed is now leader/)
-  server.run('faction admin kick Managed')
-  await leader.waitForMessage(/You were kicked from the faction Loutres/)
+  server.run('faction admin promote Managed')
+  await leader.waitForMessage(/Managed is now leader/)
+  server.run('faction admin demote Placed')
+  await player.waitForMessage(/Placed is now member/)
+  server.run('faction admin kick Placed')
+  await player.waitForMessage(/You were kicked from the faction Loutres/)
   server.run('faction admin disband Loutres')
   await leader.waitForMessage(/The faction Loutres no longer exists/)
 })
@@ -241,4 +247,26 @@ async function toggleProtection(leader) {
   await leader.openMenu(() => leader.click(UPGRADES_SLOT))
   await leader.openMenu(() => leader.click(PROTECTION_SLOT))
   leader.bot.closeWindow(leader.bot.currentWindow)
+}
+
+test('a name is read up close, and from afar only between members who bought it', async () => {
+  const leader = await server.join('Tagger')
+  const member = await server.join('Tagged')
+  await createFaction(server, leader, 'Ibis', 5)
+  await joinFaction(server, leader, member, 'Ibis')
+  await server.teleport(leader, PLACE)
+  await server.teleport(member, { ...PLACE, x: PLACE.x + 30 })
+  await waitUntil(() => nameTag(leader, 'Tagged').nameTagVisibility === 'never', 'a hidden name')
+
+  await server.teleport(member, { ...PLACE, x: PLACE.x + 3 })
+  await waitUntil(() => nameTag(leader, 'Tagged').nameTagVisibility === 'always', 'a name up close')
+
+  await server.teleport(member, { ...PLACE, x: PLACE.x + 30 })
+  await fillTreasury(server, leader, 6000)
+  await leader.type('/faction perk names', /The faction unlocked/)
+  await waitUntil(() => nameTag(leader, 'Tagged').nameTagVisibility === 'hide_for_other_teams', 'a name between members')
+})
+
+function nameTag(viewer, name) {
+  return Object.values(viewer.bot.teams).find(team => name in team.membersMap) ?? {}
 }

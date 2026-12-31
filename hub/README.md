@@ -67,6 +67,9 @@ rounded down. Tokens that the database did not give yet are shown as `?`.
 Each player has their own board, so it also receives a copy of the teams of the main one, with which
 [faction](../faction/README.md) shows or hides the names above the heads.
 
+Everyone reads the name of a player who is at most 4 blocks away, sneaking or not: on their own board, this player is in a
+twin of their team that shows the names. The distance is `names` in `hub.yml`.
+
 ## Discord
 
 `/discord` gives everyone the link of the Discord server. The link is in `messages_fr.yml` and `messages_en.yml`.

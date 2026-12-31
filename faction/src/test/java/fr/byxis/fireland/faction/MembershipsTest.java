@@ -234,4 +234,15 @@ class MembershipsTest
         assertEquals(Optional.of(Refusal.TARGET_HAS_FACTION),
                 m_memberships.add(m_member.getUniqueId(), m_server.factionOf(m_member)));
     }
+
+    @Test
+    void theStaffDemotesAModeratorButNeverTheLeader()
+    {
+        assertEquals(Optional.of(Refusal.LEADER_STAYS), m_memberships.demote(m_leader.getUniqueId()));
+        assertEquals(DONE, m_memberships.demote(m_moderator.getUniqueId()));
+        assertEquals(Optional.of(Role.MEMBER),
+                m_server.factionOf(m_leader).roleOf(m_moderator.getUniqueId()));
+        assertEquals(Optional.of(Refusal.ROLE_UNCHANGED), m_memberships.demote(m_moderator.getUniqueId()));
+        assertEquals(Optional.of(Refusal.NOT_A_MEMBER), m_memberships.demote(m_stranger.getUniqueId()));
+    }
 }

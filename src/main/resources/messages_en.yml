@@ -30,6 +30,7 @@ faction:
     enabled: "The members of the faction can hurt each other."
     disabled: "The members of the faction can no longer hurt each other."
   unknown: "The faction <name> does not exist."
+  chat: "<dark_gray>[<faction><dark_gray>] <white><player><gray>: <message>"
   unknown-perk: "The perk <name> does not exist."
   staff:
     done: "Done for the faction <faction>."
@@ -102,14 +103,18 @@ faction:
       name: "Faction prefix"
       about: "<gray>The name of the faction is shown before your name."
       details: "<gray>It is written in the chat, in the color of the faction."
+    faction-chat:
+      name: "Faction chat"
+      about: "<gray>The members have their own chat."
+      details: "<gray>Write with !message or /f chat <message>."
     skins:
       name: "Faction skins"
       about: "<gray>Every member can use the faction skins."
       details: "<gray>A member who leaves can no longer use them."
     names:
       name: "Names of the members"
-      about: "<gray>The members see each other's name above the head."
-      details: "<gray>The other players still see nothing."
+      about: "<gray>The members see each other's names from afar."
+      details: "<gray>The other players only see them up close."
     zone-teleport:
       name: "Zone teleport"
       about: "<gray>The members can teleport to your zones."

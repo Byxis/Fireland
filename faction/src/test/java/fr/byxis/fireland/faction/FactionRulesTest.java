@@ -34,9 +34,12 @@ class FactionRulesTest
         assertEquals(new FactionLevel(3, 2000), rules.levelOf(m_faction));
         assertEquals(1000, rules.levelOf(m_faction).renamePrice());
         assertEquals(new FactionLevel(4, 3000), rules.nextLevelOf(m_faction).orElseThrow());
-        assertEquals(new FactionLevel(35, 100000), rules.levelOf(m_faction.withLevel(11)));
+        assertEquals(new FactionLevel(30, 100000), rules.levelOf(m_faction.withLevel(10)));
+        assertEquals(new FactionLevel(35, 200000), rules.levelOf(m_faction.withLevel(11)));
         assertTrue(rules.nextLevelOf(m_faction.withLevel(11)).isEmpty());
         assertEquals(new PerkOffer(12000, 4), rules.offer(Perk.SKINS));
+        assertEquals(new PerkOffer(3000, 3), rules.offer(Perk.FACTION_CHAT));
+        assertEquals("csp.skin.Faction", rules.skinPermission());
     }
 
     @ParameterizedTest

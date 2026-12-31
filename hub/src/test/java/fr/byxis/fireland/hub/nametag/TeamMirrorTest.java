@@ -32,7 +32,7 @@ class TeamMirrorTest
         m_wolves.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.FOR_OTHER_TEAMS);
         m_wolves.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
         m_wolves.addEntry(ANNA);
-        TeamMirror.copy(m_source, m_target);
+        TeamMirror.copy(m_source, m_target, Set.of());
     }
 
     @Test
@@ -54,7 +54,7 @@ class TeamMirrorTest
         m_wolves.removeEntry(ANNA);
         m_source.registerNewTeam(BEARS).addEntry(ANNA);
 
-        TeamMirror.copy(m_source, m_target);
+        TeamMirror.copy(m_source, m_target, Set.of());
 
         assertEquals(NamedTextColor.BLUE, m_target.getTeam(WOLVES).color());
         assertFalse(m_target.getTeam(WOLVES).hasEntry(ANNA));
@@ -62,11 +62,48 @@ class TeamMirrorTest
     }
 
     @Test
+    void showsTheNameOfAPlayerWhoIsNear()
+    {
+        m_wolves.addEntry("Ben");
+
+        TeamMirror.copy(m_source, m_target, Set.of(ANNA));
+
+        Team near = m_target.getTeam("wolves~near");
+        assertEquals(Set.of(ANNA), near.getEntries());
+        assertEquals(Team.OptionStatus.ALWAYS, near.getOption(Team.Option.NAME_TAG_VISIBILITY));
+        assertEquals(Team.OptionStatus.NEVER, near.getOption(Team.Option.COLLISION_RULE));
+        assertEquals(NamedTextColor.RED, near.color());
+        assertEquals(Set.of("Ben"), m_target.getTeam(WOLVES).getEntries());
+    }
+
+    @Test
+    void hidesTheNameAgainOnceThePlayerIsFar()
+    {
+        TeamMirror.copy(m_source, m_target, Set.of(ANNA));
+
+        TeamMirror.copy(m_source, m_target, Set.of());
+
+        assertNull(m_target.getTeam("wolves~near"));
+        assertEquals(Set.of(ANNA), m_target.getTeam(WOLVES).getEntries());
+    }
+
+    @Test
+    void leavesATeamThatAlreadyShowsItsNames()
+    {
+        m_wolves.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.ALWAYS);
+
+        TeamMirror.copy(m_source, m_target, Set.of(ANNA));
+
+        assertNull(m_target.getTeam("wolves~near"));
+        assertEquals(Set.of(ANNA), m_target.getTeam(WOLVES).getEntries());
+    }
+
+    @Test
     void removesATeamThatDisappeared()
     {
         m_wolves.unregister();
 
-        TeamMirror.copy(m_source, m_target);
+        TeamMirror.copy(m_source, m_target, Set.of());
 
         assertNull(m_target.getTeam(WOLVES));
     }

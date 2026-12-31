@@ -17,14 +17,16 @@ test('a moderator in the mode sees every name, the factions and the combats', as
   await reachLevelTen(server, attacker)
   await createFaction(server, player, 'Wolves', 5)
   await server.teleport(player, PLACE)
-  await server.teleport(attacker, { ...PLACE, x: 62.5 })
-  assert.equal(nameTag(spectator.player, 'Named').nameTagVisibility, 'never')
+  await server.teleport(spectator.player, { ...PLACE, x: PLACE.x + 30 })
+  await server.teleport(attacker, { ...PLACE, x: PLACE.x + 15 })
+  await waitUntil(() => nameTag(spectator.player, 'Named').nameTagVisibility === 'never', 'a hidden name')
 
   await spectator.enter()
   await waitUntil(() => nameTag(spectator.player, 'Named').nameTagVisibility === 'always', 'a visible name')
   assert.match(textOf(nameTag(spectator.player, 'Named').suffix), /Wolves/)
   assert.equal(nameTag(attacker, 'Named').nameTagVisibility, 'never')
 
+  await server.teleport(attacker, { ...PLACE, x: 62.5 })
   await attacker.hit(player)
   await waitUntil(() => /⚔/.test(textOf(nameTag(spectator.player, 'Named').prefix)), 'the sign of the combat')
 

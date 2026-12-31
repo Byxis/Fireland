@@ -11,6 +11,9 @@ invitation-minutes: 20
 # How long a bounty lasts. A player who was in the faction of the target a short time ago does not receive it, in days.
 bounty: { days: 14, former-ally-days: 7 }
 
+# The permission that the members have while their faction owns the perk of the skins.
+skin-permission: csp.skin.Faction
+
 # What each level allows. A level costs the maximum money of the previous one, and a new name costs half of the maximum.
 levels:
   0: { members: 3, money: 2000 }
@@ -23,14 +26,15 @@ levels:
   7: { members: 15, money: 28000 }
   8: { members: 20, money: 38000 }
   9: { members: 25, money: 50000 }
-  10: { members: 30, money: 70000 }
-  11: { members: 35, money: 100000 }
+  10: { members: 30, money: 100000 }
+  11: { members: 35, money: 200000 }
 
 # The price of each perk, and the level that a faction needs to buy it.
 perks:
   friendly-fire: { price: 5000, level: 2 }
   zone-capture: { price: 4000, level: 2 }
   chat-prefix: { price: 2000, level: 3 }
+  faction-chat: { price: 3000, level: 3 }
   skins: { price: 12000, level: 4 }
   names: { price: 6000, level: 5 }
   zone-teleport: { price: 20000, level: 6 }

@@ -13,6 +13,7 @@ import fr.byxis.fireland.core.permission.PermissionNode;
 import fr.byxis.fireland.core.persistence.Database;
 import fr.byxis.fireland.economy.EconomyModule;
 import fr.byxis.fireland.faction.Faction;
+import fr.byxis.fireland.faction.FactionColor;
 import fr.byxis.fireland.faction.FactionModule;
 import fr.byxis.fireland.faction.FactionTexts;
 import fr.byxis.fireland.faction.Factions;
@@ -81,7 +82,8 @@ public class BunkerModule
         EventPublisher events = _plugin.getServer().getPluginManager()::callEvent;
         Bunkers bunkers = new Bunkers(m_rules, Clock.systemUTC());
         this.m_queue = new BuildQueue(BUILD_TIME, System::nanoTime);
-        BunkerSites sites = new BunkerSites(new SchematicBuilder(_plugin, m_rules.world(), m_queue));
+        BunkerSites sites = new BunkerSites(new SchematicBuilder(_plugin, m_rules.world(), m_queue,
+                faction -> factions.find(faction).map(Faction::color).orElse(FactionColor.GRAY).dye()));
         this.m_chests = new BunkerChests(_plugin.getLogger());
         this.m_visits = new Visits(factions, bunkers, m_rules, sites, _access, texts);
         BunkerWorks works = new BunkerWorks(bunkers, sites, m_visits, this::runLater);

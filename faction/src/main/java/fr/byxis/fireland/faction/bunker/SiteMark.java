@@ -3,6 +3,7 @@ package fr.byxis.fireland.faction.bunker;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import org.bukkit.DyeColor;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -25,12 +26,13 @@ final class SiteMark
      *
      * @param _corner the place
      * @param _file   the schematic
+     * @param _color  the color of the faction
      * @return true if there is nothing to paste
      * @throws IOException if the file cannot be read
      */
-    static boolean isBuilt(Location _corner, Path _file) throws IOException
+    static boolean isBuilt(Location _corner, Path _file, DyeColor _color) throws IOException
     {
-        return nameOf(_file).equals(dataOf(_corner).get(KEY, PersistentDataType.STRING));
+        return nameOf(_file, _color).equals(dataOf(_corner).get(KEY, PersistentDataType.STRING));
     }
 
     /**
@@ -38,11 +40,12 @@ final class SiteMark
      *
      * @param _corner the place
      * @param _file   the schematic
+     * @param _color  the color of the faction
      * @throws IOException if the file cannot be read
      */
-    static void write(Location _corner, Path _file) throws IOException
+    static void write(Location _corner, Path _file, DyeColor _color) throws IOException
     {
-        dataOf(_corner).set(KEY, PersistentDataType.STRING, nameOf(_file));
+        dataOf(_corner).set(KEY, PersistentDataType.STRING, nameOf(_file, _color));
     }
 
     /**
@@ -60,8 +63,9 @@ final class SiteMark
         return _corner.getChunk().getPersistentDataContainer();
     }
 
-    private static String nameOf(Path _file) throws IOException
+    private static String nameOf(Path _file, DyeColor _color) throws IOException
     {
-        return _file.getFileName() + " " + Files.size(_file) + " " + Files.getLastModifiedTime(_file).toMillis();
+        return _file.getFileName() + " " + Files.size(_file) + " " + Files.getLastModifiedTime(_file).toMillis() + " "
+                + _color;
     }
 }

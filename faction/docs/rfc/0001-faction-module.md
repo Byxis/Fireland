@@ -69,8 +69,8 @@ The treasury also pays a new name: half of the maximum of the current level, so 
 | 7 | 15 | 28,000 $ |
 | 8 | 20 | 38,000 $ |
 | 9 | 25 | 50,000 $ |
-| 10 | 30 | 70,000 $ |
-| 11 | 35 | 100,000 $ |
+| 10 | 30 | 100,000 $ |
+| 11 | 35 | 200,000 $ |
 
 ### Perks
 
@@ -81,8 +81,9 @@ The treasury pays them, once for the life of the faction.
 | Friendly fire | 5,000 $ | 2 | Members cannot hurt each other. The leader can turn it off and on again |
 | Zone capture | 4,000 $ | 2 | The members can capture zones |
 | Chat prefix | 2,000 $ | 3 | The name of the faction, in its color, before the name of the player |
+| Faction chat | 3,000 $ | 3 | `/faction chat <message>`, or `!<message>` in the chat, writes to the connected members only. The console keeps it |
 | Skins | 12,000 $ | 4 | Gives the permission of the faction skins, `csp.skin.Faction`, to every member |
-| Names | 6,000 $ | 5 | The members see each other's name above the head. The other players still see nothing |
+| Names | 6,000 $ | 5 | The members see each other's name above the head at any distance. Everyone else reads a name only within 4 blocks, see the hub |
 | Zone teleport | 20,000 $ | 6 | Teleport to an owned zone |
 
 The leader can choose the color if they have the permission `fireland.faction.color`, given today to the Veteran and Strategist
@@ -185,6 +186,11 @@ There are 11 skins: default, tropical, aquatic, luxurious, catacombs, mycelial, 
 leader needs the permission of the skin, `fireland.bunker.skin.<skin>`. These permissions keep their French names, because some
 were bought and are kept by the reset. A skin can be changed once a day.
 The delay is `skin-days` in `bunkers.yml`.
+
+### Color
+
+The wool, the carpets and the banners that are light gray or red in a schematic take the color of the faction. A new color
+is pasted at the next visit of the bunker.
 
 ### Edge cases
 

@@ -467,7 +467,7 @@ workshop:
   recycling-button: "<green>Recycler des objets"
   recycling-about: "<gray>Les transformer en matériaux"
   repair-button: "<gold>Réparer les armes"
-  repair-about: "<gray>Toutes vos armes, pour <white><price></white> débris métalliques"
+  repair-about: "<gray>Une par une, contre des débris métalliques"
   tray:
     locked: "<red>Emplacement verrouillé"
     locked-about: "<gray>Certains grades fabriquent plus d'objets à la fois"
@@ -507,10 +507,14 @@ workshop:
     plan-missing: "Gardez le plan de <white><item></white> sur vous pour l'apprendre."
     not-yet-learned: "Fabriquez encore <white><count></white> <white><item></white> pour apprendre ce plan."
   repair:
-    done: "Vos armes sont réparées pour <white><price></white> débris métalliques."
-    no-weapon: "Vous ne portez aucune arme à réparer."
+    title: "Réparer une arme"
+    nothing: "<gray>Aucune de vos armes n'est usée"
+    wear: "<gray>Usure : <white><wear> %"
+    price: "<gray>Prix : <white><price></white> débris métalliques"
+    click: "<yellow>Cliquez pour réparer"
+    done: "<white><item></white> est réparée pour <white><price></white> débris métalliques."
     missing-scrap: "Il vous faut <white><price></white> débris métalliques."
-    unavailable: "La réparation n'est pas disponible. Prévenez un membre du staff, rien n'a été pris."
+    changed: "Cette arme a changé, rien n'a été pris."
   recycling:
     title: "Recycleur : fermez pour recycler"
     done: "Vos objets sont recyclés en matériaux."

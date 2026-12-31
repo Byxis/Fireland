@@ -49,8 +49,10 @@ inventory, or without once it is learned. A player learns a plan after making en
 included. An item breaks with a chance of 10 % when it is taken, unless a token sped it up. Only the items that do not break
 count for the quests. The crafts are saved with the world.
 
-The bench also repairs every weapon that the player carries, firearms and melee weapons, for 32 scraps. It runs the command
-`wm repair` of WeaponMechanics, and takes the scraps only when the server has that command.
+The bench also repairs the weapons, firearms and melee weapons, one at a time. The menu lists those that the player carries and
+that are worn. The price is half of the scraps of their craft, in proportion to their wear, rounded up: a weapon that costs 145
+scraps and is worn by 40 % costs 29 scraps. A weapon without a recipe counts as 150 scraps for a firearm and 40 for a melee
+weapon. The wear is the one that the damage bar of the item shows.
 
 ## Recycling
 

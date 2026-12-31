@@ -467,7 +467,7 @@ workshop:
   recycling-button: "<green>Recycle items"
   recycling-about: "<gray>Turn them into materials"
   repair-button: "<gold>Repair the weapons"
-  repair-about: "<gray>All your weapons, for <white><price></white> metal scraps"
+  repair-about: "<gray>One at a time, for metal scraps"
   tray:
     locked: "<red>Locked place"
     locked-about: "<gray>Some ranks make more items at once"
@@ -507,10 +507,14 @@ workshop:
     plan-missing: "Carry the plan of <white><item></white> to learn it."
     not-yet-learned: "Make <white><count></white> more <white><item></white> to learn this plan."
   repair:
-    done: "Your weapons are repaired for <white><price></white> metal scraps."
-    no-weapon: "You carry no weapon to repair."
+    title: "Repair a weapon"
+    nothing: "<gray>None of your weapons is worn"
+    wear: "<gray>Wear: <white><wear> %"
+    price: "<gray>Price: <white><price></white> metal scraps"
+    click: "<yellow>Click to repair"
+    done: "<white><item></white> is repaired for <white><price></white> metal scraps."
     missing-scrap: "You need <white><price></white> metal scraps."
-    unavailable: "The repair is not available. Tell a staff member, nothing was taken."
+    changed: "This weapon changed, nothing was taken."
   recycling:
     title: "Recycler: close to recycle"
     done: "Your items are recycled into materials."

@@ -1,6 +1,5 @@
 package fr.byxis.fireland.survival.equipment;
 
-import fr.byxis.fireland.common.weapon.WeaponRepair;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.survival.SurvivalLinks;
@@ -39,7 +38,25 @@ public class Equipment
         this.m_listeners = List.of(m_parachutes,
                 new LampListener(_items, _settings.rechargeable(), _messages),
                 new CompassListener(_items, _settings.compassDelay(), _links.teammatesOf(), _messages),
-                new RepairKitListener(_items, new WeaponRepair(_plugin)::repairInventory));
+                new RepairKitListener(_items, this::repairWeapons));
+    }
+
+    /**
+     * Repair the weapons of a player. WeaponMechanics only offers a command for it.
+     *
+     * @param _player the player
+     * @return whether the server has the command, the reason is logged if not
+     */
+    private boolean repairWeapons(Player _player)
+    {
+        Server server = m_plugin.getServer();
+        boolean isKnown = server.dispatchCommand(server.getConsoleSender(), "wm repair " + _player.getName() + " INVENTORY");
+        if (!isKnown)
+        {
+            m_plugin.getLogger().severe("The weapons of " + _player.getName()
+                    + " are not repaired: the command wm of WeaponMechanics is missing");
+        }
+        return isKnown;
     }
 
     /**

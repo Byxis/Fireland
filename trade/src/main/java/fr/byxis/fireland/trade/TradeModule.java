@@ -3,7 +3,6 @@ package fr.byxis.fireland.trade;
 import fr.byxis.fireland.common.command.CommandSupport;
 import fr.byxis.fireland.common.task.DatabaseWorker;
 import fr.byxis.fireland.common.time.PlayerTime;
-import fr.byxis.fireland.common.weapon.WeaponRepair;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.event.EventPublisher;
 import fr.byxis.fireland.core.message.Messages;
@@ -31,7 +30,9 @@ import fr.byxis.fireland.trade.skin.SkinMenu;
 import fr.byxis.fireland.trade.skin.SkinRepository;
 import fr.byxis.fireland.trade.skin.SkinRotation;
 import fr.byxis.fireland.trade.workshop.BreakRisk;
+import fr.byxis.fireland.trade.workshop.Recipe;
 import fr.byxis.fireland.trade.workshop.RecipeFile;
+import fr.byxis.fireland.trade.workshop.RepairMenu;
 import fr.byxis.fireland.trade.workshop.WeaponRepairs;
 import fr.byxis.fireland.trade.workshop.Workbench;
 import fr.byxis.fireland.trade.workshop.WorkbenchRepository;
@@ -101,12 +102,13 @@ public class TradeModule
         this.m_shops = new Shops(shops, _catalog, _economy.wallet(), _links.customers(), grants(_economy, _links), events);
         RandomGenerator random = new SecureRandom();
         TokenPayment tokens = (player, purchase, deliver) -> _economy.cashier().charge(player, purchase, invoice -> deliver.run());
-        Workshop workshop = new Workshop(RecipeFile.load(folder, resources), _catalog,
+        Map<String, Recipe> recipes = RecipeFile.load(folder, resources);
+        Workshop workshop = new Workshop(recipes, _catalog,
                 workbenches(_sessions.add(new WorkbenchRepository(_database))), new BreakRisk(BREAK_PERCENTAGE, random), m_clock,
                 tokens, events);
         this.m_recycling = new RecyclingMenu(new Recycler(RecyclingFile.load(folder, resources), _catalog, random, events),
                 _messages, task -> _plugin.getServer().getScheduler().runTask(_plugin, task));
-        WeaponRepairs repairs = new WeaponRepairs(_catalog, new WeaponRepair(_plugin)::repairInventory);
+        RepairMenu repairs = new RepairMenu(new WeaponRepairs(_catalog, recipes), _messages);
         WorkshopMenu workshopMenu = new WorkshopMenu(workshop, _catalog, m_clock, _messages, repairs, m_recycling::open);
         SkinMenu skinMenu = new SkinMenu(m_skins, m_worker.background(), _messages,
                 new RotationDate(m_clock, PlayerTime.ZONE), PlayerTime.ZONE, this::putOnSale);

@@ -1,16 +1,14 @@
 package fr.byxis.fireland.trade.workshop;
 
 /**
- * What happened when a player asked for the repair of their weapons.
+ * What happened when a player asked for the repair of a weapon.
  */
 public enum RepairResult
 {
-    /** The weapons are repaired and the scraps taken. */
+    /** The weapon is repaired and the scraps taken. */
     REPAIRED,
-    /** The player carries no weapon. */
-    NO_WEAPON,
+    /** The weapon is not the one that was shown any more, so nothing was taken. */
+    CHANGED,
     /** The player does not carry enough scraps. */
-    MISSING_SCRAP,
-    /** The weapons cannot be repaired now, so nothing was taken. */
-    UNAVAILABLE
+    MISSING_SCRAP
 }

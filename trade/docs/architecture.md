@@ -17,7 +17,7 @@ flowchart TD
         shops["<b>Shops</b><br/>[Component: Java]<br/>Prices, purchases, sales"]:::inside
         workshopMenu["<b>WorkshopCommand, WorkshopMenu</b><br/>[Component: Paper]<br/>/workshop, the bench and the recipes"]:::inside
         workshop["<b>Workshop</b><br/>[Component: Java]<br/>Crafts, learning, break"]:::inside
-        repairs["<b>WeaponRepairs</b><br/>[Component: Java]<br/>Repairs the weapons for scraps"]:::inside
+        repairs["<b>RepairMenu, WeaponRepairs</b><br/>[Component: Paper]<br/>Repairs one weapon for scraps"]:::inside
         recycling["<b>RecyclingMenu, Recycler</b><br/>[Component: Paper]<br/>Turns items into materials"]:::inside
         skins["<b>SkinCommand, SkinMenu, SkinRepository</b><br/>[Component: JDBC]<br/>Skins on sale and next rotation"]:::inside
         benches["<b>WorkbenchRepository</b><br/>[Component: JDBC]<br/>Saved with the world"]:::inside
@@ -29,9 +29,9 @@ flowchart TD
     shopMenu -- Buys and sells --> shops
     workshopMenu -- Starts and takes --> workshop
     workshopMenu -- Opens --> recycling
-    workshopMenu -- Repairs --> repairs
+    workshopMenu -- Opens --> repairs
     repairs -- Recognizes --> items
-    repairs -- Runs wm repair --> weapons
+    repairs -- Sets the wear of --> weapons
     shops -- Pays, unlocks --> economy
     workshop -- Speeds up with tokens --> economy
     shops -- Creates and recognizes --> items

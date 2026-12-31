@@ -49,6 +49,9 @@ inventory, or without once it is learned. A player learns a plan after making en
 included. An item breaks with a chance of 10 % when it is taken, unless a token sped it up. Only the items that do not break
 count for the quests. The crafts are saved with the world.
 
+The bench also repairs every weapon that the player carries, firearms and melee weapons, for 32 scraps. It runs the command
+`wm repair` of WeaponMechanics, and takes the scraps only when the server has that command.
+
 ## Recycling
 
 The player puts items in the chest of the recycler and closes it. A weapon asks for a confirmation. What gives nothing, and

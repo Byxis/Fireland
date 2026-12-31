@@ -1,7 +1,7 @@
 package fr.byxis.fireland.survival.equipment;
 
 import fr.byxis.fireland.items.ItemCatalog;
-import java.util.function.Consumer;
+import java.util.function.Predicate;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
@@ -19,15 +19,15 @@ public class RepairKitListener implements Listener
     private static final int COOLDOWN_TICKS = 20;
 
     private final ItemCatalog m_items;
-    private final Consumer<Player> m_repair;
+    private final Predicate<Player> m_repair;
 
     /**
      * Create the listener.
      *
      * @param _items  recognizes the kit
-     * @param _repair repairs the weapons of a player
+     * @param _repair repairs the weapons of a player, and tells whether it could
      */
-    public RepairKitListener(ItemCatalog _items, Consumer<Player> _repair)
+    public RepairKitListener(ItemCatalog _items, Predicate<Player> _repair)
     {
         this.m_items = _items;
         this.m_repair = _repair;
@@ -46,9 +46,11 @@ public class RepairKitListener implements Listener
             Player player = use.player();
             ItemStack kit = use.item();
             player.setCooldown(kit.getType(), COOLDOWN_TICKS);
-            m_repair.accept(player);
-            use.replace(kit.subtract());
-            player.getWorld().playSound(player.getLocation(), Sound.BLOCK_ANVIL_DESTROY, SoundCategory.PLAYERS, 1, 2);
+            if (m_repair.test(player))
+            {
+                use.replace(kit.subtract());
+                player.getWorld().playSound(player.getLocation(), Sound.BLOCK_ANVIL_DESTROY, SoundCategory.PLAYERS, 1, 2);
+            }
         });
     }
 }

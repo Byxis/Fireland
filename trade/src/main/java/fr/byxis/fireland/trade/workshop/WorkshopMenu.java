@@ -40,6 +40,8 @@ public class WorkshopMenu
     public static final int RECIPES_SLOT = 0;
     /** The slot of the button that opens the recycler. */
     public static final int RECYCLING_SLOT = 8;
+    /** The slot of the button that repairs the weapons, on the workbench under the trays. */
+    public static final int REPAIR_SLOT = 22;
     /** The number of recipes on a page. */
     public static final int RECIPES_PER_PAGE = 45;
 
@@ -55,6 +57,7 @@ public class WorkshopMenu
     private final Messages m_messages;
     private final MenuLayout m_layout;
     private final MenuPages m_pages;
+    private final WeaponRepairs m_repairs;
     private final Consumer<Player> m_recycler;
 
     /**
@@ -64,10 +67,11 @@ public class WorkshopMenu
      * @param _catalog  the catalog that creates the icons
      * @param _clock    the current time
      * @param _messages the texts
+     * @param _repairs  the repair of the weapons
      * @param _recycler opens the recycler for a player
      */
     public WorkshopMenu(Workshop _workshop, ItemCatalog _catalog, InstantSource _clock, Messages _messages,
-            Consumer<Player> _recycler)
+            WeaponRepairs _repairs, Consumer<Player> _recycler)
     {
         this.m_workshop = _workshop;
         this.m_catalog = _catalog;
@@ -75,6 +79,7 @@ public class WorkshopMenu
         this.m_messages = _messages;
         this.m_layout = new MenuLayout(_messages);
         this.m_pages = new MenuPages(_messages, RECIPES_PER_PAGE);
+        this.m_repairs = _repairs;
         this.m_recycler = _recycler;
     }
 
@@ -108,6 +113,10 @@ public class WorkshopMenu
         menu.set(RECYCLING_SLOT, new MenuButton(MenuIcon.of(Material.GRINDSTONE,
                 m_messages.text(_player, TradeMessage.WORKSHOP_RECYCLING),
                 m_messages.text(_player, TradeMessage.WORKSHOP_RECYCLING_ABOUT)), click -> m_recycler.accept(click.player())));
+        menu.set(REPAIR_SLOT, new MenuButton(MenuIcon.of(Material.ANVIL,
+                m_messages.text(_player, TradeMessage.WORKSHOP_REPAIR),
+                m_messages.text(_player, TradeMessage.WORKSHOP_REPAIR_ABOUT, number("price", WeaponRepairs.PRICE))),
+                click -> clickRepair(click.player())));
         m_layout.apply(menu, _player);
         menu.open(_player);
     }
@@ -244,6 +253,18 @@ public class WorkshopMenu
             default -> m_messages.error(player, TradeMessage.CRAFT_NOT_READY);
         }
         open(player);
+    }
+
+    private void clickRepair(Player _player)
+    {
+        TagResolver price = number("price", WeaponRepairs.PRICE);
+        switch (m_repairs.repair(_player))
+        {
+            case REPAIRED -> m_messages.success(_player, TradeMessage.REPAIR_DONE, price);
+            case NO_WEAPON -> m_messages.error(_player, TradeMessage.REPAIR_NO_WEAPON);
+            case MISSING_SCRAP -> m_messages.error(_player, TradeMessage.REPAIR_MISSING_SCRAP, price);
+            case UNAVAILABLE -> m_messages.error(_player, TradeMessage.REPAIR_UNAVAILABLE);
+        }
     }
 
     private void clickRecipe(MenuClick _click, Recipe _recipe, int _page)

@@ -3,6 +3,7 @@ package fr.byxis.fireland.trade;
 import fr.byxis.fireland.common.command.CommandSupport;
 import fr.byxis.fireland.common.task.DatabaseWorker;
 import fr.byxis.fireland.common.time.PlayerTime;
+import fr.byxis.fireland.common.weapon.WeaponRepair;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.event.EventPublisher;
 import fr.byxis.fireland.core.message.Messages;
@@ -31,6 +32,7 @@ import fr.byxis.fireland.trade.skin.SkinRepository;
 import fr.byxis.fireland.trade.skin.SkinRotation;
 import fr.byxis.fireland.trade.workshop.BreakRisk;
 import fr.byxis.fireland.trade.workshop.RecipeFile;
+import fr.byxis.fireland.trade.workshop.WeaponRepairs;
 import fr.byxis.fireland.trade.workshop.Workbench;
 import fr.byxis.fireland.trade.workshop.WorkbenchRepository;
 import fr.byxis.fireland.trade.workshop.Workbenches;
@@ -104,7 +106,8 @@ public class TradeModule
                 tokens, events);
         this.m_recycling = new RecyclingMenu(new Recycler(RecyclingFile.load(folder, resources), _catalog, random, events),
                 _messages, task -> _plugin.getServer().getScheduler().runTask(_plugin, task));
-        WorkshopMenu workshopMenu = new WorkshopMenu(workshop, _catalog, m_clock, _messages, m_recycling::open);
+        WeaponRepairs repairs = new WeaponRepairs(_catalog, new WeaponRepair(_plugin)::repairInventory);
+        WorkshopMenu workshopMenu = new WorkshopMenu(workshop, _catalog, m_clock, _messages, repairs, m_recycling::open);
         SkinMenu skinMenu = new SkinMenu(m_skins, m_worker.background(), _messages,
                 new RotationDate(m_clock, PlayerTime.ZONE), PlayerTime.ZONE, this::putOnSale);
         CommandSupport support = new CommandSupport(_messages, _players);

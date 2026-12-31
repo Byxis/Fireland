@@ -9,6 +9,7 @@ flowchart TD
     plugin["<b>Plugin</b><br/>[Container: Java]<br/>Levels, nations, permissions, quests"]:::outside
     economy["<b>economy</b><br/>[Container: Java]<br/>Money, tokens, unlocks"]:::outside
     items["<b>items</b><br/>[Container: Java]<br/>ItemCatalog"]:::outside
+    weapons["<b>WeaponMechanics</b><br/>[External system]<br/>Weapons and their wear"]:::outside
     database[("<b>MariaDB</b><br/>[External system]<br/>Crafts, recipes, skins on sale")]:::outside
     subgraph trade ["trade [Container]"]
         module["<b>TradeModule</b><br/>[Component: Paper]<br/>Reads the files, links the parts"]:::inside
@@ -16,6 +17,7 @@ flowchart TD
         shops["<b>Shops</b><br/>[Component: Java]<br/>Prices, purchases, sales"]:::inside
         workshopMenu["<b>WorkshopCommand, WorkshopMenu</b><br/>[Component: Paper]<br/>/workshop, the bench and the recipes"]:::inside
         workshop["<b>Workshop</b><br/>[Component: Java]<br/>Crafts, learning, break"]:::inside
+        repairs["<b>WeaponRepairs</b><br/>[Component: Java]<br/>Repairs the weapons for scraps"]:::inside
         recycling["<b>RecyclingMenu, Recycler</b><br/>[Component: Paper]<br/>Turns items into materials"]:::inside
         skins["<b>SkinCommand, SkinMenu, SkinRepository</b><br/>[Component: JDBC]<br/>Skins on sale and next rotation"]:::inside
         benches["<b>WorkbenchRepository</b><br/>[Component: JDBC]<br/>Saved with the world"]:::inside
@@ -27,6 +29,9 @@ flowchart TD
     shopMenu -- Buys and sells --> shops
     workshopMenu -- Starts and takes --> workshop
     workshopMenu -- Opens --> recycling
+    workshopMenu -- Repairs --> repairs
+    repairs -- Recognizes --> items
+    repairs -- Runs wm repair --> weapons
     shops -- Pays, unlocks --> economy
     workshop -- Speeds up with tokens --> economy
     shops -- Creates and recognizes --> items

@@ -50,9 +50,9 @@ class WorkshopMenuTest
     void setUp() throws SQLException
     {
         m_server = new EconomyServer();
-        m_items = new NamedItems(Set.of("antidote_syringe", "plan_antidote_syringe", "scrap"));
+        m_items = new NamedItems(Set.of("antidote_syringe", "plan_antidote_syringe", "scrap", "ak74"));
         ItemCatalog catalog = new ItemCatalog(Map.of("antidote_syringe", ItemCategory.MEDICINE, "plan_antidote_syringe",
-                ItemCategory.PLAN, "scrap", ItemCategory.MATERIAL), List.of(m_items));
+                ItemCategory.PLAN, "scrap", ItemCategory.MATERIAL, "ak74", ItemCategory.FIREARM), List.of(m_items));
         Workbenches benches = new Workbenches()
         {
             @Override
@@ -70,7 +70,8 @@ class WorkshopMenuTest
         InstantSource clock = () -> m_now;
         Workshop workshop = new Workshop(Map.of(SYRINGE.item(), SYRINGE), catalog, benches, new BreakRisk(0, new Random(1)),
                 clock, (player, purchase, deliver) -> deliver.run(), m_server.events());
-        WorkshopMenu menu = new WorkshopMenu(workshop, catalog, clock, m_server.messages(), m_recycling::add);
+        WorkshopMenu menu = new WorkshopMenu(workshop, catalog, clock, m_server.messages(),
+                new WeaponRepairs(catalog, player -> true), m_recycling::add);
         m_server.register(new WorkshopCommand(m_server.commandSupport(), workshop, menu));
         m_anna = m_server.join("Anna");
         m_server.allow(m_anna, TradePermission.WORKSHOP_OPEN);
@@ -144,6 +145,19 @@ class WorkshopMenuTest
 
         assertTrue(EconomyServer.read(m_anna).contains("workshop.sped-up"));
         assertTrue(m_benches.get(m_anna.getUniqueId()).crafts().getFirst().isProtected());
+    }
+
+    @Test
+    void repairsTheWeaponsFromTheBench() throws CommandSyntaxException
+    {
+        give("ak74", 1);
+        give("scrap", WeaponRepairs.PRICE);
+        m_server.run(m_anna, "workshop");
+
+        click(WorkshopMenu.REPAIR_SLOT, ClickType.LEFT);
+
+        assertTrue(EconomyServer.read(m_anna).contains("workshop.repair.done"));
+        assertFalse(m_anna.getInventory().containsAtLeast(m_items.create("scrap").orElseThrow(), 1));
     }
 
     @Test

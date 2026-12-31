@@ -49,6 +49,11 @@ The chance to break is drawn when the player takes the item. A token removes ten
 
 An item made counts once, when it is taken. It is then given to the quests and to the learning of the recipe.
 
+### Repair
+
+The workshop repairs every weapon of the inventory, firearms and melee weapons, for 32 scraps, like a repair kit does. A
+player without a weapon pays nothing.
+
 ### Files
 
 | File | Content |

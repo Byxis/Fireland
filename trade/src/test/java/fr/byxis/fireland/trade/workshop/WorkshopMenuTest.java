@@ -25,8 +25,11 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.Damageable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,9 +53,9 @@ class WorkshopMenuTest
     void setUp() throws SQLException
     {
         m_server = new EconomyServer();
-        m_items = new NamedItems(Set.of("antidote_syringe", "plan_antidote_syringe", "scrap"));
+        m_items = new NamedItems(Set.of("antidote_syringe", "plan_antidote_syringe", "scrap", "ak74"));
         ItemCatalog catalog = new ItemCatalog(Map.of("antidote_syringe", ItemCategory.MEDICINE, "plan_antidote_syringe",
-                ItemCategory.PLAN, "scrap", ItemCategory.MATERIAL), List.of(m_items));
+                ItemCategory.PLAN, "scrap", ItemCategory.MATERIAL, "ak74", ItemCategory.FIREARM), List.of(m_items));
         Workbenches benches = new Workbenches()
         {
             @Override
@@ -70,7 +73,8 @@ class WorkshopMenuTest
         InstantSource clock = () -> m_now;
         Workshop workshop = new Workshop(Map.of(SYRINGE.item(), SYRINGE), catalog, benches, new BreakRisk(0, new Random(1)),
                 clock, (player, purchase, deliver) -> deliver.run(), m_server.events());
-        WorkshopMenu menu = new WorkshopMenu(workshop, catalog, clock, m_server.messages(), m_recycling::add);
+        WorkshopMenu menu = new WorkshopMenu(workshop, catalog, clock, m_server.messages(),
+                new RepairMenu(new WeaponRepairs(catalog, Map.of()), m_server.messages()), m_recycling::add);
         m_server.register(new WorkshopCommand(m_server.commandSupport(), workshop, menu));
         m_anna = m_server.join("Anna");
         m_server.allow(m_anna, TradePermission.WORKSHOP_OPEN);
@@ -144,6 +148,29 @@ class WorkshopMenuTest
 
         assertTrue(EconomyServer.read(m_anna).contains("workshop.sped-up"));
         assertTrue(m_benches.get(m_anna.getUniqueId()).crafts().getFirst().isProtected());
+    }
+
+    @Test
+    void repairsAWeaponChosenFromTheBench() throws CommandSyntaxException
+    {
+        ItemStack weapon = m_items.create("ak74").orElseThrow().withType(Material.IRON_SWORD);
+        weapon.editMeta(Damageable.class, meta ->
+        {
+            meta.setMaxDamage(100);
+            meta.setDamage(10);
+        });
+        m_anna.getInventory().setItem(0, weapon);
+        give("scrap", 4);
+        m_server.run(m_anna, "workshop");
+
+        click(WorkshopMenu.REPAIR_SLOT, ClickType.LEFT);
+        assertEquals(List.of("ak74", "workshop.repair.wear", "workshop.repair.price", "workshop.repair.click"),
+                EconomyServer.icon(m_anna, 0));
+        click(0, ClickType.LEFT);
+
+        assertTrue(EconomyServer.read(m_anna).contains("workshop.repair.done"));
+        assertEquals(List.of("workshop.repair.nothing"), EconomyServer.icon(m_anna, 22));
+        assertFalse(m_anna.getInventory().containsAtLeast(m_items.create("scrap").orElseThrow(), 1));
     }
 
     @Test

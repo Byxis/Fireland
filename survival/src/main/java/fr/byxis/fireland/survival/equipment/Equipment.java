@@ -45,11 +45,18 @@ public class Equipment
      * Repair the weapons of a player. WeaponMechanics only offers a command for it.
      *
      * @param _player the player
+     * @return whether the server has the command, the reason is logged if not
      */
-    private void repairWeapons(Player _player)
+    private boolean repairWeapons(Player _player)
     {
         Server server = m_plugin.getServer();
-        server.dispatchCommand(server.getConsoleSender(), "wm repair " + _player.getName() + " INVENTORY");
+        boolean isKnown = server.dispatchCommand(server.getConsoleSender(), "wm repair " + _player.getName() + " INVENTORY");
+        if (!isKnown)
+        {
+            m_plugin.getLogger().severe("The weapons of " + _player.getName()
+                    + " are not repaired: the command wm of WeaponMechanics is missing");
+        }
+        return isKnown;
     }
 
     /**

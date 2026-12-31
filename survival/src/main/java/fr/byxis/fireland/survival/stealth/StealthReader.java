@@ -52,7 +52,8 @@ public class StealthReader
         UUID id = _player.getUniqueId();
         Posture posture = new Posture(m_traces.isFresh(id, Trace.MOVE), _player.isSneaking(),
                 _player.isSprinting() || _player.isSwimming() || _player.isClimbing(), isInAir(_player),
-                m_traces.isFresh(id, Trace.MEAL), Lamp.isHeld(_player.getInventory(), m_items), camouflageOf(_player.getInventory()), isRevealed(_player.getInventory()));
+                m_traces.isFresh(id, Trace.MEAL), Lamp.isHeld(_player.getInventory(), m_items),
+                camouflageOf(_player.getInventory()), isRevealed(_player.getInventory()));
         return new Stealth(m_rules.score(posture), m_traces.isFresh(id, Trace.SHOT), !posture.camouflage().isEmpty(),
                 posture.hasLamp());
     }

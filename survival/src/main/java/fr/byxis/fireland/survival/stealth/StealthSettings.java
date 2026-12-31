@@ -24,8 +24,7 @@ import org.bukkit.inventory.EquipmentSlot;
  * @param revealingMaterial the material that cancels the stealth of the player who carries it
  */
 public record StealthSettings(Costs costs, double sneaking, Camouflage camouflage, double noticeFactor, Sight sight,
-                              Set<EntityType> otherMonsters, Shot shot,
-                              Material revealingMaterial)
+                              Set<EntityType> otherMonsters, Shot shot, Material revealingMaterial)
 {
     private static final Duration MOVE = Duration.ofMillis(500);
     private static final Duration MEAL = Duration.ofMillis(1500);

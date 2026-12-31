@@ -2,6 +2,7 @@ package fr.byxis.fireland.faction.bunker.menu;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import fr.byxis.fireland.core.menu.ResourcePack;
 import fr.byxis.fireland.economy.EconomyServer;
@@ -40,6 +41,7 @@ class BunkerMenusTest
     private static final int SKINS = 14;
     private static final int INVITE = 16;
     private static final int KITCHEN = 13;
+    private static final int SHOP_INFO = 49;
 
     @TempDir
     private Path m_folder;
@@ -145,17 +147,27 @@ class BunkerMenusTest
     }
 
     @Test
-    void theLooksSayWhyTheyAreRefused()
+    void theLooksShowOnlyTheOwnedOnesAndWhereToBuyTheOthers()
     {
-        m_server.hideSkin("tropical");
         click(m_leader, Material.DEAD_HORN_CORAL_WALL_FAN);
         EconomyServer.click(m_leader, SKINS, ClickType.LEFT);
 
         assertEquals(Set.of(), ResourcePack.missingFor(m_leader));
         assertEquals(List.of("bunker.skins.name", "bunker.skins.equipped"), EconomyServer.icon(m_leader, 0));
-        assertEquals(List.of("bunker.skins.name", "bunker.skins.locked", "bunker.skins.missing"),
-                EconomyServer.icon(m_leader, 1));
+        assertNull(m_leader.getOpenInventory().getTopInventory().getItem(1));
+        assertEquals(List.of("bunker.skins.shop", "bunker.skins.shop-about"), EconomyServer.icon(m_leader, SHOP_INFO));
+    }
+
+    @Test
+    void theOwnedLooksSayWhyTheyAreRefused()
+    {
+        m_server.hideSkin("tropical");
+        m_leader.addAttachment(m_server.economy().plugin(), "fireland.bunker.skin.tropical", true);
         m_leader.addAttachment(m_server.economy().plugin(), "fireland.bunker.skin.aquatique", true);
+        click(m_leader, Material.DEAD_HORN_CORAL_WALL_FAN);
+        EconomyServer.click(m_leader, SKINS, ClickType.LEFT);
+
+        assertEquals(List.of("bunker.skins.name", "bunker.skins.missing"), EconomyServer.icon(m_leader, 1));
         EconomyServer.click(m_leader, 2, ClickType.LEFT);
         assertEquals("aquatique", m_server.bunkerOf(m_leader).skin());
         click(m_leader, Material.DEAD_HORN_CORAL_WALL_FAN);

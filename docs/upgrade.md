@@ -266,6 +266,8 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 2. **Schematics:** keep them in `plugins/Fireland/bunker`, with the same names: `<skin><level>.schem` such as `tropical3.schem`, and
    `emptyspace.schem`. When the one of a skin is missing, `default<level>.schem` is used and the log names the file.
 3. **Permissions:** replace `fireland.bunker.mod` with `fireland.bunker.manage`. The permissions of the skins do not change.
+   The players buy them in the shop `bunker_skin`. A test server that already has `plugins/Fireland/shops.yml` copies this shop
+   from the shipped file.
 4. **Prices and production:** they are in `bunkers.yml`, created at the first start.
 5. **Items:** the steaks and the medicine of the machines are now items of `items.yml`. If this file already exists on the server, add
    `steak` and `medicine` there, otherwise the server does not start.

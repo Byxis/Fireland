@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.byxis.fireland.trade.recycling.RecyclingFile;
 import fr.byxis.fireland.trade.recycling.RecyclingRules;
+import fr.byxis.fireland.trade.shop.Currency;
 import fr.byxis.fireland.trade.shop.ItemArticle;
+import fr.byxis.fireland.trade.shop.PermissionArticle;
 import fr.byxis.fireland.trade.shop.Shop;
 import fr.byxis.fireland.trade.shop.ShopFile;
 import fr.byxis.fireland.trade.workshop.Recipe;
@@ -17,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -78,11 +81,23 @@ class ShippedFilesTest
     {
         Map<String, Shop> shops = ShopFile.read(shipped("shops.yml"));
 
-        assertEquals(20, shops.size());
+        assertEquals(21, shops.size());
         assertKnown(shops.values().stream()
                 .flatMap(shop -> shop.articles().stream())
                 .filter(ItemArticle.class::isInstance)
                 .map(article -> ((ItemArticle) article).item()));
+    }
+
+    @Test
+    void sellsEachLookOfTheBunkersForFiveHundredTokens() throws IOException, InvalidConfigurationException
+    {
+        Shop shop = ShopFile.read(shipped("shops.yml")).get("bunker_skin");
+
+        List<PermissionArticle> looks = shop.articles().stream().map(PermissionArticle.class::cast).toList();
+        assertEquals(Stream.of("tropical", "aquatique", "luxueux", "catacombes", "mycelien", "magmatique", "militaire",
+                "futuriste", "caverne", "glace").map(look -> "fireland.bunker.skin." + look).toList(),
+                looks.stream().map(PermissionArticle::permission).toList());
+        assertTrue(looks.stream().allMatch(look -> look.currency() == Currency.TOKENS && look.price() == 500));
     }
 
     @Test

@@ -29,15 +29,17 @@ import java.util.stream.IntStream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 /**
- * The looks of a bunker, with the ones that the leader can choose.
+ * The looks of a bunker: the one in use and the ones that the leader owns, with where to buy the others.
  */
 public class SkinMenu
 {
     private static final int ROWS = 6;
     private static final int SIGN_Y = 5;
+    private static final int SHOP_SLOT = 49;
     private static final TextColor EQUIPPED_COLOR = TextColor.color(0x7ED957);
     private static final TextColor LOCKED_COLOR = TextColor.color(0xA8A08E);
 
@@ -84,7 +86,9 @@ public class SkinMenu
     {
         m_visits.ownBunkerOf(_player).flatMap(faction -> m_bunkers.find(faction.id())).ifPresent(bunker ->
         {
-            List<BunkerSkin> skins = List.copyOf(m_rules.skins());
+            List<BunkerSkin> skins = m_rules.skins().stream()
+                    .filter(skin -> bunker.skin().equals(skin.id()) || skin.isOwnedBy(_player))
+                    .toList();
             List<MenuText> texts = IntStream.range(0, skins.size()).boxed()
                     .flatMap(index -> drawing(_player, bunker, skins.get(index), index).stream()).toList();
             Menu menu = new Menu(m_messages.text(_player, BunkerMessage.SKINS_TITLE), ROWS,
@@ -94,6 +98,9 @@ public class SkinMenu
                 menu.set(index, MenuBoard.card(index), button(_player, bunker, skins.get(index)));
             }
             m_layout.apply(menu, _player, _back);
+            menu.set(SHOP_SLOT, MenuButton.decoration(MenuIcon.of(Material.BOOK,
+                    m_messages.text(_player, BunkerMessage.SKIN_SHOP),
+                    m_messages.text(_player, BunkerMessage.SKIN_SHOP_ABOUT))));
             menu.open(_player);
         });
     }
@@ -106,7 +113,7 @@ public class SkinMenu
         {
             return List.of(MenuBoard.OPEN.at(_index), MenuSign.CHECK.at(left, top, EQUIPPED_COLOR));
         }
-        if (!_skin.isOwnedBy(_player) || !m_sites.has(_skin.id(), _bunker.level()))
+        if (!m_sites.has(_skin.id(), _bunker.level()))
         {
             return List.of(MenuBoard.CLOSED.at(_index), MenuSign.LOCK.at(left, top, LOCKED_COLOR));
         }
@@ -132,10 +139,6 @@ public class SkinMenu
             return List.of(m_messages.text(_player, BunkerMessage.SKIN_EQUIPPED));
         }
         List<Component> lines = new ArrayList<>();
-        if (!_skin.isOwnedBy(_player))
-        {
-            lines.add(m_messages.text(_player, BunkerMessage.SKIN_LOCKED));
-        }
         if (!m_sites.has(_skin.id(), _bunker.level()))
         {
             lines.add(m_messages.text(_player, BunkerMessage.SKIN_MISSING));

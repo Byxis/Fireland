@@ -66,7 +66,7 @@ Add it to `ZoneValue` with its minimum, and to `new-zone` and each zone of `zone
 The wool, the carpets and the banners that are light gray or red in a schematic take the color of the faction. A new color
 is pasted at the next visit.
 
-To add a look, add it under `skins` in `bunkers.yml`, and put one schematic for each level in `plugins/Fireland/bunker`. To add a product,
+To add a look, add it under `skins` in `bunkers.yml`, put one schematic for each level in `plugins/Fireland/bunker`, and sell its permission in the shop `bunker_skin` of `trade`. To add a product,
 add it under `production`, with an identifier of `items.yml`.
 
 ### Events

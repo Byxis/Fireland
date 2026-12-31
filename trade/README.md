@@ -50,8 +50,8 @@ included. An item breaks with a chance of 10 % when it is taken, unless a token 
 count for the quests. The crafts are saved with the world.
 
 The bench also repairs the weapons, firearms and melee weapons, one at a time. The menu lists those that the player carries and
-that are worn. The price is half of the scraps of their craft, in proportion to their wear, rounded up: a weapon that costs 145
-scraps and is worn by 40 % costs 29 scraps. A weapon without a recipe counts as 150 scraps for a firearm and 40 for a melee
+that are worn. The price is a quarter of the scraps of their craft, in proportion to their wear, rounded up: a weapon that costs 145
+scraps and is worn by 40 % costs 15 scraps. A weapon without a recipe counts as 150 scraps for a firearm and 40 for a melee
 weapon. The wear is the one that the damage bar of the item shows.
 
 ## Recycling

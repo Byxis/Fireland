@@ -160,7 +160,7 @@ class WorkshopMenuTest
             meta.setDamage(10);
         });
         m_anna.getInventory().setItem(0, weapon);
-        give("scrap", 8);
+        give("scrap", 4);
         m_server.run(m_anna, "workshop");
 
         click(WorkshopMenu.REPAIR_SLOT, ClickType.LEFT);

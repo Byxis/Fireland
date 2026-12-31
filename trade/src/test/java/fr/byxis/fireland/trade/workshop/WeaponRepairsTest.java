@@ -85,7 +85,7 @@ class WeaponRepairsTest
 
         List<WornWeapon> weapons = m_repairs.wornWeapons(m_anna);
 
-        assertEquals(List.of(35, 75, 10), weapons.stream().map(WornWeapon::price).toList());
+        assertEquals(List.of(18, 38, 5), weapons.stream().map(WornWeapon::price).toList());
         assertEquals(List.of(50, 100, 50), weapons.stream().map(WornWeapon::wear).toList());
     }
 
@@ -100,14 +100,14 @@ class WeaponRepairsTest
 
         assertEquals(0, damageOf(0));
         assertEquals(50, damageOf(1));
-        assertEquals(5, scraps());
+        assertEquals(22, scraps());
     }
 
     @Test
     void repairsAWeaponHeldInTheOtherHand()
     {
         m_anna.getInventory().setItemInOffHand(worn("machete", 100));
-        m_anna.getInventory().setItem(0, item("scrap", 20));
+        m_anna.getInventory().setItem(0, item("scrap", 10));
 
         assertEquals(RepairResult.REPAIRED, m_repairs.repair(m_anna, m_repairs.wornWeapons(m_anna).getFirst()));
 
@@ -119,12 +119,12 @@ class WeaponRepairsTest
     void refusesWithoutEnoughScraps()
     {
         m_anna.getInventory().setItem(0, worn("ak74", 50));
-        m_anna.getInventory().setItem(1, item("scrap", 34));
+        m_anna.getInventory().setItem(1, item("scrap", 17));
 
         assertEquals(RepairResult.MISSING_SCRAP, m_repairs.repair(m_anna, m_repairs.wornWeapons(m_anna).getFirst()));
 
         assertEquals(50, damageOf(0));
-        assertEquals(34, scraps());
+        assertEquals(17, scraps());
     }
 
     @Test

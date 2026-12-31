@@ -51,7 +51,7 @@ An item made counts once, when it is taken. It is then given to the quests and t
 
 ### Repair
 
-The workshop repairs the worn weapons of the inventory, firearms and melee weapons, one at a time. The price is half of the
+The workshop repairs the worn weapons of the inventory, firearms and melee weapons, one at a time. The price is a quarter of the
 scraps of the craft, in proportion to the wear, rounded up. A weapon without a recipe counts as 150 scraps for a firearm and 40
 for a melee weapon. The repair kit stays the way to repair every weapon at once.
 

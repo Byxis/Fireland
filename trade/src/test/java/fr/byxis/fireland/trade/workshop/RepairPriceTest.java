@@ -8,15 +8,15 @@ import org.junit.jupiter.api.Test;
 class RepairPriceTest
 {
     @Test
-    void asksHalfOfTheCraftForACompletelyWornWeapon()
+    void asksAQuarterOfTheCraftForACompletelyWornWeapon()
     {
-        assertEquals(75, RepairPrice.of(150, 100, 100));
+        assertEquals(38, RepairPrice.of(150, 100, 100));
     }
 
     @Test
     void followsTheWearRoundedUp()
     {
-        assertEquals(29, RepairPrice.of(145, 40, 100));
+        assertEquals(15, RepairPrice.of(145, 40, 100));
         assertEquals(1, RepairPrice.of(145, 1, 1000));
     }
 

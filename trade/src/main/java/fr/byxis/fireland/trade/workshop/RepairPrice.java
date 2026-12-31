@@ -2,11 +2,11 @@ package fr.byxis.fireland.trade.workshop;
 
 /**
  * The price in scraps of the repair of one weapon: the more it is worn and the more scraps it costs to make, the more it costs.
- * A weapon that is completely worn costs half of the scraps of its craft.
+ * A weapon that is completely worn costs a quarter of the scraps of its craft.
  */
 public final class RepairPrice
 {
-    private static final int SHARE_OF_THE_CRAFT = 2;
+    private static final int SHARE_OF_THE_CRAFT = 4;
 
     private RepairPrice()
     {

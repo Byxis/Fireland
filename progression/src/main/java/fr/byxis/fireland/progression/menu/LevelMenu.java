@@ -115,7 +115,7 @@ public class LevelMenu
         {
             menu.set(level - first, levelButton(_player, level, _page, _back));
         }
-        menu.set(NATION_SLOT, nationButton(_player));
+        menu.set(NATION_SLOT, nationButton(_player, _page, _back));
         menu.set(LEVEL_SLOT, MenuButton.decoration(MenuIcon.of(Material.EXPERIENCE_BOTTLE,
                 text(_player, ProgressionMessage.LEVEL_NAME, number("level", m_levels.levelOf(_player))),
                 experience(_player), text(_player, ProgressionMessage.LEVEL_HELP)), new MenuModel("level_info")));
@@ -221,7 +221,7 @@ public class LevelMenu
                 number("next", m_levels.curve().pointsToLeave(progress.level())));
     }
 
-    private MenuButton nationButton(Player _player)
+    private MenuButton nationButton(Player _player, int _page, @Nullable Consumer<MenuClick> _back)
     {
         Nation nation = m_nations.nationOf(_player);
         List<Component> lines = new ArrayList<>();
@@ -235,7 +235,7 @@ public class LevelMenu
         return new MenuButton(MenuIcon.of(bannerOf(nation), name, lines.toArray(Component[]::new)), click ->
         {
             click.player().closeInventory();
-            m_dialog.open(click.player());
+            m_dialog.open(click.player(), () -> openPage(click.player(), _page, _back));
         }, new MenuModel("nation_" + nation.name().toLowerCase(Locale.ROOT)));
     }
 

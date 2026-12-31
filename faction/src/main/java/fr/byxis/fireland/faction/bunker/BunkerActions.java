@@ -189,6 +189,19 @@ public class BunkerActions
      */
     public void upgrade(Player _player)
     {
+        upgrade(_player, () ->
+        {
+        });
+    }
+
+    /**
+     * Buy the next level from a menu, after a confirmation that says the price.
+     *
+     * @param _player the leader
+     * @param _back   opens the menu again if they refuse
+     */
+    public void upgrade(Player _player, Runnable _back)
+    {
         Optional<BunkerLevel> next = m_visits.ownBunkerOf(_player).flatMap(faction -> m_bunkers.find(faction.id()))
                 .flatMap(m_rules::nextLevelOf);
         int factionLevel = next.map(BunkerLevel::factionLevel).orElse(m_rules.factionLevel());
@@ -201,7 +214,7 @@ public class BunkerActions
                             ? BunkerMessage.CONFIRM_PRICE : BunkerMessage.CONFIRM_PRICE_TOKENS,
                             number("price", level.money()), number("tokens", level.tokens())),
                     () -> m_upgrades.upgrade(_player,
-                            refusal -> answer(_player, Optional.of(refusal), factionLevel)));
+                            refusal -> answer(_player, Optional.of(refusal), factionLevel)), _back);
         }
     }
 

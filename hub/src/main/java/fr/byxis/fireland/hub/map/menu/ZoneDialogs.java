@@ -52,30 +52,34 @@ public class ZoneDialogs implements ZoneQuestions
                 MapZone.placeholder(MapZone.nameFrom(_typed))).color(NamedTextColor.RED))).toList();
         show(_player, DialogBase.builder(m_messages.text(_player, MapZoneMessage.ASK_NAME)).body(problem)
                         .inputs(List.of(input)).build(),
-                button(_player, MapZoneMessage.CREATE, _answer));
+                button(_player, MapZoneMessage.CREATE, _answer), () ->
+                {
+                });
     }
 
     @Override
-    public void askReason(Player _player, String _zone, Consumer<String> _answer)
+    public void askReason(Player _player, String _zone, Consumer<String> _answer, Runnable _cancel)
     {
         Component question = m_messages.text(_player, MapZoneMessage.ASK_REASON, MapZone.placeholder(_zone));
         DialogInput input = DialogInput.text(TEXT, m_messages.text(_player, MapZoneMessage.GIVE_BACK_HELP))
                 .width(TEXT_WIDTH).maxLength(REASON_LENGTH).build();
         show(_player, DialogBase.builder(question).inputs(List.of(input)).build(),
-                button(_player, MapZoneMessage.REFUSE, _answer));
+                button(_player, MapZoneMessage.REFUSE, _answer), _cancel);
     }
 
     @Override
-    public void confirm(Player _player, String _zone, MapZoneMessage _question, MapZoneMessage _warning, Runnable _action)
+    public void confirm(Player _player, String _zone, MapZoneMessage _question, MapZoneMessage _warning, Runnable _action,
+                        Runnable _cancel)
     {
         show(_player, DialogBase.builder(m_messages.text(_player, _question, MapZone.placeholder(_zone)))
                         .body(List.of(DialogBody.plainMessage(m_messages.text(_player, _warning)))).build(),
-                button(_player, MapZoneMessage.CONFIRM, answer -> _action.run()));
+                button(_player, MapZoneMessage.CONFIRM, answer -> _action.run()), _cancel);
     }
 
-    private void show(Player _player, DialogBase _base, ActionButton _accept)
+    private void show(Player _player, DialogBase _base, ActionButton _accept, Runnable _cancel)
     {
-        ActionButton cancel = ActionButton.create(m_messages.text(_player, MapZoneMessage.CANCEL), null, BUTTON_WIDTH, null);
+        ActionButton cancel = ActionButton.create(m_messages.text(_player, MapZoneMessage.CANCEL), null, BUTTON_WIDTH,
+                DialogClick.once(_cancel));
         _player.showDialog(Dialog.create(factory -> factory.empty().base(_base)
                 .type(DialogType.confirmation(_accept, cancel))));
     }

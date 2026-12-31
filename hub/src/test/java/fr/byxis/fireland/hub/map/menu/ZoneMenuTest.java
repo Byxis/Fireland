@@ -360,6 +360,20 @@ class ZoneMenuTest
     }
 
     @Test
+    void aCancelledConfirmationComesBackToTheSheet()
+    {
+        m_zones.put(new MapZone("harbor", HARBOR));
+        place(m_builder, 5);
+        m_menu.open(m_builder);
+        m_builder.simulateInventoryClick(REFRESH);
+
+        m_questions.cancel();
+
+        assertTrue(hasMenu());
+        assertEquals(ZoneState.BUILDING, harbor().state());
+    }
+
+    @Test
     void aZoneDeletedMeanwhileIsNotUsed()
     {
         m_zones.put(new MapZone("harbor", HARBOR));

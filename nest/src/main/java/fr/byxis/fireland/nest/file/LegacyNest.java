@@ -93,6 +93,10 @@ final class LegacyNest
             condition.put("who", old.get("scope"));
             conditions.add(condition);
         }
+        if (conditions.isEmpty() && UNDER_CONSTRUCTION.contains(m_id))
+        {
+            return;
+        }
         if (conditions.stream().noneMatch(LegacyNest::isLevel))
         {
             conditions.addAll(0, m_file.getMapList("conditions").stream().filter(LegacyNest::isLevel).toList());

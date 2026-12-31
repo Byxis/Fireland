@@ -289,7 +289,9 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 3. **Frames:** look at each frame that opens a nest and run `/essaim frame <nest>`, in front of the nests and in their halls. The
    name of the item inside does nothing any more.
 4. **Nests under construction:** `abysses` and `territoire-du-yokai` are closed by the copy. Run `/essaim open <nest>` when they are
-   ready. `/essaim info <nest>` lists what is missing.
+   ready. `/essaim info <nest>` lists what is missing. The leader of an expedition to `abysses` needs an amethyst shard: a server
+   that already has `plugins/Fireland/nests/abysses.yml` adds there a condition of `type: item`, `item: AMETHYST_SHARD`,
+   `who: leader`.
 5. **ReviveMe:** `nest.revival-permission` of `config.yml` must be the permission that lets a player revive another one. Check its
    name in the plugin.
 6. **Pets:** the reset before the opening clears the pets won in the nests, and keeps those that were bought. For each of
@@ -307,6 +309,26 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 1. **Permission:** give `fireland.skins.manage` to the staff who chooses the skins on sale with `/skins`.
 2. **Time zone:** the date of a rotation is in the time of Paris, whatever the one of the machine is. Check that the first date
    proposed is tomorrow at 18:00 in Paris.
+
+## Nations
+
+1. **Permission:** give `fireland.nation.manage` to the staff who offers changes of nation with `/nation allow <player>`.
+
+## Shops and workshop
+
+1. **NPCs:** the shops open with `/shop <shop> <player>` and the workshop with `/workshop open <player>`, typed by the console
+   of CommandNPC. Replace the old commands of the NPCs. `/shop` alone lists the names of the shops, which are the keys of
+   `shops.yml`.
+2. **Permissions:** `fireland.command.shop` and `fireland.command.workshop` stay for the console and the staff. Give
+   `fireland.command.workshop.admin` to the staff who teaches or forgets recipes, and `fireland.shop.free` to the builders who
+   take items for free in creative mode. `fireland.workshop.craftlimit.<n>` and `fireland.workshop.reduction.<n>` keep their
+   meaning.
+3. **Files:** `shops.yml`, `recipes.yml` and `recycling.yml` are written in `plugins/Fireland` at the first start. Check the
+   prices and the names of the shops in them. The prices are whole numbers.
+4. **Skins:** the skins are articles of the shop `skin` in `shops.yml`. The old tables `item_shop` and `items` are not read
+   any more. The skins on sale at the update are written by the script `003_create_the_skins_on_sale.sql`.
+5. **Workshop:** the learned plans and the crafts in progress start from zero, in the tables `trade_crafts` and
+   `trade_recipes`. The old tables `player_workshop` and `player_crafting` are not read any more.
 
 ## Items
 

@@ -36,6 +36,7 @@ double price = progression.nations().priceFor(player, Nation.STATE, 1000);
 | `/level` | `/lvl` | Everyone |
 | `/level set or add <player> <amount>` | | `fireland.level.manage` |
 | `/nation` | | Everyone |
+| `/nation allow <player>` | | `fireland.nation.manage` |
 | `/quests` | | Everyone |
 | `/quests reset <player>` | | `fireland.quests.manage` |
 | `/rank <paid rank> <message> <text>` | | `fireland.rank.manage` |

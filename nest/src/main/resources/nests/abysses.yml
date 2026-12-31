@@ -8,6 +8,9 @@ conditions:
 - type: level
   minimum: 100
   who: all
+- type: item
+  item: AMETHYST_SHARD
+  who: leader
 rewards:
   tokens: 18
   experience: 0

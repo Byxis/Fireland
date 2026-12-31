@@ -74,6 +74,12 @@ public enum ProgressionMessage implements MessageKey
     NATION_REFUSED("nation.refused"),
     /** Everyone learns the new nation of a player. */
     NATION_JOINED("nation.joined"),
+    /** The staff offered a change of nation. */
+    NATION_ALLOWED("nation.allowed"),
+    /** The player can already choose a nation. */
+    NATION_ALREADY_ALLOWED("nation.already-allowed"),
+    /** A change of nation was offered to the reader. */
+    NATION_OFFERED("nation.offered"),
     /** A new rank, on the screen. */
     RANK_REACHED("rank.reached"),
 

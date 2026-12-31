@@ -1,6 +1,6 @@
 # ADR 0001: shops and recipes in files
 
-- Status: proposed, accepted with [RFC 0001](../rfc/0001-trade-module.md)
+- Status: accepted
 - Date: 2026-12-13
 
 ## Context

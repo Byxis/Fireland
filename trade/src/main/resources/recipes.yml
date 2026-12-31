@@ -1,0 +1,152 @@
+# The workshop. A recipe makes the item of items.yml that is its name.
+# The categories: how many items a player makes before knowing the recipe, how long an item takes, and the experience.
+categories:
+  A: { items-to-learn: 20, duration: 2h, experience: 100 }
+  B: { items-to-learn: 15, duration: 1h, experience: 80 }
+  C: { items-to-learn: 10, duration: 20m, experience: 60 }
+  D: { items-to-learn: 5, duration: 5m, experience: 40 }
+  E: { items-to-learn: 2, duration: 30s, experience: 20 }
+
+# plan: the item that a player holds to make the recipe before knowing it.
+# materials: scrap, gunpowder or medicine, or any other item of items.yml.
+# duration: replaces the one of the category, written like 45s, 20m or 2h.
+recipes:
+  aa12: {plan: plan_aa12, category: A, materials: {scrap: 190}}
+  acr: {plan: plan_acr, category: C, materials: {scrap: 155}}
+  ak12: {plan: plan_ak12, category: C, materials: {scrap: 165}}
+  ak74: {plan: plan_ak74, category: C, materials: {scrap: 145}}
+  akm: {plan: plan_akm, category: C, materials: {scrap: 150}}
+  ammo_12_gauge: {plan: plan_ammo_12_gauge, category: C, materials: {scrap: 2, gunpowder: 3}, duration: 20s}
+  ammo_357_magnum: {plan: plan_ammo_357_magnum, category: D, materials: {scrap: 1, gunpowder: 1}, duration: 10s}
+  ammo_44_magnum: {plan: plan_ammo_44_magnum, category: C, materials: {scrap: 1, gunpowder: 1}, duration: 20s}
+  ammo_762x51_nato: {plan: plan_ammo_762x51_nato, category: C, materials: {scrap: 2, gunpowder: 1}, duration: 20s}
+  ammo_762x54_clip: {plan: plan_ammo_762x54_clip, category: C, materials: {scrap: 18, gunpowder: 5}, duration: 20s}
+  ammo_792x57: {plan: plan_ammo_792x57, category: C, materials: {scrap: 2, gunpowder: 1}, duration: 20s}
+  antidote_syringe: {plan: plan_antidote_syringe, category: E, materials: {scrap: 5, medicine: 8}, duration: 5s}
+  antifungal_syringe: {plan: plan_antifungal_syringe, category: D, materials: {scrap: 5, medicine: 12}, duration: 10s}
+  asval: {plan: plan_asval, category: B, materials: {scrap: 190}}
+  barrett_m107: {plan: plan_barrett_m107, category: A, materials: {scrap: 200}}
+  benelli_m4: {plan: plan_benelli_m4, category: C, materials: {scrap: 160}}
+  benelli_nova: {plan: plan_benelli_nova, category: C, materials: {scrap: 150}}
+  beretta_93r: {plan: plan_beretta_93r, category: D, materials: {scrap: 75}}
+  beretta_m9: {plan: plan_beretta_m9, category: D, materials: {scrap: 65}}
+  cheytac_m200: {plan: plan_cheytac_m200, category: B, materials: {scrap: 180}}
+  colt_1911: {plan: plan_colt_1911, category: E, materials: {scrap: 50}}
+  combat_stimulant: {plan: plan_combat_stimulant, category: C, materials: {scrap: 5, medicine: 12}, duration: 30s}
+  crossbow_bolt: {plan: plan_crossbow_bolt, category: D, materials: {scrap: 3}, duration: 5s}
+  cz52: {plan: plan_cz52, category: E, materials: {scrap: 50}}
+  cz75a: {plan: plan_cz75a, category: D, materials: {scrap: 90}}
+  desert_eagle: {plan: plan_desert_eagle, category: C, materials: {scrap: 90}}
+  famas: {plan: plan_famas, category: B, materials: {scrap: 165}}
+  first_aid_kit: {plan: plan_first_aid_kit, category: D, materials: {scrap: 12, medicine: 9}, duration: 30s}
+  flashbang: {plan: plan_flashbang, category: D, materials: {scrap: 13, gunpowder: 5}}
+  fn_fal: {plan: plan_fn_fal, category: C, materials: {scrap: 150}}
+  fn_five_seven: {plan: plan_fn_five_seven, category: D, materials: {scrap: 75}}
+  fn_p90: {plan: plan_fn_p90, category: C, materials: {scrap: 145}}
+  fn_scar_h: {plan: plan_fn_scar_h, category: A, materials: {scrap: 190}}
+  g36c: {plan: plan_g36c, category: C, materials: {scrap: 155}}
+  gas_bottle: {plan: plan_gas_bottle, category: A, materials: {scrap: 40, gunpowder: 20}}
+  glock_17: {plan: plan_glock_17, category: D, materials: {scrap: 60}}
+  grenade: {plan: plan_grenade, category: D, materials: {scrap: 15, gunpowder: 20}}
+  grenade_40mm_corrosive: {plan: plan_grenade_40mm_corrosive, category: B, materials: {scrap: 15, gunpowder: 10}}
+  grenade_40mm_explosive: {plan: plan_grenade_40mm_explosive, category: B, materials: {scrap: 15, gunpowder: 20}}
+  grenade_40mm_incendiary: {plan: plan_grenade_40mm_incendiary, category: B, materials: {scrap: 15, gunpowder: 10}}
+  hk416: {plan: plan_hk416, category: C, materials: {scrap: 155}}
+  hk_mp5: {plan: plan_hk_mp5, category: D, materials: {scrap: 125}}
+  hk_mp7: {plan: plan_hk_mp7, category: D, materials: {scrap: 125}}
+  hk_usp: {plan: plan_hk_usp, category: D, materials: {scrap: 65}}
+  iwi_ace_53: {plan: plan_iwi_ace_53, category: B, materials: {scrap: 165}}
+  karabiner_98k: {plan: plan_karabiner_98k, category: C, materials: {scrap: 140}}
+  kp31_suomi: {plan: plan_kp31_suomi, category: C, materials: {scrap: 145}}
+  kriss_vector: {plan: plan_kriss_vector, category: C, materials: {scrap: 140}}
+  l86a2: {plan: plan_l86a2, category: B, materials: {scrap: 170}}
+  l96a1: {plan: plan_l96a1, category: B, materials: {scrap: 150}}
+  m134_minigun: {plan: plan_m134_minigun, category: A, materials: {scrap: 250}}
+  m14: {plan: plan_m14, category: C, materials: {scrap: 140}}
+  m16a4: {plan: plan_m16a4, category: C, materials: {scrap: 155}}
+  m249: {plan: plan_m249, category: B, materials: {scrap: 200}}
+  m2_flamethrower: {plan: plan_m2_flamethrower, category: A, materials: {scrap: 190}}
+  m32_mgl: {plan: plan_m32_mgl, category: A, materials: {scrap: 230}}
+  m40a1: {plan: plan_m40a1, category: C, materials: {scrap: 150}}
+  m60: {plan: plan_m60, category: B, materials: {scrap: 210}}
+  m79: {plan: plan_m79, category: B, materials: {scrap: 150}}
+  m79_mini: {plan: plan_m79_mini, category: B, materials: {scrap: 145}}
+  mac10: {plan: plan_mac10, category: D, materials: {scrap: 120}}
+  magazine_aa12: {plan: plan_magazine_aa12, category: A, materials: {scrap: 70, gunpowder: 32}, duration: 45s}
+  magazine_ak: {plan: plan_magazine_ak, category: C, materials: {scrap: 36, gunpowder: 6}, duration: 20s}
+  magazine_ak74: {plan: plan_magazine_ak74, category: C, materials: {scrap: 34, gunpowder: 6}, duration: 20s}
+  magazine_asval: {plan: plan_magazine_asval, category: B, materials: {scrap: 36, gunpowder: 6}, duration: 30s}
+  magazine_barrett_m107: {plan: plan_magazine_barrett_m107, category: A, materials: {scrap: 24, gunpowder: 6}, duration: 45s}
+  magazine_beretta: {plan: plan_magazine_beretta, category: D, materials: {scrap: 16, gunpowder: 4}, duration: 10s}
+  magazine_cheytac_m200: {plan: plan_magazine_cheytac_m200, category: B, materials: {scrap: 24, gunpowder: 6}, duration: 30s}
+  magazine_colt_1911: {plan: plan_magazine_colt_1911, category: E, materials: {scrap: 12, gunpowder: 2}, duration: 5s}
+  magazine_cz52: {plan: plan_magazine_cz52, category: E, materials: {scrap: 12, gunpowder: 2}, duration: 5s}
+  magazine_cz75a: {plan: plan_magazine_cz75a, category: D, materials: {scrap: 16, gunpowder: 4}, duration: 10s}
+  magazine_desert_eagle: {plan: plan_magazine_desert_eagle, category: C, materials: {scrap: 14, gunpowder: 4}, duration: 20s}
+  magazine_famas: {plan: plan_magazine_famas, category: B, materials: {scrap: 36, gunpowder: 6}, duration: 30s}
+  magazine_fn_fal: {plan: plan_magazine_fn_fal, category: C, materials: {scrap: 36, gunpowder: 6}, duration: 20s}
+  magazine_fn_five_seven: {plan: plan_magazine_fn_five_seven, category: D, materials: {scrap: 18, gunpowder: 5}, duration: 10s}
+  magazine_fn_p90: {plan: plan_magazine_fn_p90, category: C, materials: {scrap: 44, gunpowder: 8}, duration: 20s}
+  magazine_fn_scar_h: {plan: plan_magazine_fn_scar_h, category: B, materials: {scrap: 40, gunpowder: 7}, duration: 30s}
+  magazine_g36c: {plan: plan_magazine_g36c, category: C, materials: {scrap: 36, gunpowder: 6}, duration: 20s}
+  magazine_glock_17: {plan: plan_magazine_glock_17, category: D, materials: {scrap: 16, gunpowder: 4}, duration: 10s}
+  magazine_hk416: {plan: plan_magazine_hk416, category: C, materials: {scrap: 36, gunpowder: 6}, duration: 20s}
+  magazine_hk_mp5: {plan: plan_magazine_hk_mp5, category: D, materials: {scrap: 36, gunpowder: 6}, duration: 10s}
+  magazine_hk_mp7: {plan: plan_magazine_hk_mp7, category: D, materials: {scrap: 36, gunpowder: 6}, duration: 10s}
+  magazine_hk_usp: {plan: plan_magazine_hk_usp, category: D, materials: {scrap: 16, gunpowder: 4}, duration: 10s}
+  magazine_iwi_ace_53: {plan: plan_magazine_iwi_ace_53, category: B, materials: {scrap: 36, gunpowder: 6}, duration: 30s}
+  magazine_kp31_suomi: {plan: plan_magazine_kp31_suomi, category: C, materials: {scrap: 36, gunpowder: 6}, duration: 20s}
+  magazine_kriss_vector: {plan: plan_magazine_kriss_vector, category: C, materials: {scrap: 36, gunpowder: 6}, duration: 20s}
+  magazine_l86a2: {plan: plan_magazine_l86a2, category: B, materials: {scrap: 36, gunpowder: 6}, duration: 30s}
+  magazine_l96a1: {plan: plan_magazine_l96a1, category: B, materials: {scrap: 20, gunpowder: 5}, duration: 30s}
+  magazine_m134_minigun: {plan: plan_magazine_m134_minigun, category: A, materials: {scrap: 170, gunpowder: 120}, duration: 45s}
+  magazine_m14: {plan: plan_magazine_m14, category: C, materials: {scrap: 36, gunpowder: 6}, duration: 20s}
+  magazine_m16: {plan: plan_magazine_m16, category: C, materials: {scrap: 36, gunpowder: 6}, duration: 20s}
+  magazine_m249: {plan: plan_magazine_m249, category: B, materials: {scrap: 80, gunpowder: 50}, duration: 30s}
+  magazine_m60: {plan: plan_magazine_m60, category: B, materials: {scrap: 100, gunpowder: 60}, duration: 30s}
+  magazine_mac10: {plan: plan_magazine_mac10, category: D, materials: {scrap: 32, gunpowder: 5}, duration: 10s}
+  magazine_makarov: {plan: plan_magazine_makarov, category: E, materials: {scrap: 12, gunpowder: 3}, duration: 5s}
+  magazine_mk48: {plan: plan_magazine_mk48, category: A, materials: {scrap: 80, gunpowder: 50}, duration: 45s}
+  magazine_mp40: {plan: plan_magazine_mp40, category: D, materials: {scrap: 36, gunpowder: 6}, duration: 10s}
+  magazine_mp9: {plan: plan_magazine_mp9, category: D, materials: {scrap: 36, gunpowder: 6}, duration: 10s}
+  magazine_pp2000: {plan: plan_magazine_pp2000, category: D, materials: {scrap: 36, gunpowder: 6}, duration: 10s}
+  magazine_steyr_aug: {plan: plan_magazine_steyr_aug, category: B, materials: {scrap: 36, gunpowder: 6}, duration: 30s}
+  magazine_svd_dragunov: {plan: plan_magazine_svd_dragunov, category: B, materials: {scrap: 20, gunpowder: 5}, duration: 30s}
+  magazine_tar21: {plan: plan_magazine_tar21, category: C, materials: {scrap: 36, gunpowder: 6}, duration: 20s}
+  magazine_tec9: {plan: plan_magazine_tec9, category: D, materials: {scrap: 32, gunpowder: 5}, duration: 10s}
+  magazine_thompson: {plan: plan_magazine_thompson, category: C, materials: {scrap: 44, gunpowder: 8}, duration: 20s}
+  magazine_ump45: {plan: plan_magazine_ump45, category: D, materials: {scrap: 36, gunpowder: 6}, duration: 10s}
+  magazine_uzi: {plan: plan_magazine_uzi, category: D, materials: {scrap: 32, gunpowder: 5}, duration: 10s}
+  magazine_vityaz_sn: {plan: plan_magazine_vityaz_sn, category: D, materials: {scrap: 36, gunpowder: 6}, duration: 10s}
+  magazine_walther_ppk: {plan: plan_magazine_walther_ppk, category: E, materials: {scrap: 12, gunpowder: 2}, duration: 5s}
+  makarov: {plan: plan_makarov, category: E, materials: {scrap: 40}}
+  mk48: {plan: plan_mk48, category: A, materials: {scrap: 220}}
+  molotov: {plan: plan_molotov, category: E, materials: {scrap: 10, gunpowder: 1}}
+  morphine_syringe: {plan: plan_morphine_syringe, category: E, materials: {scrap: 5, medicine: 8}, duration: 5s}
+  mosin_nagant: {plan: plan_mosin_nagant, category: C, materials: {scrap: 140}}
+  mp40: {plan: plan_mp40, category: D, materials: {scrap: 130}}
+  mp9: {plan: plan_mp9, category: D, materials: {scrap: 120}}
+  night_vision_goggles: {plan: plan_night_vision_goggles, category: C, materials: {scrap: 190}}
+  painkillers: {plan: plan_painkillers, category: E, materials: {medicine: 5}, duration: 15s}
+  pp2000: {plan: plan_pp2000, category: D, materials: {scrap: 115}}
+  prototype_vaccine: {plan: plan_prototype_vaccine, category: C, materials: {scrap: 5, medicine: 20}, duration: 30s}
+  remington_887: {plan: plan_remington_887, category: C, materials: {scrap: 145}}
+  rocket: {plan: plan_rocket, category: A, materials: {scrap: 15, gunpowder: 20}}
+  rpg7: {plan: plan_rpg7, category: A, materials: {scrap: 200}}
+  rpk: {plan: plan_rpk, category: C, materials: {scrap: 160}}
+  spas12: {plan: plan_spas12, category: B, materials: {scrap: 155}}
+  steyr_aug: {plan: plan_steyr_aug, category: B, materials: {scrap: 185}}
+  svd_dragunov: {plan: plan_svd_dragunov, category: B, materials: {scrap: 150}}
+  svt40: {plan: plan_svt40, category: C, materials: {scrap: 145}}
+  sw_model_686: {plan: plan_sw_model_686, category: E, materials: {scrap: 50}}
+  sw_r8: {plan: plan_sw_r8, category: E, materials: {scrap: 60}}
+  tac_crossbow: {plan: plan_tac_crossbow, category: D, materials: {scrap: 90}}
+  tar21: {plan: plan_tar21, category: C, materials: {scrap: 155}}
+  taurus_raging_bull: {plan: plan_taurus_raging_bull, category: D, materials: {scrap: 60}}
+  tec9: {plan: plan_tec9, category: D, materials: {scrap: 110}}
+  thompson: {plan: plan_thompson, category: C, materials: {scrap: 145}}
+  ump45: {plan: plan_ump45, category: D, materials: {scrap: 125}}
+  uzi: {plan: plan_uzi, category: D, materials: {scrap: 120}}
+  vityaz_sn: {plan: plan_vityaz_sn, category: D, materials: {scrap: 135}}
+  vss_vintorez: {plan: plan_vss_vintorez, category: B, materials: {scrap: 180}}
+  walther_ppk: {plan: plan_walther_ppk, category: E, materials: {scrap: 40}}

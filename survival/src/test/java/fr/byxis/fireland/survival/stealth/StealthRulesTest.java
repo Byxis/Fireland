@@ -101,6 +101,31 @@ class StealthRulesTest
     }
 
     @Test
+    void seesAPlayerInFrontOfTheMonster()
+    {
+        assertTrue(m_rules.isSeen(16, 0, false));
+        assertTrue(m_rules.isSeen(16, 60, false));
+        assertFalse(m_rules.isSeen(16.1, 0, false));
+        assertFalse(m_rules.isSeen(10, 60.1, false));
+    }
+
+    @Test
+    void seesASneakingPlayerFromHalfAsFar()
+    {
+        assertTrue(m_rules.isSeen(8, 60, true));
+        assertFalse(m_rules.isSeen(8.1, 0, true));
+    }
+
+    @Test
+    void seesAPlayerNextToTheMonsterFromEverySide()
+    {
+        assertTrue(m_rules.isSeen(6, 180, false));
+        assertFalse(m_rules.isSeen(6.1, 180, false));
+        assertTrue(m_rules.isSeen(3, 180, true));
+        assertFalse(m_rules.isSeen(3.1, 180, true));
+    }
+
+    @Test
     void aSilencerShortensTheNoise()
     {
         assertEquals(100, m_rules.noise("ACR", List.of("Poignee_Tactique")));

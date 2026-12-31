@@ -232,7 +232,14 @@ Every value is in `injuries.yml`. The module does not know the nests: the plugin
 ## Stealth
 
 The stealth goes from 0 to 100 and is shown on the right of the screen. The higher it is, the closer a monster must be to notice
-the player: 51 blocks when they sprint, 7 when they walk, 1 when they sneak, never when they do nothing.
+the player by their noise: 51 blocks when they sprint, 7 when they walk, 1 when they sneak, never when they do nothing.
+
+A monster also sees the player, whatever their stealth and their camouflage, when no block is between them:
+
+| Where the player is | Standing | Sneaking |
+|---|---|---|
+| In front of the monster, in a field of view of 120 degrees | 16 blocks | 8 blocks |
+| Anywhere around it | 6 blocks | 3 blocks |
 
 | Situation | Effect on the stealth |
 |---|---|

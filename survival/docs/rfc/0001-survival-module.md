@@ -128,6 +128,15 @@ Choices that this document left open. Each one is easy to change.
 - **Useless morphine:** it is kept, and a message says why.
 - **Statistics:** each broken leg is recorded with its place.
 
+### Decided after the first tests of the stealth
+
+A player who stood still was never noticed, even in front of a monster.
+
+- **Sight:** a monster notices a player in its field of view, and any player very close to it, when no block is between them. The
+  stealth and the camouflage change nothing to it. Decided: 16 blocks in a field of view of 120 degrees, 8 when the player sneaks.
+- **All around:** 6 blocks, 3 when the player sneaks.
+- **Noise:** the distance calculated from the stealth, and the shots, work as before, also behind a wall.
+
 ## Edge cases
 
 | Case | What happens |
@@ -154,6 +163,8 @@ Choices that this document left open. Each one is easy to change.
 | A camouflage out of season | It hides nothing. The staff chooses the season, and the file holds the seasons of each suit |
 | A shot from far away | Both players are in combat, also with an explosion |
 | A hit from a zombie | No combat |
+| A player stands still in front of a monster | It notices them, from the distance of its sight |
+| A monster behind a wall | It only notices the player by their noise |
 | Kicked or restarted during a combat | Decided: the player does not die, whatever the reason of the kick |
 | Kicked during a combat, then back before its end | The combat goes on. A second connection with the same account is a kick, so it is not a way out |
 | An explosion that also hurts who caused it | They are hurt, and it does not count as a fight |
@@ -182,7 +193,7 @@ Written before the code:
 - **Infection:** each chance at its exact limit with chosen dice, each remedy on each infection, and the minute of the return.
 - **Thirst:** each way of moving, and the limits at 30 and at 0.
 - **Injuries:** the chance at its exact limit, the soft landings, the nest, and who the morphine heals.
-- **Stealth:** each line of the score, alone and together, and the partial camouflage.
+- **Stealth:** each line of the score, alone and together, the partial camouflage, and each distance of the sight.
 - **Combat:** each reason for leaving, each kind of damage, and two members of the same faction.
 - **Backpacks:** on a real MariaDB, with an open bag that changes hand.
 

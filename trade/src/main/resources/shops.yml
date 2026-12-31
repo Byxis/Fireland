@@ -71,6 +71,7 @@ armurier:
   - {item: hammer, price: 350, sell: 87}
   - {item: crowbar, price: 200, sell: 50}
   - {item: pickaxe, price: 400, sell: 100}
+  - {item: shovel, price: 400, sell: 100}
   - {item: ice_axe, price: 500, sell: 125}
   - {item: commando_chestplate, price: 1700, sell: 425}
   - {item: riot_chestplate, price: 1000, sell: 250}

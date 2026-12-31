@@ -77,6 +77,7 @@ public class ThirstTask
 
     private void apply(Player _player, Thirst _thirst, boolean _isReminder, Instant _now)
     {
+        _player.setLevel(0);
         _player.setExp((float) (_thirst.level() / Thirst.MAXIMUM));
         BodyEffect.THIRST.display(_player, m_rules.isThirsty(_thirst));
         if (m_rules.isParched(_thirst))

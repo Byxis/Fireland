@@ -20,6 +20,7 @@ flowchart TD
         mainMenu["<b>MainMenu</b><br/>[Component: Paper]<br/>Leads to the menus of the modules"]:::inside
         sidebars["<b>Sidebars and SidebarCommand</b><br/>[Component: Paper]<br/>One board for each player, /sidebar"]:::inside
         reader["<b>SidebarReader</b><br/>[Component: Java]<br/>The values of a player"]:::inside
+        loginSummary["<b>LoginSummary</b><br/>[Component: Paper]<br/>What waits for a player who connects"]:::inside
         restartCommand["<b>RestartCommand</b><br/>[Component: Brigadier]<br/>/frestart"]:::inside
         restart["<b>PlannedRestart</b><br/>[Component: Paper]<br/>Announcements, bars, restart"]:::inside
         countdown["<b>Countdown</b><br/>[Component: Java]<br/>What to announce and when, without Paper"]:::inside

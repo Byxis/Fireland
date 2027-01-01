@@ -40,6 +40,8 @@ class WorkshopMenuTest
     private static final int FIRST_TRAY = WorkshopMenu.TRAYS.getFirst();
 
     private EconomyServer m_server;
+    private Workshop m_workshop;
+    private CraftAnnouncer m_announcer;
     private PlayerMock m_anna;
     private NamedItems m_items;
     private final Map<UUID, Workbench> m_benches = new HashMap<>();
@@ -68,10 +70,11 @@ class WorkshopMenuTest
             }
         };
         InstantSource clock = () -> m_now;
-        Workshop workshop = new Workshop(Map.of(SYRINGE.item(), SYRINGE), catalog, benches, new BreakRisk(0, new Random(1)),
+        m_workshop = new Workshop(Map.of(SYRINGE.item(), SYRINGE), catalog, benches, new BreakRisk(0, new Random(1)),
                 clock, (player, purchase, deliver) -> deliver.run(), m_server.events());
-        WorkshopMenu menu = new WorkshopMenu(workshop, catalog, clock, m_server.messages(), m_recycling::add);
-        m_server.register(new WorkshopCommand(m_server.commandSupport(), workshop, menu));
+        WorkshopMenu menu = new WorkshopMenu(m_workshop, catalog, clock, m_server.messages(), m_recycling::add);
+        m_server.register(new WorkshopCommand(m_server.commandSupport(), m_workshop, menu));
+        m_announcer = new CraftAnnouncer(m_workshop, menu, m_server.messages(), clock);
         m_anna = m_server.join("Anna");
         m_server.allow(m_anna, TradePermission.WORKSHOP_OPEN);
     }
@@ -90,6 +93,33 @@ class WorkshopMenuTest
     private void click(int _slot, ClickType _type)
     {
         EconomyServer.click(m_anna, _slot, _type);
+    }
+
+    @Test
+    void announcesOnceAnItemThatFinishesWhileThePlayerIsThere()
+    {
+        m_benches.put(m_anna.getUniqueId(), Workbench.EMPTY.start(Craft.start(SYRINGE, m_now, m_now.plusSeconds(60))));
+        m_announcer.run(List.of(m_anna));
+        assertFalse(EconomyServer.read(m_anna).contains("workshop.craft.finished"));
+
+        m_now = m_now.plusSeconds(60);
+        m_announcer.run(List.of(m_anna));
+        assertTrue(EconomyServer.read(m_anna).contains("workshop.craft.finished"));
+
+        m_announcer.run(List.of(m_anna));
+        assertFalse(EconomyServer.read(m_anna).contains("workshop.craft.finished"));
+    }
+
+    @Test
+    void doesNotAnnounceAnItemThatFinishedBefore()
+    {
+        m_benches.put(m_anna.getUniqueId(),
+                Workbench.EMPTY.start(Craft.start(SYRINGE, m_now.minusSeconds(90), m_now.minusSeconds(30))));
+
+        m_announcer.run(List.of(m_anna));
+
+        assertFalse(EconomyServer.read(m_anna).contains("workshop.craft.finished"));
+        assertEquals(1, m_workshop.countReady(m_anna));
     }
 
     @Test

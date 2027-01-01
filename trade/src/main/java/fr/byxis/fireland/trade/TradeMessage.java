@@ -116,6 +116,7 @@ public enum TradeMessage implements MessageKey
     CRAFT_REFUNDED("workshop.craft.refunded"),
     CRAFT_NO_SPACE("workshop.craft.no-space"),
     CRAFT_NOT_READY("workshop.craft.not-ready"),
+    CRAFT_FINISHED("workshop.craft.finished"),
     RECYCLING_TITLE("workshop.recycling.title"),
     RECYCLING_DONE("workshop.recycling.done"),
     RECYCLING_NO_SPACE("workshop.recycling.no-space"),

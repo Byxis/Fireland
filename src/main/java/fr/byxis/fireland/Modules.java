@@ -274,7 +274,8 @@ final class Modules
     private void startHub(Travels _travels)
     {
         m_hub = new HubModule(m_plugin, m_database, m_messages, m_languages, m_players, m_sessions, m_items.catalog());
-        m_hub.start(m_analytics.facts(), m_economy, m_progression, m_survival, m_factions, m_bounties, m_nests);
+        m_hub.start(m_analytics.facts(), m_economy, m_progression, m_survival, m_factions, m_bounties, m_nests,
+                m_trade);
         m_hub.startBuildMode(m_survival, _travels, m_nests, m_bunkers, m_world, m_zones);
         m_hub.startStaffMode(_travels, new GameModules(m_economy, m_progression, m_survival, m_factions, m_bounties,
                 m_bunkers, m_nests, m_world, m_items.catalog(), m_analytics.facts()));

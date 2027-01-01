@@ -46,7 +46,7 @@ familiar, is written before the payment and given once it is paid, so a crash be
 
 The bench shows the items in progress, as many as the rank of the player allows. A recipe is made with its plan in the
 inventory, or without once it is learned. A player learns a plan after making enough items of its category, broken ones
-included. An item breaks with a chance of 10 % when it is taken, unless a token sped it up. Only the items that do not break
+included. The player is told in the chat when an item is finished while they play. An item breaks with a chance of 10 % when it is taken, unless a token sped it up. Only the items that do not break
 count for the quests. The crafts are saved with the world.
 
 ## Recycling

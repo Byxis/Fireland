@@ -471,6 +471,7 @@ workshop:
     locked-about: "<gray>Certains grades fabriquent plus d'objets à la fois"
     empty: "<gray>Emplacement libre"
   craft:
+    finished: "<white><item></white> est prêt à l'atelier."
     ready: "<green>Prêt ! Clic : récupérer"
     wait: "<gray>Prêt dans <white><time>"
     protected: "<green>Accéléré : ne peut plus casser"
@@ -1289,6 +1290,12 @@ zone:
     name-invalid: "Le nom d'une zone n'a que des minuscules, des chiffres et des tirets, 32 au maximum."
     unknown-value: "La valeur <value> n'existe pas."
     too-small: "La valeur <value> est au minimum de <minimum>."
+
+summary:
+  crafts: "Objets prêts à l'atelier : <white><count></white>."
+  quests: "Missions du jour à finir : <white><count></white>."
+  bonus: "Le bonus de vos missions vous attend."
+  bounty: "Une prime de <gold><money>$</gold> est sur votre tête."
 
 bounty:
   offer:

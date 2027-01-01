@@ -47,11 +47,11 @@ public class EnvoyCommand implements CommandProvider
     public LiteralCommandNode<CommandSourceStack> build()
     {
         LiteralArgumentBuilder<CommandSourceStack> start = Commands.literal("start")
-                .executes(context -> start(context.getSource().getSender(), EnvoyKind.DAILY));
+                .executes(context -> report(context.getSource().getSender(), m_envoys.startWeekDay()));
         for (EnvoyKind kind : EnvoyKind.values())
         {
             start.then(Commands.literal(kind.name().toLowerCase(Locale.ROOT))
-                    .executes(context -> start(context.getSource().getSender(), kind)));
+                    .executes(context -> report(context.getSource().getSender(), m_envoys.start(kind))));
         }
         return Commands.literal("envoy")
                 .requires(CommandSupport.requires(WorldPermission.ENVOY_MANAGE))
@@ -113,9 +113,9 @@ public class EnvoyCommand implements CommandProvider
         return Command.SINGLE_SUCCESS;
     }
 
-    private int start(CommandSender _sender, EnvoyKind _kind)
+    private int report(CommandSender _sender, boolean _isStarted)
     {
-        if (!m_envoys.start(_kind))
+        if (!_isStarted)
         {
             m_support.messages().error(_sender, WorldMessage.ENVOY_NOT_STARTED);
         }

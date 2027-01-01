@@ -32,6 +32,12 @@ class EnvoySettingsTest
                 marble: { chance: 100, items: { marble: 1 } }
               rare-chance: 10
               rare: *finds
+            ammo:
+              commands: ["say ammo"]
+              lots: 2
+              finds: *finds
+              rare-chance: 10
+              rare: *finds
             saturday:
               commands: ["say big"]
               lots: 2

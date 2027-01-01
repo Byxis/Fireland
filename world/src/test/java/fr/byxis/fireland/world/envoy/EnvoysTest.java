@@ -174,7 +174,7 @@ class EnvoysTest
         EnvoyLoot loot = new EnvoyLoot(List.of("tokens give %player% 5"), 3,
                 List.of(new Find("marble", 100, Map.of("marble", 2))), 0, List.of());
         EnvoySettings settings = new EnvoySettings(LocalTime.of(20, 0), List.of(), Duration.ofMinutes(15), 10,
-                Material.WARPED_ROOTS, Map.of(EnvoyKind.DAILY, loot, EnvoyKind.SATURDAY, loot));
+                Material.WARPED_ROOTS, Map.of(EnvoyKind.DAILY, loot, EnvoyKind.SATURDAY, loot, EnvoyKind.AMMO, loot));
         ItemProvider provider = new ItemProvider()
         {
             @Override

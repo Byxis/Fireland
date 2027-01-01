@@ -4,7 +4,6 @@ CREATE TABLE IF NOT EXISTS world_envoy (
     y       INT         NOT NULL,
     z       INT         NOT NULL,
     kind    VARCHAR(16) NOT NULL,
-    look    VARCHAR(16) NOT NULL,
     ends_at DATETIME    NOT NULL,
     claimed BOOLEAN     NOT NULL,
     content MEDIUMBLOB  NOT NULL,

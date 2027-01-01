@@ -1,6 +1,7 @@
 # The supply drop: a crate that appears every evening, at a place of envoy-places.yml.
 
-# The time of Paris when the drop of the evening appears. On Saturdays, the drop is the one of "saturday".
+# The time of Paris when the drop of the evening appears. In the week, it is "daily" or "ammo", at random. On Saturdays, it is
+# "saturday".
 time: "20:00"
 # How long before, in seconds, the players are told.
 announcements-seconds-before: [300, 60, 10]
@@ -35,6 +36,24 @@ daily:
     ak74: { chance: 35, items: { ak74: 1, magazine_ak74: 3 } }
     m16a4: { chance: 35, items: { m16a4: 1, magazine_m16: 3 } }
     serum: { chance: 30, items: { berserker_serum: 1 } }
+ammo:
+  commands: ["tokens give %player% 5", "level add %player% 300"]
+  lots: 9
+  finds:
+    shotgun: { chance: 18, items: { ammo_12_gauge: 16 } }
+    gunpowder: { chance: 14, items: { gunpowder: 8 } }
+    glock: { chance: 10, items: { magazine_glock_17: 3 } }
+    magnum357: { chance: 8, items: { ammo_357_magnum: 12 } }
+    magnum44: { chance: 8, items: { ammo_44_magnum: 10 } }
+    nato: { chance: 8, items: { ammo_762x51_nato: 12 } }
+    beretta: { chance: 8, items: { magazine_beretta: 3 } }
+    mp5: { chance: 7, items: { magazine_hk_mp5: 3 } }
+    uzi: { chance: 6, items: { magazine_uzi: 3 } }
+    ak74: { chance: 5, items: { magazine_ak74: 2 } }
+    m16: { chance: 4, items: { magazine_m16: 2 } }
+    ak: { chance: 4, items: { magazine_ak: 2 } }
+  rare-chance: 10
+  rare: *rare
 saturday:
   commands: ["tokens give %player% 15", "level add %player% 1000"]
   lots: 8

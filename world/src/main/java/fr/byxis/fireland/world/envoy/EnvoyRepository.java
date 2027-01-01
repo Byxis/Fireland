@@ -10,9 +10,9 @@ import java.util.Optional;
  */
 public class EnvoyRepository implements EnvoyStore
 {
-    private static final String READ = "SELECT world, x, y, z, kind, look, ends_at, claimed, content FROM world_envoy";
-    private static final String WRITE = "INSERT INTO world_envoy (world, x, y, z, kind, look, ends_at, claimed, content) "
-            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    private static final String READ = "SELECT world, x, y, z, kind, ends_at, claimed, content FROM world_envoy";
+    private static final String WRITE = "INSERT INTO world_envoy (world, x, y, z, kind, ends_at, claimed, content) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
     private static final String DELETE = "DELETE FROM world_envoy";
 
     private final Database m_database;
@@ -33,7 +33,7 @@ public class EnvoyRepository implements EnvoyStore
         return Sql.inTransaction(m_database, "Could not read the supply drop", connection ->
                 Sql.query(connection, result -> new SavedDrop(
                         new BlockPlace(result.getString("world"), result.getInt("x"), result.getInt("y"), result.getInt("z")),
-                        EnvoyKind.valueOf(result.getString("kind")), EnvoyLook.valueOf(result.getString("look")), Sql.readDate(result, "ends_at"),
+                        EnvoyKind.valueOf(result.getString("kind")), Sql.readDate(result, "ends_at"),
                         result.getBoolean("claimed"), result.getBytes("content")), READ))
                 .stream().findFirst();
     }
@@ -48,7 +48,7 @@ public class EnvoyRepository implements EnvoyStore
             {
                 SavedDrop drop = _drop.get();
                 Sql.update(connection, WRITE, drop.place().world(), drop.place().x(), drop.place().y(),
-                        drop.place().z(), drop.kind().name(), drop.look().name(), Sql.toStored(drop.endsAt()), drop.isClaimed(),
+                        drop.place().z(), drop.kind().name(), Sql.toStored(drop.endsAt()), drop.isClaimed(),
                         drop.content());
             }
             return _drop.isPresent();

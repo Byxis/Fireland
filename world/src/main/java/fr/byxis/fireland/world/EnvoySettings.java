@@ -37,6 +37,7 @@ public record EnvoySettings(LocalTime time, List<Duration> announcements, Durati
     private static final String BLOCK = "block";
     private static final String DAILY = "daily";
     private static final String SATURDAY = "saturday";
+    private static final String AMMO = "ammo";
     private static final String COMMANDS = "commands";
     private static final String LOTS = "lots";
     private static final String FINDS = "finds";
@@ -71,13 +72,14 @@ public record EnvoySettings(LocalTime time, List<Duration> announcements, Durati
     public static EnvoySettings load(Path _folder, ClassLoader _resources, Predicate<String> _isItem)
     {
         FileSection file = FileSection.loadAsWritten(_folder, FILE, _resources);
-        file.allowOnly(TIME, ANNOUNCEMENTS, LIFETIME, LEVEL, BLOCK, DAILY, SATURDAY);
+        file.allowOnly(TIME, ANNOUNCEMENTS, LIFETIME, LEVEL, BLOCK, DAILY, AMMO, SATURDAY);
         List<Integer> seconds = file.numbers(ANNOUNCEMENTS);
         file.check(seconds.stream().allMatch(value -> value > 0 && value <= EARLIEST_ANNOUNCEMENT), ANNOUNCEMENTS,
                 "must be between 1 and " + EARLIEST_ANNOUNCEMENT);
         return new EnvoySettings(readTime(file), seconds.stream().map(Duration::ofSeconds).toList(),
                 Duration.ofMinutes(file.number(LIFETIME, 1, LONGEST_MINUTES)), file.number(LEVEL, 0), readBlock(file),
                 Map.of(EnvoyKind.DAILY, readLoot(file.section(DAILY), _isItem),
+                        EnvoyKind.AMMO, readLoot(file.section(AMMO), _isItem),
                         EnvoyKind.SATURDAY, readLoot(file.section(SATURDAY), _isItem)));
     }
 

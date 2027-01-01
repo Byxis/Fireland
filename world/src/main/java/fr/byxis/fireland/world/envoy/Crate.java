@@ -25,7 +25,7 @@ import org.joml.Vector3f;
 class Crate
 {
     private static final Material ITEM = Material.BARREL;
-    private static final int PARACHUTE_MODEL = 2 * EnvoyLook.values().length + 1;
+    private static final int PARACHUTE_MODEL = 2 * EnvoyKind.values().length + 1;
     private static final float PARACHUTE_SCALE = 1.9f;
     private static final float PARACHUTE_RISE = 2.575f;
     private static final double FALL_HEIGHT = 40;
@@ -44,7 +44,7 @@ class Crate
         this.m_block = _block;
     }
 
-    void fall(BlockPlace _place, EnvoyLook _look, double _remaining)
+    void fall(BlockPlace _place, EnvoyKind _kind, double _remaining)
     {
         loaded(_place).ifPresent(location ->
         {
@@ -53,14 +53,14 @@ class Crate
             {
                 hide();
                 m_isFalling = true;
-                m_displays.add(spawn(position, EnvoyLook.values().length + _look.ordinal() + 1, 1, 0));
+                m_displays.add(spawn(position, EnvoyKind.values().length + _kind.ordinal() + 1, 1, 0));
                 m_displays.add(spawn(position, PARACHUTE_MODEL, PARACHUTE_SCALE, PARACHUTE_RISE));
             }
             m_displays.forEach(display -> display.teleport(position));
         });
     }
 
-    void stand(BlockPlace _place, EnvoyLook _look)
+    void stand(BlockPlace _place, EnvoyKind _kind)
     {
         loaded(_place).ifPresent(location ->
         {
@@ -77,7 +77,7 @@ class Crate
             if (!isShown())
             {
                 hide();
-                m_displays.add(spawn(location.clone().add(0, 0.5, 0), _look.ordinal() + 1, 1, 0));
+                m_displays.add(spawn(location.clone().add(0, 0.5, 0), _kind.ordinal() + 1, 1, 0));
             }
         });
     }

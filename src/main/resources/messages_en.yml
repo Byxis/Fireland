@@ -1316,3 +1316,17 @@ bounty:
 
 vitals:
   health: "<green><player>: <red><health>❤"
+
+envoy:
+  soon: "A supply drop arrives in <gold><time></gold>!"
+  appeared: "A supply drop just landed at <gold><x> <y> <z></gold>!"
+  big-appeared: "The big Saturday drop just landed at <gold><x> <y> <z></gold>!"
+  title: "Supply drop"
+  level: "You need level <level> to open a supply drop."
+  no-block: "Look at the block where the drop should stand."
+  place-added: "Place added: <world> <x> <y> <z>."
+  place-known: "This place is already in the list."
+  place-removed: "Place removed: <world> <x> <y> <z>."
+  place-listed: "<world> <x> <y> <z>"
+  no-place: "No place for a supply drop."
+  not-started: "No drop could appear, see the log of the server."

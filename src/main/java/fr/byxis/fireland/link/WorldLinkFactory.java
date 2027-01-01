@@ -43,7 +43,7 @@ public final class WorldLinkFactory
         return new WorldLinks(_protections, _travels, player -> sideOf(_progression.nations().nationOf(player)),
                 player -> giveCompass(player, _items),
                 (player, shop) -> findMissingLevel(_progression.levels(), player, shop),
-                _isInCombat, _isInfected, _noise);
+                _isInCombat, _isInfected, _noise, _progression.levels()::levelOf);
     }
 
     private static Side sideOf(Nation _nation)

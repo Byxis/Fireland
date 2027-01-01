@@ -15,6 +15,8 @@ The texts and the icons that the resource pack of the server needs. Copy the `as
 - `assets/fireland/sounds.json` and `assets/fireland/sounds/ear_ringing.ogg`: the ears that ring after an explosion.
 - `assets/minecraft/items/rooted_dirt.json`: a rooted dirt with the custom model data 1 is the cross of a buried stash. Its model and its
   texture are `stash_cross` in `assets/fireland`.
+- `assets/minecraft/items/barrel.json`: a barrel with the custom model data 1 is the crate of the supply drop. Its model and its
+  texture are `supply_drop` in `assets/fireland`.
 - The notebook, see [RFC 0001](../notebook/docs/rfc/0001-survivor-notebook.md):
   - `assets/minecraft/textures/gui/book.png` and `textures/gui/sprites/widget/page_*.png`: the paper and the arrows of every book of the
     game, so the notes of the map are old papers too.

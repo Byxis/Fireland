@@ -1316,3 +1316,17 @@ bounty:
 
 vitals:
   health: "<green><player>: <red><health>❤"
+
+envoy:
+  soon: "Un largage arrive dans <gold><time></gold> !"
+  appeared: "Un largage vient de tomber en <gold><x> <y> <z></gold> !"
+  big-appeared: "Le gros largage du samedi vient de tomber en <gold><x> <y> <z></gold> !"
+  title: "Largage"
+  level: "Il faut être niveau <level> pour ouvrir un largage."
+  no-block: "Regardez le bloc sur lequel poser le largage."
+  place-added: "Emplacement ajouté : <world> <x> <y> <z>."
+  place-known: "Cet emplacement est déjà dans la liste."
+  place-removed: "Emplacement supprimé : <world> <x> <y> <z>."
+  place-listed: "<world> <x> <y> <z>"
+  no-place: "Aucun emplacement de largage."
+  not-started: "Aucun largage possible, regardez le journal du serveur."

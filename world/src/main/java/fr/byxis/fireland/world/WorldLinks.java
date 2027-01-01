@@ -9,6 +9,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.ObjDoubleConsumer;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import org.bukkit.entity.Player;
 
 /**
@@ -22,10 +23,11 @@ import org.bukkit.entity.Player;
  * @param isInCombat   tells if a player is fighting another one
  * @param isInfected   tells if a player is infected
  * @param noise        brings to a player the monsters that hear them from a distance in blocks
+ * @param level        gives the level of a player
  */
 public record WorldLinks(Protections protections, Travels travels, Function<Player, Side> side,
                          Consumer<Player> welcomeGift, BiFunction<Player, String, OptionalInt> missingLevel,
                          Predicate<Player> isInCombat, Predicate<Player> isInfected,
-                         ObjDoubleConsumer<Player> noise)
+                         ObjDoubleConsumer<Player> noise, ToIntFunction<Player> level)
 {
 }

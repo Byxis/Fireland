@@ -1,0 +1,43 @@
+# The supply drop: a crate that appears every evening, at a place of envoy-places.yml.
+
+# The time of Paris when the drop of the evening appears. On Saturdays, the drop is the one of "saturday".
+time: "20:00"
+# How long before, in seconds, the players are told.
+announcements-seconds-before: [300, 60, 10]
+# How long a drop stays, in minutes.
+minutes: 15
+# The level that a player needs to open a drop.
+level: 10
+# The block of the crate. The resource pack draws the crate over it.
+block: WARPED_ROOTS
+
+# The commands are run by the console for the first player who opens. %player% is their name.
+# A drop draws "lots" times in "finds", then, "rare-chance" times out of 100, once in "rare".
+# In each list, the total of the chances is 100. Each item of items.yml has its amount, from 1 to 64.
+daily:
+  commands: ["tokens give %player% 5", "level add %player% 300"]
+  lots: 8
+  finds: &finds
+    ammunition: { chance: 16, items: { ammo_12_gauge: 12 } }
+    scrap: { chance: 14, items: { scrap: 6 } }
+    gunpowder: { chance: 12, items: { gunpowder: 5 } }
+    stew: { chance: 10, items: { canned_stew: 3 } }
+    water: { chance: 10, items: { water_bottle: 3 } }
+    medicine: { chance: 10, items: { medicine: 4 } }
+    painkillers: { chance: 10, items: { painkillers: 3 } }
+    battery: { chance: 6, items: { battery: 2 } }
+    repair: { chance: 3, items: { weapon_repair_kit: 1 } }
+    makarov: { chance: 3, items: { makarov: 1, magazine_makarov: 2 } }
+    colt: { chance: 3, items: { colt_1911: 1, magazine_colt_1911: 2 } }
+    cz52: { chance: 3, items: { cz52: 1, magazine_cz52: 2 } }
+  rare-chance: 10
+  rare: &rare
+    ak74: { chance: 35, items: { ak74: 1, magazine_ak74: 3 } }
+    m16a4: { chance: 35, items: { m16a4: 1, magazine_m16: 3 } }
+    serum: { chance: 30, items: { berserker_serum: 1 } }
+saturday:
+  commands: ["tokens give %player% 15", "level add %player% 1000"]
+  lots: 8
+  finds: *finds
+  rare-chance: 100
+  rare: *rare

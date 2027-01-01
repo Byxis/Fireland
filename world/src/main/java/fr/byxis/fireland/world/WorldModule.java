@@ -20,6 +20,11 @@ import fr.byxis.fireland.world.ambience.Sky;
 import fr.byxis.fireland.world.door.DoorAccess;
 import fr.byxis.fireland.world.door.Doors;
 import fr.byxis.fireland.world.door.ReaderListener;
+import fr.byxis.fireland.world.envoy.EnvoyCommand;
+import fr.byxis.fireland.world.envoy.EnvoyListener;
+import fr.byxis.fireland.world.envoy.EnvoyPlaces;
+import fr.byxis.fireland.world.envoy.EnvoyRepository;
+import fr.byxis.fireland.world.envoy.Envoys;
 import fr.byxis.fireland.world.heliport.Heliport;
 import fr.byxis.fireland.world.heliport.HeliportCommand;
 import fr.byxis.fireland.world.heliport.HeliportMenu;
@@ -93,6 +98,8 @@ public class WorldModule
     private final StashSettings m_stashSettings;
     private final Stashes m_stashes;
     private final Marks m_marks;
+    private final EnvoyPlaces m_envoyPlaces;
+    private final Envoys m_envoys;
 
     /**
      * Create the module. Call it before the first player joins.
@@ -136,6 +143,18 @@ public class WorldModule
         this.m_stashes = new Stashes(new StashRepository(_database), m_worker.background(),
                 m_stashSettings.oldAge(), InstantSource.system());
         this.m_marks = new Marks(m_stashes);
+        this.m_envoyPlaces = EnvoyPlaces.load(_plugin.getDataPath());
+        this.m_envoys = createEnvoys(_database, _links);
+    }
+
+    private Envoys createEnvoys(Database _database, WorldLinks _links)
+    {
+        EnvoySettings settings = EnvoySettings.load(m_plugin.getDataPath(), WorldModule.class.getClassLoader(), m_items::contains);
+        return new Envoys(settings, m_envoyPlaces, new Envoys.Dependencies(m_server, m_items, m_messages,
+                new EnvoyRepository(_database), m_worker.background(), InstantSource.system(), RandomGenerator.getDefault(),
+                _links.level(), command -> m_server.dispatchCommand(m_server.getConsoleSender(), command),
+                () -> m_server.getScheduler().runTask(m_plugin, () -> m_server.getWorlds().getFirst().save()),
+                m_plugin.getLogger()));
     }
 
     /**
@@ -150,6 +169,7 @@ public class WorldModule
         startProtection();
         startSafeZones();
         startStashes();
+        startEnvoys();
         register(new ReaderListener(m_plugin, m_doorSettings, new DoorAccess(m_doorSettings, m_items, m_links, m_messages),
                 m_doors));
         m_server.getWorlds().stream()
@@ -199,6 +219,13 @@ public class WorldModule
         StashGround ground = new StashGround(m_stashSettings.ground(), place -> WorldGuardZones.at(place).isPresent());
         every(StashSpawner.PERIOD_TICKS, new StashSpawner(m_plugin, m_stashSettings, m_stashes, ground,
                 RandomGenerator.getDefault())::run);
+    }
+
+    private void startEnvoys()
+    {
+        m_envoys.load();
+        register(new EnvoyListener(m_envoys));
+        every(Envoys.PERIOD_TICKS, m_envoys::tick);
     }
 
     private void register(Listener _listener)
@@ -337,7 +364,8 @@ public class WorldModule
     {
         return List.of(new NoteCommand(m_support, m_noteDialog::open), new AmbientSoundCommand(m_support, m_ambientSounds),
                 new SafeZoneCommand(m_support, m_respawnPoints), new HeliportCommand(m_support, m_heliportMenu::open),
-                new StashCommand(m_support, m_stashes, m_marks));
+                new StashCommand(m_support, m_stashes, m_marks),
+                new EnvoyCommand(m_support, m_envoyPlaces, m_envoys));
     }
 
     /**
@@ -348,6 +376,7 @@ public class WorldModule
         m_doors.closeAll();
         m_marks.clear();
         m_stashes.save();
+        m_envoys.stop();
         m_worker.close();
     }
 }

@@ -66,6 +66,17 @@ number in each world, the ground where they appear, and the chances of each find
   patch of rooted dirt.
 - The stashes are in `world_stashes`, saved with the world. `StashDugEvent` tells the other modules what was found.
 
+## Supply drop
+
+At 20:00, Paris time, a crate appears at one of the places of `envoy-places.yml`, and everybody gets its coordinates. On Saturdays
+it is a bigger one. `envoy.yml` gives the time, the announcements, the level, the block and what each drop holds.
+
+- A right click opens one inventory for everybody: players take from it and put nothing in it. It needs the level 10.
+- The first player who opens it also receives the commands of the file.
+- It disappears when it is empty or after 15 minutes. A server that is off at 20:00 has no drop that day.
+- It is saved in `world_envoy` when it appears, then with the world. The first opening saves the server at once.
+- The resource pack draws the crate on the item `barrel` with the custom model data 1.
+
 ## Ambience
 
 | What | Rule |
@@ -90,7 +101,7 @@ They exist in the worlds listed in `world.yml`, except for the staff in creative
 ## Settings
 
 The safe zones are in `safe-zones.yml`, the readers in `doors.yml`, the destinations in `heliport.yml`, the stashes in
-`stashes.yml`, and every other value in `world.yml`. A mistake stops the start, with the name of the wrong value. A world that is not
+`stashes.yml`, the supply drop in `envoy.yml` and `envoy-places.yml`, and every other value in `world.yml`. A mistake stops the start, with the name of the wrong value. A world that is not
 loaded, or an arrival outside its region, only writes a warning.
 
 ## Commands
@@ -100,6 +111,8 @@ loaded, or an arrival outside its region, only writes a warning.
 | `/fnote` | `fireland.note.edit` | Writes the note in front of the player |
 | `/stash create` | `fireland.stash.manage` | Buries a stash under the block that the staff looks at |
 | `/stash near` | `fireland.stash.manage` | Gives the place of the nearest stash |
+| `/envoy add`, `/envoy remove`, `/envoy list` | `fireland.envoy.manage` | Manages the places of the supply drop |
+| `/envoy start [daily\|saturday]` | `fireland.envoy.manage` | Makes a drop appear at once |
 | `/ambientsound` | `fireland.ambience.sound`, given to everybody | Turns the ambient sounds on or off |
 | `/safezone send <player>` | `fireland.safezone.send` | Sends a player to a safe zone drawn at random |
 | `/heliport`, `/menu` | `fireland.heliport.open` | Opens the heliport anywhere |

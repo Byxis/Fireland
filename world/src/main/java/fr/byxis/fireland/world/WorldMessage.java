@@ -84,7 +84,31 @@ public enum WorldMessage implements MessageKey
     /** Where the nearest stash is. */
     STASH_NEAREST("stash.nearest"),
     /** The world has no stash. */
-    STASH_NONE("stash.none");
+    STASH_NONE("stash.none"),
+    /** A drop is about to appear. */
+    ENVOY_SOON("envoy.soon"),
+    /** The drop of the evening appeared. */
+    ENVOY_APPEARED("envoy.appeared"),
+    /** The big drop appeared. */
+    ENVOY_BIG_APPEARED("envoy.big-appeared"),
+    /** The title of the inventory of a drop. */
+    ENVOY_TITLE("envoy.title"),
+    /** The level of the player is too low to open a drop. */
+    ENVOY_LEVEL("envoy.level"),
+    /** The staff member does not look at a block. */
+    ENVOY_NO_BLOCK("envoy.no-block"),
+    /** A place was added. */
+    ENVOY_PLACE_ADDED("envoy.place-added"),
+    /** The place is already in the list. */
+    ENVOY_PLACE_KNOWN("envoy.place-known"),
+    /** A place was removed. */
+    ENVOY_PLACE_REMOVED("envoy.place-removed"),
+    /** One place of the list. */
+    ENVOY_PLACE_LISTED("envoy.place-listed"),
+    /** There is no place. */
+    ENVOY_NO_PLACE("envoy.no-place"),
+    /** No drop could appear. */
+    ENVOY_NOT_STARTED("envoy.not-started");
 
     private final String m_path;
 

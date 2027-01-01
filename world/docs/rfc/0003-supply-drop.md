@@ -19,12 +19,13 @@ This is a new part of `world`, the package `envoy`. Every value is in `envoy.yml
 | Paris time | What happens |
 |---|---|
 | 19:55, 19:59, 19:59:50 | A message in the chat announces the drop |
-| 20:00 | A place is drawn from the list, the crate appears, and everybody gets its coordinates |
-| 20:15 | What is left disappears |
+| 20:00 | A place is drawn from the list, the crate starts to fall, and everybody gets its coordinates |
+| 20:00:20 | The crate lands and can be opened |
+| 20:15:20 | What is left disappears |
 
 - On Saturday, the big drop replaces the daily one.
 - A server that is off at 20:00 has no drop that day.
-- There is one drop at a time. `/envoy start` makes one appear at once, without announcement before. At 20:00, the drop of the
+- There is one drop at a time. `/envoy start` makes one fall at once, without announcement before. At 20:00, the drop of the
   evening replaces the one that is still there.
 
 ### Opening
@@ -34,7 +35,7 @@ This is a new part of `world`, the package `envoy`. Every value is in `envoy.yml
 - A player needs level **10**. There is no other condition today. The diplomatic mandate will be one more condition of
   the same check.
 - The first player who opens it also receives the commands of the drop, run by the console, where `%player%` is their name.
-- The drop disappears when it is empty, or 15 minutes after it appeared.
+- The drop disappears when it is empty, or 15 minutes after it landed.
 
 ### What it holds
 
@@ -67,9 +68,11 @@ They need the permission `fireland.envoy.manage`.
 
 ### What the players see
 
-- The block of `envoy.yml`, `WARPED_ROOTS` by default, with a military crate and its parachute drawn over it by the resource pack, on
-  the item `barrel` with the custom model data 1. A player without the pack sees a barrel.
-- A column of red smoke above it.
+- A crate that falls under a parachute for 20 seconds, from 40 blocks.
+- Once on the ground, the block of `envoy.yml`, `WARPED_ROOTS` by default, with the crate and its folded parachute drawn over it. The
+  daily crate is, at random, a strapped pallet or a stack of ammunition boxes. The Saturday one is an armoured container.
+- A column of red smoke, 80 blocks high, that takes a few seconds to rise.
+- The resource pack draws all of it on the item `barrel` with the custom model data 1 to 7. A player without the pack sees barrels.
 - Nobody breaks, moves or blows up the block.
 
 ### Saving
@@ -79,7 +82,7 @@ They need the permission `fireland.envoy.manage`.
   the same moment.
 - The first opening is followed by a save of the server at once, because the tokens are written immediately: otherwise a crash could
   give them twice.
-- After a restart, a drop that was not emptied comes back to its place. Its end does not move, so nothing comes back after 20:15.
+- After a restart, a drop that was not emptied comes back to its place. Its end does not move, so nothing comes back after it.
 
 ## Edge cases
 

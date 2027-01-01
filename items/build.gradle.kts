@@ -8,6 +8,7 @@ dependencies {
     compileOnly(libs.phatloots)
     compileOnly(libs.weaponmechanics)
 
+    testImplementation(testFixtures(project(":core")))
     testImplementation(libs.mockbukkit)
     testImplementation(libs.phatloots)
 }

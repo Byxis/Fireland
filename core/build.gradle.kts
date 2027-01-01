@@ -9,5 +9,6 @@ dependencies {
 
     testImplementation(libs.mockbukkit)
     testFixturesImplementation(libs.paper)
+    testFixturesImplementation(libs.mockbukkit)
     testFixturesImplementation(libs.testcontainers.mariadb)
 }

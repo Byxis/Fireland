@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import fr.byxis.fireland.hub.CommandRunner;
+import fr.byxis.fireland.core.command.CommandRunner;
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Stream;

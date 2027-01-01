@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.byxis.fireland.common.command.CommandSupport;
+import fr.byxis.fireland.core.command.CommandRunner;
 import fr.byxis.fireland.core.message.TestMessages;
 import fr.byxis.fireland.core.persistence.CoreSchema;
 import fr.byxis.fireland.core.persistence.Database;
@@ -13,7 +14,6 @@ import fr.byxis.fireland.core.persistence.MigrationRunner;
 import fr.byxis.fireland.core.persistence.TestDatabase;
 import fr.byxis.fireland.core.player.PlayerDirectory;
 import fr.byxis.fireland.core.player.PlayerRepository;
-import fr.byxis.fireland.hub.CommandRunner;
 import fr.byxis.fireland.hub.player.AgeAnswer;
 import fr.byxis.fireland.hub.player.HubPlayer;
 import fr.byxis.fireland.hub.player.HubPlayers;

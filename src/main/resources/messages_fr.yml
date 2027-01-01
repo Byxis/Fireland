@@ -237,6 +237,12 @@ bunker:
     skin-too-soon: "Délai entre deux changements d'apparence : <days> j."
 
 items:
+  give:
+    done: "<amount> <item> donné(s) à <player>."
+    offline: "<player> n'est pas connecté."
+    unknown: "Aucun objet <item>."
+    broken: "L'objet <item> ne peut pas être créé, regarde la console au démarrage."
+    full: "<player> n'a pas la place."
   loots:
     converted: "<items> objets convertis dans <loots> PhatLoots."
     unknown: "Noms sans objet correspondant, à vérifier : <names>"

@@ -1,9 +1,9 @@
 package fr.byxis.fireland.hub.moderation.sheet;
 
+import fr.byxis.fireland.core.command.CommandRunner;
 import fr.byxis.fireland.core.menu.MenuListener;
 import fr.byxis.fireland.core.message.TestMessages;
 import fr.byxis.fireland.core.player.KnownPlayer;
-import fr.byxis.fireland.hub.CommandRunner;
 import fr.byxis.fireland.hub.moderation.TestStates;
 import fr.byxis.fireland.hub.moderation.TestTrace;
 import java.nio.file.Path;

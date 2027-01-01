@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.byxis.fireland.common.command.CommandSupport;
+import fr.byxis.fireland.core.command.CommandRunner;
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.message.TestMessages;
-import fr.byxis.fireland.hub.CommandRunner;
 import fr.byxis.fireland.hub.moderation.sheet.PlayerListMenu;
 import fr.byxis.fireland.hub.moderation.sheet.PlayerSheets;
 import fr.byxis.fireland.hub.moderation.sheet.SheetText;

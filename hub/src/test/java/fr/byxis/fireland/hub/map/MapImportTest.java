@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.byxis.fireland.common.command.CommandSupport;
+import fr.byxis.fireland.core.command.CommandRunner;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.message.TestMessages;
-import fr.byxis.fireland.hub.CommandRunner;
 import fr.byxis.fireland.hub.HubPermission;
 import fr.byxis.fireland.hub.building.BuildServer;
 import fr.byxis.fireland.hub.building.MapLock;

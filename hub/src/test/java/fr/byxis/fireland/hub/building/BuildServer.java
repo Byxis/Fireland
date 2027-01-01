@@ -1,7 +1,7 @@
 package fr.byxis.fireland.hub.building;
 
+import fr.byxis.fireland.core.command.CommandRunner;
 import fr.byxis.fireland.core.message.TestMessages;
-import fr.byxis.fireland.hub.CommandRunner;
 import fr.byxis.fireland.hub.HubMessage;
 import fr.byxis.fireland.hub.HubPermission;
 import fr.byxis.fireland.hub.moderation.ReturnPlaces;

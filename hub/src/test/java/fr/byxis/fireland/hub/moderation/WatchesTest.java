@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.core.command.CommandRunner;
 import fr.byxis.fireland.core.message.TestMessages;
-import fr.byxis.fireland.hub.CommandRunner;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.junit.jupiter.api.AfterEach;

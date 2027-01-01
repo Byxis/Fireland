@@ -237,6 +237,12 @@ bunker:
     skin-too-soon: "Time between two changes of look: <days> d."
 
 items:
+  give:
+    done: "<amount> <item> given to <player>."
+    offline: "<player> is not connected."
+    unknown: "No item <item>."
+    broken: "The item <item> cannot be created, see the console at the start."
+    full: "<player> has no room."
   loots:
     converted: "<items> items converted in <loots> PhatLoots."
     unknown: "Names without a matching item, to check: <names>"

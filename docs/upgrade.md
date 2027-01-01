@@ -347,3 +347,5 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
    3. The command shows the names that it could not match. Replace these items by hand, or leave them if they are only objects.
 
 Running the command again is safe: an item that is already converted does not change.
+
+3. **Give an item:** `/items give <player> <item> [amount]` needs the permission `fireland.item.give`. Operators have it.

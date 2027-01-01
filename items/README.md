@@ -31,9 +31,13 @@ item in hand, even renamed or damaged.
 
 | Command | Permission |
 |---|---|
+| `/items give <player> <item> [amount]` | `fireland.item.give` |
 | `/items convert-loots` | `fireland.item.convert` |
 
-It converts the old items of PhatLoots, see [Upgrade to version 6](../docs/upgrade.md).
+`give` takes any identifier of `items.yml`, weapons and ammunition included, and refuses when the inventory of the player has
+no room.
+
+`convert-loots` converts the old items of PhatLoots, see [Upgrade to version 6](../docs/upgrade.md).
 
 ## Looted chests
 

@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import fr.byxis.fireland.hub.CommandRunner;
+import fr.byxis.fireland.core.command.CommandRunner;
 import java.util.HashSet;
 import java.util.List;
 import org.bukkit.GameMode;

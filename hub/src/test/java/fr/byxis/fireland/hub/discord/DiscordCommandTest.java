@@ -3,8 +3,8 @@ package fr.byxis.fireland.hub.discord;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import fr.byxis.fireland.core.command.CommandRunner;
 import fr.byxis.fireland.core.message.TestMessages;
-import fr.byxis.fireland.hub.CommandRunner;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

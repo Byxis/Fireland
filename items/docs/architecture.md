@@ -7,6 +7,7 @@ flowchart TD
     admin(["<b>Administrator</b><br/>[Person]"]):::person
     modules["<b>Other modules</b><br/>[Container: Java]<br/>Shops, remedies, rewards"]:::outside
     subgraph items ["items [Container]"]
+        command["<b>ItemsCommand</b><br/>[Component: Brigadier]<br/>Gives any item to a player"]:::inside
         loot["<b>loot</b><br/>[Component: Brigadier]<br/>Converts the old items of PhatLoots,<br/>saves the looted chests with the players"]:::inside
         catalog["<b>ItemCatalog</b><br/>[Component: Java]<br/>Creates and recognizes every item"]:::inside
         custom["<b>CustomItemProvider</b><br/>[Component: Paper API]<br/>Plans, passes, snow camouflage"]:::inside
@@ -16,7 +17,9 @@ flowchart TD
     file[("<b>items.yml</b><br/>[File]<br/>Identifiers and categories")]:::outside
     mechanics["<b>WeaponMechanics</b><br/>[External system]<br/>Describes its items"]:::outside
 
+    admin -- Types --> command
     admin -- Types --> loot
+    command -- Creates items with --> catalog
     modules -- Create and recognize items --> catalog
     loot -- Finds the new item --> catalog
     loot -- Replaces the items, saves the looted chests --> phatloots

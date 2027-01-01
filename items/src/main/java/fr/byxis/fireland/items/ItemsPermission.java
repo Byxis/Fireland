@@ -9,6 +9,7 @@ import org.bukkit.permissions.PermissionDefault;
 public enum ItemsPermission implements PermissionNode
 {
     /** Replace the old items of PhatLoots, which writes its files. */
+    GIVE_ITEMS("fireland.item.give", "Give any item with /items give"),
     CONVERT_ITEMS("fireland.item.convert", "Convert the items of PhatLoots with /items convert-loots");
 
     private final String m_path;

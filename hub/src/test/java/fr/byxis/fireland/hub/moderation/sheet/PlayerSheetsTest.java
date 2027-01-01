@@ -4,10 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.core.command.CommandRunner;
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.ResourcePack;
 import fr.byxis.fireland.core.player.KnownPlayer;
-import fr.byxis.fireland.hub.CommandRunner;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;

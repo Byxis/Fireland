@@ -5,12 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.core.command.CommandRunner;
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuListener;
 import fr.byxis.fireland.core.menu.ResourcePack;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.message.TestMessages;
-import fr.byxis.fireland.hub.CommandRunner;
 import fr.byxis.fireland.hub.HubMessage;
 import fr.byxis.fireland.hub.HubPermission;
 import fr.byxis.fireland.hub.building.BuildServer;

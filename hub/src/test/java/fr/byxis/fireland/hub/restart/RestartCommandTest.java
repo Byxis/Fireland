@@ -7,10 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import fr.byxis.fireland.core.command.CommandRunner;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.core.message.TestMessages;
 import fr.byxis.fireland.hub.BroadcastServer;
-import fr.byxis.fireland.hub.CommandRunner;
 import java.time.Duration;
 import java.time.InstantSource;
 import java.util.List;

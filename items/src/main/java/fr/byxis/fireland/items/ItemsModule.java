@@ -67,7 +67,8 @@ public class ItemsModule
      */
     public List<CommandProvider> commands()
     {
-        return hasPhatLoots() ? List.of(new LootCommand(m_catalog, m_messages)) : List.of();
+        return List.of(new ItemsCommand(m_catalog, m_messages,
+                hasPhatLoots() ? List.of(new LootCommand(m_catalog, m_messages).build()) : List.of()));
     }
 
     private boolean hasPhatLoots()

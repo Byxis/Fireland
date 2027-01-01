@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.core.command.CommandRunner;
 import fr.byxis.fireland.core.message.TestMessages;
 import fr.byxis.fireland.hub.BroadcastServer;
-import fr.byxis.fireland.hub.CommandRunner;
 import fr.byxis.fireland.hub.HubMessage;
 import java.time.Duration;
 import java.util.List;

@@ -2,8 +2,7 @@ package fr.byxis.fireland.items.loot;
 
 import com.codisimus.plugins.phatloots.PhatLoots;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.tree.LiteralCommandNode;
-import fr.byxis.fireland.core.command.CommandProvider;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import fr.byxis.fireland.core.message.Messages;
 import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.items.ItemsMessage;
@@ -17,7 +16,7 @@ import org.bukkit.command.CommandSender;
 /**
  * The /items convert-loots command, used once after the installation of version 6. This class needs the PhatLoots plugin.
  */
-public class LootCommand implements CommandProvider
+public class LootCommand
 {
     private final ItemCatalog m_catalog;
     private final Messages m_messages;
@@ -34,23 +33,20 @@ public class LootCommand implements CommandProvider
         this.m_messages = _messages;
     }
 
-    @Override
-    public LiteralCommandNode<CommandSourceStack> build()
+    /**
+     * Create the subcommand.
+     *
+     * @return the convert-loots subcommand of /items
+     */
+    public LiteralArgumentBuilder<CommandSourceStack> build()
     {
-        return Commands.literal("items")
+        return Commands.literal("convert-loots")
                 .requires(source -> source.getSender().hasPermission(ItemsPermission.CONVERT_ITEMS.path()))
-                .then(Commands.literal("convert-loots").executes(context ->
+                .executes(context ->
                 {
                     convert(context.getSource().getSender());
                     return Command.SINGLE_SUCCESS;
-                }))
-                .build();
-    }
-
-    @Override
-    public String description()
-    {
-        return "Convert the items of PhatLoots made before version 6";
+                });
     }
 
     private void convert(CommandSender _sender)

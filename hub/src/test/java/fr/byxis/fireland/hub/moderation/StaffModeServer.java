@@ -2,8 +2,8 @@ package fr.byxis.fireland.hub.moderation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import fr.byxis.fireland.core.command.CommandRunner;
 import fr.byxis.fireland.core.message.TestMessages;
-import fr.byxis.fireland.hub.CommandRunner;
 import fr.byxis.fireland.hub.HubPermission;
 import java.util.ArrayList;
 import java.util.List;

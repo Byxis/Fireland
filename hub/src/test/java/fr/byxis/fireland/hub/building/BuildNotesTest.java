@@ -3,8 +3,8 @@ package fr.byxis.fireland.hub.building;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.byxis.fireland.core.command.CommandRunner;
 import fr.byxis.fireland.core.message.TestMessages;
-import fr.byxis.fireland.hub.CommandRunner;
 import java.util.List;
 import org.bukkit.entity.TextDisplay;
 import org.junit.jupiter.api.AfterEach;

@@ -1,8 +1,7 @@
-package fr.byxis.fireland.hub;
+package fr.byxis.fireland.core.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import fr.byxis.fireland.core.command.CommandProvider;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;

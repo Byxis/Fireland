@@ -3,7 +3,13 @@
     "type": "minecraft:range_dispatch",
     "property": "minecraft:custom_model_data",
     "entries": [
-      { "threshold": 1, "model": { "type": "minecraft:model", "model": "fireland:item/supply_drop" } }
+      { "threshold": 1, "model": { "type": "minecraft:model", "model": "fireland:item/supply_drop_pallet" } },
+      { "threshold": 2, "model": { "type": "minecraft:model", "model": "fireland:item/supply_drop_container" } },
+      { "threshold": 3, "model": { "type": "minecraft:model", "model": "fireland:item/supply_drop_stack" } },
+      { "threshold": 4, "model": { "type": "minecraft:model", "model": "fireland:item/supply_drop_pallet_falling" } },
+      { "threshold": 5, "model": { "type": "minecraft:model", "model": "fireland:item/supply_drop_container_falling" } },
+      { "threshold": 6, "model": { "type": "minecraft:model", "model": "fireland:item/supply_drop_stack_falling" } },
+      { "threshold": 7, "model": { "type": "minecraft:model", "model": "fireland:item/supply_drop_parachute" } }
     ],
     "fallback": { "type": "minecraft:model", "model": "minecraft:block/barrel" }
   }

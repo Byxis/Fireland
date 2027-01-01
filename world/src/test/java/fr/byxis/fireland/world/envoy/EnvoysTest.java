@@ -69,6 +69,7 @@ class EnvoysTest
     void appearsOnItsPlaceAndIsSavedAtOnce()
     {
         assertTrue(m_envoys.start(EnvoyKind.DAILY));
+        land();
 
         assertTrue(m_envoys.isCrate(PLACE));
         assertEquals(Material.WARPED_ROOTS, m_world.getBlockAt(2, 10, 2).getType());
@@ -76,9 +77,21 @@ class EnvoysTest
     }
 
     @Test
+    void cannotBeOpenedWhileItFalls()
+    {
+        m_envoys.start(EnvoyKind.DAILY);
+
+        m_envoys.open(m_server.addPlayer("Early"));
+
+        assertEquals(List.of(), m_commands);
+        assertEquals(Material.AIR, m_world.getBlockAt(2, 10, 2).getType());
+    }
+
+    @Test
     void refusesAPlayerBelowTheLevel()
     {
         m_envoys.start(EnvoyKind.DAILY);
+        land();
         m_level = 9;
 
         m_envoys.open(m_server.addPlayer("Newcomer"));
@@ -90,6 +103,7 @@ class EnvoysTest
     void rewardsOnlyTheFirstPlayerAndSavesAtOnce()
     {
         m_envoys.start(EnvoyKind.DAILY);
+        land();
         PlayerMock first = m_server.addPlayer("First");
 
         m_envoys.open(first);
@@ -103,6 +117,7 @@ class EnvoysTest
     void disappearsAfterItsTime()
     {
         m_envoys.start(EnvoyKind.DAILY);
+        land();
 
         m_now = m_now.plus(Duration.ofMinutes(15));
         m_envoys.tick();
@@ -117,6 +132,7 @@ class EnvoysTest
     void disappearsWhenEmptied()
     {
         m_envoys.start(EnvoyKind.DAILY);
+        land();
         PlayerMock player = m_server.addPlayer("First");
         m_envoys.open(player);
 
@@ -130,6 +146,7 @@ class EnvoysTest
     void comesBackAfterARestartWithWhatItHeld()
     {
         m_envoys.start(EnvoyKind.DAILY);
+        land();
         PlayerMock first = m_server.addPlayer("First");
         m_envoys.open(first);
         ItemStack[] held = first.getOpenInventory().getTopInventory().getContents();
@@ -142,6 +159,12 @@ class EnvoysTest
 
         assertArrayEquals(held, second.getOpenInventory().getTopInventory().getContents());
         assertEquals(List.of("tokens give First 5"), m_commands);
+    }
+
+    private void land()
+    {
+        m_now = m_now.plus(Envoys.FALL);
+        m_envoys.tick();
     }
 
     private Envoys create()

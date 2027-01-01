@@ -68,14 +68,14 @@ number in each world, the ground where they appear, and the chances of each find
 
 ## Supply drop
 
-At 20:00, Paris time, a crate appears at one of the places of `envoy-places.yml`, and everybody gets its coordinates. On Saturdays
-it is a bigger one. `envoy.yml` gives the time, the announcements, the level, the block and what each drop holds.
+At 20:00, Paris time, a crate falls under a parachute on one of the places of `envoy-places.yml`, and everybody gets its
+coordinates. It falls for 20 seconds from 40 blocks, then it can be opened. On Saturdays it is a bigger one, in a container. `envoy.yml` gives the time, the announcements, the level, the block and what each drop holds.
 
 - A right click opens one inventory for everybody: players take from it and put nothing in it. It needs the level 10.
 - The first player who opens it also receives the commands of the file.
-- It disappears when it is empty or after 15 minutes. A server that is off at 20:00 has no drop that day.
+- It disappears when it is empty or 15 minutes after it landed. A server that is off at 20:00 has no drop that day.
 - It is saved in `world_envoy` when it appears, then with the world. The first opening saves the server at once.
-- The resource pack draws the crate on the item `barrel` with the custom model data 1.
+- The resource pack draws the crates and the parachute on the item `barrel` with the custom model data 1 to 7.
 
 ## Ambience
 

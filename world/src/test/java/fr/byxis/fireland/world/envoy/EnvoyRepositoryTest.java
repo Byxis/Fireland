@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 class EnvoyRepositoryTest
 {
     private static final SavedDrop DROP = new SavedDrop(new BlockPlace("world", -4, 70, 12), EnvoyKind.SATURDAY,
-            Instant.parse("2027-01-02T19:15:00Z"), true, new byte[] {1, 2, 3});
+            EnvoyLook.CONTAINER,            Instant.parse("2027-01-02T19:15:00Z"), true, new byte[] {1, 2, 3});
 
     private Database m_database;
     private EnvoyRepository m_repository;
@@ -47,6 +47,7 @@ class EnvoyRepositoryTest
 
         assertEquals(DROP.place(), found.place());
         assertEquals(DROP.kind(), found.kind());
+        assertEquals(DROP.look(), found.look());
         assertEquals(DROP.endsAt(), found.endsAt());
         assertEquals(DROP.isClaimed(), found.isClaimed());
         assertArrayEquals(DROP.content(), found.content());

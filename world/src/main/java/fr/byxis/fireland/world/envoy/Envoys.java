@@ -36,8 +36,10 @@ public class Envoys
 {
     /** The time between two checks of the clock. */
     public static final long PERIOD_TICKS = 20;
-    /** The time between two puffs of smoke, short enough for the column not to blink. */
-    public static final long SMOKE_PERIOD_TICKS = 4;
+    /** The time between two steps of the fall and of the smoke, short enough for both to look smooth. */
+    public static final long ANIMATION_PERIOD_TICKS = 4;
+    /** How long the crate falls before it can be opened. */
+    public static final Duration FALL = Duration.ofSeconds(20);
 
     private static final Duration SMOKE_RISE = Duration.ofSeconds(8);
 
@@ -91,11 +93,11 @@ public class Envoys
     {
     }
 
-    private record Drop(BlockPlace place, EnvoyKind kind, Instant endsAt, boolean isClaimed, EnvoyChest chest)
+    private record Drop(BlockPlace place, EnvoyKind kind, EnvoyLook look, Instant endsAt, boolean isClaimed, EnvoyChest chest)
     {
         private Drop claimed()
         {
-            return new Drop(place, kind, endsAt, true, chest);
+            return new Drop(place, kind, look, endsAt, true, chest);
         }
     }
 
@@ -108,7 +110,7 @@ public class Envoys
         {
             EnvoyChest chest = newChest();
             chest.getInventory().setContents(ItemStack.deserializeItemsFromBytes(saved.content()));
-            m_drop = new Drop(saved.place(), saved.kind(), saved.endsAt(), saved.isClaimed(), chest);
+            m_drop = new Drop(saved.place(), saved.kind(), saved.look(), saved.endsAt(), saved.isClaimed(), chest);
         });
     }
 
@@ -132,22 +134,29 @@ public class Envoys
         }
         else
         {
-            m_crate.draw(m_drop.place());
+            animate();
         }
     }
 
     /**
-     * Show the smoke of the drop, which takes a few seconds to rise after the drop appears.
+     * Make the crate fall, then show the smoke, which takes a few seconds to rise once the crate is on the ground.
      */
-    public void smoke()
+    public void animate()
     {
         if (m_drop == null)
         {
             return;
         }
-        Instant appeared = m_drop.endsAt().minus(m_settings.lifetime());
-        long age = Duration.between(appeared, m_dependencies.clock().instant()).toMillis();
-        m_crate.smoke(m_drop.place(), (double) age / SMOKE_RISE.toMillis());
+        Duration age = Duration.between(landingOf(m_drop), m_dependencies.clock().instant());
+        if (age.isNegative())
+        {
+            m_crate.fall(m_drop.place(), m_drop.look(), (double) -age.toMillis() / FALL.toMillis());
+        }
+        else
+        {
+            m_crate.stand(m_drop.place(), m_drop.look());
+            m_crate.smoke(m_drop.place(), (double) age.toMillis() / SMOKE_RISE.toMillis());
+        }
     }
 
     boolean start(EnvoyKind _kind)
@@ -166,8 +175,9 @@ public class Envoys
             m_dependencies.logger().severe(EnvoySettings.FILE + ": no item of the drop can be created");
             return false;
         }
-        m_drop = new Drop(place.get(), _kind, m_dependencies.clock().instant().plus(m_settings.lifetime()), false, chest);
-        m_crate.draw(place.get());
+        Instant end = m_dependencies.clock().instant().plus(FALL).plus(m_settings.lifetime());
+        m_drop = new Drop(place.get(), _kind, drawLook(_kind), end, false, chest);
+        animate();
         markChanged();
         save();
         broadcast(_kind == EnvoyKind.SATURDAY ? WorldMessage.ENVOY_BIG_APPEARED : WorldMessage.ENVOY_APPEARED, place.get());
@@ -181,7 +191,7 @@ public class Envoys
 
     void open(Player _player)
     {
-        if (m_drop == null)
+        if (m_drop == null || m_dependencies.clock().instant().isBefore(landingOf(m_drop)))
         {
             return;
         }
@@ -214,7 +224,7 @@ public class Envoys
         }
         m_isChanged = false;
         Optional<SavedDrop> saved = Optional.ofNullable(m_drop).map(drop -> new SavedDrop(drop.place(), drop.kind(),
-                drop.endsAt(), drop.isClaimed(),
+                drop.look(), drop.endsAt(), drop.isClaimed(),
                 ItemStack.serializeItemsAsBytes(drop.chest().getInventory().getContents())));
         m_dependencies.background().run(() -> m_dependencies.store().replace(saved), () ->
         {
@@ -249,6 +259,20 @@ public class Envoys
         m_crate.remove(m_drop.place());
         m_drop = null;
         markChanged();
+    }
+
+    private Instant landingOf(Drop _drop)
+    {
+        return _drop.endsAt().minus(m_settings.lifetime());
+    }
+
+    private EnvoyLook drawLook(EnvoyKind _kind)
+    {
+        if (_kind == EnvoyKind.SATURDAY)
+        {
+            return EnvoyLook.CONTAINER;
+        }
+        return m_dependencies.random().nextBoolean() ? EnvoyLook.PALLET : EnvoyLook.STACK;
     }
 
     private Optional<BlockPlace> drawPlace()

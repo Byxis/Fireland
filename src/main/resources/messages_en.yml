@@ -412,6 +412,14 @@ shop:
   list: "Shops: <white><shops>"
   unknown: "The shop <white><shop></white> does not exist."
   locked: "You cannot use this shop yet. Raise your level to open it."
+  cosmetics:
+    title: "Cosmetic shop"
+    tab:
+      weapons: "<gold>Weapon skins"
+      bunker: "<gold>Bunker skins"
+      pets: "<gold>Pets"
+      here: "<gray>Open tab"
+      see: "<yellow>Click: view"
   price:
     buy: "<gray>Buy: <green><price>$"
     sell: "<gray>Sell: <red><price>$"

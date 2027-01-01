@@ -409,6 +409,14 @@ bank:
 
 shop:
   title: "Boutique : <shop>"
+  cosmetics:
+    title: "Boutique cosmétique"
+    tab:
+      weapons: "<gold>Skins d'arme"
+      bunker: "<gold>Skins de bunker"
+      pets: "<gold>Familiers"
+      here: "<gray>Onglet ouvert"
+      see: "<yellow>Clic : voir"
   list: "Boutiques : <white><shops>"
   unknown: "La boutique <white><shop></white> n'existe pas."
   locked: "Vous n'avez pas encore accès à cette boutique. Pour y avoir accès, augmentez votre niveau."

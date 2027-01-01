@@ -322,7 +322,8 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 ## Shops and workshop
 
 1. **NPCs:** the shops open with `/shop <shop> <player>` and the workshop with `/workshop open <player>`, typed by the console
-   of CommandNPC. Replace the old commands of the NPCs. `/shop` alone lists the names of the shops, which are the keys of
+   of CommandNPC. Replace the old commands of the NPCs. One NPC is enough for the skins, the familiars and the looks of the
+   bunkers: `/shop skin <player>` opens the cosmetic shop, which has a tab for each. `/shop` alone lists the names of the shops, which are the keys of
    `shops.yml`.
 2. **Permissions:** `fireland.command.shop` and `fireland.command.workshop` stay for the console and the staff. Give
    `fireland.command.workshop.admin` to the staff who teaches or forgets recipes, and `fireland.shop.free` to the builders who

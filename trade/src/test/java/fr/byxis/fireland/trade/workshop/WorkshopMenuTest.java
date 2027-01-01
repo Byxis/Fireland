@@ -104,6 +104,20 @@ class WorkshopMenuTest
     }
 
     @Test
+    void opensEveryTrayWithTheRankAndTheManuals() throws CommandSyntaxException
+    {
+        m_anna.addAttachment(m_server.plugin(), "fireland.workshop.craftlimit.3", true);
+        m_benches.put(m_anna.getUniqueId(),
+                Workbench.EMPTY.read(Manual.APPRENTICE).read(Manual.ARTISAN).read(Manual.EXPERT));
+
+        m_server.run(m_anna, "workshop");
+
+        assertEquals(Workshop.MOST_CRAFTS, WorkshopMenu.TRAYS.size());
+        WorkshopMenu.TRAYS.forEach(tray -> assertEquals(List.of("workshop.tray.empty"), EconomyServer.icon(m_anna, tray)));
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
+    }
+
+    @Test
     void startsAnItemFromTheRecipesAndShowsItOnTheBench() throws CommandSyntaxException
     {
         give("plan_antidote_syringe", 1);

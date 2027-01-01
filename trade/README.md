@@ -50,7 +50,8 @@ included. An item breaks with a chance of 10 % when it is taken, unless a token 
 count for the quests. The crafts are saved with the world.
 
 A manual, read with a right click, adds places on the bench for good: one for the apprentice's, two for the craftsman's and
-three for the expert's. Each one is read once, and they add up with the places of the rank, up to nine.
+three for the expert's. Each one is read once, and they add up with the places of the rank, up to nine. The bench is drawn as
+three shelves of three places, under two signs that open the recipes and the recycler.
 
 ## Recycling
 

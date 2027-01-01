@@ -4,6 +4,7 @@ import static fr.byxis.fireland.common.message.Placeholders.number;
 
 import fr.byxis.fireland.core.menu.Menu;
 import fr.byxis.fireland.core.menu.MenuButton;
+import fr.byxis.fireland.core.menu.MenuCard;
 import fr.byxis.fireland.core.menu.MenuClick;
 import fr.byxis.fireland.core.menu.MenuDrawing;
 import fr.byxis.fireland.core.menu.MenuIcon;
@@ -35,7 +36,7 @@ import org.bukkit.inventory.ItemStack;
 public class WorkshopMenu
 {
     /** The slots of the bench that show the items in progress. */
-    public static final List<Integer> TRAYS = List.of(11, 13, 15);
+    public static final List<Integer> TRAYS = List.of(11, 13, 15, 20, 22, 24, 29, 31, 33);
     /** The slot of the button that opens the recipes. */
     public static final int RECIPES_SLOT = 0;
     /** The slot of the button that opens the recycler. */
@@ -43,7 +44,8 @@ public class WorkshopMenu
     /** The number of recipes on a page. */
     public static final int RECIPES_PER_PAGE = 45;
 
-    private static final int BENCH_ROWS = 4;
+    private static final int BENCH_ROWS = 5;
+    private static final int SIGN_WIDTH = 4;
     private static final int RECIPE_ROWS = 6;
     private static final long MINUTES_IN_HOUR = 60;
     private static final String ITEM = "item";
@@ -102,10 +104,10 @@ public class WorkshopMenu
         {
             menu.set(TRAYS.get(index), tray(_player, crafts, index, limit, now));
         }
-        menu.set(RECIPES_SLOT, new MenuButton(MenuIcon.of(Material.WRITABLE_BOOK,
+        menu.set(RECIPES_SLOT, new MenuCard(RECIPES_SLOT, SIGN_WIDTH, 1), new MenuButton(MenuIcon.of(Material.WRITABLE_BOOK,
                 m_messages.text(_player, TradeMessage.WORKSHOP_RECIPES),
                 m_messages.text(_player, TradeMessage.WORKSHOP_RECIPES_ABOUT)), click -> openRecipes(click.player(), 0)));
-        menu.set(RECYCLING_SLOT, new MenuButton(MenuIcon.of(Material.GRINDSTONE,
+        menu.set(RECYCLING_SLOT, new MenuCard(RECYCLING_SLOT - SIGN_WIDTH + 1, SIGN_WIDTH, 1), new MenuButton(MenuIcon.of(Material.GRINDSTONE,
                 m_messages.text(_player, TradeMessage.WORKSHOP_RECYCLING),
                 m_messages.text(_player, TradeMessage.WORKSHOP_RECYCLING_ABOUT)), click -> m_recycler.accept(click.player())));
         m_layout.apply(menu, _player);

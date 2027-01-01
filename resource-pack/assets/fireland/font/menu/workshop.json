@@ -3,7 +3,7 @@
     {
       "type": "bitmap",
       "file": "fireland:font/menu/workshop_fr.png",
-      "height": 216,
+      "height": 234,
       "ascent": 35,
       "chars": [
         "\ue000"
@@ -12,7 +12,7 @@
     {
       "type": "bitmap",
       "file": "fireland:font/menu/workshop_en.png",
-      "height": 216,
+      "height": 234,
       "ascent": 35,
       "chars": [
         "\ue001"

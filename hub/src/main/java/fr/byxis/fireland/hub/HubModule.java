@@ -72,6 +72,8 @@ import fr.byxis.fireland.hub.statistics.ProgressionFactListener;
 import fr.byxis.fireland.hub.statistics.ProgressionFactType;
 import fr.byxis.fireland.hub.statistics.StashFactListener;
 import fr.byxis.fireland.hub.statistics.StashFactType;
+import fr.byxis.fireland.hub.summary.LoginSummary;
+import fr.byxis.fireland.hub.summary.Pending;
 import fr.byxis.fireland.hub.welcome.AgeCommand;
 import fr.byxis.fireland.hub.welcome.PendingAnswers;
 import fr.byxis.fireland.hub.welcome.Rules;
@@ -83,7 +85,9 @@ import fr.byxis.fireland.hub.welcome.WelcomeSettings;
 import fr.byxis.fireland.items.ItemCatalog;
 import fr.byxis.fireland.nest.NestModule;
 import fr.byxis.fireland.progression.ProgressionModule;
+import fr.byxis.fireland.progression.quest.DailyQuests;
 import fr.byxis.fireland.survival.SurvivalModule;
+import fr.byxis.fireland.trade.TradeModule;
 import fr.byxis.fireland.world.WorldModule;
 import java.time.InstantSource;
 import java.util.List;
@@ -109,6 +113,7 @@ public class HubModule
     private static final String FILE = "hub.yml";
     private static final String AXIOM = "AxiomPaper";
     private static final long TICKS_PER_SECOND = 20;
+    private static final long SUMMARY_DELAY_TICKS = 3 * TICKS_PER_SECOND;
 
     private final Plugin m_plugin;
     private final Database m_database;
@@ -172,9 +177,10 @@ public class HubModule
      * @param _factions    the menu of the faction
      * @param _bounties    the players with a bounty, and their menu
      * @param _nests       the calendar of the nests
+     * @param _trade       the workshop
      */
     public void start(PlayerFacts _facts, EconomyModule _economy, ProgressionModule _progression, SurvivalModule _survival,
-                      FactionModule _factions, BountyModule _bounties, NestModule _nests)
+                      FactionModule _factions, BountyModule _bounties, NestModule _nests, TradeModule _trade)
     {
         m_plugin.getServer().getPluginManager().registerEvents(new EconomyFactListener(_facts), m_plugin);
         m_plugin.getServer().getPluginManager().registerEvents(new ProgressionFactListener(_facts), m_plugin);
@@ -185,6 +191,9 @@ public class HubModule
         createMenu(_economy, _progression, _factions, _bounties, _nests);
         startSidebars(new SidebarReader(_economy, _progression, _survival, _bounties.bounties()));
         Server server = m_plugin.getServer();
+        server.getPluginManager().registerEvents(new LoginSummary(m_support.messages(),
+                player -> pendingOf(player, _progression, _bounties, _trade),
+                task -> server.getScheduler().runTaskLater(m_plugin, task, SUMMARY_DELAY_TICKS)), m_plugin);
         Welcome welcome = new Welcome(m_players, m_welcomeSettings.rulesVersion(), m_clock);
         server.getPluginManager().registerEvents(new WelcomeListener(welcome, m_players, m_dialogs, m_answers,
                 m_welcomeSettings.timeToAnswer(), m_clock, m_plugin.getLogger()), m_plugin);
@@ -271,6 +280,15 @@ public class HubModule
                 player -> new MenuFigures(_economy.wallet().balance(player),
                         _economy.tokens().balance(player.getUniqueId()), _progression.levels().levelOf(player)));
         m_nationChoice = _progression.nationDialog()::openPending;
+    }
+
+    private static Pending pendingOf(Player _player, ProgressionModule _progression, BountyModule _bounties,
+                                     TradeModule _trade)
+    {
+        DailyQuests quests = _progression.quests().of(_player);
+        int questsLeft = (int) quests.quests().stream().filter(quest -> !quest.isFinished()).count();
+        return new Pending(_trade.readyCrafts(_player), questsLeft, quests.isBonusReady(),
+                _bounties.bounties().amountOn(_player.getUniqueId()));
     }
 
     private void openMenu(Player _player)

@@ -107,6 +107,18 @@ public class Workshop
     }
 
     /**
+     * Count the items of a player that can be taken now.
+     *
+     * @param _player the player
+     * @return how many items are ready
+     */
+    public int countReady(Player _player)
+    {
+        Instant now = m_clock.instant();
+        return (int) benchOf(_player).crafts().stream().filter(craft -> craft.isReady(now)).count();
+    }
+
+    /**
      * Count the materials of a recipe that a player has.
      *
      * @param _player the player

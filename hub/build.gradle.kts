@@ -12,6 +12,7 @@ dependencies {
     implementation(project(":nest"))
     implementation(project(":progression"))
     implementation(project(":survival"))
+    implementation(project(":trade"))
     implementation(project(":world"))
     implementation(libs.adventure.nbt) {
         isTransitive = false

@@ -296,7 +296,7 @@ public class WorkshopMenu
         return m_catalog.create(_item, 1).orElseGet(() -> MenuIcon.of(Material.BARRIER, Component.text(_item)));
     }
 
-    private Component nameOf(String _item)
+    Component nameOf(String _item)
     {
         return m_catalog.create(_item, 1).map(stack -> stack.getItemMeta().displayName()).orElse(Component.text(_item));
     }

@@ -306,7 +306,15 @@ public enum HubMessage implements MessageKey
     /** The name of a container with items. */
     LANDMARK_CONTAINER("landmark.container"),
     /** The name of a loot chest. */
-    LANDMARK_LOOT("landmark.loot");
+    LANDMARK_LOOT("landmark.loot"),
+    /** Items of the workshop are ready at the connection. */
+    SUMMARY_CRAFTS("summary.crafts"),
+    /** Quests of today are not finished at the connection. */
+    SUMMARY_QUESTS("summary.quests"),
+    /** The bonus of the quests waits at the connection. */
+    SUMMARY_BONUS("summary.bonus"),
+    /** The player has a bounty at the connection. */
+    SUMMARY_BOUNTY("summary.bounty");
 
     private final String m_path;
 

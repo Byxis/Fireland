@@ -40,6 +40,11 @@ the language of the game, as for a player who never chose.
 The choice changes the messages, the menus and the texts of the quests at once. It does not change the names of the items, because the
 resource pack translates them. It is stored in `hub_players` and saved with the world.
 
+## Summary at the connection
+
+Three seconds after the connection, the chat says what waits for the player: the items ready at the workshop, the quests left for today
+or their bonus, and the bounty on their head. What is empty is not said, so a player with nothing waiting reads nothing.
+
 ## Main menu
 
 | Command | Permission | What it does |

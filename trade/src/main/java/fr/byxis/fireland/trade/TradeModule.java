@@ -30,6 +30,7 @@ import fr.byxis.fireland.trade.skin.SkinMenu;
 import fr.byxis.fireland.trade.skin.SkinRepository;
 import fr.byxis.fireland.trade.skin.SkinRotation;
 import fr.byxis.fireland.trade.workshop.BreakRisk;
+import fr.byxis.fireland.trade.workshop.CraftAnnouncer;
 import fr.byxis.fireland.trade.workshop.RecipeFile;
 import fr.byxis.fireland.trade.workshop.Workbench;
 import fr.byxis.fireland.trade.workshop.WorkbenchRepository;
@@ -61,6 +62,7 @@ import org.bukkit.scheduler.BukkitScheduler;
 public class TradeModule
 {
     private static final long ROTATION_PERIOD_TICKS = 200;
+    private static final long ANNOUNCEMENT_PERIOD_TICKS = 20;
     private static final int BREAK_PERCENTAGE = 10;
     private static final String SKIN_SHOP = "skin";
 
@@ -71,6 +73,8 @@ public class TradeModule
     private final SkinRepository m_skins;
     private final Shops m_shops;
     private final RecyclingMenu m_recycling;
+    private final Workshop m_workshop;
+    private final CraftAnnouncer m_announcer;
     private final List<CommandProvider> m_commands;
 
     /**
@@ -99,18 +103,19 @@ public class TradeModule
         this.m_shops = new Shops(shops, _catalog, _economy.wallet(), _links.customers(), grants(_economy, _links), events);
         RandomGenerator random = new SecureRandom();
         TokenPayment tokens = (player, purchase, deliver) -> _economy.cashier().charge(player, purchase, invoice -> deliver.run());
-        Workshop workshop = new Workshop(RecipeFile.load(folder, resources), _catalog,
+        this.m_workshop = new Workshop(RecipeFile.load(folder, resources), _catalog,
                 workbenches(_sessions.add(new WorkbenchRepository(_database))), new BreakRisk(BREAK_PERCENTAGE, random), m_clock,
                 tokens, events);
         this.m_recycling = new RecyclingMenu(new Recycler(RecyclingFile.load(folder, resources), _catalog, random, events),
                 _messages, task -> _plugin.getServer().getScheduler().runTask(_plugin, task));
-        WorkshopMenu workshopMenu = new WorkshopMenu(workshop, _catalog, m_clock, _messages, m_recycling::open);
+        WorkshopMenu workshopMenu = new WorkshopMenu(m_workshop, _catalog, m_clock, _messages, m_recycling::open);
+        this.m_announcer = new CraftAnnouncer(m_workshop, workshopMenu, _messages, m_clock);
         SkinMenu skinMenu = new SkinMenu(m_skins, m_worker.background(), _messages,
                 new RotationDate(m_clock, PlayerTime.ZONE), PlayerTime.ZONE, this::putOnSale);
         CommandSupport support = new CommandSupport(_messages, _players);
         this.m_commands = List.of(new SkinCommand(support, skinMenu),
                 new ShopCommand(support, m_shops, new ShopMenu(m_shops, _messages)),
-                new WorkshopCommand(support, workshop, workshopMenu));
+                new WorkshopCommand(support, m_workshop, workshopMenu));
     }
 
     /**
@@ -121,7 +126,20 @@ public class TradeModule
         m_plugin.getServer().getPluginManager().registerEvents(m_recycling, m_plugin);
         BukkitScheduler scheduler = m_plugin.getServer().getScheduler();
         scheduler.runTaskTimer(m_plugin, m_worker::runAnswers, 1, 1);
+        scheduler.runTaskTimer(m_plugin, () -> m_announcer.run(m_plugin.getServer().getOnlinePlayers()),
+                ANNOUNCEMENT_PERIOD_TICKS, ANNOUNCEMENT_PERIOD_TICKS);
         scheduler.runTaskTimer(m_plugin, this::refreshSkins, 1, ROTATION_PERIOD_TICKS);
+    }
+
+    /**
+     * Count the items of the workshop that a player can take.
+     *
+     * @param _player the player
+     * @return how many items are ready
+     */
+    public int readyCrafts(Player _player)
+    {
+        return m_workshop.countReady(_player);
     }
 
     /**

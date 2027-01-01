@@ -23,7 +23,7 @@ This is a new part of `world`, the package `envoy`. Every value is in `envoy.yml
 | 20:00:20 | The crate lands and can be opened |
 | 20:15:20 | What is left disappears |
 
-- On Saturday, the big drop replaces the daily one.
+- In the week, the drop is the supplies or the ammunition, at random. On Saturday, the big drop replaces them.
 - A server that is off at 20:00 has no drop that day.
 - There is one drop at a time. `/envoy start` makes one fall at once, without announcement before. At 20:00, the drop of the
   evening replaces the one that is still there.
@@ -44,10 +44,12 @@ may also draw one rare lot from a second list.
 
 | Drop | Commands of the first player | Lots | Rare lot |
 |---|---|---|---|
-| Daily | 5 tokens, 300 experience | 8 | 10 % of the drops |
+| Supplies | 5 tokens, 300 experience | 8 | 10 % of the drops |
+| Ammunition | 5 tokens, 300 experience | 9 | 10 % of the drops |
 | Saturday | 15 tokens, 1000 experience | 8 | always |
 
-- Lots: ammunition, scrap, gunpowder, stew, water, medicine, painkillers, batteries, a weapon repair kit, or a pistol with two
+- Ammunition lots: cartridges, magazines and gunpowder.
+- Other lots: ammunition, scrap, gunpowder, stew, water, medicine, painkillers, batteries, a weapon repair kit, or a pistol with two
   magazines.
 - Rare lots: a rifle with its magazines (AK74, M16A4), or a berserker serum.
 - A lot with an item that cannot be created is ignored, for example when WeaponMechanics is missing.
@@ -62,7 +64,7 @@ is skipped, and another one is drawn.
 | `/envoy add` | Adds the block above the one that the staff looks at |
 | `/envoy remove` | Removes the place nearest to the staff |
 | `/envoy list` | Lists the places |
-| `/envoy start [daily\|saturday]` | Makes a drop appear at once |
+| `/envoy start [daily\|ammo\|saturday]` | Makes a drop appear at once |
 
 They need the permission `fireland.envoy.manage`.
 
@@ -70,7 +72,7 @@ They need the permission `fireland.envoy.manage`.
 
 - A crate that falls under a parachute for 20 seconds, from 40 blocks.
 - Once on the ground, the block of `envoy.yml`, `WARPED_ROOTS` by default, with the crate and its folded parachute drawn over it. The
-  daily crate is, at random, a strapped pallet or a stack of ammunition boxes. The Saturday one is an armoured container.
+  supplies are a strapped pallet, the ammunition a stack of boxes, and the Saturday drop an armoured container.
 - A column of red smoke, 80 blocks high, that takes a few seconds to rise.
 - The resource pack draws all of it on the item `barrel` with the custom model data 1 to 7. A player without the pack sees barrels.
 - Nobody breaks, moves or blows up the block.

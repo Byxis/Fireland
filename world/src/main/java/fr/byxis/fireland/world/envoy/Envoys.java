@@ -41,7 +41,7 @@ public class Envoys
     /** How long the crate falls before it can be opened. */
     public static final Duration FALL = Duration.ofSeconds(20);
 
-    private static final Duration SMOKE_RISE = Duration.ofSeconds(8);
+    private static final Duration SMOKE_RISE = Duration.ofSeconds(30);
 
     private static final int PERCENT = 100;
     private static final String PLAYER = "%player%";

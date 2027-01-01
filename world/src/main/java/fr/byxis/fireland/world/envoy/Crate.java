@@ -30,10 +30,12 @@ class Crate
     private static final float PARACHUTE_RISE = 2.575f;
     private static final double FALL_HEIGHT = 40;
     private static final float VIEW_RANGE = 3;
-    private static final int SMOKE_HEIGHT = 80;
+    private static final int SMOKE_HEIGHT = 150;
     private static final int SMOKE_STEP = 2;
     private static final double SMOKE_SPREAD = 0.3;
-    private static final Particle.DustOptions SMOKE = new Particle.DustOptions(Color.fromRGB(205, 40, 35), 4);
+    private static final Color SMOKE_COLOR = Color.fromRGB(205, 40, 35);
+    private static final float THINNEST_SMOKE = 1;
+    private static final float THICKEST_SMOKE = 4;
 
     private final Material m_block;
     private final List<ItemDisplay> m_displays = new ArrayList<>();
@@ -84,14 +86,17 @@ class Crate
 
     void smoke(BlockPlace _place, double _rise)
     {
-        double top = SMOKE_HEIGHT * Math.min(1, _rise);
+        double rise = Math.min(1, _rise);
+        double top = SMOKE_HEIGHT * rise * rise * (3 - 2 * rise);
+        Particle.DustOptions smoke = new Particle.DustOptions(SMOKE_COLOR,
+                THINNEST_SMOKE + (THICKEST_SMOKE - THINNEST_SMOKE) * (float) rise);
         loaded(_place).ifPresent(location ->
         {
             World world = location.getWorld();
             for (int height = 1; height <= top; height += SMOKE_STEP)
             {
                 world.spawnParticle(Particle.DUST, location.getX(), location.getY() + height, location.getZ(), 1,
-                        SMOKE_SPREAD, SMOKE_SPREAD, SMOKE_SPREAD, 0, SMOKE, true);
+                        SMOKE_SPREAD, SMOKE_SPREAD, SMOKE_SPREAD, 0, smoke, true);
             }
         });
     }

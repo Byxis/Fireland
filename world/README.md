@@ -5,6 +5,7 @@ module uses `core`, `common`, `items` for the passes and the finds, and `economy
 
 - Design: [RFC 0001, the world module](docs/rfc/0001-world-module.md)
 - Design: [RFC 0002, the buried stashes](docs/rfc/0002-buried-stashes.md)
+- Design: [RFC 0003, the supply drop](docs/rfc/0003-supply-drop.md)
 - Diagrams: [architecture](docs/architecture.md)
 
 ## Safe zones

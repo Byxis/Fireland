@@ -73,7 +73,7 @@ They need the permission `fireland.envoy.manage`.
 - A crate that falls under a parachute for 20 seconds, from 40 blocks.
 - Once on the ground, the block of `envoy.yml`, `WARPED_ROOTS` by default, with the crate and its folded parachute drawn over it. The
   supplies are a strapped pallet, the ammunition a stack of boxes, and the Saturday drop an armoured container.
-- A column of red smoke, 80 blocks high, that takes a few seconds to rise.
+- A column of red smoke that thickens and rises to 150 blocks over 30 seconds.
 - The resource pack draws all of it on the item `barrel` with the custom model data 1 to 7. A player without the pack sees barrels.
 - Nobody breaks, moves or blows up the block.
 

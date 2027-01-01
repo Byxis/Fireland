@@ -30,5 +30,7 @@ public enum CraftResult
     /** The player has not made enough items to learn the recipe, or holds no plan. */
     NOT_YET_LEARNED,
     /** The recipe was already known. */
-    ALREADY_KNOWN
+    ALREADY_KNOWN,
+    /** The manual was read, and used up. */
+    MANUAL_READ
 }

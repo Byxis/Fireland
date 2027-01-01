@@ -30,6 +30,7 @@ import fr.byxis.fireland.trade.skin.SkinMenu;
 import fr.byxis.fireland.trade.skin.SkinRepository;
 import fr.byxis.fireland.trade.skin.SkinRotation;
 import fr.byxis.fireland.trade.workshop.BreakRisk;
+import fr.byxis.fireland.trade.workshop.ManualListener;
 import fr.byxis.fireland.trade.workshop.RecipeFile;
 import fr.byxis.fireland.trade.workshop.Workbench;
 import fr.byxis.fireland.trade.workshop.WorkbenchRepository;
@@ -71,6 +72,7 @@ public class TradeModule
     private final SkinRepository m_skins;
     private final Shops m_shops;
     private final RecyclingMenu m_recycling;
+    private final ManualListener m_manuals;
     private final List<CommandProvider> m_commands;
 
     /**
@@ -102,6 +104,7 @@ public class TradeModule
         Workshop workshop = new Workshop(RecipeFile.load(folder, resources), _catalog,
                 workbenches(_sessions.add(new WorkbenchRepository(_database))), new BreakRisk(BREAK_PERCENTAGE, random), m_clock,
                 tokens, events);
+        this.m_manuals = new ManualListener(workshop, _catalog, _messages);
         this.m_recycling = new RecyclingMenu(new Recycler(RecyclingFile.load(folder, resources), _catalog, random, events),
                 _messages, task -> _plugin.getServer().getScheduler().runTask(_plugin, task));
         WorkshopMenu workshopMenu = new WorkshopMenu(workshop, _catalog, m_clock, _messages, m_recycling::open);
@@ -119,6 +122,7 @@ public class TradeModule
     public void start()
     {
         m_plugin.getServer().getPluginManager().registerEvents(m_recycling, m_plugin);
+        m_plugin.getServer().getPluginManager().registerEvents(m_manuals, m_plugin);
         BukkitScheduler scheduler = m_plugin.getServer().getScheduler();
         scheduler.runTaskTimer(m_plugin, m_worker::runAnswers, 1, 1);
         scheduler.runTaskTimer(m_plugin, this::refreshSkins, 1, ROTATION_PERIOD_TICKS);

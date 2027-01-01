@@ -22,6 +22,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
 import org.bukkit.Material;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -280,5 +281,46 @@ class WorkshopTest
         RecipeLearnedEvent learned = (RecipeLearnedEvent) m_events.events().getLast();
         assertEquals(20, learned.getExperience());
         assertEquals(CraftResult.ALREADY_KNOWN, workshop().learn(m_anna, SYRINGE));
+    }
+
+    @Test
+    void addsTheSlotsOfEachManualToTheOnesOfTheRank()
+    {
+        allowCrafts(2);
+        m_benches.put(m_anna.getUniqueId(), Workbench.EMPTY.read(Manual.APPRENTICE).read(Manual.ARTISAN));
+
+        assertEquals(5, workshop().limitOf(m_anna));
+    }
+
+    @Test
+    void neverHasMoreSlotsThanTheBench()
+    {
+        allowCrafts(8);
+        m_benches.put(m_anna.getUniqueId(), Workbench.EMPTY.read(Manual.EXPERT));
+
+        assertEquals(Workshop.MOST_CRAFTS, workshop().limitOf(m_anna));
+    }
+
+    @Test
+    void readsAManualOnceAndUsesItUp()
+    {
+        give("scrap", 2);
+        m_anna.getInventory().setHeldItemSlot(0);
+
+        assertEquals(CraftResult.MANUAL_READ, workshop().read(m_anna, Manual.ARTISAN, EquipmentSlot.HAND));
+
+        assertEquals(1, count("scrap"));
+        assertEquals(3, workshop().limitOf(m_anna));
+    }
+
+    @Test
+    void keepsAManualThatWasAlreadyRead()
+    {
+        m_benches.put(m_anna.getUniqueId(), Workbench.EMPTY.read(Manual.ARTISAN));
+        give("scrap", 1);
+        m_anna.getInventory().setHeldItemSlot(0);
+
+        assertEquals(CraftResult.ALREADY_KNOWN, workshop().read(m_anna, Manual.ARTISAN, EquipmentSlot.HAND));
+        assertEquals(1, count("scrap"));
     }
 }

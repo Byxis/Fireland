@@ -87,7 +87,7 @@ public class WorkshopMenu
     {
         Instant now = m_clock.instant();
         List<Craft> crafts = m_workshop.benchOf(_player).crafts();
-        int limit = Workshop.limitOf(_player);
+        int limit = m_workshop.limitOf(_player);
         List<MenuText> texts = new ArrayList<>();
         for (int index = 0; index < Math.min(crafts.size(), TRAYS.size()); index++)
         {

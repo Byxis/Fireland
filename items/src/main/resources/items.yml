@@ -11,6 +11,9 @@ fireland:
     lore: &plan_lore
       - "<dark_gray><lang_or:item.fireland.plan.use:'Gardez ce plan pour fabriquer cet objet.'>"
       - "<dark_gray><lang_or:item.fireland.plan.learn:'Faites un clic droit pour l\\'apprendre.'>"
+  manual_apprentice: { category: equipment, material: BOOK, name: "<green>Manuel d'apprenti", lore: ["<dark_gray><lang_or:item.fireland.manual_apprentice.use:'Un emplacement de plus à l\\'atelier.'>", &manual_lore "<dark_gray><lang_or:item.fireland.manual.read:'Faites un clic droit pour le lire.'>"] }
+  manual_artisan: { category: equipment, material: BOOK, name: "<yellow>Manuel d'artisan", lore: ["<dark_gray><lang_or:item.fireland.manual_artisan.use:'Deux emplacements de plus à l\\'atelier.'>", *manual_lore] }
+  manual_expert: { category: equipment, material: BOOK, name: "<gold><bold>Manuel d'expert", lore: ["<dark_gray><lang_or:item.fireland.manual_expert.use:'Trois emplacements de plus à l\\'atelier.'>", *manual_lore] }
   plan_aa12: { category: plan, material: PAPER, model: 5, name: "<gold><bold>Plan de fabrication de AA12", lore: *plan_lore }
   plan_acr: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de ACR", lore: *plan_lore }
   plan_ak12: { category: plan, material: PAPER, model: 3, name: "<red>Plan de fabrication de AK12", lore: *plan_lore }

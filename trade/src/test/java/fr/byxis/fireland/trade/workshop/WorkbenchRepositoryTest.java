@@ -55,6 +55,16 @@ class WorkbenchRepositoryTest
     }
 
     @Test
+    void keepsTheReadManuals()
+    {
+        Workbench workbench = Workbench.EMPTY.read(Manual.APPRENTICE).read(Manual.EXPERT);
+
+        m_repository.save(Recipes.ANNA, workbench);
+
+        assertEquals(workbench, m_repository.load(Recipes.ANNA));
+    }
+
+    @Test
     void replacesTheOldStateOfThatPlayerOnly()
     {
         Workbench boris = Workbench.EMPTY.start(BANDAGE).learn("knife");

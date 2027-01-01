@@ -8,6 +8,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -20,6 +21,9 @@ public class WorkbenchRepository implements PlayerDataRepository<Workbench>
     private static final String SELECT_CRAFTS = "SELECT id, recipe, materials, started_at, ready_at, is_protected"
             + " FROM trade_crafts WHERE player = ?";
     private static final String SELECT_RECIPES = "SELECT recipe, made, is_known FROM trade_recipes WHERE player = ?";
+    private static final String SELECT_MANUALS = "SELECT manual FROM trade_manuals WHERE player = ?";
+    private static final String DELETE_MANUALS = "DELETE FROM trade_manuals WHERE player = ?";
+    private static final String INSERT_MANUAL = "INSERT INTO trade_manuals (player, manual) VALUES (?, ?)";
     private static final String DELETE_CRAFTS = "DELETE FROM trade_crafts WHERE player = ?";
     private static final String DELETE_RECIPES = "DELETE FROM trade_recipes WHERE player = ?";
     private static final String INSERT_CRAFT = "INSERT INTO trade_crafts"
@@ -48,7 +52,9 @@ public class WorkbenchRepository implements PlayerDataRepository<Workbench>
         String player = _uuid.toString();
         return Sql.inTransaction(m_database, "Could not load the workbench of " + player, connection -> new Workbench(
                 Sql.query(connection, WorkbenchRepository::readCraft, SELECT_CRAFTS, player),
-                loadRecipes(connection, player)));
+                loadRecipes(connection, player),
+                Set.copyOf(Sql.query(connection, result -> Manual.valueOf(result.getString("manual")), SELECT_MANUALS,
+                        player))));
     }
 
     @Override
@@ -94,6 +100,11 @@ public class WorkbenchRepository implements PlayerDataRepository<Workbench>
     {
         Sql.update(_connection, DELETE_CRAFTS, _player);
         Sql.update(_connection, DELETE_RECIPES, _player);
+        Sql.update(_connection, DELETE_MANUALS, _player);
+        for (Manual manual : _data.manuals())
+        {
+            Sql.update(_connection, INSERT_MANUAL, _player, manual.name());
+        }
         for (Craft craft : _data.crafts())
         {
             Sql.update(_connection, INSERT_CRAFT, _player, craft.id().toString(), craft.recipe(), writeMaterials(craft.materials()),

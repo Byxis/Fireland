@@ -1,6 +1,13 @@
 {
   "item.fireland.backpack.content": "Places prises : %s / %s",
   "item.fireland.plan_painkillers": "Plan de fabrication d'Anti-douleurs",
+  "item.fireland.manual_apprentice": "Manuel d'apprenti",
+  "item.fireland.manual_artisan": "Manuel d'artisan",
+  "item.fireland.manual_expert": "Manuel d'expert",
+  "item.fireland.manual_apprentice.use": "Un emplacement de plus à l'atelier.",
+  "item.fireland.manual_artisan.use": "Deux emplacements de plus à l'atelier.",
+  "item.fireland.manual_expert.use": "Trois emplacements de plus à l'atelier.",
+  "item.fireland.manual.read": "Faites un clic droit pour le lire.",
   "item.fireland.plan_aa12": "Plan de fabrication de AA12",
   "item.fireland.plan_acr": "Plan de fabrication de ACR",
   "item.fireland.plan_ak12": "Plan de fabrication de AK12",

@@ -461,6 +461,9 @@ skins:
   unavailable: "The skins are not available. Try again in a few minutes."
 
 workshop:
+  manual:
+    read: "Manual read: your workshop now has <white><count></white> places."
+    already-read: "You have already read this manual."
   title: "Workshop"
   recipes-button: "<gold>Make an item"
   recipes-about: "<gray>The plans you learned and the ones you carry"

@@ -333,6 +333,11 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 5. **Workshop:** the learned plans and the crafts in progress start from zero, in the tables `trade_crafts` and
    `trade_recipes`. The old tables `player_workshop` and `player_crafting` are not read any more.
 
+6. **Manuals:** put `manual_apprentice` in the loot of the boss of the port factory, `manual_artisan` in the side rooms of the
+   nuclear plant and of the crypt, and `manual_expert` in the side room of the Latus bunker and in the hold of the aircraft
+   carrier. The rank permission `fireland.workshop.craftlimit.<n>` gives at most three places, because the manuals add six and
+   the bench has nine.
+
 ## Items
 
 1. **Resource pack:** copy the files of [resource-pack](../resource-pack/README.md) into it, then upload it. The pack also names the

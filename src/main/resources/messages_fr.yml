@@ -461,6 +461,9 @@ skins:
   unavailable: "Les skins ne sont pas disponibles. Réessayez dans quelques minutes."
 
 workshop:
+  manual:
+    read: "Manuel lu : votre atelier a maintenant <white><count></white> emplacements."
+    already-read: "Vous avez déjà lu ce manuel."
   title: "Atelier"
   recipes-button: "<gold>Fabriquer un objet"
   recipes-about: "<gray>Les plans appris et ceux que vous portez"

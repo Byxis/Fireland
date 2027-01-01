@@ -79,6 +79,10 @@ public enum TradeMessage implements MessageKey
     SHOP_NO_SPACE("shop.no-space"),
     SHOP_PRICE_CHANGED("shop.price-changed"),
     WORKSHOP_TITLE("workshop.title"),
+    /** A manual was read. */
+    MANUAL_READ("workshop.manual.read"),
+    /** The manual was already read. */
+    MANUAL_ALREADY_READ("workshop.manual.already-read"),
     WORKSHOP_RECIPES("workshop.recipes-button"),
     WORKSHOP_RECIPES_ABOUT("workshop.recipes-about"),
     WORKSHOP_RECYCLING("workshop.recycling-button"),

@@ -4,10 +4,12 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -17,11 +19,12 @@ import java.util.stream.Stream;
  *
  * @param crafts  the items in progress, the first ready one first
  * @param recipes what the player knows, by identifier of recipe
+ * @param manuals the manuals that they read
  */
-public record Workbench(List<Craft> crafts, Map<String, RecipeProgress> recipes)
+public record Workbench(List<Craft> crafts, Map<String, RecipeProgress> recipes, Set<Manual> manuals)
 {
     /** The workbench of a new player. */
-    public static final Workbench EMPTY = new Workbench(List.of(), Map.of());
+    public static final Workbench EMPTY = new Workbench(List.of(), Map.of(), Set.of());
 
     /**
      * Create a workbench.
@@ -30,6 +33,7 @@ public record Workbench(List<Craft> crafts, Map<String, RecipeProgress> recipes)
     {
         crafts = crafts.stream().sorted(Comparator.comparing(Craft::readyAt).thenComparing(Craft::id)).toList();
         recipes = Map.copyOf(recipes);
+        manuals = Set.copyOf(manuals);
     }
 
     /**
@@ -51,7 +55,7 @@ public record Workbench(List<Craft> crafts, Map<String, RecipeProgress> recipes)
      */
     public Workbench start(Craft _craft)
     {
-        return new Workbench(Stream.concat(crafts.stream(), Stream.of(_craft)).toList(), recipes);
+        return new Workbench(Stream.concat(crafts.stream(), Stream.of(_craft)).toList(), recipes, manuals);
     }
 
     /**
@@ -151,7 +155,30 @@ public record Workbench(List<Craft> crafts, Map<String, RecipeProgress> recipes)
     {
         Map<String, RecipeProgress> others = new HashMap<>(recipes);
         others.remove(_recipe);
-        return new Workbench(crafts, others);
+        return new Workbench(crafts, others, manuals);
+    }
+
+    /**
+     * Read a manual.
+     *
+     * @param _manual the manual
+     * @return the new workbench
+     */
+    public Workbench read(Manual _manual)
+    {
+        Set<Manual> read = new HashSet<>(manuals);
+        read.add(_manual);
+        return new Workbench(crafts, recipes, read);
+    }
+
+    /**
+     * Get the places that the manuals read add to the ones of the rank.
+     *
+     * @return the number of places
+     */
+    public int manualSlots()
+    {
+        return manuals.stream().mapToInt(Manual::slots).sum();
     }
 
     private Optional<Craft> find(UUID _id)
@@ -166,13 +193,13 @@ public record Workbench(List<Craft> crafts, Map<String, RecipeProgress> recipes)
 
     private Workbench without(UUID _id)
     {
-        return new Workbench(crafts.stream().filter(craft -> !craft.id().equals(_id)).toList(), recipes);
+        return new Workbench(crafts.stream().filter(craft -> !craft.id().equals(_id)).toList(), recipes, manuals);
     }
 
     private Workbench withProgress(String _recipe, RecipeProgress _progress)
     {
         Map<String, RecipeProgress> changed = new HashMap<>(recipes);
         changed.put(_recipe, _progress);
-        return new Workbench(crafts, changed);
+        return new Workbench(crafts, changed, manuals);
     }
 }

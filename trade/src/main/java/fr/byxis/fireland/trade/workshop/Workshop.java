@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.permissions.PermissionAttachmentInfo;
@@ -29,6 +30,8 @@ public class Workshop
 {
     /** The time that one token removes. */
     public static final Duration SPEED_UP = Duration.ofMinutes(10);
+    /** The most items in progress, which is the size of the bench. */
+    public static final int MOST_CRAFTS = 9;
     /** The tokens that one speed-up costs. */
     public static final int SPEED_UP_PRICE = 1;
 
@@ -122,14 +125,34 @@ public class Workshop
     }
 
     /**
-     * Get how many items a player can make at once.
+     * Get how many items a player can make at once: the places of their rank, at least one, and the ones of their manuals.
      *
      * @param _player the player
-     * @return the limit, at least one
+     * @return the limit, at most {@value #MOST_CRAFTS}
      */
-    public static int limitOf(Player _player)
+    public int limitOf(Player _player)
     {
-        return Math.max(1, highest(_player, CRAFT_LIMIT));
+        int rankSlots = Math.max(1, highest(_player, CRAFT_LIMIT));
+        return Math.min(MOST_CRAFTS, rankSlots + benchOf(_player).manualSlots());
+    }
+
+    /**
+     * Read the manual that a player holds. It is used up, unless they already read it.
+     *
+     * @param _player the player
+     * @param _manual the manual
+     * @param _hand   the hand that holds it
+     * @return {@link CraftResult#MANUAL_READ} or {@link CraftResult#ALREADY_KNOWN}
+     */
+    public CraftResult read(Player _player, Manual _manual, EquipmentSlot _hand)
+    {
+        if (benchOf(_player).manuals().contains(_manual))
+        {
+            return CraftResult.ALREADY_KNOWN;
+        }
+        _player.getInventory().getItem(_hand).subtract();
+        m_benches.update(_player.getUniqueId(), current -> current.read(_manual));
+        return CraftResult.MANUAL_READ;
     }
 
     /**

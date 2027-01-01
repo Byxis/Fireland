@@ -1,6 +1,13 @@
 {
   "item.fireland.backpack.content": "Places used: %s / %s",
   "item.fireland.plan_painkillers": "Blueprint: Painkillers",
+  "item.fireland.manual_apprentice": "Apprentice manual",
+  "item.fireland.manual_artisan": "Craftsman manual",
+  "item.fireland.manual_expert": "Expert manual",
+  "item.fireland.manual_apprentice.use": "One more place at the workshop.",
+  "item.fireland.manual_artisan.use": "Two more places at the workshop.",
+  "item.fireland.manual_expert.use": "Three more places at the workshop.",
+  "item.fireland.manual.read": "Right click to read it.",
   "item.fireland.plan_aa12": "Blueprint: AA12",
   "item.fireland.plan_acr": "Blueprint: ACR",
   "item.fireland.plan_ak12": "Blueprint: AK12",

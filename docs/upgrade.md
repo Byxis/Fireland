@@ -50,12 +50,15 @@ Replace these names in LuckPerms. Nothing is needed for the players: they can us
 |---|---|
 | `AdvancedCrates/Crates/Vote.yml` | `jeton add 5 %player%` becomes `tokens give %player% 5`, seven times |
 | `SuperbVote/config.yml` | `jeton add 2 %player%` becomes `tokens give %player% 2`, four times |
-| `CrazyEnvoys/tiers/Normal.yml` | `jeton give 5 %Player%` becomes `tokens give %Player% 5` |
-| `CrazyEnvoys/tiers/Normal.yml` | `level add xp 300 %Player%` becomes `level add %Player% 300` |
 | `EliteLootbox/lootbox/test1.yml` | The same change, if this test box is kept |
 | `CommandNPC/commands.yml` | For the sixteen bankers, `bank` typed by the player as an operator becomes `bank open %name` typed by the console |
 | `CommandNPC/commands.yml` | For the steward, `intendant %name` becomes `hub open %name`, typed by the console |
 | `CommandNPC/commands.yml` | For the nine heliports, `heliport` typed by the player as an operator becomes `heliport open %name` typed by the console |
+
+## Supply drop
+
+The plugin has its own supply drop. Remove the plugin CrazyEnvoys, then, in game, look at each block where a crate may stand and run
+`/envoy add`.
 
 ## Resource pack
 

@@ -19,6 +19,7 @@ flowchart TD
         note["<b>note</b><br/>[Component: Paper, JDBC]<br/>The notes, their book and their window, /fnote"]:::inside
         stash["<b>stash</b><br/>[Component: Paper, JDBC]<br/>The buried stashes, their crosses and the digging, /stash"]:::inside
         stashSettings["<b>StashSettings</b><br/>[Component: Java]<br/>Reads and checks stashes.yml"]:::inside
+        envoy["<b>envoy</b><br/>[Component: Paper, JDBC]<br/>The daily supply drop, /envoy"]:::inside
         ambience["<b>ambience</b><br/>[Component: Paper, sessions]<br/>Night, blood moon, sounds and seats, /ambientsound"]:::inside
         protection["<b>protection</b><br/>[Component: Paper]<br/>Blocked blocks, crafts and creatures"]:::inside
         settings["<b>WorldSettings</b><br/>[Component: Java]<br/>Reads and checks world.yml"]:::inside
@@ -37,6 +38,11 @@ flowchart TD
     stash -- Noise of the digging --> plugin
     stash -- JDBC --> database
     stashSettings -- Configures --> stash
+    player -- Opens --> envoy
+    staff -- Places --> envoy
+    envoy -- Uses --> items
+    plugin -- Gives the levels --> envoy
+    envoy -- JDBC --> database
     player -- Sits, listens --> ambience
     paper -- Asks before each action --> protection
     paper -- Gives the time --> ambience

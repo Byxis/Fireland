@@ -41,7 +41,7 @@ public class TestLinks
                 (player, shop) -> SHOP.equals(shop) && m_level < SHOP_LEVEL ? OptionalInt.of(SHOP_LEVEL) : OptionalInt.empty(),
                 m_fighting::contains, m_infected::contains, (player, distance) ->
                 {
-                });
+                }, player -> m_level);
     }
 
     /**

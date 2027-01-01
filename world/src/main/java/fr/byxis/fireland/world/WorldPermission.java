@@ -17,7 +17,9 @@ public enum WorldPermission implements PermissionNode
     /** Open the heliport without going there. */
     HELIPORT_OPEN("fireland.heliport.open", PermissionDefault.OP, "Open the heliport anywhere, or for a player, with /heliport"),
     /** Add and find the buried stashes. */
-    STASH_MANAGE("fireland.stash.manage", PermissionDefault.OP, "Add a buried stash or find the nearest one, with /stash");
+    STASH_MANAGE("fireland.stash.manage", PermissionDefault.OP, "Add a buried stash or find the nearest one, with /stash"),
+    /** Manage the places of the supply drop and make one appear. */
+    ENVOY_MANAGE("fireland.envoy.manage", PermissionDefault.OP, "Manage the supply drop, with /envoy");
 
     private final String m_path;
     private final PermissionDefault m_default;

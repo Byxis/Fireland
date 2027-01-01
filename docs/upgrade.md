@@ -266,6 +266,8 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 2. **Schematics:** keep them in `plugins/Fireland/bunker`, with the same names: `<skin><level>.schem` such as `tropical3.schem`, and
    `emptyspace.schem`. When the one of a skin is missing, `default<level>.schem` is used and the log names the file.
 3. **Permissions:** replace `fireland.bunker.mod` with `fireland.bunker.manage`. The permissions of the skins do not change.
+   The players buy them in the shop `bunker_skin`. A test server that already has `plugins/Fireland/shops.yml` copies this shop
+   from the shipped file.
 4. **Prices and production:** they are in `bunkers.yml`, created at the first start.
 5. **Items:** the steaks and the medicine of the machines are now items of `items.yml`. If this file already exists on the server, add
    `steak` and `medicine` there, otherwise the server does not start.
@@ -320,7 +322,8 @@ WeaponMechanics work: an ordinary compass, poppy, dandelion or end rod does noth
 ## Shops and workshop
 
 1. **NPCs:** the shops open with `/shop <shop> <player>` and the workshop with `/workshop open <player>`, typed by the console
-   of CommandNPC. Replace the old commands of the NPCs. `/shop` alone lists the names of the shops, which are the keys of
+   of CommandNPC. Replace the old commands of the NPCs. One NPC is enough for the skins, the familiars and the looks of the
+   bunkers: `/shop skin <player>` opens the cosmetic shop, which has a tab for each. `/shop` alone lists the names of the shops, which are the keys of
    `shops.yml`.
 2. **Permissions:** `fireland.command.shop` and `fireland.command.workshop` stay for the console and the staff. Give
    `fireland.command.workshop.admin` to the staff who teaches or forgets recipes, and `fireland.shop.free` to the builders who

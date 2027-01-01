@@ -20,6 +20,7 @@ import fr.byxis.fireland.trade.TradeMessage;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -31,7 +32,8 @@ import org.bukkit.inventory.ItemStack;
 
 /**
  * The menu of a shop: ten articles a page, each with its prices on a label under it. A left click buys, a right click sells
- * one item back, and with the shift key up to {@value Shops#MOST_SOLD}.
+ * one item back, and with the shift key up to {@value Shops#MOST_SOLD}. The shops of the cosmetic merchant have a tab each
+ * on the first row.
  */
 public class ShopMenu
 {
@@ -50,6 +52,7 @@ public class ShopMenu
     private static final int SELL_Y = 9;
     private static final int TOKEN_Y = 4;
     private static final int CHECK_HALF_WIDTH = 3;
+    private static final int TAB_WIDTH = 3;
     private static final String STALL = "shop";
     private static final String SHOWCASE = "shop_tokens";
     private static final TextColor BUY_COLOR = TextColor.color(0x2F6B26);
@@ -115,9 +118,13 @@ public class ShopMenu
         {
             texts.addAll(prices(_player, _shop, shown.get(index), index, isShowcase));
         }
-        Component title = m_messages.text(_player, TradeMessage.SHOP_TITLE,
-                Placeholder.unparsed("shop", _shop.titleIn(m_messages.languageOf(_player))));
-        Menu menu = new Menu(title, ROWS, new MenuDrawing(isShowcase ? SHOWCASE : STALL, m_messages.languageOf(_player), texts));
+        Optional<CosmeticTab> tab = CosmeticTab.of(_shop.name());
+        Component title = tab.map(found -> m_messages.text(_player, TradeMessage.COSMETICS_TITLE))
+                .orElseGet(() -> m_messages.text(_player, TradeMessage.SHOP_TITLE,
+                        Placeholder.unparsed("shop", _shop.titleIn(m_messages.languageOf(_player)))));
+        String drawing = tab.map(CosmeticTab::drawing).orElse(isShowcase ? SHOWCASE : STALL);
+        Menu menu = new Menu(title, ROWS, new MenuDrawing(drawing, m_messages.languageOf(_player), texts));
+        tab.ifPresent(open -> addTabs(menu, _player, open));
         for (int index = 0; index < shown.size(); index++)
         {
             int slot = slotOf(index);
@@ -127,6 +134,25 @@ public class ShopMenu
         m_pages.addArrows(menu, _player, _page, m_pages.hasNext(all.size(), _page),
                 (player, page) -> open(player, _shop, page));
         menu.open(_player);
+    }
+
+    private void addTabs(Menu _menu, Player _player, CosmeticTab _open)
+    {
+        for (CosmeticTab tab : CosmeticTab.values())
+        {
+            int first = tab.ordinal() * TAB_WIDTH;
+            int middle = first + TAB_WIDTH / 2;
+            ItemStack icon = MenuIcon.of(tab.icon(), m_messages.text(_player, tab.label()),
+                    m_messages.text(_player, tab == _open ? TradeMessage.COSMETICS_TAB_HERE
+                            : TradeMessage.COSMETICS_TAB_SEE));
+            _menu.set(middle, new MenuCard(first, TAB_WIDTH, 1, middle), new MenuButton(icon, click ->
+            {
+                if (tab != _open)
+                {
+                    m_shops.find(tab.shop()).ifPresent(shop -> open(click.player(), shop));
+                }
+            }));
+        }
     }
 
     private List<MenuText> prices(Player _player, Shop _shop, Article _article, int _index, boolean _isShowcase)

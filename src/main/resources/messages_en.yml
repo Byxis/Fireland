@@ -186,10 +186,11 @@ bunker:
     title: "<dark_gray>Looks of the bunker"
     name: "<green><skin>"
     equipped: "<gray>Current look"
-    locked: "<red>You do not own it"
     missing: "<red>Not available for this level of the bunker"
     ready: "<yellow>Click to apply it"
     wait: "<red>Next change on <date>"
+    shop: "<gold>Other looks?"
+    shop-about: "<gray>Buy them from the cosmetic merchant"
   invite:
     title: "<dark_gray>Invite into the bunker"
     player: "<green><player>"
@@ -411,6 +412,14 @@ shop:
   list: "Shops: <white><shops>"
   unknown: "The shop <white><shop></white> does not exist."
   locked: "You cannot use this shop yet. Raise your level to open it."
+  cosmetics:
+    title: "Cosmetic shop"
+    tab:
+      weapons: "<gold>Weapon skins"
+      bunker: "<gold>Bunker skins"
+      pets: "<gold>Pets"
+      here: "<gray>Open tab"
+      see: "<yellow>Click: view"
   price:
     buy: "<gray>Buy: <green><price>$"
     sell: "<gray>Sell: <red><price>$"

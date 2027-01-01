@@ -73,14 +73,16 @@ public enum BunkerMessage implements MessageKey
     SKIN_NAME("skins.name"),
     /** The look of the bunker. */
     SKIN_EQUIPPED("skins.equipped"),
-    /** The leader does not own the look. */
-    SKIN_LOCKED("skins.locked"),
     /** The look has no schematic for this level. */
     SKIN_MISSING("skins.missing"),
     /** The look can be chosen. */
     SKIN_READY("skins.ready"),
     /** When another look can be chosen. */
     SKIN_WAIT("skins.wait"),
+    /** The title of the book that tells where to buy looks. */
+    SKIN_SHOP("skins.shop"),
+    /** Where to buy looks. */
+    SKIN_SHOP_ABOUT("skins.shop-about"),
     /** The title of the players to invite. */
     INVITE_TITLE("invite.title"),
     /** Invites a player. */

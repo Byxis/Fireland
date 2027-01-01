@@ -40,6 +40,19 @@ anticaire:
   - {item: military_backpack, price: 12000, sell: 2500}
   - {item: hiking_backpack, price: 10000, sell: 2500}
   - {item: sports_bag, price: 8000, sell: 2000}
+bunker_skin:
+  name: {fr: "Skins de bunker", en: "Bunker skins"}
+  articles:
+  - {permission: fireland.bunker.skin.tropical, icon: JUNGLE_LOG, name: <green>Bunker tropical, tokens: 500}
+  - {permission: fireland.bunker.skin.aquatique, icon: SEA_LANTERN, name: <aqua>Bunker aquatique, tokens: 500}
+  - {permission: fireland.bunker.skin.luxueux, icon: GOLD_BLOCK, name: <gold>Bunker luxueux, tokens: 500}
+  - {permission: fireland.bunker.skin.catacombes, icon: MOSSY_STONE_BRICKS, name: <dark_green>Bunker catacombes, tokens: 500}
+  - {permission: fireland.bunker.skin.mycelien, icon: SCULK_VEIN, name: <dark_purple>Bunker mycélien, tokens: 500}
+  - {permission: fireland.bunker.skin.magmatique, icon: MAGMA_BLOCK, name: <red>Bunker magmatique, tokens: 500}
+  - {permission: fireland.bunker.skin.militaire, icon: TRAPPED_CHEST, name: <dark_green>Bunker militaire, tokens: 500}
+  - {permission: fireland.bunker.skin.futuriste, icon: SMOOTH_QUARTZ, name: <white>Bunker futuriste, tokens: 500}
+  - {permission: fireland.bunker.skin.caverne, icon: DEEPSLATE, name: <gray>Bunker caverne, tokens: 500}
+  - {permission: fireland.bunker.skin.glace, icon: PACKED_ICE, name: <aqua>Bunker glacé, tokens: 500}
 armurier:
   name: {fr: "Armurier", en: "Gunsmith"}
   articles:

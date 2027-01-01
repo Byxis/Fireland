@@ -186,10 +186,11 @@ bunker:
     title: "<dark_gray>Apparences du bunker"
     name: "<green><skin>"
     equipped: "<gray>Apparence actuelle"
-    locked: "<red>Vous ne la possédez pas"
     missing: "<red>Pas disponible pour ce niveau de bunker"
     ready: "<yellow>Cliquez pour l'appliquer"
     wait: "<red>Prochain changement le <date>"
+    shop: "<gold>D'autres apparences ?"
+    shop-about: "<gray>Achetez-les chez le marchand cosmétique"
   invite:
     title: "<dark_gray>Inviter dans le bunker"
     player: "<green><player>"
@@ -408,6 +409,14 @@ bank:
 
 shop:
   title: "Boutique : <shop>"
+  cosmetics:
+    title: "Boutique cosmétique"
+    tab:
+      weapons: "<gold>Skins d'arme"
+      bunker: "<gold>Skins de bunker"
+      pets: "<gold>Familiers"
+      here: "<gray>Onglet ouvert"
+      see: "<yellow>Clic : voir"
   list: "Boutiques : <white><shops>"
   unknown: "La boutique <white><shop></white> n'existe pas."
   locked: "Vous n'avez pas encore accès à cette boutique. Pour y avoir accès, augmentez votre niveau."

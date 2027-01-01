@@ -6,8 +6,9 @@ players, and turns its events into quests and experience.
 
 - Design: [RFC 0001, the trade module](docs/rfc/0001-trade-module.md)
 - Diagrams: [architecture](docs/architecture.md)
-- Decisions: [ADR 0001, shops and recipes in files](docs/adr/0001-shops-and-recipes-in-files.md) and
-  [ADR 0002, the rotation of the skins is prepared in the game](docs/adr/0002-rotation-of-the-skins-in-the-game.md)
+- Decisions: [ADR 0001, shops and recipes in files](docs/adr/0001-shops-and-recipes-in-files.md),
+  [ADR 0002, the rotation of the skins is prepared in the game](docs/adr/0002-rotation-of-the-skins-in-the-game.md) and
+  [ADR 0003, one merchant for the cosmetics](docs/adr/0003-one-merchant-for-the-cosmetics.md)
 
 ## Commands
 
@@ -41,6 +42,9 @@ has not reached does not open.
 
 A purchase with money is saved with the world, like the item it gives. A permission bought with tokens, such as a skin or a
 familiar, is written before the payment and given once it is paid, so a crash between the two only delays it.
+
+The shops `skin`, `bunker_skin` and `pets` are the cosmetic shop: one menu with a tab for each, drawn by
+`font/menu/cosmetic_*` in the resource pack.
 
 ## Workshop
 

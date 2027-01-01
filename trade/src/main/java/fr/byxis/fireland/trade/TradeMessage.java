@@ -60,6 +60,18 @@ public enum TradeMessage implements MessageKey
     /** The database does not answer. */
     SKINS_UNAVAILABLE("skins.unavailable"),
     SHOP_TITLE("shop.title"),
+    /** The title of the menu of the cosmetic merchant. */
+    COSMETICS_TITLE("shop.cosmetics.title"),
+    /** The tab of the skins of the weapons. */
+    COSMETICS_WEAPONS("shop.cosmetics.tab.weapons"),
+    /** The tab of the looks of the bunkers. */
+    COSMETICS_BUNKER("shop.cosmetics.tab.bunker"),
+    /** The tab of the familiars. */
+    COSMETICS_PETS("shop.cosmetics.tab.pets"),
+    /** The tab that is open. */
+    COSMETICS_TAB_HERE("shop.cosmetics.tab.here"),
+    /** A tab that a click opens. */
+    COSMETICS_TAB_SEE("shop.cosmetics.tab.see"),
     SHOP_LIST("shop.list"),
     SHOP_UNKNOWN("shop.unknown"),
     SHOP_LOCKED("shop.locked"),

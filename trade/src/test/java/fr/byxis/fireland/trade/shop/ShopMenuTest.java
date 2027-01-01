@@ -48,12 +48,23 @@ class ShopMenuTest
     private static final Shop PETS = new Shop("pets", Side.NEUTRAL, false, List.of(DOG, CAT), Map.of(
             Language.FRENCH, "Familiers",
             Language.ENGLISH, "Pets"));
+    private static final Shop SKINS = new Shop("skin", Side.NEUTRAL, false, List.of(
+            new PermissionArticle("skin.gold", Material.NETHERITE_HOE, 0, "Gold", Currency.TOKENS, 150, false)), Map.of(
+            Language.FRENCH, "Skins",
+            Language.ENGLISH, "Skins"));
+    private static final Shop LOOKS = new Shop("bunker_skin", Side.NEUTRAL, false, List.of(
+            new PermissionArticle("look.cave", Material.DEEPSLATE, 0, "Cave", Currency.TOKENS, 500, false)), Map.of(
+            Language.FRENCH, "Skins de bunker",
+            Language.ENGLISH, "Bunker skins"));
     private static final List<ItemArticle> MANY = IntStream.range(0, ShopMenu.PER_PAGE + 1)
             .mapToObj(index -> new ItemArticle("item_" + index, 1, 10, 0, false)).toList();
     private static final Shop BAZAAR = new Shop("bazaar", Side.NEUTRAL, false, new ArrayList<>(MANY), Map.of(
             Language.FRENCH, "Bazar",
             Language.ENGLISH, "Bazaar"));
     private static final int NEXT_PAGE = 50;
+    private static final int WEAPONS_TAB = 1;
+    private static final int BUNKER_TAB = 4;
+    private static final int PETS_TAB = 7;
 
     private EconomyServer m_server;
     private PlayerMock m_anna;
@@ -104,7 +115,8 @@ class ShopMenuTest
                 _onGiven.run();
             }
         };
-        Shops shops = new Shops(Map.of(ARMORY.name(), ARMORY, PETS.name(), PETS, BAZAAR.name(), BAZAAR), catalog,
+        Shops shops = new Shops(Map.of(ARMORY.name(), ARMORY, PETS.name(), PETS, BAZAAR.name(), BAZAAR,
+                SKINS.name(), SKINS, LOOKS.name(), LOOKS), catalog,
                 m_server.wallet(), customers, grants, m_server.events());
         m_server.register(new ShopCommand(m_server.commandSupport(), shops, new ShopMenu(shops, m_server.messages())));
         m_anna = m_server.join("Anna");
@@ -250,5 +262,50 @@ class ShopMenuTest
         assertTrue(EconomyServer.read(m_anna).contains("shop.bought-skin"));
         assertEquals(List.of("Cat", "shop.owned-line"), EconomyServer.icon(m_anna, ShopMenu.slotOf(1)));
         assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
+    }
+
+    @Test
+    void showsTheThreeTabsOfTheCosmeticShop() throws CommandSyntaxException
+    {
+        m_server.run(m_anna, "shop pets");
+
+        assertEquals(List.of("shop.cosmetics.tab.weapons", "shop.cosmetics.tab.see"),
+                EconomyServer.icon(m_anna, WEAPONS_TAB));
+        assertEquals(List.of("shop.cosmetics.tab.bunker", "shop.cosmetics.tab.see"),
+                EconomyServer.icon(m_anna, BUNKER_TAB));
+        assertEquals(List.of("shop.cosmetics.tab.pets", "shop.cosmetics.tab.here"), EconomyServer.icon(m_anna, PETS_TAB));
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
+    }
+
+    @Test
+    void changesOfTabWithAClick() throws CommandSyntaxException
+    {
+        m_server.run(m_anna, "shop skin");
+        assertEquals("Gold", EconomyServer.icon(m_anna, ShopMenu.slotOf(0)).getFirst());
+
+        click(BUNKER_TAB, ClickType.LEFT);
+
+        assertEquals("Cave", EconomyServer.icon(m_anna, ShopMenu.slotOf(0)).getFirst());
+        assertEquals(Set.of(), ResourcePack.missingFor(m_anna));
+    }
+
+    @Test
+    void keepsTheTabWhenTheOtherOneIsLocked() throws CommandSyntaxException
+    {
+        m_locked.add(LOOKS.name());
+        m_server.run(m_anna, "shop skin");
+
+        click(BUNKER_TAB, ClickType.LEFT);
+
+        assertEquals("Gold", EconomyServer.icon(m_anna, ShopMenu.slotOf(0)).getFirst());
+        assertTrue(EconomyServer.read(m_anna).contains("shop.locked"));
+    }
+
+    @Test
+    void hasNoTabOutsideTheCosmeticShop() throws CommandSyntaxException
+    {
+        m_server.run(m_anna, "shop armory");
+
+        assertEquals(List.of(), EconomyServer.icon(m_anna, WEAPONS_TAB));
     }
 }

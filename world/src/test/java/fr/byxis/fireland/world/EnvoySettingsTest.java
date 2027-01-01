@@ -24,7 +24,7 @@ class EnvoySettingsTest
             announcements-seconds-before: [60]
             minutes: 15
             level: 10
-            block: WARPED_ROOTS
+            block: BARRIER
             daily:
               commands: ["say %player%"]
               lots: 2
@@ -73,7 +73,7 @@ class EnvoySettingsTest
         EnvoySettings settings = load(VALID);
 
         assertEquals(LocalTime.of(20, 0), settings.time());
-        assertEquals(Material.WARPED_ROOTS, settings.block());
+        assertEquals(Material.BARRIER, settings.block());
         assertEquals(100, settings.loot().get(EnvoyKind.SATURDAY).rareChance());
     }
 
@@ -88,7 +88,7 @@ class EnvoySettingsTest
     @ParameterizedTest
     @CsvSource({
         "'time: \"20:00\"', 'time: eight'",
-        "'block: WARPED_ROOTS', 'block: nothing'",
+        "'block: BARRIER', 'block: nothing'",
         "'chance: 100', 'chance: 99'",
         "'items: { marble: 1 }', 'items: { pearl: 1 }'",
         "'minutes: 15', 'minutes: 0'",

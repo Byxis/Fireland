@@ -10,7 +10,7 @@ minutes: 15
 # The level that a player needs to open a drop.
 level: 10
 # The block of the crate. The resource pack draws the crate over it.
-block: WARPED_ROOTS
+block: BARRIER
 
 # The commands are run by the console for the first player who opens. %player% is their name.
 # A drop draws "lots" times in "finds", then, "rare-chance" times out of 100, once in "rare".

@@ -20,7 +20,7 @@ class Crate
     private static final Material ITEM = Material.BARREL;
     private static final int MODEL = 1;
     private static final float VIEW_RANGE = 2;
-    private static final int SMOKE_HEIGHT = 40;
+    private static final int SMOKE_HEIGHT = 80;
     private static final int SMOKE_STEP = 2;
     private static final double SMOKE_SPREAD = 0.3;
     private static final Particle.DustOptions SMOKE = new Particle.DustOptions(Color.fromRGB(205, 40, 35), 4);
@@ -49,12 +49,13 @@ class Crate
         });
     }
 
-    void smoke(BlockPlace _place)
+    void smoke(BlockPlace _place, double _rise)
     {
+        double top = SMOKE_HEIGHT * Math.min(1, _rise);
         _place.location().filter(location -> location.isChunkLoaded()).ifPresent(location ->
         {
             World world = location.getWorld();
-            for (int height = 1; height <= SMOKE_HEIGHT; height += SMOKE_STEP)
+            for (int height = 1; height <= top; height += SMOKE_STEP)
             {
                 world.spawnParticle(Particle.DUST, location.getX(), location.getY() + height, location.getZ(), 1,
                         SMOKE_SPREAD, SMOKE_SPREAD, SMOKE_SPREAD, 0, SMOKE, true);

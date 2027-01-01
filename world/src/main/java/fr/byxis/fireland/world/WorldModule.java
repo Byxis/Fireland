@@ -226,6 +226,7 @@ public class WorldModule
         m_envoys.load();
         register(new EnvoyListener(m_envoys));
         every(Envoys.PERIOD_TICKS, m_envoys::tick);
+        every(Envoys.SMOKE_PERIOD_TICKS, m_envoys::smoke);
     }
 
     private void register(Listener _listener)

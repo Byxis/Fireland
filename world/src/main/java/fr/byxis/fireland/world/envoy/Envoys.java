@@ -36,6 +36,10 @@ public class Envoys
 {
     /** The time between two checks of the clock. */
     public static final long PERIOD_TICKS = 20;
+    /** The time between two puffs of smoke, short enough for the column not to blink. */
+    public static final long SMOKE_PERIOD_TICKS = 4;
+
+    private static final Duration SMOKE_RISE = Duration.ofSeconds(8);
 
     private static final int PERCENT = 100;
     private static final String PLAYER = "%player%";
@@ -129,8 +133,21 @@ public class Envoys
         else
         {
             m_crate.draw(m_drop.place());
-            m_crate.smoke(m_drop.place());
         }
+    }
+
+    /**
+     * Show the smoke of the drop, which takes a few seconds to rise after the drop appears.
+     */
+    public void smoke()
+    {
+        if (m_drop == null)
+        {
+            return;
+        }
+        Instant appeared = m_drop.endsAt().minus(m_settings.lifetime());
+        long age = Duration.between(appeared, m_dependencies.clock().instant()).toMillis();
+        m_crate.smoke(m_drop.place(), (double) age / SMOKE_RISE.toMillis());
     }
 
     boolean start(EnvoyKind _kind)

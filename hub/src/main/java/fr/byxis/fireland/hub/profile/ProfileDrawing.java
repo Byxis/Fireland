@@ -54,8 +54,8 @@ final class ProfileDrawing
         lines.add(centered(LEFT_TILE_CENTER_X, TOP_VALUE_Y, _texts.level(), VALUE_COLOR));
         lines.add(centered(RIGHT_TILE_CENTER_X, TOP_VALUE_Y, shortened(_texts.nation()), VALUE_COLOR));
         lines.add(centered(LEFT_TILE_CENTER_X, BOTTOM_VALUE_Y, shortened(_texts.faction()), VALUE_COLOR));
-        _texts.survivors().ifPresent(count ->
-                lines.add(centered(RIGHT_TILE_CENTER_X, BOTTOM_VALUE_Y, count, VALUE_COLOR)));
+        _texts.last().ifPresent(value ->
+                lines.add(centered(RIGHT_TILE_CENTER_X, BOTTOM_VALUE_Y, shortened(value), VALUE_COLOR)));
         return new MenuDrawing(_view, _language, lines);
     }
 
@@ -78,16 +78,16 @@ final class ProfileDrawing
     /**
      * What is written on a profile.
      *
-     * @param rank      the paid rank or the level, on the card
-     * @param date      when the survivor came
-     * @param bounty    the money offered for them
-     * @param level     their level
-     * @param nation    their nation
-     * @param faction   their faction
-     * @param survivors the number of survivors to read, only on the own profile
+     * @param rank    the paid rank or the level, on the card
+     * @param date    when the survivor came
+     * @param bounty  the money offered for them
+     * @param level   their level
+     * @param nation  their nation
+     * @param faction their faction
+     * @param last    the value of the last tile, or empty without this tile
      */
     record Texts(String rank, String date, String bounty, String level, String nation, String faction,
-                 Optional<String> survivors)
+                 Optional<String> last)
     {
     }
 }

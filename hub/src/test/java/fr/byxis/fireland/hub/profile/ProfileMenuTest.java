@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -134,6 +135,17 @@ class ProfileMenuTest
     }
 
     @Test
+    void theBountyIsWrittenUnderItsTileToo()
+    {
+        open(m_ben);
+        assertEquals(2, written("350$"));
+
+        m_canOffer = false;
+        open(m_ben);
+        assertEquals(1, written("350$"));
+    }
+
+    @Test
     void theCommandShowsOnlyTheSurvivorsOfTheList() throws CommandSyntaxException
     {
         PlayerDirectory directory = new PlayerDirectory(new PlayerRepository(null)
@@ -180,6 +192,11 @@ class ProfileMenuTest
     private void open(PlayerMock _target)
     {
         m_menu.open(m_anna, _target.getUniqueId(), Optional.empty());
+    }
+
+    private int written(String _text)
+    {
+        return ResourcePack.writtenOn(m_anna).split(Pattern.quote(_text), -1).length - 1;
     }
 
     private ItemStack item(int _slot)

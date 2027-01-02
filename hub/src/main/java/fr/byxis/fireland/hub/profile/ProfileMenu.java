@@ -202,13 +202,14 @@ public class ProfileMenu
         String view = _isOwn ? "profile" : _canOffer ? "profile_hunt" : "profile_other";
         String rank = _profile.grade().map(ProfileMenu::capitalized).orElseGet(() ->
                 plain(_reader, HubMessage.PROFILE_CARD_LEVEL, number("level", _profile.level())));
+        String bounty = _profile.bounty() > 0 ? _profile.bounty() + "$" : NOTHING;
         return ProfileDrawing.of(view, m_messages.languageOf(_reader), new ProfileDrawing.Texts(rank,
                 _profile.firstJoined().map(MONTH::format).orElse(NOTHING),
-                _profile.bounty() > 0 ? _profile.bounty() + "$" : NOTHING,
+                bounty,
                 String.valueOf(_profile.level()),
                 plain(_reader, cardNameOf(_profile.nation())),
                 _profile.faction().orElse(NOTHING),
-                Optional.of(String.valueOf(_survivors)).filter(count -> _isOwn)));
+                _isOwn ? Optional.of(String.valueOf(_survivors)) : Optional.of(bounty).filter(value -> _canOffer)));
     }
 
     private static MessageKey cardNameOf(Nation _nation)

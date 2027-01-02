@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -94,6 +95,17 @@ public class Bounties
     public Optional<Instant> endOn(UUID _player)
     {
         return find(_player).map(this::endOf);
+    }
+
+    /**
+     * Get the players who have a bounty.
+     *
+     * @return the targets, connected or not
+     */
+    public Set<UUID> targets()
+    {
+        forgetOldOnes();
+        return Set.copyOf(m_bounties.keySet());
     }
 
     /**

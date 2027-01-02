@@ -15,18 +15,18 @@ import java.util.UUID;
  */
 public record Survivor(UUID player, String name, boolean isOnline, long bounty, Optional<String> faction)
 {
-    /** The wanted players who are connected come first, from the largest bounty, then the others, then the absent. */
+    /** The connected come before the absent, and on each side the wanted come first, from the largest bounty. */
     public static final Comparator<Survivor> LIST_ORDER = Comparator.comparing((Survivor survivor) -> !survivor.isOnline())
-            .thenComparing(survivor -> survivor.isOnline() ? -survivor.bounty() : 0L)
+            .thenComparing(Survivor::bounty, Comparator.reverseOrder())
             .thenComparing(Survivor::name, String.CASE_INSENSITIVE_ORDER);
 
     /**
      * Tell whether the list shows this survivor as wanted.
      *
-     * @return true for a connected survivor with a bounty
+     * @return true for a survivor with a bounty, connected or not
      */
     public boolean isHunted()
     {
-        return isOnline && bounty > 0;
+        return bounty > 0;
     }
 }

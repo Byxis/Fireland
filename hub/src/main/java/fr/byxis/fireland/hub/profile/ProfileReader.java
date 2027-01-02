@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.bukkit.Server;
@@ -64,7 +65,8 @@ public class ProfileReader implements ProfileSource
     public List<Survivor> survivors(Player _reader)
     {
         Stream<UUID> connected = m_server.getOnlinePlayers().stream().filter(_reader::canSee).map(Player::getUniqueId);
-        return Stream.concat(connected, m_factions.membersOf(_reader.getUniqueId()).stream())
+        return Stream.of(connected, m_factions.membersOf(_reader.getUniqueId()).stream(), m_bounties.targets().stream())
+                .flatMap(Function.identity())
                 .collect(Collectors.toSet()).stream()
                 .filter(player -> !player.equals(_reader.getUniqueId()))
                 .map(player -> new Survivor(player, nameOf(player), seenBy(_reader, player).isPresent(),

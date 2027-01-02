@@ -18,22 +18,23 @@ class SurvivorTest
     }
 
     @Test
-    void theWantedComeFirstAndTheAbsentLast()
+    void theAbsentComeLastAndTheWantedFirstOnEachSide()
     {
-        List<String> names = Stream.of(survivor("zoe", true, 0), survivor("Away", false, 900), survivor("bob", true, 10),
+        List<String> names = Stream.of(survivor("zoe", true, 0), survivor("Away", false, 0), survivor("bob", true, 10),
+                        survivor("Runaway", false, 900),
                         survivor("Carl", true, 500), survivor("anna", true, 0))
                 .sorted(Survivor.LIST_ORDER)
                 .map(Survivor::name)
                 .toList();
 
-        assertEquals(List.of("Carl", "bob", "anna", "zoe", "Away"), names);
+        assertEquals(List.of("Carl", "bob", "anna", "zoe", "Runaway", "Away"), names);
     }
 
     @Test
-    void onlyAConnectedSurvivorIsHunted()
+    void aSurvivorWithABountyIsHunted()
     {
         assertTrue(survivor("Anna", true, 1).isHunted());
-        assertFalse(survivor("Anna", false, 1).isHunted());
+        assertTrue(survivor("Anna", false, 1).isHunted());
         assertFalse(survivor("Anna", true, 0).isHunted());
     }
 }

@@ -69,8 +69,9 @@ A profile shows the head of the survivor, the level, the nation, the faction, th
 ![The own profile](docs/images/profile-own.png)
 
 - The own profile leads to the levels, the choice of the nation, the faction and the **survivors**.
-- The survivors are the connected players, and the members of the faction of the reader, even disconnected. The connected wanted
-  players come first, on a red tile, from the largest bounty. A click opens their profile.
+- The survivors are the connected players, and even disconnected the members of the faction of the reader and the wanted players.
+  The connected ones come first. On each side, the wanted ones come first, on a red tile, from the largest bounty. A click opens
+  their profile.
 - A [bounty](../faction/README.md) is offered from the profile of a connected player, with a click on the head or on the button.
 - A hidden player is shown as absent.
 

@@ -62,6 +62,17 @@ test('a target who leaves before the payment costs nothing', async () => {
   assert.equal(await payer.money(), '100')
 })
 
+test('a wanted player stays among the survivors after leaving', async () => {
+  const payer = await server.join('Tracker')
+  const target = await server.join('Fugitive')
+  await giveMoney(server, payer, 100)
+  await offer(payer, 'Fugitive')
+  await target.leave()
+
+  await openSurvivors(payer)
+  assert.match(loreOf(payer, slotOfPlayer(payer, 'Fugitive')), /Bounty[^]*Offline/i)
+})
+
 test('a fall keeps the bounty, and a killer earns it once', async () => {
   const payer = await server.join('Sponsor')
   const target = await server.join('Wanted')

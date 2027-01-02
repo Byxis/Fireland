@@ -112,10 +112,10 @@ The NPC of the steward opens it: the console types `hub open <player>`. Players 
 |---|---|---|
 | Daily quests | `QuestMenu` | `progression` |
 | Boosters | `BoosterMenu` | `economy` |
-| Your level, with the banner of the nation | `LevelMenu` | `progression` |
+| Profile, with the banner of the nation | `ProfileMenu`, see [ADR 0003](../adr/0003-player-profile.md) | `hub` |
 | Auctions | The menu of CrazyAuctions | The other plugin |
 | Essaims | `CalendarMenu` | `nest` |
-| Bounties | `BountyMenu` | `faction` |
+| Survivors | `SurvivorsMenu` | `hub` |
 | Factions | `FactionMenu` | `faction` |
 
 - Every menu of Fireland has a button that comes back here. `core` already gives it.

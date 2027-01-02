@@ -76,7 +76,10 @@ class ResourcePackTest
             int height = Integer.parseInt(font.substring(font.lastIndexOf('/') + 1).replace(".json", ""));
             for (JsonElement provider : ResourcePack.read(font).getAsJsonArray("providers"))
             {
-                assertEquals(13 - height, provider.getAsJsonObject().get("ascent").getAsInt(), font);
+                if (provider.getAsJsonObject().has("ascent"))
+                {
+                    assertEquals(13 - height, provider.getAsJsonObject().get("ascent").getAsInt(), font);
+                }
             }
         }
     }

@@ -1,13 +1,14 @@
 # hub
 
-What a player meets everywhere: the windows of the first connection, the main menu of the steward (intendant), the sidebar and the
+What a player meets everywhere: the windows of the first connection, the main menu of the steward (intendant), the profiles, the sidebar and the
 mentions of the chat. It also holds the planned restart and the commands of the staff. This module may use all
 the others, and none of them uses it.
 
 - Design: [RFC 0001, the hub module](docs/rfc/0001-hub-module.md), [RFC 0002, the staff mode](docs/rfc/0002-staff-mode.md),
   [RFC 0003, the build mode and the map updates](docs/rfc/0003-build-mode-and-map-updates.md)
 - Decisions: [ADR 0001, the main menu is drawn in the title](docs/adr/0001-menu-drawn-in-the-title.md),
-  [ADR 0002, the borders of the zones are drawn with displays](docs/adr/0002-borders-drawn-with-displays.md)
+  [ADR 0002, the borders of the zones are drawn with displays](docs/adr/0002-borders-drawn-with-displays.md),
+  [ADR 0003, the profile replaces the level and the bounties of the main menu](docs/adr/0003-player-profile.md)
 - Diagrams: [architecture](docs/architecture.md)
 
 ## First connection
@@ -47,7 +48,7 @@ resource pack translates them. It is stored in `hub_players` and saved with the 
 | `/hub`, `/intendant` | `fireland.hub.open` | Opens the main menu for the staff |
 | `/hub open <player>` | `fireland.hub.open` | Opens it for a player. The console types it when they click on the steward |
 
-It leads to the quests, the boosters, the auctions, the nests, the bounties, the faction and the levels.
+It leads to the quests, the boosters, the auctions, the nests, the survivors, the faction and the profile.
 
 - A player who loaded the resource pack sees the menu drawn: each card covers several slots, all clickable. The drawing also shows the
   money, the tokens and the level. Any other player sees a plain chest with the same buttons, see
@@ -55,6 +56,23 @@ It leads to the quests, the boosters, the auctions, the nests, the bounties, the
 - A player who can choose a nation sees this choice first. The button "Later" opens the main menu.
 - The auctions are the ones of CrazyAuctions. The player has its permission only while `/ah` runs. Without this plugin, the button is
   not shown, and the log says it at the start. In the drawn menu, its card stays visible but does nothing.
+
+## Profile
+
+| Command | Permission | What it does |
+|---|---|---|
+| `/profile`, `/profil` | `fireland.profile.open`, for everyone | Opens the own profile |
+| `/profile <player>` | `fireland.profile.open` | Opens the profile of a survivor of the list |
+
+A profile shows the head of the survivor, the level, the nation, the faction, the date of arrival and the bounty.
+
+![The own profile](docs/images/profile-own.png)
+
+- The own profile leads to the levels, the choice of the nation, the faction and the **survivors**.
+- The survivors are the connected players, and the members of the faction of the reader, even disconnected. The connected wanted
+  players come first, on a red tile, from the largest bounty. A click opens their profile.
+- A [bounty](../faction/README.md) is offered from the profile of a connected player, with a click on the head or on the button.
+- A hidden player is shown as absent.
 
 ## Sidebar
 

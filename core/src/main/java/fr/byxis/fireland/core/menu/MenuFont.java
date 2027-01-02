@@ -10,7 +10,13 @@ import net.kyori.adventure.key.Key;
 public enum MenuFont
 {
     /** The letters of the game. Only the digits, the signs {@code / % $} and the symbol of the tokens can be measured. */
-    TEXT("menu_text", 6, Map.of('\u26C1', 9)),
+    TEXT("menu_text", 6, Map.ofEntries(
+            Map.entry(' ', 4), Map.entry('!', 2), Map.entry('"', 4), Map.entry('\'', 2), Map.entry('(', 4),
+            Map.entry(')', 4), Map.entry('*', 4), Map.entry(',', 2), Map.entry('.', 2), Map.entry(':', 2),
+            Map.entry(';', 2), Map.entry('<', 5), Map.entry('>', 5), Map.entry('@', 7), Map.entry('I', 4),
+            Map.entry('[', 4), Map.entry(']', 4), Map.entry('`', 3), Map.entry('f', 5), Map.entry('i', 2),
+            Map.entry('k', 5), Map.entry('l', 3), Map.entry('t', 4), Map.entry('{', 4), Map.entry('|', 2),
+            Map.entry('}', 4), Map.entry('~', 7), Map.entry('\u26C1', 9))),
     /** Digits of five pixels and the sign {@code $}, for a small place. */
     DIGITS("menu_digits", 4, Map.of('\u26C1', 9, '$', 6)),
     /** The squares of {@link MenuTile}. */

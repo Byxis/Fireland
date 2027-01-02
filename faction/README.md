@@ -27,7 +27,8 @@ boolean areAllies = module.factions().areAllies(victimId, attackerId);
 | `Factions.wereTogether(first, second, date)` | Tells whether two players share a faction, or shared one after a date |
 | `FactionMenu.addButton(slot, button)` | Adds the button of another part to the menu |
 | `Bounties.amountOn(playerId)` | The money offered for a player, for the sidebar |
-| `BountyMenu.open(player, back)` | The menu of the bounties, for the hub |
+| `BountyMenu.open(player, target, back)` | Offers money for a player, for the profile of the hub |
+| `Bounties.refuse(player, target)` and `Bounties.endOn(playerId)` | Whether a bounty can be offered, and when it ends, for the profile |
 
 The zones are in the package `faction.zone`. The bounties are in `faction.bounty`. The plugin only creates `ZoneModule` and
 `BountyModule`, after the factions.

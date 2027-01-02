@@ -18,6 +18,8 @@ flowchart TD
         mentions["<b>Mentions</b><br/>[Component: Java]<br/>Finds the names, without Paper"]:::inside
         hubCommand["<b>HubCommand</b><br/>[Component: Brigadier]<br/>/hub"]:::inside
         mainMenu["<b>MainMenu</b><br/>[Component: Paper]<br/>Leads to the menus of the modules"]:::inside
+        profiles["<b>ProfileMenu, SurvivorsMenu and ProfileCommand</b><br/>[Component: Paper, Brigadier]<br/>/profile, the survivors"]:::inside
+        profileReader["<b>ProfileReader</b><br/>[Component: Java]<br/>Reads a survivor from each module"]:::inside
         sidebars["<b>Sidebars and SidebarCommand</b><br/>[Component: Paper]<br/>One board for each player, /sidebar"]:::inside
         reader["<b>SidebarReader</b><br/>[Component: Java]<br/>The values of a player"]:::inside
         restartCommand["<b>RestartCommand</b><br/>[Component: Brigadier]<br/>/frestart"]:::inside
@@ -78,6 +80,11 @@ flowchart TD
     hubCommand -- Opens --> mainMenu
     player -- Clicks --> mainMenu
     mainMenu -- Opens the menus --> modules
+    mainMenu -- Opens --> profiles
+    player -- Types --> profiles
+    profiles -- Reads the survivors --> profileReader
+    profileReader -- Asks --> modules
+    profiles -- Opens the menus --> modules
     mainMenu -- Types /ah for the player --> auctions
     modules -- Send events --> statistics
     staff -- Types --> staffMode

@@ -86,6 +86,17 @@ public class Bounties
     }
 
     /**
+     * Get when the bounty of a player ends.
+     *
+     * @param _player the player
+     * @return the date, or empty without a bounty
+     */
+    public Optional<Instant> endOn(UUID _player)
+    {
+        return find(_player).map(this::endOf);
+    }
+
+    /**
      * Get every bounty.
      *
      * @return the bounties, from the largest to the smallest
@@ -103,7 +114,7 @@ public class Bounties
      * @param _target the other player, or the same one
      * @return the reason, or empty if it is allowed
      */
-    Optional<MessageKey> refuse(Player _player, UUID _target)
+    public Optional<MessageKey> refuse(Player _player, UUID _target)
     {
         if (_player.getUniqueId().equals(_target))
         {

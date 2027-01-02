@@ -9,6 +9,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
@@ -106,7 +107,10 @@ class ResourcePackTest
     @MethodSource("models")
     void eachModelHasItsTextures(String _model)
     {
-        for (JsonElement texture : ResourcePack.read(_model).getAsJsonObject("textures").asMap().values())
+        JsonObject model = ResourcePack.read(_model);
+        Collection<JsonElement> textures = model.has("textures")
+                ? model.getAsJsonObject("textures").asMap().values() : List.of();
+        for (JsonElement texture : textures)
         {
             assertTrue(Files.exists(Path.of(ResourcePack.texture(texture.getAsString()) + ".png")), texture.toString());
         }
@@ -118,9 +122,10 @@ class ResourcePackTest
         for (String item : filesIn("items/menu"))
         {
             JsonObject model = ResourcePack.read(item).getAsJsonObject("model");
-            if (model.has("model"))
+            String reference = model.has("base") ? "base" : "model";
+            if (model.has(reference))
             {
-                String name = model.get("model").getAsString().replace("fireland:", "models/");
+                String name = model.get(reference).getAsString().replace("fireland:", "models/");
                 assertTrue(Files.exists(ROOT.resolve(name + ".json")), item);
             }
         }

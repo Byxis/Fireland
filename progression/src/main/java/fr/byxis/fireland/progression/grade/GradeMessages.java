@@ -100,6 +100,17 @@ public class GradeMessages
     }
 
     /**
+     * Get the rank of a player.
+     *
+     * @param _permissions the permissions of the player
+     * @return the first rank of the file that the player has
+     */
+    public Optional<String> gradeOf(Permissible _permissions)
+    {
+        return grades().stream().filter(grade -> _permissions.hasPermission(PERMISSION + grade)).findFirst();
+    }
+
+    /**
      * Get a message of the highest paid rank of a player.
      *
      * @param _permissions the permissions of the player
@@ -110,7 +121,7 @@ public class GradeMessages
      */
     public Optional<Component> find(Permissible _permissions, String _message, String _player, String _killer)
     {
-        return grades().stream().filter(grade -> _permissions.hasPermission(PERMISSION + grade)).findFirst()
+        return gradeOf(_permissions)
                 .map(grade -> m_texts.getString(grade + "." + _message))
                 .filter(text -> !text.isBlank())
                 .map(text -> FORMAT.deserialize(text, Placeholder.unparsed("player", _player),

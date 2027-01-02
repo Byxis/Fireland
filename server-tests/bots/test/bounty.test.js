@@ -4,8 +4,7 @@ import { createFaction, giveMoney, joinFaction, reachLevelTen } from '../src/fac
 import { openMainMenu } from '../src/main-menu.js'
 import { TestServer } from '../src/test-server.js'
 
-const ADD_SLOT = 12
-const LIST_SLOT = 14
+const OFFER_SLOT = 24
 const AMOUNT_SLOT = 13
 const THOUSAND_LESS = 10
 const HUNDRED_MORE = 15
@@ -35,18 +34,18 @@ test('an offer takes the money, stays within the pocket, and tells the target', 
   assert.equal(await payer.money(), '0')
 })
 
-test('the players of the faction and the player are not in the list', async () => {
+test('a bounty is offered on a stranger, never on a member of the faction', async () => {
   const leader = await server.join('Chief')
   const member = await server.join('Buddy')
   await server.join('Outsider')
   await createFaction(server, leader, 'Loups')
   await joinFaction(server, leader, member, 'Loups')
 
-  await openPlayers(leader)
+  await openProfileOf(leader, 'Buddy')
+  assert.notEqual(leader.bot.currentWindow.slots[OFFER_SLOT]?.name, 'crossbow')
 
-  assert.equal(slotOfPlayer(leader, 'Buddy'), -1)
-  assert.equal(slotOfPlayer(leader, 'Chief'), -1)
-  assert.notEqual(slotOfPlayer(leader, 'Outsider'), -1)
+  await openProfileOf(leader, 'Outsider')
+  assert.equal(leader.bot.currentWindow.slots[OFFER_SLOT]?.name, 'crossbow')
 })
 
 test('a target who leaves before the payment costs nothing', async () => {
@@ -112,8 +111,9 @@ test('a crash cancels an offer that was not saved', async () => {
 
   const back = await server.join('CrashedOffer')
   assert.equal(await back.money(), '100')
-  await openList(back)
-  assert.equal(slotOfPlayer(back, 'Spared'), -1)
+  await server.join('Spared')
+  await openSurvivors(back)
+  assert.doesNotMatch(loreOf(back, slotOfPlayer(back, 'Spared')), /Bounty/)
 })
 
 test('a crash gives back a bounty whose payment was not saved', async () => {
@@ -130,28 +130,24 @@ test('a crash gives back a bounty whose payment was not saved', async () => {
 
   const back = await server.join('Unpaid')
   assert.equal(await back.money(), '0')
-  await openList(back)
-  assert.notEqual(slotOfPlayer(back, 'Twice'), -1)
+  await server.join('Twice')
+  await openSurvivors(back)
+  assert.match(loreOf(back, slotOfPlayer(back, 'Twice')), /Bounty/)
 })
 
-async function openMenu(player) {
+async function openSurvivors(player) {
   await openMainMenu(server, player)
-  await player.follow('player_head')
+  await player.follow('spyglass')
 }
 
-async function openPlayers(player) {
-  await openMenu(player)
-  await player.openMenu(() => player.click(ADD_SLOT))
-}
-
-async function openList(player) {
-  await openMenu(player)
-  await player.openMenu(() => player.click(LIST_SLOT))
+async function openProfileOf(player, name) {
+  await openSurvivors(player)
+  await player.openMenu(() => player.click(slotOfPlayer(player, name)))
 }
 
 async function chooseTarget(player, target) {
-  await openPlayers(player)
-  await player.openMenu(() => player.click(slotOfPlayer(player, target)))
+  await openProfileOf(player, target)
+  await player.openMenu(() => player.click(OFFER_SLOT))
 }
 
 async function offer(player, target) {

@@ -2,8 +2,8 @@
   "providers": [
     {
       "type": "bitmap",
-      "file": "fireland:font/menu/bounties_fr.png",
-      "height": 216,
+      "file": "fireland:font/menu/profile_hunt_fr.png",
+      "height": 234,
       "ascent": 35,
       "chars": [
         "\ue000"
@@ -11,8 +11,8 @@
     },
     {
       "type": "bitmap",
-      "file": "fireland:font/menu/bounties_en.png",
-      "height": 216,
+      "file": "fireland:font/menu/profile_hunt_en.png",
+      "height": 234,
       "ascent": 35,
       "chars": [
         "\ue001"

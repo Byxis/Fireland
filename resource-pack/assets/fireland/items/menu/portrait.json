@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "fireland:item/menu/portrait",
+    "model": {
+      "type": "minecraft:player_head"
+    }
+  }
+}

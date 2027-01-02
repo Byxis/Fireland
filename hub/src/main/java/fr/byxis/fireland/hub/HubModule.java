@@ -15,6 +15,7 @@ import fr.byxis.fireland.core.session.SessionStore;
 import fr.byxis.fireland.core.session.Sessions;
 import fr.byxis.fireland.economy.EconomyModule;
 import fr.byxis.fireland.faction.FactionModule;
+import fr.byxis.fireland.faction.bounty.BountyMessage;
 import fr.byxis.fireland.faction.bounty.BountyModule;
 import fr.byxis.fireland.faction.bunker.BunkerModule;
 import fr.byxis.fireland.faction.zone.ZoneModule;
@@ -49,6 +50,10 @@ import fr.byxis.fireland.hub.nametag.NameRange;
 import fr.byxis.fireland.hub.player.HubPlayer;
 import fr.byxis.fireland.hub.player.HubPlayerRepository;
 import fr.byxis.fireland.hub.player.HubPlayers;
+import fr.byxis.fireland.hub.profile.ProfileActions;
+import fr.byxis.fireland.hub.profile.ProfileCommand;
+import fr.byxis.fireland.hub.profile.ProfileMenu;
+import fr.byxis.fireland.hub.profile.ProfileReader;
 import fr.byxis.fireland.hub.restart.PlannedRestart;
 import fr.byxis.fireland.hub.restart.RestartCommand;
 import fr.byxis.fireland.hub.restart.RestartSettings;
@@ -127,6 +132,8 @@ public class HubModule
     private MapLock m_mapLock;
     private MapPublishing m_publishing;
     private MainMenu m_menu;
+    private ProfileCommand m_profileCommand;
+    private final PlayerDirectory m_directory;
     private BiPredicate<Player, Runnable> m_nationChoice;
 
     /**
@@ -147,6 +154,7 @@ public class HubModule
         this.m_plugin = _plugin;
         this.m_database = _database;
         this.m_support = new CommandSupport(_messages, _players);
+        this.m_directory = _players;
         this.m_items = _items;
         HubPlayerRepository repository = new HubPlayerRepository(_database);
         this.m_choices = _sessions.add(repository);
@@ -265,12 +273,34 @@ public class HubModule
         {
             m_plugin.getLogger().warning(Auctions.PLUGIN + " is missing, so the main menu does not show the auctions");
         }
+        ProfileReader reader = new ProfileReader(m_plugin.getServer(), m_directory, _progression, _factions.factions(),
+                _bounties.bounties(), m_support.messages());
+        ProfileMenu profiles = new ProfileMenu(m_support.messages(), reader,
+                profileActions(_progression, _factions, _bounties));
+        m_profileCommand = new ProfileCommand(m_support, profiles, reader);
         m_menu = new MainMenu(m_support.messages(),
-                new MainMenuEntries(_economy, _progression, _factions, _bounties, _nests, auctions)
+                new MainMenuEntries(_economy, _progression, _factions,
+                        (player, back) -> profiles.openSurvivors(player, back),
+                        (player, back) -> profiles.open(player, player.getUniqueId(), Optional.of(back)), _nests,
+                        auctions)
                         .list(this::openMenu),
                 player -> new MenuFigures(_economy.wallet().balance(player),
                         _economy.tokens().balance(player.getUniqueId()), _progression.levels().levelOf(player)));
         m_nationChoice = _progression.nationDialog()::openPending;
+    }
+
+    private ProfileActions profileActions(ProgressionModule _progression, FactionModule _factions,
+                                          BountyModule _bounties)
+    {
+        Server server = m_plugin.getServer();
+        return new ProfileActions(
+                (player, back) -> _progression.levelMenu().open(player, back),
+                (player, then) -> _progression.nationDialog().open(player, then),
+                (player, back) -> _factions.menu().open(player, back),
+                (player, target) -> _bounties.bounties().refuse(player, target).isEmpty(),
+                (player, target, back) -> Optional.ofNullable(server.getPlayer(target)).ifPresentOrElse(
+                        found -> _bounties.menu().open(player, found, back),
+                        () -> m_support.messages().error(player, BountyMessage.REFUSED_AWAY)));
     }
 
     private void openMenu(Player _player)
@@ -327,7 +357,7 @@ public class HubModule
                 new LanguageCommand(m_support, m_choices), new RulesCommand(m_support, m_dialogs),
                 new AgeCommand(m_support, m_players, background, m_plugin.getLogger()),
                 new DiscordCommand(m_support.messages()), new SidebarCommand(m_support, m_choices),
-                new HubCommand(m_support, m_menu, m_nationChoice), m_moderation.command(),
+                new HubCommand(m_support, m_menu, m_nationChoice), m_profileCommand, m_moderation.command(),
                 new BuildCommand(m_support, m_buildMode, new BuildNotes(m_plugin, m_buildMode, m_support.messages()),
                         m_publishing.menu()::open, m_publishing.zoneCommand(m_support).build()),
                 m_publishing.mapCommand(m_support, m_mapLock));

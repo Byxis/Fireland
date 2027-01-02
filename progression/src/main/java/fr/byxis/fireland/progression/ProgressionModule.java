@@ -1,6 +1,7 @@
 package fr.byxis.fireland.progression;
 
 import fr.byxis.fireland.common.command.CommandSupport;
+import fr.byxis.fireland.common.task.Background;
 import fr.byxis.fireland.common.time.PlayerTime;
 import fr.byxis.fireland.core.command.CommandProvider;
 import fr.byxis.fireland.core.event.EventPublisher;
@@ -41,12 +42,16 @@ import fr.byxis.fireland.progression.quest.Quests;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
+import org.bukkit.permissions.Permissible;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 
@@ -74,6 +79,8 @@ public class ProgressionModule
     private final LevelMenu m_levelMenu;
     private final QuestMenu m_questMenu;
     private final List<CommandProvider> m_commands;
+    private final PlayerProgressRepository m_repository;
+    private final Background m_background;
 
     /**
      * Read the files and create the module. Call it before the first player joins.
@@ -106,7 +113,11 @@ public class ProgressionModule
         this.m_questTexts = QuestTexts.load(folder, resources, questFile.book());
         this.m_grades = GradeMessages.load(folder, resources);
 
-        this.m_players = _sessions.add(new PlayerProgressRepository(_database));
+        this.m_repository = new PlayerProgressRepository(_database);
+        this.m_background = new Background(
+                task -> _plugin.getServer().getScheduler().runTaskAsynchronously(_plugin, task),
+                task -> _plugin.getServer().getScheduler().runTask(_plugin, task), _plugin.getLogger());
+        this.m_players = _sessions.add(m_repository);
         this.m_levels = new Levels(m_players, m_experience, levelFile, _economy.boosters()::experiencePercent, events);
         this.m_nations = new Nations(m_players, rules, events);
         this.m_quests = new Quests(m_players, questFile, _economy.wallet(), _economy.tokens(), m_levels, events,
@@ -200,6 +211,30 @@ public class ProgressionModule
     public QuestMenu questMenu()
     {
         return m_questMenu;
+    }
+
+    /**
+     * Get the progress of any player, connected or not. The database is read off the main thread.
+     *
+     * @param _player    the player
+     * @param _answer    receives the progress on the main thread, at once if it is already in memory
+     * @param _onFailure runs on the main thread if the database cannot be read
+     */
+    public void readProgress(UUID _player, Consumer<PlayerProgress> _answer, Runnable _onFailure)
+    {
+        m_players.find(_player).ifPresentOrElse(_answer,
+                () -> m_background.run(() -> m_repository.load(_player), _answer, _onFailure));
+    }
+
+    /**
+     * Get the paid rank of a connected player.
+     *
+     * @param _player the player
+     * @return the identifier of the rank, or empty without any
+     */
+    public Optional<String> gradeOf(Permissible _player)
+    {
+        return m_grades.gradeOf(_player);
     }
 
     /**

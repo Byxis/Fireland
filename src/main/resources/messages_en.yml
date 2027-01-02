@@ -658,9 +658,38 @@ main-menu:
   boosters: "<yellow>Boosters"
   auctions: "<green>Auction house"
   nests: "<red>Nests"
-  bounties: "<dark_red>Bounties"
+  survivors: "<yellow>Survivors"
   faction: "<green>Faction"
-  level: "<white>Your level"
+  level: "<white>Profile"
+
+profile:
+  title: "<dark_gray>Profile"
+  other-title: "<dark_gray>Profile of <player>"
+  name: "<yellow><player>"
+  level: "<light_purple>Level <level>"
+  card-level: "Lvl <level>"
+  card-nation:
+    state: "State"
+    outcasts: "Outcasts"
+    neutral: "Neutral"
+  nation: "<white>Nation: <nation>"
+  rank: "<gray>Rank: <white><rank>"
+  faction: "<green>Faction: <faction>"
+  no-faction: "<gray>No faction"
+  joined: "<gray>On the server since <white><date>"
+  bounty: "<gray>Bounty: <gold><money>$"
+  bounty-end: "<gray>Until <white><date>"
+  offline: "<gray>Offline"
+  offer: "<red>Put a bounty"
+  open-levels: "<gray>Click to see the rewards"
+  choose-nation: "<gray>Click to change your nation"
+  open-faction: "<gray>Click to see the faction"
+  survivors: "<yellow>Survivors"
+  unavailable: "The profile could not be read."
+
+survivors:
+  title: "<dark_gray>Survivors"
+  empty: "<gray>Nobody is here"
 
 sidebar:
   title: "<white><bold>Statistics"
@@ -1304,12 +1333,8 @@ bounty:
     away: "This player is not connected any more."
   menu:
     title: "<dark_red>Bounties"
-    add: "<red>Add a bounty"
-    list: "<yellow>See the bounties"
     player: "<yellow><player>"
     amount: "<gray>Amount: <gold><money>$"
-    end: "<gray>Until <white><date>"
-    empty: "<gray>There is nobody here"
     more: "<yellow>Add <money>$"
     less: "<red>Remove <money>$"
     confirm: "<green>Offer <money>$"

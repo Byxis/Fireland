@@ -19,6 +19,7 @@ public enum HubPermission implements PermissionNode
     /** Choose a language. */
     LANGUAGE_CHOOSE("fireland.language.choose", PermissionDefault.TRUE, "Choose the language of the texts with /language"),
     /** Plan or cancel a restart of the server. */
+    PROFILE_OPEN("fireland.profile.open", PermissionDefault.TRUE, "Read the profiles with /profile"),
     RESTART_MANAGE("fireland.restart.manage", PermissionDefault.OP, "Plan or cancel a restart with /frestart"),
     /** Read the rules. */
     RULES_READ("fireland.rules.read", PermissionDefault.TRUE, "Read the rules again with /rules"),

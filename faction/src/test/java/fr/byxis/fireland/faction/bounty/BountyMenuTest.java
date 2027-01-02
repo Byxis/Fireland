@@ -19,19 +19,14 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class BountyMenuTest
 {
-    private static final int ADD = 12;
-    private static final int LIST = 14;
     private static final int MORE_TEN = 14;
     private static final int MORE_THOUSAND = 16;
     private static final int LESS_HUNDRED = 11;
     private static final int CONFIRM = 22;
-    private static final int NEXT = 50;
-    private static final int PREVIOUS = 48;
 
     @TempDir
     private Path m_folder;
@@ -63,9 +58,8 @@ class BountyMenuTest
     void theMenuPaysTheChosenAmount()
     {
         PlayerMock target = m_server.join("Ben");
-        open(ADD);
+        open(target);
         assertEquals(Set.of(), ResourcePack.missingFor(m_hunter));
-        click(0);
         assertEquals(List.of(), EconomyServer.icon(m_hunter, CONFIRM));
         click(MORE_THOUSAND);
         click(MORE_TEN);
@@ -78,20 +72,6 @@ class BountyMenuTest
         assertEquals(910, m_bounties.amountOn(target.getUniqueId()));
         assertEquals(List.of("bounty.offer.done"), EconomyServer.read(m_hunter));
         assertEquals(List.of("bounty.offer.received"), EconomyServer.read(target));
-
-        open(LIST);
-        assertEquals(Set.of(), ResourcePack.missingFor(m_hunter));
-        assertEquals(List.of("bounty.menu.player", "bounty.menu.amount", "bounty.menu.end"),
-                EconomyServer.icon(m_hunter, 0));
-    }
-
-    @Test
-    void aHiddenPlayerIsNotInTheList()
-    {
-        m_hunter.hidePlayer(MockBukkit.createMockPlugin(), m_server.join("Ben"));
-        open(ADD);
-
-        assertEquals(List.of("bounty.menu.empty"), EconomyServer.icon(m_hunter, CONFIRM));
     }
 
     @Test
@@ -99,34 +79,10 @@ class BountyMenuTest
     {
         PlayerMock target = m_server.join("Ben");
         m_server.economy().wallet().set(m_hunter, "25.50");
-        open(ADD);
-        click(0);
+        open(target);
         click(MORE_THOUSAND);
         click(CONFIRM);
         assertEquals(25, m_bounties.amountOn(target.getUniqueId()));
-    }
-
-    @Test
-    void theReaderAndTheirFactionAreNotInTheList()
-    {
-        m_server.found(m_hunter, "Loups", m_server.join("Ben"));
-        open(ADD);
-        assertEquals(List.of("bounty.menu.empty"), EconomyServer.icon(m_hunter, CONFIRM));
-        assertEquals(List.of(), EconomyServer.icon(m_hunter, 0));
-    }
-
-    @Test
-    void aLongListHasPages()
-    {
-        for (int number = 0; number < 11; number++)
-        {
-            m_bounties.offer(m_hunter, m_server.join("Player" + number), 10 + number);
-        }
-        open(LIST);
-        assertEquals(10, EconomyServer.countIcons(m_hunter, "bounty.menu.player"));
-        click(NEXT);
-        assertEquals(1, EconomyServer.countIcons(m_hunter, "bounty.menu.player"));
-        assertEquals(List.of("menu.previous"), EconomyServer.icon(m_hunter, PREVIOUS));
     }
 
     @Test
@@ -147,12 +103,11 @@ class BountyMenuTest
         assertEquals(List.of("bounty.paid.everyone"), EconomyServer.read(witness));
     }
 
-    private void open(int _button)
+    private void open(PlayerMock _target)
     {
-        m_menu.open(m_hunter, clicked ->
+        m_menu.open(m_hunter, _target, clicked ->
         {
         });
-        click(_button);
     }
 
     private void click(int _slot)

@@ -296,9 +296,10 @@ With the perk, a member can go to an owned zone from the menu: 15 seconds withou
 
 ## Bounties
 
-- A player puts a bounty on a connected player from the hub menu, by steps of 10, 100 or 1,000 $.
+- A player puts a bounty on a connected player from their profile, by steps of 10, 100 or 1,000 $.
 - Bounties on the same target add up. They last 14 days, and an addition starts the 14 days again.
-- The target has the mention "(Recherché)" in the sidebar, and the list of bounties is public.
+- The target has the mention "(Recherché)" in the sidebar, and everyone sees the bounty in the
+  [survivors](../../../hub/docs/adr/0003-player-profile.md).
 - The killer receives the whole amount, and the server is told.
 
 ### Edge cases
@@ -315,7 +316,6 @@ With the perk, a member can go to an owned zone from the menu: 15 seconds withou
 | The target disconnects during a combat | The last attacker is paid during the 30 seconds of the combat, if they are still connected |
 | The bounty ends | The money is lost |
 | The target does not come back for 14 days | The same |
-| More than 45 bounties | The list has pages |
 
 ## Design
 

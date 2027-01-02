@@ -1,6 +1,12 @@
 {
   "providers": [
     {
+      "type": "space",
+      "advances": {
+        " ": 4
+      }
+    },
+    {
       "type": "bitmap",
       "file": "fireland:font/token.png",
       "ascent": -29,

@@ -26,18 +26,10 @@ public enum BountyMessage implements MessageKey
     REFUSED_AWAY,
     /** The title of the first menu, which is also the one of the others. */
     MENU_TITLE,
-    /** The button to choose a player. */
-    MENU_ADD,
-    /** The button of the list. */
-    MENU_LIST,
     /** The name of a player. */
     MENU_PLAYER,
     /** The money offered for the player. */
     MENU_AMOUNT,
-    /** When the bounty ends. */
-    MENU_END,
-    /** Nobody has a bounty, or nobody can receive one. */
-    MENU_EMPTY,
     /** The button that adds money. */
     MENU_MORE,
     /** The button that removes money. */

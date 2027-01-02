@@ -6,7 +6,7 @@ import { TestServer } from '../src/test-server.js'
 import { waitUntil } from '../src/wait.js'
 
 const MAIN_MENU_ITEM = 'dead_fire_coral'
-const LEVEL_SLOT = 33
+const PROFILE_SLOT = 33
 const LANGUAGE_TITLE = 'Language / Langue'
 const PLAIN_SLOT_OF_THE_QUESTS = 10
 const FIRST_SLOT_OF_THE_CARD = 0
@@ -129,10 +129,10 @@ test('every button of the main menu opens its menu, which goes back', async () =
   await openMainMenu(server, player)
   assert.equal(player.slotOf('emerald'), -1, 'no auctions without their plugin')
 
-  for (const item of ['bell', 'firework_rocket', 'player_head', 'netherite_sword']) {
+  for (const item of ['bell', 'firework_rocket', 'spyglass', 'netherite_sword']) {
     await openAndGoBack(player, item, player.slotOf(item))
   }
-  await openAndGoBack(player, 'level', LEVEL_SLOT)
+  await openAndGoBack(player, 'profile', PROFILE_SLOT)
 })
 
 test('the button of the faction tells a player without faction how to get one', async () => {

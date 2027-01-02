@@ -73,7 +73,18 @@ public class Nations
      */
     public RankName rankNameOf(Player _player)
     {
-        return new RankName(nationOf(_player), rankOf(_player));
+        return rankNameOf(allegianceOf(_player));
+    }
+
+    /**
+     * Get the name of the rank that an allegiance gives, also for a player who left.
+     *
+     * @param _allegiance the nation and the kills
+     * @return the text to show
+     */
+    public RankName rankNameOf(Allegiance _allegiance)
+    {
+        return new RankName(_allegiance.nation(), m_rules.rankOf(_allegiance));
     }
 
     /**

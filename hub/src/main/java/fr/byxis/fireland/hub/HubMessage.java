@@ -19,12 +19,60 @@ public enum HubMessage implements MessageKey
     MENU_AUCTIONS("main-menu.auctions"),
     /** The button of the nests. */
     MENU_NESTS("main-menu.nests"),
-    /** The button of the bounties. */
-    MENU_BOUNTIES("main-menu.bounties"),
+    /** The button of the list of the survivors. */
+    MENU_SURVIVORS("main-menu.survivors"),
     /** The button of the faction. */
     MENU_FACTION("main-menu.faction"),
     /** The button of the levels. */
     MENU_LEVEL("main-menu.level"),
+    /** The title of the own profile. */
+    PROFILE_TITLE("profile.title"),
+    /** The title of the profile of another survivor. */
+    PROFILE_OTHER_TITLE("profile.other-title"),
+    /** The name of a survivor. */
+    PROFILE_NAME("profile.name"),
+    /** The level of a survivor. */
+    PROFILE_LEVEL("profile.level"),
+    /** The level, written on the card. */
+    PROFILE_CARD_LEVEL("profile.card-level"),
+    /** The state, written on the profile. */
+    PROFILE_CARD_STATE("profile.card-nation.state"),
+    /** The outcasts, written on the profile. */
+    PROFILE_CARD_OUTCASTS("profile.card-nation.outcasts"),
+    /** The neutrals, written on the profile. */
+    PROFILE_CARD_NEUTRAL("profile.card-nation.neutral"),
+    /** The nation of a survivor. */
+    PROFILE_NATION("profile.nation"),
+    /** The rank of a survivor in the nation. */
+    PROFILE_RANK("profile.rank"),
+    /** The faction of a survivor. */
+    PROFILE_FACTION("profile.faction"),
+    /** The survivor has no faction. */
+    PROFILE_NO_FACTION("profile.no-faction"),
+    /** When the survivor came. */
+    PROFILE_JOINED("profile.joined"),
+    /** The money offered for a survivor. */
+    PROFILE_BOUNTY("profile.bounty"),
+    /** When the bounty ends. */
+    PROFILE_BOUNTY_END("profile.bounty-end"),
+    /** The survivor is away. */
+    PROFILE_OFFLINE("profile.offline"),
+    /** The button of a bounty. */
+    PROFILE_OFFER("profile.offer"),
+    /** The click opens the rewards. */
+    PROFILE_OPEN_LEVELS("profile.open-levels"),
+    /** The click changes the nation. */
+    PROFILE_CHOOSE_NATION("profile.choose-nation"),
+    /** The click opens the faction. */
+    PROFILE_OPEN_FACTION("profile.open-faction"),
+    /** The button of the other survivors. */
+    PROFILE_SURVIVORS("profile.survivors"),
+    /** The profile cannot be read. */
+    PROFILE_UNAVAILABLE("profile.unavailable"),
+    /** The title of the list of the survivors. */
+    SURVIVORS_TITLE("survivors.title"),
+    /** Nobody is in the list. */
+    SURVIVORS_EMPTY("survivors.empty"),
     /** The title of the sidebar. */
     SIDEBAR_TITLE("sidebar.title"),
     /** The line of the money and the tokens. */

@@ -12,6 +12,7 @@ import java.util.TreeSet;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
 
 /**
@@ -42,6 +43,18 @@ public final class ResourcePack
                 .filter(model -> model != null && !Files.exists(ROOT.resolve("items/menu/" + model.name() + ".json")))
                 .forEach(model -> missing.add(model.name()));
         return missing;
+    }
+
+    /**
+     * Read what is written on the drawing of the menu that a player looks at.
+     *
+     * @param _player the player
+     * @return the characters of the drawn title
+     */
+    public static String writtenOn(Player _player)
+    {
+        Menu menu = (Menu) _player.getOpenInventory().getTopInventory().getHolder();
+        return PlainTextComponentSerializer.plainText().serialize(menu.drawnTitle(Component.empty()));
     }
 
     /**

@@ -13,6 +13,7 @@ import java.sql.SQLException;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,6 +53,17 @@ class BountiesTest
         assertEquals(Optional.empty(), m_bounties.offer(other, m_target, 200));
         assertEquals(500, m_bounties.amountOn(m_target.getUniqueId()));
         assertEquals(new BigDecimal("999700"), money(m_hunter));
+    }
+
+    @Test
+    void theTargetsAreThePlayersWithARunningBounty()
+    {
+        m_bounties.offer(m_hunter, m_target, 100);
+        assertEquals(Set.of(m_target.getUniqueId()), m_bounties.targets());
+
+        m_server.wait(Duration.ofDays(14));
+
+        assertEquals(Set.of(), m_bounties.targets());
     }
 
     @Test

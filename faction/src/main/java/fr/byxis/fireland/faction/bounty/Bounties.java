@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -86,6 +87,28 @@ public class Bounties
     }
 
     /**
+     * Get when the bounty of a player ends.
+     *
+     * @param _player the player
+     * @return the date, or empty without a bounty
+     */
+    public Optional<Instant> endOn(UUID _player)
+    {
+        return find(_player).map(this::endOf);
+    }
+
+    /**
+     * Get the players who have a bounty.
+     *
+     * @return the targets, connected or not
+     */
+    public Set<UUID> targets()
+    {
+        forgetOldOnes();
+        return Set.copyOf(m_bounties.keySet());
+    }
+
+    /**
      * Get every bounty.
      *
      * @return the bounties, from the largest to the smallest
@@ -103,7 +126,7 @@ public class Bounties
      * @param _target the other player, or the same one
      * @return the reason, or empty if it is allowed
      */
-    Optional<MessageKey> refuse(Player _player, UUID _target)
+    public Optional<MessageKey> refuse(Player _player, UUID _target)
     {
         if (_player.getUniqueId().equals(_target))
         {

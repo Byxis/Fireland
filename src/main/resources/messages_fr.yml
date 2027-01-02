@@ -658,9 +658,38 @@ main-menu:
   boosters: "<yellow>Boosters"
   auctions: "<green>Hôtel des ventes"
   nests: "<red>Essaims"
-  bounties: "<dark_red>Primes"
+  survivors: "<yellow>Survivants"
   faction: "<green>Faction"
-  level: "<white>Votre niveau"
+  level: "<white>Profil"
+
+profile:
+  title: "<dark_gray>Profil"
+  other-title: "<dark_gray>Profil de <player>"
+  name: "<yellow><player>"
+  level: "<light_purple>Niveau <level>"
+  card-level: "Niv. <level>"
+  card-nation:
+    state: "L'Etat"
+    outcasts: "Bannis"
+    neutral: "Neutres"
+  nation: "<white>Nation : <nation>"
+  rank: "<gray>Rang : <white><rank>"
+  faction: "<green>Faction : <faction>"
+  no-faction: "<gray>Sans faction"
+  joined: "<gray>Sur le serveur depuis le <white><date>"
+  bounty: "<gray>Prime : <gold><money>$"
+  bounty-end: "<gray>Jusqu'au <white><date>"
+  offline: "<gray>Hors ligne"
+  offer: "<red>Mettre une prime"
+  open-levels: "<gray>Cliquez pour voir les récompenses"
+  choose-nation: "<gray>Cliquez pour changer de nation"
+  open-faction: "<gray>Cliquez pour voir la faction"
+  survivors: "<yellow>Survivants"
+  unavailable: "Le profil n'a pas pu être lu."
+
+survivors:
+  title: "<dark_gray>Survivants"
+  empty: "<gray>Il n'y a personne ici"
 
 sidebar:
   title: "<white><bold>Statistiques"
@@ -1304,12 +1333,8 @@ bounty:
     away: "Ce joueur n'est plus connecté."
   menu:
     title: "<dark_red>Primes"
-    add: "<red>Ajouter une prime"
-    list: "<yellow>Consulter les primes"
     player: "<yellow><player>"
     amount: "<gray>Montant : <gold><money>$"
-    end: "<gray>Jusqu'au <white><date>"
-    empty: "<gray>Il n'y a personne ici"
     more: "<yellow>Ajouter <money>$"
     less: "<red>Enlever <money>$"
     confirm: "<green>Offrir <money>$"

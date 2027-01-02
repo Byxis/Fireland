@@ -30,6 +30,8 @@ test('a zone goes from the builder to its file', async () => {
   const reviewer = await joinBuilder(server, 'Judge')
   await enterBuildMode(builder)
   await createZone(builder, 'harbor', 96)
+  server.run(`execute in ${BUILD} run forceload add 100 100`)
+  await server.settle()
   await select(builder, '100,70,100', '101,70,101')
   builder.bot.chat('//set gold_block')
   await waitForBlock(server, BUILD, '101 70 101', 'gold_block')
